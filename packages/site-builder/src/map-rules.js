@@ -83,6 +83,30 @@ function repeated($, el) {
 }
 
 const firstText = ($, el, sel) => txt($, $(el).find(sel).first())
+
+/** An image that is a logo: named so, an SVG, or wide and low. Logos are shown whole, never cropped. */
+const isLogo = ($, i) => {
+  const src = String($(i).attr('src') ?? $(i).attr('data-src') ?? '')
+  const w = Number($(i).attr('width')), h = Number($(i).attr('height'))
+  return /logo/i.test(`${src} ${$(i).attr('alt') ?? ''} ${$(i).attr('class') ?? ''}`) || /\.svg(\?|$)/i.test(src) || (w > 0 && h > 0 && w / h >= 2)
+}
+
+/**
+ * A block's look from the old site (src/lib/looks.ts in the kit), or null for the site default.
+ * `m` is the section's measured repeated items from style.json: columns, border, fill, grey logos;
+ * `columns` the number of columns the section's headings start in.
+ */
+export function lookFor(blockType, m, { noImages = false, logos = false, columns = null } = {}) {
+  if (blockType === 'stats') return !m ? null : m.border === 'box' || m.filled ? 'boxed' : m.border === 'top' ? 'ruled' : 'plain'
+  if (blockType === 'articleFeed') return noImages ? 'list' : (columns ?? m?.columns) === 2 ? 'editorial' : null
+  if (blockType === 'logoWall') return m?.grey || m?.filled ? 'tiles' : null
+  if (blockType === 'cards') return logos || m?.grey ? 'logo' : null
+  return null
+}
+
+// A kit with block looks (and the wordmark hero, which came with them). An older kit gets neither.
+const hasLooks = (ctx) => ctx.has('stats', ['look'])
+const withLook = (block, look, ctx) => (look && ctx.has(block.blockType, ['look']) ? { ...block, look } : block)
 const img = ($, el) => { const i = $(el).find('img').first(); return i.length ? { src: i.attr('src') || i.attr('data-src') || '', alt: clean(i.attr('alt')) } : null }
 
 /**
@@ -113,7 +137,7 @@ export function classify($, section, ctx) {
     const links = $all.find('a').toArray().filter((a) => /\b(btn|button|cta)\b/i.test(String($(a).attr('class') ?? ''))).slice(0, 2)
     return {
       block: {
-        blockType: 'hero', variant: media ? (ctx.backgroundImage ? 'image' : 'split') : 'text', heading: firstText($, $all, 'h1'),
+        blockType: 'hero', variant: media ? (ctx.backgroundImage ? 'image' : 'split') : (ctx.displayPx ?? 0) >= 80 && hasLooks(ctx) ? 'wordmark' : 'text', heading: firstText($, $all, 'h1'),
         ...heroTexts($, $all), ...(media ? { media: { $media: media } } : {}),
         ...(links.length ? { links: links.map((a) => ({ link: ctx.link($(a).attr('href'), txt($, $(a))) })) } : {}),
       },
@@ -146,13 +170,16 @@ export function classify($, section, ctx) {
     const texts = items.map((it) => txt($, $(it)))
     const short = (it) => (txt($, $(it).find('strong, b, h3, h4, .number, [class*=number], [class*=value]').first()) || txt($, $(it).children().first()))
     if (items.every((it) => NUMBER.test(short(it))) && texts.every((t) => t.length < 120)) {
-      return { block: { blockType: 'stats', ...(heading ? { heading } : {}), items: items.map((it) => { const v = short(it); return { value: v, label: clean(txt($, it).replace(v, '')) } }) }, confidence: 0.75, why: 'figures with labels' }
+      return { block: withLook({ blockType: 'stats', ...(heading ? { heading } : {}), items: items.map((it) => { const v = short(it); return { value: v, label: clean(txt($, it).replace(v, '')) } }) }, lookFor('stats', ctx.items), ctx), confidence: 0.75, why: 'figures with labels' }
     }
     if (items.every((it) => YEAR.test(txt($, $(it))))) {
       return { block: { blockType: 'timeline', ...(heading ? { heading } : {}), items: items.map((it) => { const t = txt($, $(it)); const year = YEAR.exec(t)[1]; const title = firstText($, it, 'h3, h4, strong') || t.replace(year, '').slice(0, 80); return { year, title, text: clean(t.replace(year, '').replace(title, '')) } }) }, confidence: 0.75, why: 'dated steps' }
     }
     const articleLinks = items.filter((it) => $(it).find('a[href]').toArray().some((a) => ctx.isArticle?.($(a).attr('href'))))
-    if (articleLinks.length === items.length) return { block: { blockType: 'articleFeed', ...(heading ? { heading } : {}), kind: 'all', limit: items.length }, confidence: 0.85, why: 'a list of articles' }
+    if (articleLinks.length === items.length) {
+      const look = lookFor('articleFeed', ctx.items, { noImages: items.every((it) => !$(it).find('img').length), columns: ctx.columns })
+      return { block: withLook({ blockType: 'articleFeed', ...(heading ? { heading } : {}), kind: 'all', limit: items.length }, look, ctx), confidence: 0.85, why: 'a list of articles' }
+    }
     // Quotes with author and role, side by side: the kit's testimonials block.
     if (items.every((it) => $(it).find('blockquote').length) && ctx.has('testimonials', ['items'])) {
       return {
@@ -172,17 +199,20 @@ export function classify($, section, ctx) {
       }
     }
     if (items.every((it) => !txt($, $(it)) && $(it).find('img').length)) {
-      const blockType = items.length >= 4 && ctx.has('logoWall', ['logos']) && items.every((it) => Number($(it).find('img').attr('height') || 0) <= 120) ? 'logoWall' : 'imageGrid'
-      if (blockType === 'logoWall') return { block: { blockType, ...(heading ? { heading } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, confidence: 0.8, why: 'a row of logos' }
+      const small = (it) => Number($(it).find('img').attr('height') || 0) <= 120 || isLogo($, $(it).find('img').first())
+      const blockType = items.length >= 4 && ctx.has('logoWall', ['logos']) && items.every(small) ? 'logoWall' : 'imageGrid'
+      if (blockType === 'logoWall') return { block: withLook({ blockType, ...(heading ? { heading } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, lookFor('logoWall', ctx.items), ctx), confidence: 0.8, why: 'a row of logos' }
       return { block: { blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(Math.min(4, Math.max(2, items.length))), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}) } }) }, confidence: 0.8, why: 'images only' }
     }
     if (items.every((it) => $(it).find('h2, h3, h4').length && txt($, $(it)).length < 600)) {
+      const pics = items.map((it) => $(it).find('img').first()).filter((i) => i.length)
+      const logos = pics.length > 0 && pics.every((i) => isLogo($, i))
       return {
-        block: {
+        block: withLook({
           blockType: 'cards', ...(heading ? { heading } : {}), columns: String(Math.min(4, Math.max(2, items.length === 4 ? 4 : items.length % 3 === 0 ? 3 : 2))),
           items: items.map((it) => { const i = img($, it); const a = $(it).find('a[href]').last(); return { title: firstText($, it, 'h2, h3, h4'), text: txt($, $(it).find('p').first()), ...(i ? { image: { $media: mediaRef(i) } } : {}), ...(a.length ? { link: ctx.link(a.attr('href'), clean(a.text()) || firstText($, it, 'h2, h3, h4')) } : {}) } }),
-        },
-        confidence: 0.75, why: 'repeated items with a heading each',
+        }, lookFor('cards', ctx.items, { logos }), ctx),
+        confidence: 0.75, why: logos ? 'repeated items with a heading each; the images are logos, shown whole' : 'repeated items with a heading each',
       }
     }
   }

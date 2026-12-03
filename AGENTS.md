@@ -131,9 +131,9 @@ with the `logo` look, never cropped. A hero whose old page has a big name and no
 `variant: "wordmark"`, with the heading taken from the old page, never written new.
 **Header and motion.** `header.layout` is `bar` (logo, menu and buttons in one row; the default),
 `menu` (only the logo and a Menu button, which opens the whole menu on every screen size) or
-`centered` (logo in the middle, the menu in a row under it). Pick the one closest to the old site.
-`motion: "fade"` fades sections in as they scroll into view, as the old site did if it had
-fade-ins; it is CSS only and off for visitors who ask for reduced motion. Leave it out otherwise.
+`centered` (logo in the middle, the menu in a row under it). `motion: "fade"` fades sections in
+as they scroll into view; it is CSS only and off for visitors who ask for reduced motion. `style`
+measures both on the old site and puts them in the draft when they differ from the default.
 
 What the tokens cannot say goes in `site/styles.css`, loaded after the kit's CSS. Classes editors
 may pick per section are listed in `styleClasses` (`[{ "name": "site-…", "label": "…" }]`) and
@@ -146,6 +146,10 @@ Start from the rules: `pnpm site-builder map --out .site-builder/<host>` writes
 `seed/site-plan.draft.json` and a todo list (`map.json`; `map.html` to review it). Work through
 the todo list only: the sections the rules placed with low confidence (each with its HTML), the
 gaps, and the notes on images, documents, menus and article addresses. Do not map everything again.
+With `style.json` in the folder, the rules also set each block's `look` from the old site's measured
+sections (framed figures are `boxed`, a featured article beside a list `editorial`, logos on tiles
+`tiles`, logo images in cards `logo`), so keep those; when most blocks of a kind share a look, move
+it to `blocks` in `site/theme.json` instead.
 Then move the draft to `seed/site-plan.json`. The plan is written against
 `schema/site-plan.schema.json`, and the blocks and their fields are in `schema/blocks.schema.json`.
 What follows applies to everything you change or add by hand. Put

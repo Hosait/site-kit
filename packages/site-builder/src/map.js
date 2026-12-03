@@ -161,6 +161,9 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
 
   // Blocks, page by page; section settings from style.json where the template was measured.
   const templates = {}
+  // The old site's h1 size: a very large one with no photo is a wordmark hero.
+  const display = style?.tokens?.typography?.display?.size
+  const displayPx = display ? parseFloat(display) * (display.endsWith('rem') ? 16 : 1) : 0
   for (const { g, page } of plans) {
     for (const [locale, p] of Object.entries(g.byLocale)) {
       page.title[locale] = titleOf(p) || page.ref
@@ -172,7 +175,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
       const layout = []
       sections.forEach((section, i) => {
         const box = measured.find((m) => m.heading && txt($, $(section.els).find('h1, h2, h3').first()) === m.heading) ?? (measured.length === sections.length ? measured[i] : null)
-        const ctx = { ...ctxFor(p, p.template), first: i === 0, backgroundImage: Boolean(box?.backgroundImage) }
+        const ctx = { ...ctxFor(p, p.template), first: i === 0, backgroundImage: Boolean(box?.backgroundImage), items: box?.items ?? null, columns: box?.columns ?? null, displayPx }
         const r = classify($, section, ctx)
         const t = (templates[p.template] ??= { example: p.url, pages: 0, blocks: [], todo: 0 })
         if (!r.block) {

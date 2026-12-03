@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { classify, richHtml, sectionsOf, txt } from '../src/map-rules.js'
+import { classify, lookFor, richHtml, sectionsOf, txt } from '../src/map-rules.js'
 
 const ctx = (over = {}) => {
   const media = []
@@ -103,4 +103,46 @@ test('plain text is a content block; rich html keeps content tags only and makes
   assert.equal(r.block.richText.$html, '<h2>About</h2><p>We <a href="/team?x=1">work</a> <img src="https://old.example/i.jpg" alt="i"></p>')
   const { $ } = sectionsOf('<main><p>x</p></main>')
   assert.equal(richHtml($, $('p').toArray(), {}), '<p>x</p>')
+})
+
+// Block looks: the map keeps the old site's look where the kit has one (src/lib/looks.ts).
+const looks = (over = {}) => ctx({ has: (slug, fields = []) => fields.every((f) => f === 'look'), ...over })
+
+test('looks from the measured items: framed figures are boxed, two columns of articles editorial', () => {
+  assert.equal(lookFor('stats', { border: 'box' }), 'boxed')
+  assert.equal(lookFor('stats', { border: 'none', filled: true }), 'boxed')
+  assert.equal(lookFor('stats', { border: 'top' }), 'ruled')
+  assert.equal(lookFor('stats', { border: 'none' }), 'plain')
+  assert.equal(lookFor('stats', null), null) // not measured: the site default
+  assert.equal(lookFor('articleFeed', { columns: 2 }), 'editorial')
+  assert.equal(lookFor('articleFeed', { columns: 3 }, { noImages: true }), 'list')
+  assert.equal(lookFor('articleFeed', { columns: 3 }), null)
+  assert.equal(lookFor('logoWall', { grey: true }), 'tiles')
+  assert.equal(lookFor('cards', null, { logos: true }), 'logo')
+  assert.equal(lookFor('hero', { border: 'box' }), null)
+})
+
+test('figures in boxes keep their boxes; an older kit without looks gets none', () => {
+  const html = '<div><div class="s"><strong>15</strong> years</div><div class="s"><strong>120+</strong> projects</div></div>'
+  assert.equal(one(html, looks({ items: { border: 'box', columns: 2 } })).block.look, 'boxed')
+  assert.equal(one(html, ctx({ items: { border: 'box', columns: 2 } })).block.look, undefined)
+})
+
+test('cards whose images are logos show them whole, never cropped', () => {
+  const card = (src, alt) => `<li><img src="${src}" alt="${alt}"><h3>${alt}</h3><p>Partner.</p></li>`
+  const logos = one(`<section><ul>${card('/img/dnb-logo.png', 'DNB')}${card('/img/norfund.svg', 'Norfund')}</ul></section>`, looks())
+  assert.equal(logos.block.blockType, 'cards')
+  assert.equal(logos.block.look, 'logo')
+  assert.match(logos.why, /logos, shown whole/)
+  const photos = one(`<section><ul>${card('/img/team.jpg', 'Team')}${card('/img/office.jpg', 'Office')}</ul></section>`, looks())
+  assert.equal(photos.block.look, undefined)
+})
+
+test('a very large h1 with no photo is a wordmark hero, its heading from the page', () => {
+  const html = '<section><h1>Abler Nordic</h1><p>Vision: financial inclusion.</p></section>'
+  const big = one(html, looks({ first: true, displayPx: 160 }))
+  assert.equal(big.block.variant, 'wordmark')
+  assert.equal(big.block.heading, 'Abler Nordic')
+  assert.equal(one(html, looks({ first: true, displayPx: 48 })).block.variant, 'text')
+  assert.equal(one(html, ctx({ first: true, displayPx: 160 })).block.variant, 'text') // an older kit
 })

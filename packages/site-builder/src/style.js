@@ -1,7 +1,8 @@
 // style: measures the old site's look in a real browser (computed styles of headings, body text,
-// containers, section spacing, buttons, cards and links) on the home page and one page per
-// template, at desktop and mobile width. Writes style.json (the measurements, and per template the
-// sections' boxes for the map step) and adds Site Kit theme tokens to theme.draft.json.
+// containers, section spacing, buttons, cards, links, the header layout and scroll-in motion) on
+// the home page and one page per template, at desktop and mobile width. Writes style.json (the
+// measurements, and per template the sections' boxes and repeated items for the map step, which
+// picks block looks from them) and adds Site Kit theme tokens to theme.draft.json.
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -48,6 +49,34 @@ const PROBE = () => {
   const containers = [...centred.reduce((m, w) => m.set(w, (m.get(w) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 6)
   const textWidth = paras.length ? mode(paras.map((p) => Math.round(p.getBoundingClientRect().width)), String) : null
 
+  // A section's repeated items (figures, cards, logos, articles): the largest group of siblings that
+  // share a first class (most of them: a tile may be an <a> or a <div>), with how many columns they
+  // make and how they are framed.
+  const itemsOf = (sec) => {
+    const sig = (k) => (k.getAttribute('class') ?? '').split(/\s+/)[0] || k.tagName
+    let best = null
+    for (const p of [sec, ...sec.querySelectorAll('*')].slice(0, 400)) {
+      const kids = [...p.children].filter(visible)
+      const counts = kids.reduce((m, k) => m.set(sig(k), (m.get(sig(k)) ?? 0) + 1), new Map())
+      const [top, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
+      if (n >= 2 && n >= kids.length * 0.75 && (!best || n > best.length)) best = kids.filter((k) => sig(k) === top)
+    }
+    if (!best) return null
+    const line = (cs, side) => px(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none'
+    const cs = getComputedStyle(best[0])
+    const inner = best[0].firstElementChild ? getComputedStyle(best[0].firstElementChild) : null
+    const imgs = best.flatMap((k) => [...k.querySelectorAll('img')])
+    const grey = (el) => /grayscale\((?!0(%|\)|\.0*\)))/.test(getComputedStyle(el).filter)
+    return {
+      count: best.length,
+      columns: new Set(best.map((k) => Math.round(k.getBoundingClientRect().left / 8))).size,
+      border: ['Top', 'Right', 'Bottom', 'Left'].every((d) => line(cs, d)) ? 'box' : line(cs, 'Top') || (inner && line(inner, 'Top')) ? 'top' : 'none',
+      filled: [cs, inner].some((c) => c && c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent'),
+      images: imgs.length >= best.length,
+      grey: imgs.length > 0 && imgs.every((i) => grey(i) || (i.parentElement && grey(i.parentElement))),
+    }
+  }
+
   // Sections: the children of main (or of its single wrapper), with their spacing and background.
   let box = root
   while (box.children.length === 1 && box.firstElementChild.children.length) box = box.firstElementChild
@@ -67,6 +96,9 @@ const PROBE = () => {
       fullWidth: r.width >= W - 2,
       innerWidth: inner ? Math.round(inner.getBoundingClientRect().width) : null,
       heading: (el.querySelector('h1, h2, h3')?.textContent ?? '').trim().slice(0, 120),
+      items: itemsOf(el),
+      // Columns by where the section's headings start: two for a featured article beside a list.
+      columns: new Set([...el.querySelectorAll('h2, h3, h4')].filter(visible).map((h) => Math.round(h.getBoundingClientRect().left / 8))).size,
     }
   })
 
@@ -94,6 +126,15 @@ const PROBE = () => {
   const link = paras.map((p) => p.querySelector('a')).find(Boolean)
   const header = document.querySelector('header')
   const hcs = header ? getComputedStyle(header) : null
+  // The header's visible links and buttons, a «Menu» button, and where the logo sits.
+  const hLinks = header ? [...header.querySelectorAll('a, button')].filter((a) => visible(a) && (a.textContent ?? '').trim()) : []
+  const logo = header?.querySelector('img, svg')?.getBoundingClientRect()
+  // Scroll-in animations: content below the first screen that is still invisible, or marked for one.
+  const below = [...root.querySelectorAll('section, article, figure, div, h2, p')].slice(0, 3000).filter((el) => {
+    const r = el.getBoundingClientRect()
+    return r.top > innerHeight && r.width > 50 && r.height > 20 && Number(getComputedStyle(el).opacity) < 0.1
+  })
+  const marked = root.querySelectorAll('[data-aos], [data-sal], [data-scroll], .wow, [class*="fade-in"], [class*="reveal"]')
   return {
     type,
     containers,
@@ -102,7 +143,14 @@ const PROBE = () => {
     button,
     card,
     linkUnderline: link ? getComputedStyle(link).textDecorationLine.includes('underline') : null,
-    header: header ? { height: Math.round(header.getBoundingClientRect().height), sticky: hcs.position === 'sticky' || hcs.position === 'fixed' } : null,
+    header: header ? {
+      height: Math.round(header.getBoundingClientRect().height),
+      sticky: hcs.position === 'sticky' || hcs.position === 'fixed',
+      links: hLinks.length,
+      menuButton: hLinks.some((a) => /^(menu|meny|menü|menyen)$/i.test((a.textContent ?? '').trim())),
+      logoCenter: logo ? Math.round(logo.left + logo.width / 2) : null,
+    } : null,
+    reveal: below.length + marked.length,
     width: W,
   }
 }
@@ -115,6 +163,23 @@ const mostCommon = (values) => {
   const counts = new Map()
   for (const v of values.filter((x) => x !== null && x !== undefined)) { const k = JSON.stringify(v); counts.set(k, { v, n: (counts.get(k)?.n ?? 0) + 1 }) }
   return [...counts.values()].sort((a, b) => b.n - a.n)[0]?.v ?? null
+}
+
+/**
+ * The header as one of Site Kit's layouts (theme.json header.layout): a «Menu» button with few
+ * other links is menu; a logo in the middle of the window is centered; anything else is bar.
+ */
+export function headerLayout(h, width) {
+  if (!h) return null
+  if (h.menuButton && (h.links ?? 0) <= 4) return 'menu'
+  if (h.logoCenter && Math.abs(h.logoCenter - width / 2) <= width * 0.04) return 'centered'
+  return 'bar'
+}
+
+/** Sections fade in (theme.json motion) when at least half the pages hide content below the fold. */
+export function motionFrom(measured) {
+  const pages = measured.filter((m) => m.desktop)
+  return pages.length && pages.filter((m) => (m.desktop.reveal ?? 0) >= 3).length * 2 >= pages.length ? 'fade' : null
 }
 
 /** One heading or body style as a Site Kit typography token. */
@@ -226,6 +291,9 @@ export function tokensFrom(measured) {
   if (c) tokens.card = { radius: rem(c.radius), shadow: !c.shadow ? 'none' : c.blur <= 3 ? 'sm' : c.blur <= 8 ? 'md' : 'lg', ...(c.borderWidth ? { borderWidth: `${round(c.borderWidth, 2)}px` } : {}) }
   const underline = pick('desktop', (p) => p.linkUnderline)
   if (underline !== null) tokens.link = { underline }
+  const layout = mostCommon(measured.map((m) => m.desktop && headerLayout(m.desktop.header, m.desktop.width)))
+  if (layout && layout !== 'bar') tokens.header = { layout }
+  if (motionFrom(measured)) tokens.motion = 'fade'
   const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
   const { roles, keys } = fontRoles(families)
   for (const [key, role] of Object.entries(keys)) if (typography[key]) typography[key].family = role
@@ -284,7 +352,7 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
     notes.push(`Font (${role}): «${f.name}». With a web licence, put its woff2 in public/brand/fonts/; otherwise use the free look-alike «${f.lookAlike.family}» (${f.lookAlike.package}). It is ${role === 'text' ? 'siteFont' : `${role}Font`} in site/fonts.ts.`)
   }
   const header = mostCommon(measured.map((m) => m.desktop.header))
-  if (header) notes.push(`Header: ${header.height}px high${header.sticky ? ', stays at the top when scrolling' : ''}. Site Kit's header layout is set in site/styles.css when it must differ.`)
+  if (header) notes.push(`Header: ${header.height}px high${header.sticky ? ', stays at the top when scrolling' : ''}; header.layout ${tokens.header?.layout ?? 'bar'}.${tokens.motion ? ' Sections fade in as they scroll into view: motion fade.' : ''}`)
   const templates = {}
   for (const m of measured) if (m.template && !templates[m.template]) templates[m.template] = { url: m.url, sections: m.desktop.sections }
   const result = { version: 1, source: inventory.source, measuredAt: new Date().toISOString(), tokens, buttonRadius, fonts, templates, pages: measured, notes }
