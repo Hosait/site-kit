@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 
 import theme from '../../site/theme.json'
 import { themeToCss, validateTheme } from '../../src/lib/theme'
@@ -130,4 +131,19 @@ test('the article layout and related list are one of their choices', () => {
   const problems = tokenProblems({ article: { layout: 'wide', related: 'no' } } as never)
   assert.ok(problems.includes('article.layout must be stacked, aside'), problems.join(' | '))
   assert.ok(problems.includes('article.related must be show, hide'), problems.join(' | '))
+})
+
+test('the side margin is a theme setting for phones and from tablets up; without it the kit keeps 1rem and 2rem', () => {
+  assert.deepEqual(tokenProblems({ containers: { gutter: '1.6875rem', gutterMobile: '1.5rem' } }), [])
+  assert.deepEqual(tokenProblems({ containers: { gutter: '5vw', gutterMobile: 'calc(1rem)' } }), ['containers.gutter must be a px or rem length', 'containers.gutterMobile must be a px or rem length'])
+  const css = tokensToCss({ containers: { gutter: '1.6875rem', gutterMobile: '1.5rem' } })
+  assert.match(css, /:root\{[^}]*--gutter:1\.6875rem;--gutter-mobile:1\.5rem;/)
+  assert.doesNotMatch(tokensToCss({ containers: { content: '70rem' } }), /--gutter/)
+})
+
+test('every page frame takes its side margin from the theme, with the old 1rem and 2rem as fallbacks', () => {
+  const css = readFileSync('src/app/(frontend)/globals.css', 'utf8')
+  assert.equal((css.match(/padding-inline: var\(--gutter-mobile, 1rem\)/g) ?? []).length, 3)
+  assert.match(css, /\.wrap-text \{\s*padding-inline: var\(--gutter, 2rem\);\s*max-width: calc\(var\(--container-text\) \+ 2 \* var\(--gutter, 2rem\)\);/)
+  assert.doesNotMatch(css, /var\(--container-text\) \+ [24]rem/)
 })
