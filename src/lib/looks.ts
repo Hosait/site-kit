@@ -5,7 +5,7 @@
  */
 export const LOOKS = {
   stats: ['ruled', 'boxed', 'plain'],
-  articleFeed: ['cards', 'list', 'editorial', 'featured', 'row', 'table'],
+  articleFeed: ['cards', 'list', 'editorial', 'featured', 'row', 'table', 'gallery'],
   logoWall: ['row', 'tiles'],
   cards: ['photo', 'logo'],
 } as const
@@ -17,7 +17,7 @@ export type LookDefaults = Partial<Record<LookBlock, string>>
 /** Editor labels (Norwegian, like the rest of the admin). */
 export const LOOK_LABELS: Record<LookBlock, Record<string, string>> = {
   stats: { ruled: 'Strek over tallet', boxed: 'Tall i bokser', plain: 'Bare tall' },
-  articleFeed: { cards: 'Kort med bilde', list: 'Liste uten bilder', editorial: 'To spalter, forskjøvet', featured: 'Én stor sak, resten ved siden av', row: 'Fire på rad', table: 'Tabell med dato og tittel' },
+  articleFeed: { cards: 'Kort med bilde', list: 'Liste uten bilder', editorial: 'To spalter, forskjøvet', featured: 'Én stor sak, resten ved siden av', row: 'Fire på rad', table: 'Tabell med dato og tittel', gallery: 'Tre på rad, hele bildet, uten dato' },
   logoWall: { row: 'Logoer på rad', tiles: 'Grå logoer på fliser' },
   cards: { photo: 'Bildet fyller toppen', logo: 'Hele bildet vises (logoer)' },
 }

@@ -136,6 +136,7 @@ export const TextImage: Block = {
           options: [
             { label: 'Side om side', value: 'split' },
             { label: 'Stort bilde, stor tekst ved siden av', value: 'feature' },
+            { label: 'Teksten i en boks ved siden av bildet', value: 'panel' },
           ],
         },
         background,

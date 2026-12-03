@@ -5,7 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ArticleItems } from '../../src/blocks/ArticleItems'
-import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
+import { CardsComponent, HeroComponent, StatsComponent, TextImageComponent } from '../../src/blocks/components'
 import { pageBlocks } from '../../src/blocks/configs'
 import { LogoWallComponent } from '../../src/blocks/MoreComponents'
 import { t } from '../../src/lib/i18n'
@@ -134,4 +134,22 @@ test('article feed table: a date and headline table, the header left out when it
   assert.match(table, /min-h-11/) // tap targets on phones
   const rest = html(createElement(ArticleItems, { ...props, docs, look: 'table', head: false }))
   assert.doesNotMatch(rest, /<thead/)
+})
+
+test('article feed gallery: three in a row, each picture whole at its own shape, title and «Les mer», no date', () => {
+  const docs = [article(1), article(2), article(3)] as never
+  const gallery = html(createElement(ArticleItems, { ...props, docs, look: 'gallery' }))
+  assert.match(gallery, /lg:grid-cols-3/)
+  assert.equal((gallery.match(/<img/g) ?? []).length, 3)
+  assert.doesNotMatch(gallery, /aspect-\[/) // never cropped to a fixed shape
+  assert.doesNotMatch(gallery, /2026/) // no date
+  assert.ok(gallery.includes(t(DEFAULT_LOCALE).readMore))
+})
+
+test('text and image: the panel layout puts the text in a tinted box beside the image', () => {
+  const block = { blockType: 'textImage', heading: 'Rapport', image: logo(1).image, imagePosition: 'right', layout: 'panel' } as never
+  const panel = html(createElement(TextImageComponent, { ...props, block }))
+  assert.match(panel, /bg-muted[^"]*p-8[\s\S]*Rapport/)
+  const split = html(createElement(TextImageComponent, { ...props, block: { ...(block as object), layout: 'split' } as never }))
+  assert.doesNotMatch(split, /bg-muted/)
 })

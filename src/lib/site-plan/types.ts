@@ -47,6 +47,8 @@ export type SitePlan = {
     hideFromNav?: boolean
     /** A link back to the parent page above the page's content. */
     backLink?: boolean
+    /** The text in the title band (theme `pageTitle: band`) when it should not be the top-level page's title. */
+    bandTitle?: Localized<string>
     cardImage?: string
     title: Localized<string>
     slug?: Localized<string>
