@@ -11804,6 +11804,13 @@
                 },
                 "required": []
               },
+              "tags": {
+                "description": "Skill med komma, f.eks. «Kvinner, India»",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "id": {
                 "type": [
                   "string",
@@ -12097,6 +12104,62 @@
             },
             "required": []
           }
+        },
+        "social": {
+          "description": "Runde ikoner under teksten.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "network": {
+                "type": "string",
+                "enum": [
+                  "linkedin",
+                  "facebook",
+                  "instagram",
+                  "youtube",
+                  "x"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "network",
+              "url"
+            ]
+          }
+        },
+        "form": {
+          "description": "For eksempel påmelding til nyhetsbrev. Skjemaet åpner seg når besøkende trykker på knappen.",
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/forms"
+            }
+          ]
+        },
+        "formLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "background": {
           "type": [
@@ -16071,6 +16134,9 @@
                     }
                   ]
                 },
+                "tags": {
+                  "type": "boolean"
+                },
                 "id": {
                   "type": "boolean"
                 }
@@ -16201,6 +16267,34 @@
               }
             }
           ]
+        },
+        "social": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "network": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "form": {
+          "type": "boolean"
+        },
+        "formLabel": {
+          "type": "boolean"
         },
         "background": {
           "type": "boolean"
