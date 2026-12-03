@@ -232,6 +232,12 @@ export const Pages: CollectionConfig<'pages'> = {
       label: 'Skjul i undermeny',
       admin: { position: 'sidebar' },
     },
+    {
+      name: 'backLink',
+      type: 'checkbox',
+      label: 'Lenke tilbake til siden over',
+      admin: { position: 'sidebar', condition: (data) => Boolean(data?.parent) },
+    },
     ...editorialFields(),
   ],
   endpoints: [workflowEndpoint('pages'), aiEditEndpoint],

@@ -1,7 +1,6 @@
 import type { Form } from '@payloadcms/plugin-form-builder/types'
 
 import { getGlobalSection } from '@/lib/data'
-import { t } from '@/lib/i18n'
 import type { Locale, SiteKey } from '@/lib/sites'
 import type { Page } from '@/payload-types'
 import {
@@ -153,7 +152,7 @@ function renderBlock(
     case 'accordion':
       return <AccordionComponent key={key} block={block as never} {...props} />
     case 'video':
-      return <VideoComponent key={key} block={block as never} strings={t(locale)} />
+      return <VideoComponent key={key} block={block as never} {...props} />
     case 'embed':
       return <EmbedComponent key={key} block={block as never} locale={locale} />
     case 'columns':

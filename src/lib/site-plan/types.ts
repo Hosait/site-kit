@@ -45,6 +45,8 @@ export type SitePlan = {
     isHome?: boolean
     order?: number
     hideFromNav?: boolean
+    /** A link back to the parent page above the page's content. */
+    backLink?: boolean
     cardImage?: string
     title: Localized<string>
     slug?: Localized<string>
