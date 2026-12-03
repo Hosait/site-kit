@@ -1102,5 +1102,13 @@
   "Bytt språket i administrasjonen til {language}": "Switch the admin language to {language}",
   "Artikkeltittel": "Article title",
   "Øverst i lister": "Top of lists",
-  "Vises før de andre i artikkelstrømmer, uansett dato.": "Shown before the others in article feeds, whatever its date."
+  "Vises før de andre i artikkelstrømmer, uansett dato.": "Shown before the others in article feeds, whatever its date.",
+  "Søk i innholdet": "Search the content",
+  "Søk i innholdet (Ctrl K)": "Search the content (Ctrl K)",
+  "Sider, artikler, personer, dokumenter …": "Pages, articles, people, documents …",
+  "Søker …": "Searching …",
+  "Søket virket ikke ({error}).": "The search did not work ({error}).",
+  "{n} treff": "{n} found",
+  "Ingen treff for «{q}».": "Nothing found for «{q}».",
+  "Logg inn for å søke.": "Sign in to search."
 }

@@ -33,6 +33,7 @@ import { richTextEditor } from './fields/richText'
 import { plugins } from './plugins'
 import { adminLanguages } from './lib/admin-i18n'
 import { getServerSideURL } from './utilities/getURL'
+import { adminSearchEndpoint } from './lib/search/admin'
 import { DEFAULT_LOCALE, FEATURES, LOCALE_CONFIG, LOCALES, SITE_CONFIG } from './lib/sites'
 
 const filename = fileURLToPath(import.meta.url)
@@ -47,9 +48,14 @@ export const kitConfig: Config = {
     components: {
       // Leaves a hint so the live site shows signed-in users a pencil on each section (EditOnPage).
       providers: ['/components/visual-editor/EditHint#EditHint'],
-      // The admin language in one click; Payload's content-language menu goes when there is only one.
-      actions: [{ path: '/components/admin/AdminLanguage#AdminLanguage', clientProps: { oneContentLanguage: LOCALES.length === 1 } }],
-      beforeDashboard: ['/components/admin/SeedPanel#SeedPanel', ...(FEATURES.search ? ['/components/admin/SearchPanel#SearchPanel'] : [])],
+      // Search the content (src/lib/search/admin.ts), and the admin language in one click; Payload's
+      // content-language menu goes when there is only one.
+      actions: [
+        '/components/admin/AdminSearch#AdminSearch',
+        { path: '/components/admin/AdminLanguage#AdminLanguage', clientProps: { oneContentLanguage: LOCALES.length === 1 } },
+      ],
+      // The search index serves the admin's search on every site, and the visitors' where features.search is on.
+      beforeDashboard: ['/components/admin/SeedPanel#SeedPanel', '/components/admin/SearchPanel#SearchPanel'],
       afterNavLinks: FEATURES.analytics === 'builtin' ? ['/components/analytics/admin/AnalyticsNav#AnalyticsNav'] : [],
       views: {
         // «Visuell redigering»: the simple editor for pages (src/components/visual-editor).
@@ -102,6 +108,8 @@ export const kitConfig: Config = {
     AuditLog,
   ],
   globals: [AnalyticsSettings, Appearance],
+  // /api/admin-search: the search in the admin's top bar.
+  endpoints: [adminSearchEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
   // adminLanguages last, so it also gives English text to labels the kit sets in plugin overrides.
   plugins: [...plugins, adminLanguages],
