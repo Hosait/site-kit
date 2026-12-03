@@ -10,7 +10,7 @@ import { modelFor } from '@/lib/ai-edit/models'
 import { addableBlocks } from '@/lib/ai-edit/ops'
 import { propose, type Proposal } from '@/lib/ai-edit/propose'
 import { aiSettings, aiSetup, costUsd, limitProblem, monthStart } from '@/lib/ai-edit/usage'
-import { isLocale, SINGLE_SITE, SITE_CONFIG } from '@/lib/sites'
+import { AI, isLocale, SINGLE_SITE, SITE_CONFIG } from '@/lib/sites'
 import { validateTheme } from '@/lib/theme'
 import { appearanceBody } from '@/lib/visual-editor/style'
 import { buildEditorConfig } from '@/lib/visual-editor/schema'
@@ -38,7 +38,7 @@ export const aiEditEndpoint: Endpoint = {
   handler: async (req: PayloadRequest) => {
     const user = req.user as User | null
     if (!user) return fail(401, 'Logg inn for å fortsette.')
-    const settings = aiSettings(SITE_CONFIG.ai)
+    const settings = aiSettings(AI)
     const setup = aiSetup()
     if (!settings.enabled || !setup) return fail(404, 'AI-forslag er ikke slått på for dette nettstedet.')
     if (!canEditContent(user)) return fail(403, 'Rollen din kan ikke endre sider.')

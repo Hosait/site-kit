@@ -8,7 +8,7 @@ import { DEFAULT_LOCALE } from '../../src/lib/sites'
  * The demo page (seed/site-plan.json, page «blocks») by keyboard: tabs, carousel and accordion
  * work without a mouse, and the page is accessible and does not scroll sideways.
  */
-const path = DEFAULT_LOCALE === 'no' ? '/no/blokker' : '/en/blocks'
+const path = { no: '/no/blokker', en: '/en/blocks' }[DEFAULT_LOCALE]
 const s = t(DEFAULT_LOCALE)
 
 test.beforeEach(async ({ page }) => {

@@ -9,6 +9,7 @@ import { systemPrompt } from '../../src/lib/ai-edit/prompt'
 import { propose, type AiModel, type ModelReply } from '../../src/lib/ai-edit/propose'
 import { aiSettings, aiSetup, costUsd, limitProblem } from '../../src/lib/ai-edit/usage'
 import { checkSiteConfig, type SiteConfigInput } from '../../src/lib/site-config'
+import { AI } from '../../src/lib/sites'
 import { validateTheme } from '../../src/lib/theme'
 import { richText } from '../../src/lib/visual-editor/presets'
 import { buildEditorConfig } from '../../src/lib/visual-editor/schema'
@@ -197,7 +198,7 @@ test('a refusal, a cut-off answer, bad JSON and an invalid patch are reported, n
 
 test('off unless the site turns it on and the server has a model; limits and cost', () => {
   assert.equal(aiSettings(undefined).enabled, false)
-  assert.equal(aiSettings(siteConfig.ai).enabled, false, 'the template ships with the AI off')
+  assert.equal(aiSettings(AI).enabled, false, 'the template ships with the AI off')
   assert.equal(aiSetup({}), null)
   assert.equal(aiSetup({ AI_PROVIDER: 'anthropic' }), null, 'no key, no model')
   assert.equal(aiSetup({ AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k', AI_MODEL: 'unknown-model' }), null, 'no price, no cap')

@@ -7,10 +7,11 @@ import { test } from 'node:test'
 import type { Payload } from 'payload'
 
 import { loadSeedPlan, runPlanSeed, seedSource, type PlanSeedProgress } from '../../src/lib/site-plan/seed-plan'
+import { minimalPlan } from '../helpers/site'
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seed-'))
 const fresh = (): PlanSeedProgress => ({ running: true, done: 0, total: 0, startedAt: 'now' })
-const fixture = fs.readFileSync('tests/fixtures/plan-minimal.json', 'utf8')
+const fixture = JSON.stringify(minimalPlan())
 
 test('seedSource prefers the plan, then the SQL dump, else none', () => {
   const d = tmp()

@@ -8,6 +8,7 @@ import { test } from 'node:test'
 import type { Payload } from 'payload'
 
 import { CONTENT_COLLECTIONS, importPlan } from '../../src/lib/site-plan/import'
+import { inSiteLocales, KIND, L1, L2, minimalPlan as plan } from '../helpers/site'
 
 type Call = { op: string; collection: string; data?: unknown; filePath?: string; file?: unknown; locale?: string; id?: number }
 function fakePayload(existing = 0) {
@@ -31,7 +32,6 @@ function fakePayload(existing = 0) {
   }
   return payload as unknown as Payload & { calls: Call[] }
 }
-const plan = () => JSON.parse(readFileSync('tests/fixtures/plan-minimal.json', 'utf8'))
 const toLexical = async (h: string) => ({ html: h })
 
 test('imports media from the plan folder, pages in two passes, then site settings, and reports progress', async () => {
@@ -169,7 +169,9 @@ test('a bad local file stops a replacing import before anything is deleted', asy
   assert.deepEqual(payload.calls.filter((c) => c.op === 'delete' || c.op === 'create'), [])
 })
 
-const contactForm = () => ({
+const ONE_LOCALE = !L2 && 'the site has one locale'
+
+const contactForm = () => inSiteLocales({
   ref: 'contact',
   title: { no: 'Kontakt', en: 'Contact' },
   fields: [
@@ -186,14 +188,14 @@ const contactForm = () => ({
 test('forms are created before pages as the plugin stores them, and the form block gets its id', async () => {
   const p = plan()
   p.forms = [contactForm()]
-  p.pages[0].layout.no.push({ blockType: 'formBlock', form: { $form: 'contact' } })
+  p.pages[0].layout[L1].push({ blockType: 'formBlock', form: { $form: 'contact' } })
   const payload = fakePayload()
   await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
   const creates = payload.calls.filter((c) => c.op === 'create').map((c) => c.collection)
   assert.ok(creates.indexOf('forms') < creates.indexOf('pages'))
   const form = payload.calls.find((c) => c.op === 'create' && c.collection === 'forms')!
   const data = form.data as any
-  assert.equal(form.locale, 'no')
+  assert.equal(form.locale, L1)
   assert.equal(data.title, 'Kontakt')
   assert.deepEqual(data.fields[0], { id: undefined, blockType: 'text', name: 'navn', label: 'Navn', required: true, width: 50 })
   assert.deepEqual(data.fields[1].options, [{ id: undefined, value: 'pris', label: 'Pris' }])
@@ -204,16 +206,16 @@ test('forms are created before pages as the plugin stores them, and the form blo
   assert.deepEqual(data.confirmationMessage, { html: '<p>Takk!</p>' })
   assert.deepEqual([data.retention, data.retentionDays], ['days', 30])
   assert.deepEqual(data.emails, [])
-  const layout = payload.calls.find((c) => c.op === 'update' && c.collection === 'pages' && c.locale === 'no')!.data as any
+  const layout = payload.calls.find((c) => c.op === 'update' && c.collection === 'pages' && c.locale === L1)!.data as any
   assert.equal(layout.layout.at(-1).form, form.id)
 })
 
-test('the second language fills the same field rows, so the first language is kept', async () => {
+test('the second language fills the same field rows, so the first language is kept', { skip: ONE_LOCALE }, async () => {
   const p = plan()
   p.forms = [contactForm()]
   const payload = fakePayload()
   await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
-  const en = payload.calls.find((c) => c.op === 'update' && c.collection === 'forms' && c.locale === 'en')!.data as any
+  const en = payload.calls.find((c) => c.op === 'update' && c.collection === 'forms' && c.locale === L2)!.data as any
   assert.deepEqual(en.fields.map((f: any) => f.id), ['row0', 'row1', 'row2', 'row3'])
   assert.equal(en.fields[1].options[0].id, 'opt1-0')
   assert.equal(en.fields[0].label, 'Name')
@@ -221,11 +223,11 @@ test('the second language fills the same field rows, so the first language is ke
   assert.equal(en.title, undefined, 'the plugin does not localize the title')
 })
 
-test('a form written only in the second language still imports (review focus 3)', async () => {
+test('a form written only in the second language still imports (review focus 3)', { skip: ONE_LOCALE }, async () => {
   const p = plan()
   const f = contactForm()
-  f.title = { en: 'Contact' } as never
-  f.fields[0].label = { en: 'Name' } as never
+  f.title = inSiteLocales({ en: 'Contact' })
+  f.fields[0].label = inSiteLocales({ en: 'Name' })
   p.forms = [f]
   const payload = fakePayload()
   await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
@@ -276,22 +278,22 @@ test('reset clears submissions and forms after the pages that use them', () => {
   assert.ok(c.indexOf('pages') < c.indexOf('form-submissions') && c.indexOf('form-submissions') < c.indexOf('forms'))
 })
 
-test('required texts missing in a language fall back, so the database accepts the form (review: focus 3)', async () => {
+test('required texts missing in a language fall back, so the database accepts the form (review: focus 3)', { skip: ONE_LOCALE }, async () => {
   const p = plan()
   const f: any = contactForm()
-  f.confirmation = { en: 'Thanks!' } // only the second language: the default-language create needs one
-  f.fields[1].options[0].label = { no: 'Pris' } // only the first language: the second-language update needs one
+  f.confirmation = inSiteLocales({ en: 'Thanks!' }) // only the second language: the default-language create needs one
+  f.fields[1].options[0].label = inSiteLocales({ no: 'Pris' }) // only the first language: the second-language update needs one
   p.forms = [f]
   const payload = fakePayload()
   await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
   const created = payload.calls.find((c) => c.op === 'create' && c.collection === 'forms')!.data as any
   assert.deepEqual(created.confirmationMessage, { html: '<p>Thanks!</p>' })
-  const en = payload.calls.find((c) => c.op === 'update' && c.collection === 'forms' && c.locale === 'en')!.data as any
+  const en = payload.calls.find((c) => c.op === 'update' && c.collection === 'forms' && c.locale === L2)!.data as any
   assert.deepEqual(en.confirmationMessage, { html: '<p>Thanks!</p>' })
   assert.equal(en.fields[1].options[0].label, 'Pris')
 })
 
-test('a second-language update the database refuses also names the form', async () => {
+test('a second-language update the database refuses also names the form', { skip: ONE_LOCALE }, async () => {
   const p = plan()
   p.forms = [contactForm()]
   const payload = fakePayload()
@@ -300,7 +302,7 @@ test('a second-language update the database refuses also names the form', async 
     if (a.collection === 'forms') throw new Error('The following field is invalid: confirmationMessage')
     return update(a)
   }
-  await assert.rejects(importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical }), /form "contact" \(en\): The following field is invalid/)
+  await assert.rejects(importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical }), new RegExp(`form "contact" \\(${L2}\\): The following field is invalid`))
 })
 
 // The cloud storage plugin leaves a flag on the context it is given. When every upload shared one
@@ -326,7 +328,7 @@ test('every upload gets its own context, so a flag left by the storage plugin ca
 
 const articlePlan = (contentHtml: string) => {
   const p = plan()
-  p.articles = [{ ref: 'news-1', kind: 'news', publishedAt: '2026-01-05', title: { no: 'Nyhet' }, slug: { no: 'nyhet' }, contentHtml: { no: contentHtml } }]
+  p.articles = inSiteLocales([{ ref: 'news-1', kind: KIND, publishedAt: '2026-01-05', title: { no: 'Nyhet' }, slug: { no: 'nyhet' }, contentHtml: { no: contentHtml } }])
   return p
 }
 
@@ -357,8 +359,8 @@ test('an article image whose ref is not in the plan is left out of the text', as
 
 test('global sections are created before the pages that use them, and filled in once the pages exist', async () => {
   const p = plan()
-  p.globalSections = [{ ref: 'contact', title: 'Kontakt', layout: { no: [{ blockType: 'cta', heading: 'Ta kontakt', links: [{ link: { reference: { $pageLink: 'home' } } }] }], en: [{ blockType: 'cta', heading: 'Contact us' }] } }]
-  p.pages[0].layout.no.push({ blockType: 'globalSection', globalSection: { $globalSection: 'contact' } })
+  p.globalSections = inSiteLocales([{ ref: 'contact', title: 'Kontakt', layout: { no: [{ blockType: 'cta', heading: 'Ta kontakt', links: [{ link: { reference: { $pageLink: 'home' } } }] }], en: [{ blockType: 'cta', heading: 'Contact us' }] } }])
+  p.pages[0].layout[L1].push({ blockType: 'globalSection', globalSection: { $globalSection: 'contact' } })
   const payload = fakePayload()
   await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
   const at = (op: string, collection: string, i = 0) => payload.calls.findIndex((c, n) => c.op === op && c.collection === collection && payload.calls.filter((d, m) => m < n && d.op === op && d.collection === collection).length === i)
@@ -369,17 +371,19 @@ test('global sections are created before the pages that use them, and filled in 
   assert.ok(at('update', 'globalSections') > at('create', 'pages'), 'filled after the pages exist, so it can link to them')
   const pageId = payload.calls.find((c) => c.op === 'create' && c.collection === 'pages')!.id
   assert.equal(((fill.data as any).layout[0].links[0].link.reference as any).value, pageId)
-  assert.equal(fill.locale, 'no')
-  const english = payload.calls.find((c) => c.op === 'update' && c.collection === 'globalSections' && c.locale === 'en')
-  assert.equal((english!.data as any).layout[0].heading, 'Contact us')
-  const pageUpdate = payload.calls.find((c) => c.op === 'update' && c.collection === 'pages' && c.locale === 'no' && (c.data as any).layout)
+  assert.equal(fill.locale, L1)
+  if (L2) {
+    const english = payload.calls.find((c) => c.op === 'update' && c.collection === 'globalSections' && c.locale === L2)
+    assert.equal((english!.data as any).layout[0].heading, 'Contact us')
+  }
+  const pageUpdate = payload.calls.find((c) => c.op === 'update' && c.collection === 'pages' && c.locale === L1 && (c.data as any).layout)
   assert.equal((pageUpdate!.data as any).layout.at(-1).globalSection, section.id ?? payload.calls[at('create', 'globalSections')].id)
 })
 
 test('a failed import removes the global sections it created, and reset deletes them after pages', async () => {
   assert.ok(CONTENT_COLLECTIONS.indexOf('globalSections') > CONTENT_COLLECTIONS.indexOf('pages'))
   const p = plan()
-  p.globalSections = [{ ref: 'contact', title: 'Kontakt', layout: { no: [] } }]
-  p.pages[0].layout.no.push({ blockType: 'globalSection', globalSection: { $globalSection: 'nope' } })
+  p.globalSections = inSiteLocales([{ ref: 'contact', title: 'Kontakt', layout: { no: [] } }])
+  p.pages[0].layout[L1].push({ blockType: 'globalSection', globalSection: { $globalSection: 'nope' } })
   await assert.rejects(importPlan(fakePayload(), p, { baseDir: 'tests/fixtures', toLexical }), /globalSection "nope"/)
 })

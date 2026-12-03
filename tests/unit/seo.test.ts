@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import type { Article, Media, Page } from '../../src/payload-types'
 import { buildMetadata } from '../../src/lib/seo'
+import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
 // A moved site has many pages without an SEO description or share image (the launch check warned
 // on 18 of the demo's 24 pages). The page's own first text and first image are used instead.
@@ -11,7 +12,7 @@ const rich = (...paragraphs: string[]) => ({
   root: { type: 'root', direction: null, format: '', indent: 0, version: 1, children: paragraphs.map((t) => ({ type: 'paragraph', version: 1, children: [{ type: 'text', version: 1, text: t }] })) },
 })
 const page = (layout: unknown[], meta: Page['meta'] = {}) => ({ id: 1, title: 'Om oss', site: 'main', layout, meta, updatedAt: '', createdAt: '' }) as unknown as Page
-const meta = (doc: Page | Article) => buildMetadata({ site: 'main', locale: 'no', doc, path: '/no/om-oss', alternates: {} })
+const meta = (doc: Page | Article) => buildMetadata({ site: DEFAULT_SITE, locale: DEFAULT_LOCALE, doc, path: `/${DEFAULT_LOCALE}/om-oss`, alternates: {} })
 const og = (m: ReturnType<typeof meta>) => (m.openGraph?.images as { url: string }[] | undefined)?.[0]?.url
 
 test('a page without SEO fields gets the hero\'s text and image', () => {

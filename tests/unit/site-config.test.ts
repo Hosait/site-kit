@@ -18,8 +18,8 @@ test('STRING_LOCALES lists exactly the locales i18n.ts has strings for', () => {
 
 test('three locales are refused', () => {
   const c = clone()
-  c.locales.de = { ...c.locales.en, label: 'Deutsch' }
-  assert.ok(checkSiteConfig(c, ['no', 'en', 'de']).some((p) => p.startsWith('locales: use one or two')))
+  for (const code of ['xa', 'xb', 'xc']) c.locales[code] = { ...c.locales[c.defaultLocale], label: code }
+  assert.ok(checkSiteConfig(c, [...STRING_LOCALES, 'xa', 'xb', 'xc']).some((p) => p.startsWith('locales: use one or two')))
 })
 
 test('a locale without visitor strings is refused', () => {

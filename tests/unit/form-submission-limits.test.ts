@@ -7,13 +7,14 @@ import { NextRequest } from 'next/server'
 import { limitSubmissions } from '../../src/collections/formSubmissionHooks'
 import { formErrorText } from '../../src/blocks/Form/strings'
 import { clientAddress } from '../../src/lib/client-address'
-import { ipLimited, MAX_BODY_BYTES, PER_FORM_PER_DAY, PER_IP } from '../../src/lib/forms/limits'
+import { ipLimited, limitText, MAX_BODY_BYTES, PER_FORM_PER_DAY, PER_IP } from '../../src/lib/forms/limits'
+import { DEFAULT_LOCALE, DEFAULT_SITE, LOCALES } from '../../src/lib/sites'
 import { config as proxyConfig, proxy } from '../../src/proxy'
 
 // Bjørn's review of #10: POST /api/form-submissions is open to anyone, with no limit on how many
 // or how large. A flood of spam would fill the database faster than the nightly job deletes it.
 const row = (field: string, value: string) => ({ field, value })
-const ok = { form: 1, submissionData: [row('navn', 'Kari'), row('melding', 'Hei')], site: 'main', locale: 'no', pagePath: '/no/kontakt' }
+const ok = { form: 1, submissionData: [row('navn', 'Kari'), row('melding', 'Hei')], site: DEFAULT_SITE, locale: DEFAULT_LOCALE, pagePath: `/${DEFAULT_LOCALE}/kontakt` }
 
 function fakeReq(o: { ip?: string; local?: boolean; user?: object; count?: number } = {}) {
   const counted: any[] = []
@@ -33,7 +34,7 @@ function fakeReq(o: { ip?: string; local?: boolean; user?: object; count?: numbe
   return { req, counted, logs }
 }
 const run = (data: object, req: object, operation = 'create') => (limitSubmissions as any)({ operation, data, req })
-const status = (code: number, text: RegExp) => (e: any) => e.status === code && text.test(e.message)
+const status = (code: number, text: string) => (e: any) => e.status === code && e.message === text
 
 test('a normal submission passes, and the form\'s count looks at the last 24 hours only', async () => {
   const { req, counted } = fakeReq({ ip: '203.0.113.1' })
@@ -53,15 +54,18 @@ test('too many fields, a long field name, a long value or a long page address is
     { ...ok, pagePath: '/' + 'x'.repeat(512) },
     { ...ok, submissionData: 'not a list' },
   ]
-  for (const data of cases) await assert.rejects(run(data, fakeReq({ ip: '203.0.113.2' }).req), status(413, /for stort/))
-  await assert.rejects(run({ ...cases[0], locale: 'en' }, fakeReq({ ip: '203.0.113.2' }).req), status(413, /too large/))
+  for (const data of cases) await assert.rejects(run(data, fakeReq({ ip: '203.0.113.2' }).req), status(413, limitText('tooLarge', DEFAULT_LOCALE)))
+  for (const locale of LOCALES) {
+    await assert.rejects(run({ ...cases[0], locale }, fakeReq({ ip: '203.0.113.2' }).req), status(413, limitText('tooLarge', locale)))
+  }
+  if (LOCALES.length > 1) assert.notEqual(limitText('tooLarge', LOCALES[0]), limitText('tooLarge', LOCALES[1]))
   assert.deepEqual(await run({ ...ok, submissionData: Array.from({ length: 50 }, (_, i) => row(`f${i}`, 'x'.repeat(10_000))) }, fakeReq({ ip: '203.0.113.3' }).req) !== undefined, true)
 })
 
 test('one address may send 10 in 10 minutes; the 11th is refused, other addresses are not', async () => {
   const ip = '198.51.100.7'
   for (let i = 0; i < PER_IP.max; i++) await run(ok, fakeReq({ ip }).req)
-  await assert.rejects(run(ok, fakeReq({ ip }).req), status(429, /For mange innsendinger/))
+  await assert.rejects(run(ok, fakeReq({ ip }).req), status(429, limitText('tooMany', DEFAULT_LOCALE)))
   await run(ok, fakeReq({ ip: '198.51.100.8' }).req)
 })
 
@@ -75,7 +79,7 @@ test('the address limit is a window: after 10 minutes the count starts again', (
 
 test('a form that has had 500 submissions in 24 hours takes no more today, and the log says which', async () => {
   const { req, logs } = fakeReq({ ip: '203.0.113.20', count: PER_FORM_PER_DAY })
-  await assert.rejects(run(ok, req), status(429, /tar ikke imot flere innsendinger i dag/))
+  await assert.rejects(run(ok, req), status(429, limitText('formFull', DEFAULT_LOCALE)))
   assert.ok(logs.some((l) => l.includes('form 1') && l.includes(String(PER_FORM_PER_DAY))), JSON.stringify(logs))
   assert.deepEqual(await run(ok, fakeReq({ ip: '203.0.113.21', count: PER_FORM_PER_DAY - 1 }).req), ok)
 })
@@ -128,7 +132,7 @@ test('the visitor is the rightmost public address in X-Forwarded-For, not a valu
 test('a forged X-Forwarded-For neither gets round the address limit nor locks out the address it names', async () => {
   const real = '198.51.100.30'
   for (let i = 0; i < PER_IP.max; i++) await run(ok, fakeReq({ ip: `9.9.9.${i}, ${real}, 10.50.30.10` }).req)
-  await assert.rejects(run(ok, fakeReq({ ip: `9.9.9.99, ${real}, 10.50.30.10` }).req), status(429, /For mange innsendinger/))
+  await assert.rejects(run(ok, fakeReq({ ip: `9.9.9.99, ${real}, 10.50.30.10` }).req), status(429, limitText('tooMany', DEFAULT_LOCALE)))
   assert.deepEqual(await run(ok, fakeReq({ ip: '9.9.9.1, 10.50.30.10' }).req), ok, 'the forged address itself is not locked out')
 })
 

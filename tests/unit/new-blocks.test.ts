@@ -13,6 +13,7 @@ import { ICON_OPTIONS } from '../../src/blocks/iconNames'
 import { fitRow, keyTarget, quoted, slideInterval, telHref, wrapIndex } from '../../src/blocks/interaction'
 import { moreBlocks } from '../../src/blocks/moreBlocks'
 import { STRINGS } from '../../src/lib/i18n'
+import { LOCALES } from '../../src/lib/sites'
 import { validateSitePlan } from '../../src/lib/site-plan/validate'
 import plan from '../../seed/site-plan.json'
 
@@ -283,12 +284,13 @@ test('newsletter embed loads nothing before the click; with no form and no addre
 
 /* ---------- demo content and database names ---------- */
 
-test('the seed plan validates and its demo page shows every new block in both languages', () => {
+test('the seed plan validates and its demo page shows every new block in each language', (t) => {
   const v = validateSitePlan(plan)
   assert.ok(v.ok, v.ok ? '' : v.errors.join('\n'))
   const demo = plan.pages.find((p) => p.ref === 'blocks')
-  assert.ok(demo, 'demo page')
-  for (const loc of ['no', 'en'] as const) {
+  // A site's own seed replaces the kit's demo content, demo page included.
+  if (!demo) return t.skip('the seed has no kit demo page')
+  for (const loc of LOCALES) {
     type Demo = { blockType: string; layout?: string; columns?: { blocks: { blockType: string }[] }[] }
     const layout: Demo[] = (demo!.layout as unknown as Record<string, Demo[]>)[loc]
     const types = new Set(layout.map((b: Demo) => b.blockType))

@@ -8,7 +8,9 @@ import { ArticleItems } from '../../src/blocks/ArticleItems'
 import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
 import { pageBlocks } from '../../src/blocks/configs'
 import { LogoWallComponent } from '../../src/blocks/MoreComponents'
+import { t } from '../../src/lib/i18n'
 import { LOOKS, resolveLook } from '../../src/lib/looks'
+import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 import { tokenProblems } from '../../src/lib/theme-tokens'
 
 // A block's look is how it is drawn. "auto" (the default) is the site's choice in theme.json
@@ -42,7 +44,7 @@ test('each block with looks has a «Utseende» choice that starts at the site de
 })
 
 const html = (el: unknown) => renderToStaticMarkup(el as never)
-const props = { site: 'main' as const, locale: 'no' as const }
+const props = { site: DEFAULT_SITE, locale: DEFAULT_LOCALE }
 const items = [1, 2, 3, 4].map((n) => ({ id: String(n), value: `${n}0%`, label: `Tall ${n}` }))
 
 test('stats: ruled by default as before, boxed draws a box per figure, four in a row for four figures', () => {
@@ -94,5 +96,5 @@ test('article feed: cards as before, a list without images, editorial in two sta
   const editorial = html(createElement(ArticleItems, { ...props, docs, look: 'editorial' }))
   assert.match(editorial, /md:grid-cols-2/)
   assert.match(editorial, /md:mt-24/) // the second column starts lower
-  assert.match(editorial, /Les mer/)
+  assert.ok(editorial.includes(t(DEFAULT_LOCALE).readMore))
 })

@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { validateSitePlan } from '../../src/lib/site-plan/validate'
-
-const minimal = () => JSON.parse(readFileSync('tests/fixtures/plan-minimal.json', 'utf8'))
+import { DOC_TYPE, inSiteLocales, KIND, L1, L2, minimalPlan as minimal } from '../helpers/site'
 
 test('the minimal plan is valid', () => {
   const r = validateSitePlan(minimal())
@@ -13,10 +11,10 @@ test('the minimal plan is valid', () => {
 
 test('an unknown block type is refused with its path', () => {
   const p = minimal()
-  p.pages[0].layout.no[0].blockType = 'carousel3d'
+  p.pages[0].layout[L1][0].blockType = 'carousel3d'
   const r = validateSitePlan(p)
   assert.equal(r.ok, false)
-  assert.ok(!r.ok && r.errors.some((e) => e.includes('/pages/0/layout/no/0')))
+  assert.ok(!r.ok && r.errors.some((e) => e.includes(`/pages/0/layout/${L1}/0`)))
 })
 
 test('a locale the site does not have is refused', () => {
@@ -32,11 +30,11 @@ test('a missing version is refused', () => {
 })
 
 // What the import would refuse (or silently get wrong) is refused here, before anything is written.
-const doc = { ref: 'g', source: 'media/guide.pdf', title: { no: 'Veiledning' }, docType: 'manual', language: 'multi' }
+const doc = inSiteLocales({ ref: 'g', source: 'media/guide.pdf', title: { no: 'Veiledning' }, docType: DOC_TYPE, language: 'multi' })
 test('documents and articles with the site\'s own types, kinds and languages are accepted', () => {
   const p = minimal()
-  p.documents = [doc, { ...doc, ref: 'h', docType: 'other', language: 'en' }]
-  p.articles = [{ ref: 'n', kind: 'blog', publishedAt: '2026-01-01', title: { no: 'Nytt' } }]
+  p.documents = [doc, { ...doc, ref: 'h', language: L2 ?? L1 }]
+  p.articles = inSiteLocales([{ ref: 'n', kind: KIND, publishedAt: '2026-01-01', title: { no: 'Nytt' } }])
   const r = validateSitePlan(p)
   assert.equal(r.ok, true, JSON.stringify(r))
 })
@@ -46,15 +44,15 @@ test('a plan the import cannot use is refused with its path', () => {
     ['duplicate page ref', (p) => p.pages.push({ ...structuredClone(p.pages[0]), isHome: false }), '/pages/1/ref'],
     ['duplicate media ref', (p) => p.media.push({ ...p.media[0] }), '/media/1/ref'],
     ['page parent cycle', (p) => {
-      p.pages.push({ ref: 'a', parent: 'b', title: { no: 'A' }, layout: {} }, { ref: 'b', parent: 'a', title: { no: 'B' }, layout: {} })
+      p.pages.push(...inSiteLocales([{ ref: 'a', parent: 'b', title: { no: 'A' }, layout: {} }, { ref: 'b', parent: 'a', title: { no: 'B' }, layout: {} }]))
     }, '/pages'],
     ['redirect with no target', (p) => (p.redirects = [{ from: '/old' }]), '/redirects/0'],
-    ['page without a title in the default language', (p) => (p.pages[0].title = { en: 'Home' }), '/pages/0/title'],
-    ['article without a title in the default language', (p) => (p.articles = [{ ref: 'n', kind: 'news', publishedAt: '2026-01-01', title: { en: 'News' } }]), '/articles/0/title'],
-    ['document without a title in the default language', (p) => (p.documents = [{ ...doc, title: { en: 'Guide' } }]), '/documents/0/title'],
+    ['page without a title in the default language', (p) => (p.pages[0].title = inSiteLocales({ en: 'Home' })), '/pages/0/title'],
+    ['article without a title in the default language', (p) => (p.articles = inSiteLocales([{ ref: 'n', kind: KIND, publishedAt: '2026-01-01', title: { en: 'News' } }])), '/articles/0/title'],
+    ['document without a title in the default language', (p) => (p.documents = [{ ...doc, title: inSiteLocales({ en: 'Guide' }) }]), '/documents/0/title'],
     ['document type that is not one of the site\'s', (p) => (p.documents = [{ ...doc, docType: 'leaflet' }]), '/documents/0/docType'],
     ['document language that is not one of the site\'s', (p) => (p.documents = [{ ...doc, language: 'xx' }]), '/documents/0/language'],
-    ['article kind that is not one of the site\'s', (p) => (p.articles = [{ ref: 'n', kind: 'story', publishedAt: '2026-01-01', title: { no: 'Nytt' } }]), '/articles/0/kind'],
+    ['article kind that is not one of the site\'s', (p) => (p.articles = inSiteLocales([{ ref: 'n', kind: 'nosuchkind', publishedAt: '2026-01-01', title: { no: 'Nytt' } }])), '/articles/0/kind'],
     ['the same old address redirected twice', (p) => (p.redirects = [{ from: '/a', toUrl: '/b' }, { from: '/a', toUrl: '/c' }]), '/redirects/1/from'],
   ]
   for (const [what, change, path] of cases) {
@@ -68,7 +66,7 @@ test('a plan the import cannot use is refused with its path', () => {
 
 const withForm = () => {
   const p = minimal()
-  p.forms = [
+  p.forms = inSiteLocales([
     {
       ref: 'contact',
       title: { no: 'Kontakt' },
@@ -81,8 +79,8 @@ const withForm = () => {
       confirmation: { no: 'Takk!' },
       retention: 30,
     },
-  ]
-  p.pages[0].layout.no.push({ blockType: 'formBlock', form: { $form: 'contact' } })
+  ])
+  p.pages[0].layout[L1].push({ blockType: 'formBlock', form: { $form: 'contact' } })
   return p
 }
 
@@ -124,8 +122,8 @@ test('a broken form is refused with its path', () => {
 
 const withSection = () => {
   const p = minimal()
-  p.globalSections = [{ ref: 'contact', title: 'Kontakt', layout: { no: [{ blockType: 'cta', heading: 'Ta kontakt' }], en: [{ blockType: 'cta', heading: 'Contact us' }] } }]
-  p.pages[0].layout.no.push({ blockType: 'globalSection', globalSection: { $globalSection: 'contact' } })
+  p.globalSections = inSiteLocales([{ ref: 'contact', title: 'Kontakt', layout: { no: [{ blockType: 'cta', heading: 'Ta kontakt' }], en: [{ blockType: 'cta', heading: 'Contact us' }] } }])
+  p.pages[0].layout[L1].push({ blockType: 'globalSection', globalSection: { $globalSection: 'contact' } })
   return p
 }
 
@@ -151,7 +149,7 @@ test('global section refs are unique', () => {
 
 test('a global section cannot contain another, so sections never nest', () => {
   const p = withSection()
-  p.globalSections.push({ ref: 'outer', title: 'Ytre', layout: { en: [{ blockType: 'hero' }, { blockType: 'globalSection', globalSection: { $globalSection: 'contact' } }] } })
+  p.globalSections.push(inSiteLocales({ ref: 'outer', title: 'Ytre', layout: { no: [{ blockType: 'hero' }, { blockType: 'globalSection', globalSection: { $globalSection: 'contact' } }] } }))
   const r = validateSitePlan(p)
-  assert.ok(!r.ok && r.errors.some((e) => e.startsWith('/globalSections/1/layout/en/1 a global section cannot contain another')))
+  assert.ok(!r.ok && r.errors.some((e) => e.startsWith(`/globalSections/1/layout/${L1}/1 a global section cannot contain another`)))
 })

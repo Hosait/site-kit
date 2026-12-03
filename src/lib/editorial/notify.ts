@@ -7,13 +7,13 @@ import type { Payload } from 'payload'
 
 import { belongsToSite } from '@/access/siteAccess'
 import { rolesThatReview } from '@/lib/editorial/roles'
-import { SINGLE_SITE, SITE_CONFIG } from '@/lib/sites'
+import { ADMIN_LANGUAGE, SINGLE_SITE } from '@/lib/sites'
 import type { User } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 
 type Target = { collection: string; id: number | string; title: string; site?: string | null }
 
-const nb = SITE_CONFIG.admin.language === 'nb'
+const nb = ADMIN_LANGUAGE === 'nb'
 const link = (t: Target) => `${getServerSideURL()}/admin/collections/${t.collection}/${t.id}`
 
 async function send(payload: Payload, to: string, subject: string, body: string): Promise<boolean> {

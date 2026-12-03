@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-import { LOCALE_CONFIG, LOCALES } from '../../src/lib/sites'
+import { t } from '../../src/lib/i18n'
+import { DEFAULT_LOCALE, LOCALE_CONFIG, LOCALES } from '../../src/lib/sites'
 
 /** Search over the demo content (seeded from examples/demo; the index is built on import). */
 for (const locale of LOCALES) {
@@ -16,6 +17,6 @@ for (const locale of LOCALES) {
 }
 
 test('no hits shows the help text', async ({ page }) => {
-  await page.goto(`/no/${LOCALE_CONFIG.no.searchSegment}?q=qqzzxxyy`)
-  await expect(page.getByRole('status').first()).toContainText('Ingen treff')
+  await page.goto(`/${DEFAULT_LOCALE}/${LOCALE_CONFIG[DEFAULT_LOCALE].searchSegment}?q=qqzzxxyy`)
+  await expect(page.getByRole('status').first()).toContainText(t(DEFAULT_LOCALE).noResults)
 })

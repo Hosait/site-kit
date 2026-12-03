@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
-import fs, { readFileSync } from 'node:fs'
+import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
 import { checkPlan } from '../../src/lib/site-plan/check'
-
-const plan = () => JSON.parse(readFileSync('tests/fixtures/plan-minimal.json', 'utf8'))
+import { DOC_TYPE, inSiteLocales, L1, minimalPlan as plan } from '../helpers/site'
 
 // Windows allows symbolic links only with developer mode or as administrator.
 const links = (() => {
@@ -28,10 +27,10 @@ test('a valid plan with its files in place passes, with a summary', async () => 
 
 test('schema errors come back with their path', async () => {
   const p = plan()
-  p.pages[0].layout.no[0].blockType = 'carousel3d'
+  p.pages[0].layout[L1][0].blockType = 'carousel3d'
   const r = await checkPlan(p, 'tests/fixtures')
   assert.equal(r.ok, false)
-  assert.ok(r.errors.some((e) => e.includes('/pages/0/layout/no/0')))
+  assert.ok(r.errors.some((e) => e.includes(`/pages/0/layout/${L1}/0`)))
 })
 
 test('a missing ref, a missing file, a path outside the folder and an http URL are all reported together', async () => {
@@ -90,14 +89,14 @@ test('a symbolic link out of the plan folder is reported', links, async () => {
 test('duplicate refs, a parent cycle, a redirect without target and a missing default-language title are reported', async () => {
   const p = plan()
   p.media.push({ ...p.media[0] })
-  p.pages.push({ ref: 'a', parent: 'b', title: { no: 'A' }, layout: {} }, { ref: 'b', parent: 'a', title: { no: 'B' }, layout: {} })
+  p.pages.push(...inSiteLocales([{ ref: 'a', parent: 'b', title: { no: 'A' }, layout: {} }, { ref: 'b', parent: 'a', title: { no: 'B' }, layout: {} }]))
   p.redirects = [{ from: '/old' }]
   const r = await checkPlan(p, 'tests/fixtures')
   assert.equal(r.ok, false)
   assert.ok(r.errors.some((e) => e.startsWith('/redirects/0')), r.errors.join('\n'))
   const p2 = plan()
   p2.media.push({ ...p2.media[0] })
-  p2.pages.push({ ref: 'a', parent: 'b', title: { no: 'A' }, layout: {} }, { ref: 'b', parent: 'a', title: { en: 'B' }, layout: {} })
+  p2.pages.push(...inSiteLocales([{ ref: 'a', parent: 'b', title: { no: 'A' }, layout: {} }, { ref: 'b', parent: 'a', title: { en: 'B' }, layout: {} }]))
   const errors = (await checkPlan(p2, 'tests/fixtures')).errors.join('\n')
   assert.match(errors, /\/media\/1\/ref duplicate/)
   assert.match(errors, /\/pages .*cycle/)
@@ -106,10 +105,10 @@ test('duplicate refs, a parent cycle, a redirect without target and a missing de
 
 test('a document or media URL of a type the import refuses (Office files, SVG) is reported with what to do', async () => {
   const p = plan()
-  p.documents = [
-    { ref: 'price', source: 'https://old.example/files/prisliste.docx', title: { no: 'Prisliste' }, docType: 'other' },
-    { ref: 'list', source: 'https://old.example/files/list.csv', title: { no: 'Liste' }, docType: 'other' },
-  ]
+  p.documents = inSiteLocales([
+    { ref: 'price', source: 'https://old.example/files/prisliste.docx', title: { no: 'Prisliste' }, docType: DOC_TYPE },
+    { ref: 'list', source: 'https://old.example/files/list.csv', title: { no: 'Liste' }, docType: DOC_TYPE },
+  ])
   p.media.push({ ref: 'logo', source: 'https://old.example/logo.svg' }, { ref: 'plain', source: 'https://cdn.example/image?id=7' })
   const errors = (await checkPlan(p, 'tests/fixtures')).errors.join('\n')
   assert.match(errors, /price: .*prisliste\.docx.*download it into seed\/media\/ and list it under documents/)
@@ -128,10 +127,10 @@ test('local files of a type the import refuses are reported, by their first byte
   fs.writeFileSync(path.join(media, 'report.docx'), Buffer.from('PK\x03\x04\x14\x00', 'latin1'))
   const p = plan()
   p.media.push({ ref: 'logo', source: 'media/logo.svg' })
-  p.documents = [
-    { ref: 'notes', source: 'media/notes.txt', title: { no: 'Notater' }, docType: 'other' },
-    { ref: 'report', source: 'media/report.docx', title: { no: 'Rapport' }, docType: 'other' },
-  ]
+  p.documents = inSiteLocales([
+    { ref: 'notes', source: 'media/notes.txt', title: { no: 'Notater' }, docType: DOC_TYPE },
+    { ref: 'report', source: 'media/report.docx', title: { no: 'Rapport' }, docType: DOC_TYPE },
+  ])
   const errors = (await checkPlan(p, path.join(root, 'seed'))).errors
   assert.equal(errors.length, 2, errors.join('\n'))
   assert.match(errors.join('\n'), /logo: media\/logo\.svg: SVG is not imported/)
