@@ -443,6 +443,10 @@
             "type": "boolean",
             "description": "A link back to the parent page above the page's content."
           },
+          "bandTitle": {
+            "$ref": "#/definitions/text",
+            "description": "The text in the title band (theme pageTitle: band) when it should not be the top-level page's title."
+          },
           "cardImage": {
             "$ref": "#/definitions/ref"
           },

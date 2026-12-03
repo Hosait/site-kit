@@ -105,6 +105,25 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
     )
   }
 
+  if (look === 'gallery') {
+    // Each picture whole at its own shape (portraits stay portraits), centred in its column.
+    return (
+      <ul className="grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {docs.map((a) => (
+          <li key={a.id} className="group relative flex flex-col">
+            {a.heroImage && (
+              <Img media={a.heroImage as Media} sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 45vw, 100vw" className="mx-auto h-auto max-h-[26rem] w-auto max-w-full" />
+            )}
+            <h3 className="mt-4 font-normal">{title(a)}</h3>
+            <span className="mt-3 underline underline-offset-4" aria-hidden>
+              {s.readMore}
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
   if (look === 'featured') {
     const [first, ...rest] = docs
     return (

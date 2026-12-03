@@ -276,9 +276,9 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         cardImage: p.cardImage ? ids.media.get(p.cardImage) : undefined,
         _status: 'published',
       }
-      const doc = await put('pages', d, { ...base, ...localeData(p, DEFAULT_LOCALE, ['title', 'slug', 'summary']) })
+      const doc = await put('pages', d, { ...base, ...localeData(p, DEFAULT_LOCALE, ['title', 'slug', 'summary', 'bandTitle']) })
       ids.pages.set(p.ref, doc.id)
-      await localized('pages', doc.id, p, ['title', 'slug', 'summary'])
+      await localized('pages', doc.id, p, ['title', 'slug', 'summary', 'bandTitle'])
       tick()
     }
     for (const g of plan.globalSections ?? []) {

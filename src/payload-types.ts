@@ -266,6 +266,10 @@ export interface Page {
   cardImage?: (number | null) | Media;
   summary?: string | null;
   hideFromNav?: boolean | null;
+  /**
+   * Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.
+   */
+  bandTitle?: string | null;
   backLink?: boolean | null;
   workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
   submittedBy?: (number | null) | User;
@@ -603,7 +607,7 @@ export interface TextImageBlock {
   } | null;
   image: number | Media;
   imagePosition?: ('left' | 'right') | null;
-  layout?: ('split' | 'feature') | null;
+  layout?: ('split' | 'feature' | 'panel') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   links?:
     | {
@@ -1102,7 +1106,7 @@ export interface ArticleFeedBlock {
   /**
    * «Site default» follows the choice for the whole site.
    */
-  look?: ('auto' | 'cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table') | null;
+  look?: ('auto' | 'cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table' | 'gallery') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -2769,6 +2773,7 @@ export interface PagesSelect<T extends boolean = true> {
   cardImage?: T;
   summary?: T;
   hideFromNav?: T;
+  bandTitle?: T;
   backLink?: T;
   workflow?: T;
   submittedBy?: T;
@@ -4777,7 +4782,7 @@ export interface Appearance {
     /**
      * Empty: the kit default.
      */
-    articleFeed?: ('cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table') | null;
+    articleFeed?: ('cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table' | 'gallery') | null;
     /**
      * Empty: the kit default.
      */

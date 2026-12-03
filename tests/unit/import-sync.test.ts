@@ -228,3 +228,16 @@ test('a page\'s link back to its parent comes from the plan, and changing it is 
   assert.equal(docsOf(payload, 'pages').find((d) => d.slug === 'about')!.backLink, false)
   assert.equal(r.changes?.written, 1)
 })
+
+test('a page\'s text in the title band comes from the plan, and changing it is a change', async () => {
+  const payload = fakePayload()
+  const plan = twoPages() as any
+  const band = (text: string) => Object.fromEntries(Object.keys(plan.pages[1].title).map((l) => [l, text]))
+  plan.pages[1].bandTitle = band('Impact and SDGs')
+  await importPlan(payload, plan, opts())
+  assert.equal(docsOf(payload, 'pages').find((d) => d.slug === 'about')!.bandTitle, 'Impact and SDGs')
+  plan.pages[1].bandTitle = band('Our Impact')
+  const r = await importPlan(payload, plan, opts({ sync: true }))
+  assert.equal(docsOf(payload, 'pages').find((d) => d.slug === 'about')!.bandTitle, 'Our Impact')
+  assert.equal(r.changes?.written, 1)
+})

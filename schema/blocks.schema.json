@@ -1232,7 +1232,8 @@
                 "editorial",
                 "featured",
                 "row",
-                "table"
+                "table",
+                "gallery"
               ]
             },
             "logoWall": {
@@ -2170,6 +2171,13 @@
             "null"
           ]
         },
+        "bandTitle": {
+          "description": "Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "backLink": {
           "type": [
             "boolean",
@@ -2652,6 +2660,9 @@
           "type": "boolean"
         },
         "hideFromNav": {
+          "type": "boolean"
+        },
+        "bandTitle": {
           "type": "boolean"
         },
         "backLink": {
@@ -11585,7 +11596,8 @@
           ],
           "enum": [
             "split",
-            "feature"
+            "feature",
+            "panel"
           ]
         },
         "background": {
@@ -12931,7 +12943,8 @@
             "editorial",
             "featured",
             "row",
-            "table"
+            "table",
+            "gallery"
           ]
         },
         "section": {
