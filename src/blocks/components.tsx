@@ -4,8 +4,7 @@ import { Img } from '@/components/Img'
 import { RichText } from '@/components/RichText'
 import { getArticles, getChildPages, type ChildPage } from '@/lib/data'
 import { t } from '@/lib/i18n'
-import { docPath } from '@/lib/links'
-import { localePath, siteHref, SITES, type Locale, type SiteKey } from '@/lib/sites'
+import { localePath, type Locale, type SiteKey } from '@/lib/sites'
 import type {
   AccordionBlock,
   ArticleFeedBlock,
@@ -28,9 +27,9 @@ import type {
   TimelineBlock,
 } from '@/payload-types'
 import { cn } from '@/utilities/ui'
-import { formatDate } from '@/lib/locales'
 import { Section } from './Section'
-import { alignClass } from './variants'
+import { ArticleItems } from './ArticleItems'
+import { alignClass, siteLook } from './variants'
 
 export type BlockProps<T> = { block: T; site: SiteKey; locale: Locale; isFirst?: boolean }
 
@@ -85,6 +84,22 @@ export function HeroComponent({ block, site, locale, isFirst }: BlockProps<HeroB
           {block.text && <p className={cn('t-lead mt-6 max-w-2xl', alignClass(block.align))}>{block.text}</p>}
           <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />
         </div>
+      </section>
+    )
+  }
+
+  if (block.variant === 'wordmark') {
+    return (
+      <section className="wrap-wide pb-6 pt-8 md:pb-10 md:pt-12">
+        <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} className="mb-4" />
+        {block.heading && <H className={cn('t-wordmark', alignClass(block.align))}>{block.heading}</H>}
+        {block.text && <p className={cn('t-lead mt-6 max-w-3xl', alignClass(block.align))}>{block.text}</p>}
+        <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />
+        {media && (
+          <div className="mt-10 overflow-hidden">
+            <Img media={media} priority={isFirst} sizes="100vw" className="w-full" />
+          </div>
+        )}
       </section>
     )
   }
@@ -197,6 +212,7 @@ export function ImageGridComponent({ block }: BlockProps<ImageGridBlock>) {
 
 export function CardsComponent({ block, site, locale }: BlockProps<CardsBlock>) {
   const cols = { '2': 'md:grid-cols-2', '3': 'md:grid-cols-2 lg:grid-cols-3', '4': 'sm:grid-cols-2 lg:grid-cols-4' }[block.columns ?? '3']
+  const look = siteLook('cards', block.look)
   return (
     <Section background={block.background}>
       <div className="wrap-wide">
@@ -207,7 +223,12 @@ export function CardsComponent({ block, site, locale }: BlockProps<CardsBlock>) 
             const linked = item.link?.type === 'custom' ? item.link.url : item.link?.reference
             return (
               <li key={item.id ?? i} className="kit-card group relative flex flex-col overflow-hidden rounded-sm bg-white text-ink shadow-sm ring-1 ring-ink/5">
-                {item.image && (
+                {item.image && look === 'logo' && (
+                  <div className="flex aspect-[16/9] items-center justify-center bg-white p-6">
+                    <Img media={item.image as Media} sizes="(min-width: 64rem) 20rem, 60vw" className="max-h-full w-auto max-w-full object-contain" />
+                  </div>
+                )}
+                {item.image && look === 'photo' && (
                   <div className="aspect-[16/9] overflow-hidden bg-muted">
                     <Img media={item.image as Media} cover sizes="(min-width: 64rem) 28rem, 100vw" className="transition-transform duration-500 group-hover:scale-105" />
                   </div>
@@ -272,15 +293,20 @@ export function QuoteComponent({ block }: BlockProps<QuoteBlock>) {
   )
 }
 
+const STAT_ITEM = { ruled: 'border-t-2 border-brand pt-4', boxed: 'flex min-h-48 flex-col border border-current/20 p-6', plain: '' } as const
+
 export function StatsComponent({ block }: BlockProps<StatsBlock>) {
+  const look = siteLook('stats', block.look)
+  const items = block.items ?? []
+  const grid = look !== 'boxed' ? 'grid gap-8 sm:grid-cols-2 lg:grid-cols-3' : cn('grid gap-4 sm:grid-cols-2', items.length % 4 === 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')
   return (
     <Section background={block.background}>
       <div className="wrap">
         {block.heading && <h2 className={cn('t-h2 mb-4', alignClass(block.align))}>{block.heading}</h2>}
         {block.intro && <p className={cn('t-lead mb-10 max-w-3xl', alignClass(block.align))}>{block.intro}</p>}
-        <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {(block.items ?? []).map((it, i) => (
-            <div key={it.id ?? i} className="border-t-2 border-brand pt-4">
+        <dl className={grid}>
+          {items.map((it, i) => (
+            <div key={it.id ?? i} className={STAT_ITEM[look] || undefined}>
               <dt className="sr-only">{it.label}</dt>
               <dd>
                 <span className="t-figure block text-5xl font-bold tracking-tight text-brand-text md:text-6xl">{it.value}</span>
@@ -312,7 +338,6 @@ export function StatsComponent({ block }: BlockProps<StatsBlock>) {
 /* ---------- Artikkelstrøm («Fikk du med deg disse?») ---------- */
 
 export async function ArticleFeedComponent({ block, site, locale }: BlockProps<ArticleFeedBlock>) {
-  const s = t(locale)
   const res = await getArticles({
     locale,
     sites: (block.sites as SiteKey[] | null) ?? null,
@@ -324,37 +349,7 @@ export async function ArticleFeedComponent({ block, site, locale }: BlockProps<A
     <Section background={block.background}>
       <div className="wrap-wide">
         {block.heading && <h2 className="t-h2 mb-8 md:mb-12">{block.heading}</h2>}
-        <ul className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-          {res.docs.map((a) => {
-            const path = docPath('articles', a, locale)
-            const href = path ? siteHref(a.site as SiteKey, site, path) : null
-            return (
-              <li key={a.id} className="group relative flex flex-col">
-                <div className="aspect-[16/10] overflow-hidden rounded-sm bg-muted">
-                  <Img
-                    media={a.heroImage as Media}
-                    cover
-                    sizes="(min-width: 64rem) 28rem, (min-width: 48rem) 50vw, 100vw"
-                    className="transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <h3 className="t-h4 mt-5">
-                  {href ? (
-                    <a href={href} className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand">
-                      {a.title}
-                    </a>
-                  ) : (
-                    a.title
-                  )}
-                </h3>
-                {a.lead && <p className="mt-3 line-clamp-3 text-ink/80">{a.lead}</p>}
-                <p className="t-small mt-4 uppercase tracking-wide text-ink/70">
-                  {formatDate(a.publishedAt, locale)} | {s.publishedBy} {SITES[a.site as SiteKey].name}
-                </p>
-              </li>
-            )
-          })}
-        </ul>
+        <ArticleItems docs={res.docs} look={siteLook('articleFeed', block.look)} site={site} locale={locale} />
       </div>
     </Section>
   )

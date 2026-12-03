@@ -1,4 +1,7 @@
+import themeJson from '@site/theme.json'
 import type { Block, Field } from 'payload'
+
+import { LOOK_LABELS, LOOKS, resolveLook, type LookBlock, type LookDefaults } from '@/lib/looks'
 
 /** Alignment for a block's heading and intro. */
 export const align: Field = {
@@ -13,6 +16,23 @@ export const align: Field = {
 }
 
 export const alignClass = (value: unknown): string => (value === 'center' ? 'text-center mx-auto' : '')
+
+/** «Utseende» for a block with looks. "auto" follows the site's choice (site/theme.json `blocks`). */
+export function lookField(block: LookBlock): Field {
+  return {
+    name: 'look',
+    type: 'select',
+    label: 'Utseende',
+    defaultValue: 'auto',
+    admin: { description: '«Nettstedets standard» følger valget for hele nettstedet.' },
+    options: [{ label: 'Nettstedets standard', value: 'auto' }, ...LOOKS[block].map((value) => ({ label: LOOK_LABELS[block][value], value }))],
+  }
+}
+
+const SITE_LOOKS: LookDefaults = (themeJson as { blocks?: LookDefaults }).blocks ?? {}
+
+/** The look a block is drawn in on this site. */
+export const siteLook = <B extends LookBlock>(block: B, value: unknown) => resolveLook(block, value, SITE_LOOKS)
 
 export function assertUniqueSlugs(blocks: Block[]): Block[] {
   const seen = new Set<string>()

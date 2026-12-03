@@ -10,7 +10,7 @@ import type { BlockProps } from './components'
 import { Icon } from './icons'
 import { quoted } from './interaction'
 import { Section } from './Section'
-import { alignClass } from './variants'
+import { alignClass, siteLook } from './variants'
 
 /** Server components for the simple new blocks; the ones that need JavaScript or are longer have their own file. */
 
@@ -68,9 +68,38 @@ export function PricingComponent({ block, site, locale }: BlockProps<PricingBloc
 
 /* ---------- Logoer ---------- */
 
+const TILE = 'group flex aspect-[3/2] items-center justify-center bg-muted p-4'
+const GREY = 'grayscale opacity-70 transition group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0 motion-reduce:transition-none'
+
 export function LogoWallComponent({ block, site, locale }: BlockProps<LogoWallBlock>) {
   const logos = (block.logos ?? []).filter((l) => l.image && typeof l.image === 'object')
   if (!logos.length) return null
+  if (siteLook('logoWall', block.look) === 'tiles') {
+    return (
+      <Section background={block.background}>
+        <div className="wrap-wide">
+          {block.heading && <h2 className={cn('t-h3 mb-8', alignClass(block.align))}>{block.heading}</h2>}
+          <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {logos.map((logo, i) => {
+              const img = <Img media={logo.image as Media} alt={logo.name} sizes="160px" className={cn('max-h-14 w-auto max-w-[80%] object-contain', GREY)} />
+              const linked = logo.link?.type === 'custom' ? logo.link.url : logo.link?.reference
+              return (
+                <li key={logo.id ?? i} className="contents">
+                  {linked ? (
+                    <CMSLink link={logo.link} site={site} locale={locale} className={TILE}>
+                      {img}
+                    </CMSLink>
+                  ) : (
+                    <div className={TILE}>{img}</div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </Section>
+    )
+  }
   return (
     <Section background={block.background}>
       <div className="wrap-wide">

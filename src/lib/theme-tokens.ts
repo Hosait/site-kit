@@ -1,9 +1,12 @@
 /**
  * Optional design tokens in site/theme.json, so a rebuilt site can match the old site's look:
- * typography, containers, section spacing, buttons, cards, links and site style classes.
+ * typography, containers, section spacing, buttons, cards, links, site style classes and the
+ * default look of blocks that have looks (src/lib/looks.ts).
  * Every group is optional; without it the kit's own CSS (globals.css) applies unchanged.
  * The values end up in a <style> tag, so each one is checked against a narrow pattern here.
  */
+
+import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 
 export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small', 'figure'] as const
 export type TypeKey = (typeof TYPE_KEYS)[number]
@@ -44,6 +47,8 @@ export type ThemeTokens = {
   link?: { underline?: boolean }
   /** Classes defined in site/styles.css that editors may pick per section. Names start with «site-». */
   styleClasses?: { name: string; label: string }[]
+  /** The site's look for each block that has looks, e.g. { "stats": "boxed" }. */
+  blocks?: LookDefaults
 }
 
 /** The kit's default section spacing (also in globals.css as --space-*). */
@@ -88,6 +93,15 @@ export function tokenProblems(input: unknown): string[] {
   checkLengths(t.card, ['radius', 'borderWidth'], LENGTH, 'card', problems)
   if (t.card?.shadow !== undefined && !Object.hasOwn(SHADOWS, t.card.shadow as string)) problems.push(`card.shadow must be ${Object.keys(SHADOWS).join(', ')}`)
   if (t.link?.underline !== undefined && typeof t.link.underline !== 'boolean') problems.push('link.underline must be true or false')
+  const blocks = t.blocks as Record<string, unknown> | undefined
+  for (const key of Object.keys(blocks ?? {})) {
+    if (!Object.hasOwn(LOOKS, key)) {
+      problems.push(`blocks.${key} is not one of ${Object.keys(LOOKS).join(', ')}`)
+      continue
+    }
+    const list = LOOKS[key as LookBlock] as readonly string[]
+    if (!list.includes(blocks![key] as string)) problems.push(`blocks.${key} must be ${list.join(', ')}`)
+  }
   const classes = t.styleClasses as unknown
   if (classes !== undefined) {
     if (!Array.isArray(classes)) problems.push('styleClasses must be a list of { name, label }')
