@@ -6,6 +6,7 @@
 import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from './theme'
 import type { TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
+import type { UploadedFonts } from './site-fonts'
 
 type Maybe<T> = T | null | undefined
 
@@ -17,6 +18,8 @@ export type AppearanceData = {
   header?: Maybe<{ layout?: Maybe<string> }>
   motion?: Maybe<string>
   blocks?: Maybe<Partial<Record<LookBlock, Maybe<string>>>>
+  /** Uploaded font files per slot (src/lib/site-fonts.ts); not part of the theme tokens. */
+  fonts?: UploadedFonts
 }
 
 /** Editor names of the colours (Norwegian, like the rest of the admin). */

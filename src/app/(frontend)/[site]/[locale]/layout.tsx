@@ -11,7 +11,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import * as siteFonts from '@site/fonts'
 import { siteIcon, themeToCss } from '@/lib/theme'
-import { BASE_THEME, getTheme } from '@/lib/site-theme'
+import { BASE_THEME, getTheme, getUploadedFontsCss } from '@/lib/site-theme'
 import { draftMode } from 'next/headers'
 
 import '../../globals.css'
@@ -48,8 +48,9 @@ export default async function SiteLayout({ children, params }: { children: React
   const key = isSiteKey(site) ? site : DEFAULT_SITE
   const loc = isLocale(locale) ? locale : DEFAULT_LOCALE
   const stats = await analyticsSettings(await getPayload({ config: configPromise }))
-  // site/theme.json with «Utseende for nettstedet» on top; its latest draft in preview.
-  const themeCss = themeToCss(await getTheme((await draftMode()).isEnabled))
+  // site/theme.json with «Utseende for nettstedet» on top (and its uploaded fonts); its latest draft in preview.
+  const { isEnabled: draft } = await draftMode()
+  const themeCss = themeToCss(await getTheme(draft)) + (await getUploadedFontsCss(draft))
 
   return (
     <html lang={HREFLANG[loc]} className={FONT_CLASSES} data-site={key}>

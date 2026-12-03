@@ -75,6 +75,7 @@ export interface Config {
     people: Person;
     documents: Document;
     media: Media;
+    'site-fonts': SiteFont;
     'site-settings': SiteSetting;
     users: User;
     comments: Comment;
@@ -109,6 +110,7 @@ export interface Config {
     people: PeopleSelect<false> | PeopleSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'site-fonts': SiteFontsSelect<false> | SiteFontsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
@@ -1883,6 +1885,34 @@ export interface PageTemplate {
   createdAt: string;
 }
 /**
+ * Skrifter for «Utseende for nettstedet». Last opp woff2 (eller woff), høyst 1 MB per fil, og velg dem under «Skriftfiler» der.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-fonts".
+ */
+export interface SiteFont {
+  id: number;
+  /**
+   * For eksempel «Untitled Serif, vanlig».
+   */
+  name?: string | null;
+  /**
+   * En skrift kjøpt for trykk eller Office gjelder ofte ikke på nett. Sjekk lisensen (nettlisens, domene).
+   */
+  licensed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -2403,6 +2433,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'site-fonts';
+        value: number | SiteFont;
       } | null)
     | ({
         relationTo: 'site-settings';
@@ -3657,6 +3691,25 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-fonts_select".
+ */
+export interface SiteFontsSelect<T extends boolean = true> {
+  name?: T;
+  licensed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -4400,6 +4453,41 @@ export interface Appearance {
       family?: ('text' | 'display' | 'accent') | null;
     };
   };
+  fonts?: {
+    /**
+     * Tom: skriften i site/fonts.ts.
+     */
+    text?:
+      | {
+          file: number | SiteFont;
+          weight: string;
+          style: 'normal' | 'italic';
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Tom: skriften i site/fonts.ts, ellers brødtekstskriften.
+     */
+    display?:
+      | {
+          file: number | SiteFont;
+          weight: string;
+          style: 'normal' | 'italic';
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Tom: skriften i site/fonts.ts, ellers brødtekstskriften.
+     */
+    accent?:
+      | {
+          file: number | SiteFont;
+          weight: string;
+          style: 'normal' | 'italic';
+          id?: string | null;
+        }[]
+      | null;
+  };
   header?: {
     /**
      * Tom: kitets standard.
@@ -4587,6 +4675,34 @@ export interface AppearanceSelect<T extends boolean = true> {
               weight?: T;
               transform?: T;
               family?: T;
+            };
+      };
+  fonts?:
+    | T
+    | {
+        text?:
+          | T
+          | {
+              file?: T;
+              weight?: T;
+              style?: T;
+              id?: T;
+            };
+        display?:
+          | T
+          | {
+              file?: T;
+              weight?: T;
+              style?: T;
+              id?: T;
+            };
+        accent?:
+          | T
+          | {
+              file?: T;
+              weight?: T;
+              style?: T;
+              id?: T;
             };
       };
   header?:
