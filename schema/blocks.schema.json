@@ -944,6 +944,145 @@
           },
           "required": []
         },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "description": "Tom: skriften i site/fonts.ts.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "file": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/site-fonts"
+                      }
+                    ]
+                  },
+                  "weight": {
+                    "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "italic"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file",
+                  "weight",
+                  "style"
+                ]
+              }
+            },
+            "display": {
+              "description": "Tom: skriften i site/fonts.ts, ellers brødtekstskriften.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "file": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/site-fonts"
+                      }
+                    ]
+                  },
+                  "weight": {
+                    "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "italic"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file",
+                  "weight",
+                  "style"
+                ]
+              }
+            },
+            "accent": {
+              "description": "Tom: skriften i site/fonts.ts, ellers brødtekstskriften.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "file": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/site-fonts"
+                      }
+                    ]
+                  },
+                  "weight": {
+                    "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "italic"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file",
+                  "weight",
+                  "style"
+                ]
+              }
+            }
+          },
+          "required": []
+        },
         "header": {
           "type": "object",
           "additionalProperties": false,
@@ -1424,6 +1563,94 @@
                           "type": "boolean"
                         },
                         "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "fonts": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "file": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "style": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "display": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "file": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "style": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "accent": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "file": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "style": {
+                          "type": "boolean"
+                        },
+                        "id": {
                           "type": "boolean"
                         }
                       }
@@ -5098,6 +5325,141 @@
               }
             }
           ]
+        }
+      }
+    },
+    "site-fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "SiteFont",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "description": "For eksempel «Untitled Serif, vanlig».",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licensed": {
+          "description": "En skrift kjøpt for trykk eller Office gjelder ofte ikke på nett. Sjekk lisensen (nettlisens, domene).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thumbnailURL": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filename": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mimeType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filesize": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "width": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "height": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "focalX": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "focalY": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "createdAt"
+      ],
+      "description": "Skrifter for «Utseende for nettstedet». Last opp woff2 (eller woff), høyst 1 MB per fil, og velg dem under «Skriftfiler» der."
+    },
+    "site-fonts_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "boolean"
+        },
+        "licensed": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "boolean"
+        },
+        "thumbnailURL": {
+          "type": "boolean"
+        },
+        "filename": {
+          "type": "boolean"
+        },
+        "mimeType": {
+          "type": "boolean"
+        },
+        "filesize": {
+          "type": "boolean"
+        },
+        "width": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "boolean"
+        },
+        "focalX": {
+          "type": "boolean"
+        },
+        "focalY": {
+          "type": "boolean"
         }
       }
     },
@@ -9380,6 +9742,32 @@
                     },
                     {
                       "$ref": "#/definitions/media"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "site-fonts"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/site-fonts"
                     }
                   ]
                 }

@@ -11,6 +11,7 @@ import * as migration_20261115_133523_visual_editor_simple_mode from './20261115
 import * as migration_20261115_134735_freeform_section from './20261115_134735_freeform_section';
 import * as migration_20261203_111907_block_looks from './20261203_111907_block_looks';
 import * as migration_20261203_121928_appearance_global from './20261203_121928_appearance_global';
+import * as migration_20261203_123240_site_fonts from './20261203_123240_site_fonts';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261203_121928_appearance_global.up,
     down: migration_20261203_121928_appearance_global.down,
-    name: '20261203_121928_appearance_global'
+    name: '20261203_121928_appearance_global',
+  },
+  {
+    up: migration_20261203_123240_site_fonts.up,
+    down: migration_20261203_123240_site_fonts.down,
+    name: '20261203_123240_site_fonts'
   },
 ];

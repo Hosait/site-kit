@@ -138,7 +138,9 @@ measures both on the old site and puts them in the draft when they differ from t
 in the admin under «Utseende for nettstedet», without a deploy. `site/theme.json` stays the
 default: an empty field there keeps its value. A save is a draft the preview shows; publishing is
 refused while text fails 4.5:1 contrast. Only an admin or a publisher (with several sites, only an
-admin) may change it. Fonts, containers, spacing, buttons, cards and links stay in `site/theme.json`.
+admin) may change it. Font files can be uploaded there too (Nettsted → Skriftfiler: woff2 or woff,
+at most 1 MB, with the web licence confirmed); an uploaded font takes over its slot from `site/fonts.ts`.
+Containers, spacing, buttons, cards and links stay in `site/theme.json`.
 
 What the tokens cannot say goes in `site/styles.css`, loaded after the kit's CSS. Classes editors
 may pick per section are listed in `styleClasses` (`[{ "name": "site-…", "label": "…" }]`) and

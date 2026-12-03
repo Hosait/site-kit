@@ -10,12 +10,14 @@ import { SINGLE_SITE } from '@/lib/sites'
 import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib/theme'
 import { FAMILIES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
 import type { User } from '@/payload-types'
+import { FONT_WEIGHT } from '@/lib/site-fonts'
 
 /**
  * «Utseende for nettstedet»: colours, corners, type, header, motion and block looks, changed in the
  * admin without a deploy. site/theme.json stays the default and shows as each field's placeholder;
  * an empty field keeps it. Saves are drafts (previewed on the site); publishing is refused while
- * text would be hard to read. Fonts themselves are still files in site/fonts.ts.
+ * text would be hard to read. Uploaded font files («Skriftfiler», src/collections/SiteFonts.ts)
+ * take over a font slot from site/fonts.ts.
  */
 
 /** One theme serves every site, so with several sites only an admin may change it. */
@@ -101,6 +103,26 @@ const typeGroup = (key: TypeKey): Field => {
   }
 }
 
+/** A font slot: the files of one typeface (regular, italic, bold …), uploaded under «Skriftfiler». */
+const fontSlot = (slot: (typeof FAMILIES)[number]): Field => ({
+  name: slot,
+  type: 'array',
+  label: FAMILY_LABELS[slot],
+  labels: { singular: 'Skriftfil', plural: 'Skriftfiler' },
+  maxRows: 8,
+  admin: { description: slot === 'text' ? 'Tom: skriften i site/fonts.ts.' : 'Tom: skriften i site/fonts.ts, ellers brødtekstskriften.' },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'file', type: 'upload', relationTo: 'site-fonts', required: true, label: 'Fil', admin: { width: '50%' } },
+        { name: 'weight', type: 'text', label: 'Tykkelse', defaultValue: '400', required: true, validate: optional(FONT_WEIGHT, 'Skriv 400, 700 osv., eller 100 900 for en variabel skrift.'), admin: { width: '25%' } },
+        { name: 'style', type: 'select', label: 'Stil', defaultValue: 'normal', required: true, options: [{ value: 'normal', label: 'Vanlig' }, { value: 'italic', label: 'Kursiv' }], admin: { width: '25%' } },
+      ],
+    },
+  ],
+})
+
 const HEADER_LABELS: Record<(typeof HEADER_LAYOUTS)[number], string> = {
   bar: 'Logo og meny på én linje',
   menu: 'Logo og «Meny»-knapp',
@@ -177,6 +199,13 @@ export const Appearance: GlobalConfig = {
           ],
         },
         { name: 'typography', label: 'Skrift', fields: TYPE_KEYS.map(typeGroup) },
+        {
+          label: 'Skriftfiler',
+          description:
+            'Skrifter lastet opp under Nettsted → Skriftfiler erstatter skriftene i site/fonts.ts. En skrift kan ha flere filer (vanlig, kursiv, fet). ' +
+            'Under «Skrift» velger du hvilken tekststil som bruker hvilken skrift.',
+          fields: [{ name: 'fonts', type: 'group', label: 'Skriftfiler', fields: FAMILIES.map(fontSlot) }],
+        },
         {
           label: 'Topp og bevegelse',
           fields: [
