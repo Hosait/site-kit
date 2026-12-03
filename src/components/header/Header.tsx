@@ -1,7 +1,9 @@
 import { t } from '@/lib/i18n'
 import { linkLabel, resolveLink } from '@/lib/links'
 import type { Locale, SiteKey } from '@/lib/sites'
+import type { ThemeTokens } from '@/lib/theme-tokens'
 import type { SiteSetting } from '@/payload-types'
+import theme from '@site/theme.json'
 import { HeaderClient, type NavItem } from './HeaderClient'
 
 type Props = {
@@ -35,6 +37,7 @@ export function Header({ site, locale, settings, alternateHref }: Props) {
       contact={contactHref ? { href: contactHref, label: contactLabel } : null}
       alternateHref={alternateHref}
       strings={t(locale)}
+      layout={(theme as ThemeTokens).header?.layout}
     />
   )
 }

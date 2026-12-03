@@ -129,6 +129,11 @@ site's look for each: `stats` (`ruled`, `boxed`, `plain`), `articleFeed` (`cards
 standard» takes it; an editor can pick another per block. Logos go in a `logoWall` or in `cards`
 with the `logo` look, never cropped. A hero whose old page has a big name and no photo on top is
 `variant: "wordmark"`, with the heading taken from the old page, never written new.
+**Header and motion.** `header.layout` is `bar` (logo, menu and buttons in one row; the default),
+`menu` (only the logo and a Menu button, which opens the whole menu on every screen size) or
+`centered` (logo in the middle, the menu in a row under it). Pick the one closest to the old site.
+`motion: "fade"` fades sections in as they scroll into view, as the old site did if it had
+fade-ins; it is CSS only and off for visitors who ask for reduced motion. Leave it out otherwise.
 
 What the tokens cannot say goes in `site/styles.css`, loaded after the kit's CSS. Classes editors
 may pick per section are listed in `styleClasses` (`[{ "name": "site-…", "label": "…" }]`) and
