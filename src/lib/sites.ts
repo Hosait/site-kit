@@ -89,6 +89,16 @@ export function isProduction(): boolean {
   return SITE_KEYS.some((key) => SITES[key].hosts.includes(host))
 }
 
+/**
+ * Whether search engines may index an answer to this Host: only in production, and only on one
+ * of the site's own hosts. Test sites and the old hosait.com address after a move are not.
+ */
+export function indexable(host: string | null | undefined): boolean {
+  if (!host || !isProduction()) return false
+  const hostname = host.split(':')[0].toLowerCase()
+  return SITE_KEYS.some((key) => SITES[key].hosts.includes(hostname))
+}
+
 /** Public address of a site: own domain in production, staging (sub)domain, else the server URL. */
 export function siteOrigin(site: SiteKey): string {
   if (isProduction()) return SITES[site].origin

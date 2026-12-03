@@ -9,6 +9,16 @@ import { DEFAULT_LOCALE, HREFLANG, type Locale, LOCALE_CONFIG, SITE_CONFIG, type
 
 type Doc = Page | Article
 
+/**
+ * robots.txt. Where the site is not indexable, Google and Bing may still fetch pages, only to read
+ * the noindex that every answer carries (a blocked page can show up as a bare link); every other
+ * crawler is shut out.
+ */
+export function robotsTxt(indexable: boolean, origin: string): string {
+  if (indexable) return `User-agent: *\nDisallow: /admin\nDisallow: /api\nDisallow: /next\n\nSitemap: ${origin}/sitemap.xml\n`
+  return 'User-agent: Googlebot\nUser-agent: Bingbot\nDisallow:\n\nUser-agent: *\nDisallow: /\n'
+}
+
 const imageUrl = (m: unknown, origin: string): string | undefined => {
   if (!m || typeof m !== 'object') return undefined
   const media = m as Media

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { DEFAULT_SITE, FEATURES, isLocale, isSiteKey, type Locale, LOCALES, SITE_CONFIG, siteFromHost, type SiteKey } from '@/lib/sites'
+import { DEFAULT_SITE, FEATURES, indexable, isLocale, isSiteKey, type Locale, LOCALES, SITE_CONFIG, siteFromHost, type SiteKey } from '@/lib/sites'
 import { negotiateLocale, searchRewrite } from '@/lib/locales'
 import { claimNeededPage, firstUserAllowed } from '@/lib/admin-claim'
 import { limitText, MAX_BODY_BYTES } from '@/lib/forms/limits'
@@ -84,6 +84,14 @@ function publicUrl(req: NextRequest, pathAndQuery: string): URL {
 }
 
 export async function proxy(req: NextRequest) {
+  const res = await route(req)
+  // Bare eget domene i produksjon kan indekseres. Testnettsteder (*.hosait.com) og den gamle
+  // hosait.com-adressen etter en flytting sier noindex i hvert svar, også filer og API.
+  if (!indexable(req.headers.get('x-forwarded-host') || req.headers.get('host'))) res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return res
+}
+
+async function route(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl
 
   // Payload leser hele kroppen før noen hook kjører, så størrelsen på en innsending (REST eller
