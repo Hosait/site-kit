@@ -5,6 +5,7 @@ import { richTextEditor } from '@/fields/richText'
 import { DEFAULT_LOCALE, SINGLE_SITE, SITE_CONFIG, SITE_OPTIONS } from '@/lib/sites'
 import { customBlocks } from '@site/blocks/custom/configs'
 
+import { withCatalog } from './catalog'
 import { FormBlock } from './Form/config'
 import themeJson from '@site/theme.json'
 
@@ -462,8 +463,8 @@ export const Facts: Block = {
   ],
 }
 
-/** Kit blocks before «Kolonner». */
-const baseBlocks: Block[] = [
+/** Kit blocks before «Kolonner», with their group, picture and description (catalog.ts). */
+const baseBlocks: Block[] = withCatalog([
   Hero,
   Content,
   TextImage,
@@ -486,7 +487,7 @@ const baseBlocks: Block[] = [
   ...moreBlocks,
   GlobalSection,
   Freeform,
-]
+])
 
 /** Every block (kit and site) gets «Seksjonsoppsett»; style names come from site/theme.json. */
 const styleClasses = (themeJson as { styleClasses?: { name: string; label: string }[] }).styleClasses ?? []
@@ -498,6 +499,6 @@ const styleClasses = (themeJson as { styleClasses?: { name: string; label: strin
  */
 const kitSectioned = withSection(baseBlocks, styleClasses)
 const columnLeafBlocks = kitSectioned.filter((b) => !(COLUMN_EXCLUDED as readonly string[]).includes(b.slug))
-const kitBlocks: Block[] = [...kitSectioned.slice(0, 3), columnsBlock(columnLeafBlocks), ...kitSectioned.slice(3)]
+const kitBlocks: Block[] = [...kitSectioned.slice(0, 3), ...withCatalog([columnsBlock(columnLeafBlocks)]), ...kitSectioned.slice(3)]
 
-export const pageBlocks = withSection(assertUniqueSlugs([...kitBlocks, ...customBlocks]), styleClasses)
+export const pageBlocks = withSection(assertUniqueSlugs([...kitBlocks, ...withCatalog(customBlocks)]), styleClasses)

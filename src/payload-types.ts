@@ -720,10 +720,6 @@ export interface CardsBlock {
   heading?: string | null;
   intro?: string | null;
   columns?: ('2' | '3' | '4') | null;
-  /**
-   * «Nettstedets standard» følger valget for hele nettstedet.
-   */
-  look?: ('auto' | 'photo' | 'logo') | null;
   items?:
     | {
         title: string;
@@ -749,6 +745,10 @@ export interface CardsBlock {
     | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   align?: ('left' | 'center') | null;
+  /**
+   * «Nettstedets standard» følger valget for hele nettstedet.
+   */
+  look?: ('auto' | 'photo' | 'logo') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -839,10 +839,6 @@ export interface StatsBlock {
       }[]
     | null;
   /**
-   * «Nettstedets standard» følger valget for hele nettstedet.
-   */
-  look?: ('auto' | 'ruled' | 'boxed' | 'plain') | null;
-  /**
    * Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.
    */
   bars?:
@@ -854,6 +850,10 @@ export interface StatsBlock {
     | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   align?: ('left' | 'center') | null;
+  /**
+   * «Nettstedets standard» følger valget for hele nettstedet.
+   */
+  look?: ('auto' | 'ruled' | 'boxed' | 'plain') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -891,11 +891,11 @@ export interface ArticleFeedBlock {
   kind?: ('all' | 'news' | 'blog') | null;
   limit?: number | null;
   paginate?: boolean | null;
+  background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   /**
    * «Nettstedets standard» følger valget for hele nettstedet.
    */
   look?: ('auto' | 'cards' | 'list' | 'editorial') | null;
-  background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -1149,12 +1149,12 @@ export interface LogoWallBlock {
         id?: string | null;
       }[]
     | null;
+  background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
+  align?: ('left' | 'center') | null;
   /**
    * «Nettstedets standard» følger valget for hele nettstedet.
    */
   look?: ('auto' | 'row' | 'tiles') | null;
-  background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
-  align?: ('left' | 'center') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -2783,7 +2783,6 @@ export interface CardsBlockSelect<T extends boolean = true> {
   heading?: T;
   intro?: T;
   columns?: T;
-  look?: T;
   items?:
     | T
     | {
@@ -2803,6 +2802,7 @@ export interface CardsBlockSelect<T extends boolean = true> {
       };
   background?: T;
   align?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -2879,7 +2879,6 @@ export interface StatsBlockSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
-  look?: T;
   bars?:
     | T
     | {
@@ -2889,6 +2888,7 @@ export interface StatsBlockSelect<T extends boolean = true> {
       };
   background?: T;
   align?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -2921,8 +2921,8 @@ export interface ArticleFeedBlockSelect<T extends boolean = true> {
   kind?: T;
   limit?: T;
   paginate?: T;
-  look?: T;
   background?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -3098,9 +3098,9 @@ export interface LogoWallBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  look?: T;
   background?: T;
   align?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;

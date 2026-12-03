@@ -2,6 +2,7 @@
 import { ImageUp, Images } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { thumbSrc } from '@/lib/visual-editor/gallery'
 import { imageLeaves } from '@/lib/visual-editor/leaves'
 import { getAt, setAt, type EdBlock, type EdField, type Path } from '@/lib/visual-editor/schema'
 
@@ -21,7 +22,6 @@ const SPACES = [
   { value: 'l', label: 'L' },
 ]
 
-export const thumbSrc = (slug: string, field?: string, value?: string) => `/kit/editor/${field ? `${slug}--${field}-${value}` : slug}.webp`
 
 export const mediaThumb = (m: unknown): string | null => {
   const doc = m as MediaDoc | null
