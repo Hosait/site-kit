@@ -42,11 +42,16 @@ export function SeedPanelClient() {
     }
   }, [running, refresh])
 
-  const seedDb = async () => {
-    if (!window.confirm('Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke. Fortsette?')) return
+  // «Erstatt alt» deletes everything first; «Oppdater innhold» writes only what changed since the last import.
+  const seedDb = async (mode: 'replace' | 'sync') => {
+    const ok =
+      mode === 'replace'
+        ? window.confirm('Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke. Fortsette?')
+        : window.confirm('Dette gjør sidene, artiklene, bildene og skjemaene like testinnholdet. Det som ikke er endret siden forrige import, blir stående. Endringer gjort i admin blir erstattet, og innhold som er laget i admin, blir slettet. Innsendinger og brukere berøres ikke. Fortsette?')
+    if (!ok) return
     setBusy(true)
-    setMessage('Legger inn innhold …')
-    const body = await call('db?replace=1', 'POST')
+    setMessage(mode === 'replace' ? 'Legger inn innhold …' : 'Oppdaterer innhold …')
+    const body = await call(`db?${mode}=1`, 'POST')
     setBusy(false)
     setMessage(dbResultMessage(body))
     await refresh()
@@ -67,10 +72,18 @@ export function SeedPanelClient() {
   return (
     <div style={{ border: '1px solid var(--theme-elevation-150)', borderRadius: 4, padding: 'var(--base)', marginBottom: 'calc(var(--base) * 2)' }}>
       <h3 style={{ marginTop: 0 }}>Testinnhold</h3>
-      <p>Fyller denne installasjonen med innholdet i seed/ (erstatter alt innhold, også skjemaer og innsendinger; brukere berøres ikke).</p>
+      <p>
+        Fyller denne installasjonen med innholdet i seed/. «Oppdater innhold» skriver bare det som er endret siden forrige gang og beholder
+        innsendingene. «Erstatt alt» erstatter alt innhold, også skjemaer og innsendinger. Brukere berøres ikke.
+      </p>
       <div style={{ display: 'flex', gap: 'var(--base)', flexWrap: 'wrap' }}>
-        <Button buttonStyle="secondary" disabled={busy || running} onClick={seedDb}>
-          {sources ? '1. Legg inn innhold' : 'Legg inn innhold'}
+        {!sources && (
+          <Button buttonStyle="primary" disabled={busy || running} onClick={() => seedDb('sync')}>
+            Oppdater innhold
+          </Button>
+        )}
+        <Button buttonStyle="secondary" disabled={busy || running} onClick={() => seedDb('replace')}>
+          {sources ? '1. Legg inn innhold' : 'Erstatt alt'}
         </Button>
         {sources && (
           <Button buttonStyle="secondary" disabled={busy || running} onClick={seedMedia}>

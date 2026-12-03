@@ -8,6 +8,7 @@ import { test } from 'node:test'
 import type { Payload } from 'payload'
 
 import { CONTENT_COLLECTIONS, importPlan } from '../../src/lib/site-plan/import'
+import { RECORDS } from '../../src/lib/site-plan/records'
 import { inSiteLocales, KIND, L1, L2, minimalPlan as plan } from '../helpers/site'
 
 type Call = { op: string; collection: string; data?: unknown; filePath?: string; file?: unknown; locale?: string; id?: number }
@@ -21,6 +22,7 @@ function fakePayload(existing = 0) {
     calls,
     count: async () => ({ totalDocs: existing }),
     find: async ({ where }: { where?: { id?: { in?: number[] } } }) => ({ docs: (where?.id?.in ?? []).map((id) => ({ id })) }),
+    findByID: async ({ id }: { id: number }) => ({ id }),
     delete: async ({ collection, where }: { collection: string; where?: unknown }) => { calls.push({ op: 'delete', collection, data: where }); return { docs: [], errors: [] } },
     create: async (a: { collection: string; data: unknown; filePath?: string; file?: unknown; locale?: string }) => {
       const doc = { id: ++id, ...(a.collection === 'forms' ? withRowIds(a.data) : {}) }
@@ -51,7 +53,7 @@ test('a database with content is refused, unless reset deletes every content col
   await assert.rejects(importPlan(fakePayload(3), plan(), { baseDir: 'tests/fixtures', toLexical }), /already has content/)
   const payload = fakePayload(3)
   await importPlan(payload, plan(), { baseDir: 'tests/fixtures', toLexical, reset: true })
-  assert.deepEqual(payload.calls.filter((c) => c.op === 'delete').map((c) => c.collection), [...CONTENT_COLLECTIONS])
+  assert.deepEqual(payload.calls.filter((c) => c.op === 'delete').map((c) => c.collection), [...CONTENT_COLLECTIONS, RECORDS])
 })
 
 test('a media path outside the plan folder is refused', async () => {
@@ -88,8 +90,9 @@ test('an import that fails part-way removes only what it wrote, so the next run 
   const payload = fakePayload()
   const fetchMedia = async (u: string) => { throw new Error(`${u}: HTTP 404`) }
   await assert.rejects(importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical, fetchMedia }), /gone\.jpg: HTTP 404.*removed/)
-  const created = payload.calls.filter((c) => c.op === 'create')
-  const deletes = payload.calls.filter((c) => c.op === 'delete')
+  // The import's own records (one per item written) start over and are cleared with what it wrote.
+  const created = payload.calls.filter((c) => c.op === 'create' && c.collection !== RECORDS)
+  const deletes = payload.calls.filter((c) => c.op === 'delete' && c.collection !== RECORDS)
   assert.equal(created.length, 1, 'the local media was written before the download failed')
   assert.deepEqual(deletes.map((d) => [d.collection, d.data]), [['media', { id: { in: [1] } }]], 'only what this run created, by id')
 })

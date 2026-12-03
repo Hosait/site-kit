@@ -16,6 +16,8 @@ test('plan progress, its error and its result are shown', () => {
   assert.match(planStatusMessage({ running: true, done: 3, total: 10 }) ?? '', /3 av 10/)
   assert.equal(planStatusMessage({ running: false, done: 1, total: 10, error: 'https://x/y.jpg: HTTP 404' }), 'Feil: https://x/y.jpg: HTTP 404')
   assert.match(planStatusMessage({ running: false, done: 10, total: 10, result: { media: 8, pages: 9, articles: 3 } }) ?? '', /9 sider, 3 artikler, 8 bilder/)
+  const synced = { media: 8, pages: 9, articles: 3, changes: { written: 2, unchanged: 19, deleted: 1 } }
+  assert.match(planStatusMessage({ running: false, done: 10, total: 10, result: synced }) ?? '', /2 nye eller endret, 19 uendret, 1 slettet/)
 })
 
 test('the panel uses these helpers and only offers step 2 when the SQL seed has media sources', () => {
@@ -32,8 +34,11 @@ test('the panel uses these helpers and only offers step 2 when the SQL seed has 
 // admin must be told before they confirm, since submissions are personal data and cannot be restored.
 test('the seed panel says that replacing deletes forms and their submissions', () => {
   const panel = readFileSync('src/components/admin/SeedPanelClient.tsx', 'utf8')
-  const confirm = panel.match(/window\.confirm\('([^']+)'\)/)?.[1] ?? ''
-  assert.match(confirm, /skjemaer/)
-  assert.match(confirm, /innsendinger/)
+  const [replace, sync] = [...panel.matchAll(/window\.confirm\('([^']+)'\)/g)].map((m) => m[1])
+  assert.match(replace, /skjemaer/)
+  assert.match(replace, /innsendinger/)
   assert.match(panel, /erstatter alt innhold, også skjemaer og innsendinger/)
+  // «Oppdater innhold» keeps submissions, but the plan still wins over edits made in the admin.
+  assert.match(sync, /Innsendinger og brukere berøres ikke/)
+  assert.match(sync, /laget i admin, blir slettet/)
 })

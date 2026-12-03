@@ -15,7 +15,7 @@ export type PlanProgress = {
   done: number
   total: number
   error?: string
-  result?: { media: number; pages: number; articles: number }
+  result?: { media: number; pages: number; articles: number; changes?: { written: number; unchanged: number; deleted: number } }
 }
 
 export function dbResultMessage(body: DbBody): string {
@@ -30,6 +30,10 @@ export function planStatusMessage(plan: PlanProgress | null | undefined): string
   if (!plan) return null
   if (plan.running) return `Legger inn innhold: ${plan.done} av ${plan.total || '…'}`
   if (plan.error) return `Feil: ${plan.error}`
-  if (plan.result) return `Ferdig: ${plan.result.pages} sider, ${plan.result.articles} artikler, ${plan.result.media} bilder.`
+  if (plan.result) {
+    const c = plan.result.changes
+    const changes = c ? ` (${c.written} nye eller endret, ${c.unchanged} uendret, ${c.deleted} slettet)` : ''
+    return `Ferdig: ${plan.result.pages} sider, ${plan.result.articles} artikler, ${plan.result.media} bilder${changes}.`
+  }
   return null
 }

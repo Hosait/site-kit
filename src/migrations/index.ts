@@ -15,6 +15,7 @@ import * as migration_20261203_123240_site_fonts from './20261203_123240_site_fo
 import * as migration_20261203_132225_ai_requests from './20261203_132225_ai_requests';
 import * as migration_20261203_153816_frame_options from './20261203_153816_frame_options';
 import * as migration_20261203_164647_cta_social_form from './20261203_164647_cta_social_form';
+import * as migration_20261203_173233_plan_records from './20261203_173233_plan_records';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261203_164647_cta_social_form.up,
     down: migration_20261203_164647_cta_social_form.down,
-    name: '20261203_164647_cta_social_form'
+    name: '20261203_164647_cta_social_form',
+  },
+  {
+    up: migration_20261203_173233_plan_records.up,
+    down: migration_20261203_173233_plan_records.down,
+    name: '20261203_173233_plan_records'
   },
 ];

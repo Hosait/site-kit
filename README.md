@@ -78,12 +78,15 @@ Images and PDFs sit in a folder next to the plan, or are public https URLs. Try 
 
 ```bash
 pnpm kit:import seed/site-plan.json --reset   # into the local database
+pnpm kit:import seed/site-plan.json --sync    # later: write only what changed since the last import
 ```
 
 To ship it, commit it as `seed/site-plan.json` with local files under `seed/`. On Hosait the
 first publish runs `seed.run` from `hosait.json`, which imports the plan into the empty database
 in the background (`/next/seed/status` shows progress). The admin dashboard's seed panel does the
-same by hand. It never replaces content unless asked (`?replace=1`). Older sites can still ship a
+same by hand: «Oppdater innhold» (`?sync=1`) writes only the plan items that changed since the last
+import, so unchanged images are not uploaded again, and keeps form submissions; «Erstatt alt»
+(`?replace=1`) deletes all content and imports it anew. Without either it never replaces content. Older sites can still ship a
 SQL dump (`pnpm kit:export-seed` → `seed/content.sql.gz` and `seed/files/`, with
 `"files": "seed/files"` added under `seed` in `hosait.json`), which is used when there is no plan.
 
