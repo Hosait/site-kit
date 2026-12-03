@@ -29,8 +29,10 @@ test('portrait: the picture is cut to an upright 3:4 from its focal point', () =
   assert.match(h, /sizes="\(min-width: 48rem\) 80vw, 200vw"/)
 })
 
-test('the aside layout gives the text more room than the picture', () => {
-  assert.match(html(), /md:grid-cols-\[4fr_5fr\]/)
+test('the aside layout gives the text more room than the picture, and starts it below the share links', () => {
+  const h = html()
+  assert.match(h, /md:grid-cols-\[4fr_5fr\]/)
+  assert.match(h, /mailto:[\s\S]*<\/ul><\/div><div class="md:col-start-2 md:row-start-3">/)
 })
 
 test('the theme check takes natural or portrait, and «Utseende» sets it over theme.json', () => {

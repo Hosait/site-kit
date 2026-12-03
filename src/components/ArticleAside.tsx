@@ -21,7 +21,7 @@ function shareLinks(url: string, title: string, locale: Locale) {
 
 /**
  * Article layout «aside»: the image (or the logo on ink when there is none) and share links on the
- * left; the kind and date, title, lead and text on the right. `image` is the theme's article.image:
+ * left; the kind and date, title and lead on the right, and the text on the right below the share links. `image` is the theme's article.image:
  * the picture at its own shape, or an upright 3:4 cut around its focal point.
  */
 export function ArticleAside({ article, site, locale, image: shape }: { article: Article; site: SiteKey; locale: Locale; image?: ArticleImage }) {
@@ -84,7 +84,8 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
           ))}
         </ul>
       </div>
-      <div>
+      {/* On wide screens the text starts in a row of its own, below the share links. */}
+      <div className="md:col-start-2 md:row-start-3">
         <RichText data={article.content} site={site} locale={locale} />
       </div>
     </article>
