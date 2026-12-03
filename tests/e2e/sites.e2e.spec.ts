@@ -34,8 +34,13 @@ for (const site of SITE_KEYS) {
             await open.click()
             await expect(page.locator('#mobile-menu')).toBeVisible({ timeout: 1000 })
           }).toPass({ timeout: 10_000 })
+          // The menu covers the whole screen (inside <header>, its backdrop-filter clipped it to the bar).
+          const box = await page.locator('#mobile-menu').boundingBox()
+          expect(box?.height).toBe(page.viewportSize()!.height)
+          await expect(page.locator('#mobile-menu').getByRole('button', { name: s.close })).toBeFocused()
           await page.keyboard.press('Escape')
           await expect(page.locator('#mobile-menu')).toBeHidden()
+          await expect(open).toBeFocused()
         } else {
           await expect(page.getByRole('navigation', { name: s.mainNav }).first()).toBeVisible()
         }

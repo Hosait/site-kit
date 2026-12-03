@@ -1,7 +1,7 @@
 /**
  * Optional design tokens in site/theme.json, so a rebuilt site can match the old site's look:
- * typography, containers, section spacing, buttons, cards, links, site style classes and the
- * default look of blocks that have looks (src/lib/looks.ts).
+ * typography, containers, section spacing, buttons, cards, links, site style classes, the
+ * default look of blocks that have looks (src/lib/looks.ts), the header layout and motion.
  * Every group is optional; without it the kit's own CSS (globals.css) applies unchanged.
  * The values end up in a <style> tag, so each one is checked against a narrow pattern here.
  */
@@ -15,6 +15,13 @@ type Transform = (typeof TRANSFORMS)[number]
 /** The site's font slots (site/fonts.ts): text is siteFont, display and accent are optional. */
 export const FAMILIES = ['text', 'display', 'accent'] as const
 export type Family = (typeof FAMILIES)[number]
+/** bar: logo, menu and buttons in one row. menu: logo and a Menu button that opens the whole
+ * menu on every screen size. centered: logo in the middle, the menu centred under it. */
+export const HEADER_LAYOUTS = ['bar', 'menu', 'centered'] as const
+export type HeaderLayout = (typeof HEADER_LAYOUTS)[number]
+/** fade: sections fade in as they scroll into view (never with reduced motion). */
+export const MOTIONS = ['none', 'fade'] as const
+export type Motion = (typeof MOTIONS)[number]
 const FONT_VAR: Record<Family, string> = { text: 'var(--font-sans)', display: 'var(--font-display)', accent: 'var(--font-accent)' }
 
 export type TypeStyle = {
@@ -49,6 +56,8 @@ export type ThemeTokens = {
   styleClasses?: { name: string; label: string }[]
   /** The site's look for each block that has looks, e.g. { "stats": "boxed" }. */
   blocks?: LookDefaults
+  header?: { layout?: HeaderLayout }
+  motion?: Motion
 }
 
 /** The kit's default section spacing (also in globals.css as --space-*). */
@@ -102,6 +111,10 @@ export function tokenProblems(input: unknown): string[] {
     const list = LOOKS[key as LookBlock] as readonly string[]
     if (!list.includes(blocks![key] as string)) problems.push(`blocks.${key} must be ${list.join(', ')}`)
   }
+  const layout = t.header?.layout
+  if (layout !== undefined && !(HEADER_LAYOUTS as readonly unknown[]).includes(layout)) problems.push(`header.layout must be ${HEADER_LAYOUTS.join(', ')}`)
+  const motion = t.motion as unknown
+  if (motion !== undefined && !(MOTIONS as readonly unknown[]).includes(motion)) problems.push(`motion must be ${MOTIONS.join(', ')}`)
   const classes = t.styleClasses as unknown
   if (classes !== undefined) {
     if (!Array.isArray(classes)) problems.push('styleClasses must be a list of { name, label }')
@@ -138,6 +151,13 @@ const decl = (prop: string, v: string | number | undefined) => (v === undefined 
  * CSS for the tokens that are set. It goes in the inline <style> tag, which is not in a cascade
  * layer, so it wins over the kit's layered component classes without !important.
  */
+// Sections fade in over their first 10rem into view. CSS only (scroll-driven), so a browser
+// without it, or a visitor who asks for reduced motion, sees every section as it is.
+const FADE =
+  '@keyframes kit-fade{from{opacity:0;translate:0 1.5rem}}' +
+  '@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){' +
+  'main section:not(section section){animation:kit-fade linear both;animation-timeline:view();animation-range:entry 0% entry 10rem;}}}'
+
 export function tokensToCss(t: ThemeTokens): string {
   const base: string[] = []
   const desktop: string[] = []
@@ -166,6 +186,7 @@ export function tokensToCss(t: ThemeTokens): string {
     if (rule) base.push(`.kit-card{${rule}}`)
   }
   if (t.link?.underline !== undefined) base.push(`main a:not(.btn):not(.link-arrow){text-decoration:${t.link.underline ? 'underline' : 'none'};}`)
+  if (t.motion === 'fade') base.push(FADE)
   return (vars.length ? `:root{${vars.join('')}}` : '') + base.join('') + (desktop.length ? `@media (min-width:48rem){${desktop.join('')}}` : '')
 }
 
