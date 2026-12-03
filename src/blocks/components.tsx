@@ -32,6 +32,7 @@ import { HeroPanel } from './HeroPanel'
 import { PeopleAccordion } from './PeopleAccordion'
 import { Section } from './Section'
 import { ArticleItems } from './ArticleItems'
+import { FormButton, SocialLinks, Tags } from './extras'
 import { alignClass, siteLook } from './variants'
 
 export type BlockProps<T> = { block: T; site: SiteKey; locale: Locale; isFirst?: boolean }
@@ -217,6 +218,7 @@ export function CardsComponent({ block, site, locale }: BlockProps<CardsBlock>) 
                     )}
                   </h3>
                   {item.text && <p className="text-ink/80">{item.text}</p>}
+                  <Tags tags={item.tags} />
                 </div>
               </li>
             )
@@ -235,7 +237,9 @@ export function CallToActionComponent({ block, site, locale }: BlockProps<CallTo
       <div className={cn('wrap-text', block.align !== 'left' && 'text-center')}>
         {block.heading && <h2 className="t-h2">{block.heading}</h2>}
         {block.text && <p className="t-lead mt-4">{block.text}</p>}
+        <SocialLinks links={block.social} className={cn('mt-6', block.align !== 'left' && 'justify-center')} />
         <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align !== 'left' && 'justify-center')} />
+        <FormButton form={block.form} label={block.formLabel} locale={locale} className="mt-10" />
       </div>
     </Section>
   )
@@ -317,7 +321,8 @@ export async function ArticleFeedComponent({ block, site, locale }: BlockProps<A
     locale,
     sites: (block.sites as SiteKey[] | null) ?? null,
     kind: block.kind ?? 'all',
-    limit: block.paginate ? 48 : (block.limit ?? 3),
+    // «Vis alle» means the whole archive of a small site; 200 keeps the page a sensible size.
+    limit: block.paginate ? 200 : (block.limit ?? 3),
   })
   if (!res.docs.length) return null
   const look = siteLook('articleFeed', block.look)

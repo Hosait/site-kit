@@ -12,7 +12,7 @@ import themeJson from '@site/theme.json'
 import { COLUMN_EXCLUDED } from './columnLayouts'
 import { columnsBlock } from './columnsConfig'
 import { Freeform } from './freeformConfig'
-import { background, heading } from './fields'
+import { background, ctaExtras, heading } from './fields'
 import { moreBlocks } from './moreBlocks'
 import { GlobalSection } from './reusable'
 import { align, assertUniqueSlugs, lookField, withSection } from './variants'
@@ -205,6 +205,7 @@ export const Cards: Block = {
         { name: 'text', type: 'textarea', label: 'Tekst' },
         { name: 'image', type: 'upload', relationTo: 'media', label: 'Bilde' },
         link({ name: 'link', required: false, appearance: false }),
+        { name: 'tags', type: 'text', label: 'Stikkord', admin: { description: 'Skill med komma, f.eks. «Kvinner, India»' } },
       ],
     },
     background,
@@ -216,7 +217,14 @@ export const CallToAction: Block = {
   slug: 'cta',
   labels: { singular: 'Handlingsoppfordring', plural: 'Handlingsoppfordringer' },
   interfaceName: 'CallToActionBlock',
-  fields: [heading, { name: 'text', type: 'textarea', label: 'Tekst' }, linkArray('links', 2), background, { ...align, defaultValue: 'center' } as Field],
+  fields: [
+    heading,
+    { name: 'text', type: 'textarea', label: 'Tekst' },
+    linkArray('links', 2),
+    ...ctaExtras,
+    background,
+    { ...align, defaultValue: 'center' } as Field,
+  ],
 }
 
 export const Quote: Block = {

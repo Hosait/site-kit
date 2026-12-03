@@ -144,7 +144,10 @@ box beside it is `variant: "panel"`; a team page listed as names with a «+» fo
 `people` block with `layout: "accordion"`; `logoWall` takes `columns` (3–7) when the old page has
 a set number of logos per row. `stats` takes a `note` (a footnote under the figures) and `links`
 (e.g. a fact sheet button). An `articleFeed` with `paginate` shows `limit` articles and the rest
-behind «Vis flere».
+(up to 200) behind «Vis flere». A `cta` takes `social` (`network` linkedin, facebook, instagram,
+youtube or x, and an https `url`) for round icon links, and `form` (`{ "$form": … }`) with
+`formLabel` for a form that opens under a button, e.g. a «follow us» box with a newsletter sign-up.
+`cards` items take `tags`, comma-separated, shown as pills (`kit-tag` in `site/styles.css`).
 **After launch.** The customer changes colours, corners, type, header layout, page title, footer, articles, motion and block looks
 in the admin under «Utseende for nettstedet», without a deploy; the main choices (fonts per role,
 colours, button corners, header) are also in the visual editor's «Stil» panel. `site/theme.json` stays the
