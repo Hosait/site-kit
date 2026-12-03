@@ -1099,5 +1099,6 @@
   "Redigering": "Editing",
   "Vis redigeringsknappene": "Show edit buttons",
   "Skjul redigeringsknappene": "Hide edit buttons",
-  "Bytt språket i administrasjonen til {language}": "Switch the admin language to {language}"
+  "Bytt språket i administrasjonen til {language}": "Switch the admin language to {language}",
+  "Artikkeltittel": "Article title"
 }

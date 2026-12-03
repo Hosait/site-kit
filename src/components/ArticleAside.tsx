@@ -34,7 +34,7 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
   const zoom = shape === 'portrait' && image?.width && image.height ? Math.max(1, image.width / image.height / 0.75) : 1
   const sizes = `(min-width: 48rem) ${Math.round(40 * zoom)}vw, ${Math.round(100 * zoom)}vw`
   return (
-    <article className="wrap-wide grid gap-x-8 gap-y-8 pb-12 pt-8 md:grid-cols-[4fr_5fr] md:gap-x-20 md:pt-12">
+    <article className="wrap-wide grid gap-x-8 gap-y-8 pb-12 pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pt-[var(--article-top,3rem)]">
       <div>
         {image ? (
           <figure>
@@ -63,7 +63,7 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
           )}
           <time dateTime={article.publishedAt ?? undefined}>{formatDate(article.publishedAt, locale)}</time>
         </p>
-        <h1 className="t-h3 mt-4">{article.title}</h1>
+        <h1 className="t-h3 t-title mt-4">{article.title}</h1>
         {article.lead && <p className="t-lead mt-6 text-brand-text">{article.lead}</p>}
       </header>
       <div>

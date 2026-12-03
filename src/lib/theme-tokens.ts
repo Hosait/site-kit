@@ -9,7 +9,7 @@
 
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 
-export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small', 'figure'] as const
+export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small', 'figure', 'title'] as const
 export type TypeKey = (typeof TYPE_KEYS)[number]
 export const TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const
 type Transform = (typeof TRANSFORMS)[number]
@@ -81,15 +81,21 @@ export type ThemeTokens = {
   spacing?: { s?: string; m?: string; l?: string; xl?: string }
   button?: { paddingX?: string; paddingY?: string; weight?: number; transform?: Transform; borderWidth?: string }
   card?: { radius?: string; shadow?: Shadow; borderWidth?: string }
-  link?: { underline?: boolean }
+  /** color text: links in the text's own colour (kit: the brand's text colour). */
+  link?: { underline?: boolean; color?: 'text' }
   /** Classes defined in site/styles.css that editors may pick per section. Names start with «site-». */
   styleClasses?: { name: string; label: string }[]
   /** The site's look for each block that has looks, e.g. { "stats": "boxed" }. */
   blocks?: LookDefaults
-  header?: { layout?: HeaderLayout }
+  /** The header bar: its height with the bottom line, the inset of logo and buttons from the window's
+   * edges, and the logo's height; *Mobile below 48rem (kit: 4rem/5rem high, the page gutter, 1.75rem/2rem logo). */
+  header?: { layout?: HeaderLayout; height?: string; heightMobile?: string; gutter?: string; gutterMobile?: string; logoHeight?: string; logoHeightMobile?: string }
   footer?: { tone?: FooterTone; layout?: FooterLayout; bottom?: FooterBottom; contact?: FooterContact }
   pageTitle?: PageTitle
-  article?: { layout?: ArticleLayout; related?: ArticleRelated; image?: ArticleImage }
+  /** The page-title band's space above and below the title (kit: 2.5rem, 3.5rem from 48rem). */
+  titleBand?: { padding?: string; paddingMobile?: string }
+  /** top / topMobile: the space between the header and an article's first content (kit: 3rem/2rem aside, 5rem/2.5rem stacked). */
+  article?: { layout?: ArticleLayout; related?: ArticleRelated; image?: ArticleImage; top?: string; topMobile?: string }
   motion?: Motion
 }
 
@@ -128,6 +134,9 @@ export function tokenProblems(input: unknown): string[] {
     if (s?.family !== undefined && !(FAMILIES as readonly string[]).includes(s.family as string)) problems.push(`typography.${key}.family must be ${FAMILIES.join(', ')}`)
   }
   checkLengths(t.containers, ['text', 'content', 'wide', 'gutter', 'gutterMobile'], LENGTH, 'containers', problems)
+  checkLengths(t.header, ['height', 'heightMobile', 'gutter', 'gutterMobile', 'logoHeight', 'logoHeightMobile'], LENGTH, 'header', problems)
+  checkLengths(t.article, ['top', 'topMobile'], LENGTH, 'article', problems)
+  checkLengths(t.titleBand, ['padding', 'paddingMobile'], LENGTH, 'titleBand', problems)
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
   checkLengths(t.button, ['paddingX', 'paddingY', 'borderWidth'], LENGTH, 'button', problems)
   if (t.button?.weight !== undefined && !isWeight(t.button.weight)) problems.push('button.weight must be 100–900 in steps of 100')
@@ -135,6 +144,7 @@ export function tokenProblems(input: unknown): string[] {
   checkLengths(t.card, ['radius', 'borderWidth'], LENGTH, 'card', problems)
   if (t.card?.shadow !== undefined && !Object.hasOwn(SHADOWS, t.card.shadow as string)) problems.push(`card.shadow must be ${Object.keys(SHADOWS).join(', ')}`)
   if (t.link?.underline !== undefined && typeof t.link.underline !== 'boolean') problems.push('link.underline must be true or false')
+  if (t.link?.color !== undefined && t.link.color !== 'text') problems.push('link.color must be text')
   const blocks = t.blocks as Record<string, unknown> | undefined
   for (const key of Object.keys(blocks ?? {})) {
     if (!Object.hasOwn(LOOKS, key)) {
@@ -190,6 +200,8 @@ const SELECTOR: Record<TypeKey, string> = {
   eyebrow: '.t-eyebrow',
   small: '.t-small',
   figure: '.t-figure',
+  // Article titles carry .t-title beside their heading class; last, so it wins when the theme sets it.
+  title: '.t-title',
 }
 
 const decl = (prop: string, v: string | number | undefined) => (v === undefined ? '' : `${prop}:${v};`)
@@ -222,6 +234,12 @@ export function tokensToCss(t: ThemeTokens): string {
   if (t.containers?.wide) vars.push(`--container-wide:${t.containers.wide};`)
   if (t.containers?.gutter) vars.push(`--gutter:${t.containers.gutter};`)
   if (t.containers?.gutterMobile) vars.push(`--gutter-mobile:${t.containers.gutterMobile};`)
+  const HEADER_VARS = { height: '--header-h', heightMobile: '--header-h-mobile', gutter: '--header-gutter', gutterMobile: '--header-gutter-mobile', logoHeight: '--logo-h', logoHeightMobile: '--logo-h-mobile' } as const
+  for (const [k, v] of Object.entries(HEADER_VARS) as [keyof typeof HEADER_VARS, string][]) if (t.header?.[k]) vars.push(`${v}:${t.header[k]};`)
+  if (t.article?.top) vars.push(`--article-top:${t.article.top};`)
+  if (t.article?.topMobile) vars.push(`--article-top-mobile:${t.article.topMobile};`)
+  if (t.titleBand?.padding) vars.push(`--title-band-pad:${t.titleBand.padding};`)
+  if (t.titleBand?.paddingMobile) vars.push(`--title-band-pad-mobile:${t.titleBand.paddingMobile};`)
   for (const k of ['s', 'm', 'l', 'xl'] as const) if (t.spacing?.[k]) vars.push(`--space-${k}:${t.spacing[k]};`)
   const b = t.button
   if (b) {
@@ -235,6 +253,8 @@ export function tokensToCss(t: ThemeTokens): string {
     if (rule) base.push(`.kit-card{${rule}}`)
   }
   if (t.link?.underline !== undefined) base.push(`main a:not(.btn):not(.link-arrow){text-decoration:${t.link.underline ? 'underline' : 'none'};}`)
+  // Links in running text only: buttons and icon links keep their own colours.
+  if (t.link?.color === 'text') base.push('main :is(p,.prose-site) a:not(.btn):not(.link-arrow){color:inherit;}')
   if (t.motion === 'fade') base.push(FADE)
   return (vars.length ? `:root{${vars.join('')}}` : '') + base.join('') + (desktop.length ? `@media (min-width:48rem){${desktop.join('')}}` : '')
 }

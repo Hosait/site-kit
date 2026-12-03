@@ -113,7 +113,7 @@ downloaded or does not pass, leave `icon` out: the kit's own icon is used.
 
 To get closer to the old site's look, `site/theme.json` also takes optional tokens: `typography`
 (`body`, `display`, `h2`, `h3`, `h4`, `lead`, `eyebrow`, `small`, `figure` (the numbers in
-stats): `family`, `size`, `sizeMobile`, `lineHeight`, `weight`, `letterSpacing`, `transform`), `containers` (`text`, `content`, `wide`, and the side margin `gutterMobile` below 48rem and `gutter` from there up; kit default 1rem and 2rem),
+stats), `title` (article titles, when they differ from the headings)): `family`, `size`, `sizeMobile`, `lineHeight`, `weight`, `letterSpacing`, `transform`), `containers` (`text`, `content`, `wide`, and the side margin `gutterMobile` below 48rem and `gutter` from there up; kit default 1rem and 2rem),
 `spacing` (`s`, `m`, `l`, `xl` for the section spacing choices), `button` (`paddingX`, `paddingY`,
 `weight`, `transform`, `borderWidth`), `card` (`radius`, `shadow`: `none|sm|md|lg`, `borderWidth`)
 and `link` (`underline`). Lengths are px or rem. Leave a token out and the kit's own value applies.
@@ -138,12 +138,18 @@ with the `logo` look, never cropped. A hero whose old page has a big name and no
 `centered` (logo in the middle, the menu in a row under it). `motion: "fade"` fades sections in
 as they scroll into view; it is CSS only and off for visitors who ask for reduced motion. `style`
 measures both on the old site and puts them in the draft when they differ from the default.
+`header` also takes the bar's `height`/`heightMobile` (with its bottom line), the inset of logo and
+buttons from the window's edges `gutter`/`gutterMobile`, and `logoHeight`/`logoHeightMobile`;
+`style` measures them (kit: 4rem/5rem, the page gutter, a 1.75rem/2rem logo).
 **Page frame.** `pageTitle: "band"` puts the name of the page's top-level section in a grey band,
 centred, instead of breadcrumbs (`plain` is the default); the band is the page's h1, and the page's
 title or hero heading follows as h2. `footer.tone` is `dark` (the default)
 or `light` (ink on the tint colour). `article.layout` is `stacked` (the default) or `aside` (image
 and share links on the left, title and text on the right); `article.related: "hide"` drops the
-three other articles under each one. A hero with the photo on the left and the text in a tinted
+three other articles under each one; `article.top`/`topMobile` is the space between the header and
+the article. `titleBand.padding`/`paddingMobile` is the band's space above and below the title.
+`link.color: "text"` gives links in running text the text's colour. `style` measures these, the
+article `title` style (a second h1 style on the old site) and the `lead` (a larger paragraph under a heading). A hero with the photo on the left and the text in a tinted
 box beside it is `variant: "panel"`; a team page listed as names with a «+» for the bio is a
 `people` block with `layout: "accordion"`; `logoWall` takes `columns` (3–7) when the old page has
 a set number of logos per row. `stats` takes a `note` (a footnote under the figures) and `links`

@@ -31,7 +31,7 @@ test('portrait: the picture is cut to an upright 3:4 from its focal point', () =
 
 test('the aside layout gives the text more room than the picture, and starts it below the share links', () => {
   const h = html()
-  assert.match(h, /md:grid-cols-\[4fr_5fr\]/)
+  assert.match(h, /md:grid-cols-\[7fr_9fr\]/)
   assert.match(h, /mailto:[\s\S]*<\/ul><\/div><div class="md:col-start-2 md:row-start-3">/)
 })
 

@@ -67,6 +67,7 @@ const TYPE_LABELS: Record<TypeKey, string> = {
   eyebrow: 'Liten tekst over overskrift',
   small: 'Liten tekst',
   figure: 'Nøkkeltall',
+  title: 'Artikkeltittel',
 }
 const TRANSFORM_LABELS: Record<(typeof TRANSFORMS)[number], string> = {
   none: 'Som skrevet',

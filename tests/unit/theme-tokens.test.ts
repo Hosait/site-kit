@@ -147,3 +147,38 @@ test('every page frame takes its side margin from the theme, with the old 1rem a
   assert.match(css, /\.wrap-text \{\s*padding-inline: var\(--gutter, 2rem\);\s*max-width: calc\(var\(--container-text\) \+ 2 \* var\(--gutter, 2rem\)\);/)
   assert.doesNotMatch(css, /var\(--container-text\) \+ [24]rem/)
 })
+
+test('the header bar, the logo and the space above an article are theme settings; the kit keeps its own without them', () => {
+  const header = { height: '4.0625rem', heightMobile: '3.8125rem', gutter: '1.125rem', gutterMobile: '1rem', logoHeight: '1.8125rem', logoHeightMobile: '1.8125rem' }
+  assert.deepEqual(tokenProblems({ header, article: { top: '1.125rem', topMobile: '1rem' } }), [])
+  assert.deepEqual(tokenProblems({ header: { height: '10vh' }, article: { top: 'auto' } } as never), ['header.height must be a px or rem length', 'article.top must be a px or rem length'])
+  const css = tokensToCss({ header, article: { top: '1.125rem', topMobile: '1rem' } })
+  assert.match(css, /--header-h:4\.0625rem;--header-h-mobile:3\.8125rem;--header-gutter:1\.125rem;--header-gutter-mobile:1rem;--logo-h:1\.8125rem;--logo-h-mobile:1\.8125rem;/)
+  assert.match(css, /--article-top:1\.125rem;--article-top-mobile:1rem;/)
+  assert.doesNotMatch(tokensToCss({ header: { layout: 'menu' } }), /--header|--logo/)
+  // The bar's defaults are the old 4rem/5rem (with its 1px line) and the page gutter.
+  const globals = readFileSync('src/app/(frontend)/globals.css', 'utf8')
+  assert.match(globals, /\.site-header-bar \{ height: calc\(var\(--header-h-mobile, 4\.0625rem\) - 1px\); padding-inline: var\(--header-gutter-mobile, var\(--gutter-mobile, 1rem\)\); \}/)
+  assert.match(globals, /\.site-header-bar \{ height: calc\(var\(--header-h, 5\.0625rem\) - 1px\); padding-inline: var\(--header-gutter, var\(--gutter, 2rem\)\); \}/)
+})
+
+test('the article title style comes after the heading styles, so it wins on titles that carry both', () => {
+  const css = tokensToCss({ typography: { h3: { size: '2.668rem', lineHeight: '1.15' }, title: { size: '2.668rem', lineHeight: '1.2', family: 'text' } } })
+  assert.ok(css.indexOf('.t-title{') > css.indexOf('.t-h3,'), css)
+  assert.match(css, /\.t-title\{font-family:var\(--font-sans\);font-size:2\.668rem;line-height:1\.2;\}/)
+  for (const file of ['src/components/ArticleAside.tsx', 'src/components/ArticleView.tsx']) assert.match(readFileSync(file, 'utf8'), /<h1 className="t-h[23] t-title mt-4">/)
+})
+
+test('links can take the text colour', () => {
+  assert.deepEqual(tokenProblems({ link: { color: 'text' } }), [])
+  assert.deepEqual(tokenProblems({ link: { color: 'red' } } as never), ['link.color must be text'])
+  assert.match(tokensToCss({ link: { underline: true, color: 'text' } }), /main :is\(p,\.prose-site\) a:not\(\.btn\):not\(\.link-arrow\)\{color:inherit;\}/)
+  assert.doesNotMatch(tokensToCss({ link: { underline: true } }), /color:inherit/)
+})
+
+test('the page-title band takes its padding from the theme, with the kit\'s 2.5rem and 3.5rem as fallbacks', () => {
+  assert.deepEqual(tokenProblems({ titleBand: { padding: '4.5rem', paddingMobile: '4.0625rem' } }), [])
+  assert.deepEqual(tokenProblems({ titleBand: { padding: '10%' } } as never), ['titleBand.padding must be a px or rem length'])
+  assert.match(tokensToCss({ titleBand: { padding: '4.5rem', paddingMobile: '4.0625rem' } }), /--title-band-pad:4\.5rem;--title-band-pad-mobile:4\.0625rem;/)
+  assert.match(readFileSync('src/app/(frontend)/[site]/[locale]/[[...path]]/page.tsx', 'utf8'), /py-\[var\(--title-band-pad-mobile,2\.5rem\)\] text-center md:py-\[var\(--title-band-pad,3\.5rem\)\]/)
+})

@@ -940,6 +940,70 @@
                 }
               },
               "required": []
+            },
+            "title": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "From tablet and up.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Empty: the kit default.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Empty: the kit default.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Empty: the kit default.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
             }
           },
           "required": []
@@ -1642,6 +1706,40 @@
                   ]
                 },
                 "figure": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "title": {
                   "oneOf": [
                     {
                       "type": "boolean"

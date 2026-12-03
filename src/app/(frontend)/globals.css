@@ -324,6 +324,16 @@
 .sec-overlay-light .sec-media::after { background: color-mix(in srgb, #fff 80%, transparent); }
 .sec-overlay-dark { color: #fff; }
 
+/* The header bar (and the menu's top row): theme header.height (with the bottom line), the inset of
+   logo and buttons from the edges (header.gutter) and the logo's height. Defaults: 4rem/5rem high,
+   the page gutter, a 1.75rem/2rem logo. */
+.site-header-bar { height: calc(var(--header-h-mobile, 4.0625rem) - 1px); padding-inline: var(--header-gutter-mobile, var(--gutter-mobile, 1rem)); }
+.site-header-bar > a > img { height: var(--logo-h-mobile, 1.75rem); }
+@media (min-width: 48rem) {
+  .site-header-bar { height: calc(var(--header-h, 5.0625rem) - 1px); padding-inline: var(--header-gutter, var(--gutter, 2rem)); }
+  .site-header-bar > a > img { height: var(--logo-h, 2rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sec-media > video { display: none; }
   *,
