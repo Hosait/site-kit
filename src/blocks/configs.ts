@@ -14,7 +14,7 @@ import { Freeform } from './freeformConfig'
 import { background, heading } from './fields'
 import { moreBlocks } from './moreBlocks'
 import { GlobalSection } from './reusable'
-import { align, assertUniqueSlugs, withSection } from './variants'
+import { align, assertUniqueSlugs, lookField, withSection } from './variants'
 
 /**
  * Alle blokker redaktører kan bygge sider med. Hver blokk har en React-komponent
@@ -50,6 +50,7 @@ export const Hero: Block = {
         { label: 'Bare tekst (stor overskrift + ingress)', value: 'text' },
         { label: 'Stort bilde med tekst over', value: 'image' },
         { label: 'Tekst og bilde side om side', value: 'split' },
+        { label: 'Stort navnetrekk (ordmerke), bilde under', value: 'wordmark' },
       ],
     },
     eyebrow,
@@ -192,6 +193,7 @@ export const Cards: Block = {
     heading,
     { name: 'intro', type: 'textarea', label: 'Ingress' },
     columns,
+    lookField('cards'),
     {
       name: 'items',
       type: 'array',
@@ -247,6 +249,7 @@ export const Stats: Block = {
         { name: 'label', type: 'text', label: 'Forklaring', required: true },
       ],
     },
+    lookField('stats'),
     {
       name: 'bars',
       type: 'array',
@@ -310,6 +313,7 @@ export const ArticleFeed: Block = {
     },
     { name: 'limit', type: 'number', label: 'Antall', defaultValue: 3, min: 1, max: 48 },
     { name: 'paginate', type: 'checkbox', label: 'Vis alle med «Vis flere»', defaultValue: false },
+    lookField('articleFeed'),
     background,
   ],
 }

@@ -8875,7 +8875,8 @@
           "enum": [
             "text",
             "image",
-            "split"
+            "split",
+            "wordmark"
           ]
         },
         "eyebrow": {
@@ -9668,6 +9669,18 @@
             "4"
           ]
         },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "photo",
+            "logo"
+          ]
+        },
         "items": {
           "type": [
             "array",
@@ -10241,6 +10254,19 @@
             ]
           }
         },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "ruled",
+            "boxed",
+            "plain"
+          ]
+        },
         "bars": {
           "description": "Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.",
           "type": [
@@ -10434,6 +10460,19 @@
           "type": [
             "boolean",
             "null"
+          ]
+        },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "cards",
+            "list",
+            "editorial"
           ]
         },
         "background": {
@@ -11512,6 +11551,18 @@
               "name"
             ]
           }
+        },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "row",
+            "tiles"
+          ]
         },
         "background": {
           "type": [
@@ -13816,6 +13867,9 @@
         "columns": {
           "type": "boolean"
         },
+        "look": {
+          "type": "boolean"
+        },
         "items": {
           "oneOf": [
             {
@@ -14086,6 +14140,9 @@
             }
           ]
         },
+        "look": {
+          "type": "boolean"
+        },
         "bars": {
           "oneOf": [
             {
@@ -14199,6 +14256,9 @@
           "type": "boolean"
         },
         "paginate": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "background": {
@@ -14691,6 +14751,9 @@
               }
             }
           ]
+        },
+        "look": {
+          "type": "boolean"
         },
         "background": {
           "type": "boolean"

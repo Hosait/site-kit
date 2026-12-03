@@ -5,7 +5,7 @@ import { richTextEditor } from '@/fields/richText'
 
 import { background, heading, validateHttpsUrl } from './fields'
 import { ICON_OPTIONS } from './iconNames'
-import { align } from './variants'
+import { align, lookField } from './variants'
 
 /**
  * Blocks added after the first 19: tabs, pricing, logo wall, testimonials, carousel, table,
@@ -98,6 +98,7 @@ export const LogoWall: Block = {
         optionalLink('link'),
       ],
     },
+    lookField('logoWall'),
     background,
     align,
   ],

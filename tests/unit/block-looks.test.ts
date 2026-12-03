@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import { ArticleItems } from '../../src/blocks/ArticleItems'
+import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
+import { pageBlocks } from '../../src/blocks/configs'
+import { LogoWallComponent } from '../../src/blocks/MoreComponents'
+import { LOOKS, resolveLook } from '../../src/lib/looks'
+import { tokenProblems } from '../../src/lib/theme-tokens'
+
+// A block's look is how it is drawn. "auto" (the default) is the site's choice in theme.json
+// `blocks`, else the kit's first look, which is how the block looked before looks existed.
+
+test('an explicit look wins; auto or nothing takes the site default, else the kit default', () => {
+  assert.equal(resolveLook('stats', 'boxed', { stats: 'plain' }), 'boxed')
+  assert.equal(resolveLook('stats', 'auto', { stats: 'plain' }), 'plain')
+  assert.equal(resolveLook('stats', null, {}), 'ruled')
+  assert.equal(resolveLook('stats', 'fancy', { stats: 'wrong' }), 'ruled')
+})
+
+test('theme.json blocks names a known look per block, nothing else', () => {
+  assert.deepEqual(tokenProblems({ blocks: { stats: 'boxed', articleFeed: 'editorial', logoWall: 'tiles', cards: 'logo' } }), [])
+  const problems = tokenProblems({ blocks: { stats: 'fancy', hero: 'wordmark' } })
+  assert.ok(problems.some((p) => p.startsWith('blocks.stats must be ruled, boxed, plain')), problems.join(' | '))
+  assert.ok(problems.some((p) => p.startsWith('blocks.hero is not one of')), problems.join(' | '))
+})
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const field = (slug: string, name: string): any => pageBlocks.find((b) => b.slug === slug)!.fields.find((f) => 'name' in f && f.name === name)
+
+test('each block with looks has a «Utseende» choice that starts at the site default', () => {
+  for (const slug of Object.keys(LOOKS)) {
+    const f = field(slug, 'look')
+    assert.equal(f?.type, 'select', slug)
+    assert.equal(f.defaultValue, 'auto', slug)
+    assert.deepEqual(f.options.map((o: { value: string }) => o.value), ['auto', ...LOOKS[slug as keyof typeof LOOKS]], slug)
+  }
+  assert.ok(field('hero', 'variant').options.some((o: { value: string }) => o.value === 'wordmark'))
+})
+
+const html = (el: unknown) => renderToStaticMarkup(el as never)
+const props = { site: 'main' as const, locale: 'no' as const }
+const items = [1, 2, 3, 4].map((n) => ({ id: String(n), value: `${n}0%`, label: `Tall ${n}` }))
+
+test('stats: ruled by default as before, boxed draws a box per figure, four in a row for four figures', () => {
+  const ruled = html(createElement(StatsComponent, { ...props, block: { blockType: 'stats', items } as never }))
+  assert.match(ruled, /border-t-2 border-brand/)
+  const boxed = html(createElement(StatsComponent, { ...props, block: { blockType: 'stats', look: 'boxed', items } as never }))
+  assert.doesNotMatch(boxed, /border-t-2/)
+  assert.match(boxed, /lg:grid-cols-4/)
+  assert.match(boxed, /class="[^"]*border [^"]*p-6/)
+  const plain = html(createElement(StatsComponent, { ...props, block: { blockType: 'stats', look: 'plain', items } as never }))
+  assert.doesNotMatch(plain, /border/)
+})
+
+const logo = (n: number) => ({ id: String(n), name: `Partner ${n}`, image: { id: n, url: `/media/l${n}.png`, width: 200, height: 80, mimeType: 'image/png', alt: '' } })
+
+test('logo wall: tiles put each logo, whole and grey, on a tile; the row stays as before', () => {
+  const row = html(createElement(LogoWallComponent, { ...props, block: { blockType: 'logoWall', logos: [logo(1), logo(2)] } as never }))
+  assert.match(row, /flex flex-wrap/)
+  const tiles = html(createElement(LogoWallComponent, { ...props, block: { blockType: 'logoWall', look: 'tiles', logos: [logo(1), logo(2)] } as never }))
+  assert.match(tiles, /grid /)
+  assert.match(tiles, /bg-muted/)
+  assert.match(tiles, /grayscale/)
+  assert.match(tiles, /alt="Partner 1"/)
+})
+
+test('cards: the logo look shows the whole image (contain), the photo look fills the frame as before', () => {
+  const block = (look?: string) => ({ blockType: 'cards', ...(look ? { look } : {}), items: [{ id: '1', title: 'DNB', image: logo(1).image }] })
+  assert.match(html(createElement(CardsComponent, { ...props, block: block() as never })), /object-fit:cover/)
+  const logos = html(createElement(CardsComponent, { ...props, block: block('logo') as never }))
+  assert.doesNotMatch(logos, /object-fit:cover/)
+  assert.match(logos, /object-contain/)
+})
+
+test('hero wordmark: the heading as a big wordmark, the first one an h1, any image under it', () => {
+  const h = html(createElement(HeroComponent, { ...props, isFirst: true, block: { blockType: 'hero', variant: 'wordmark', heading: 'Abler Nordic', media: logo(1).image } as never }))
+  assert.match(h, /<h1 class="[^"]*t-wordmark[^"]*">Abler Nordic<\/h1>/)
+  assert.ok(h.indexOf('</h1>') < h.indexOf('<img'))
+})
+
+const article = (n: number) => ({ id: n, title: `Sak ${n}`, lead: `Ingress ${n}`, slug: `sak-${n}`, site: 'main', publishedAt: '2026-09-30T00:00:00.000Z', heroImage: logo(n).image })
+
+test('article feed: cards as before, a list without images, editorial in two staggered columns with «Les mer»', () => {
+  const docs = [article(1), article(2)] as never
+  const cards = html(createElement(ArticleItems, { ...props, docs, look: 'cards' }))
+  assert.match(cards, /lg:grid-cols-3/)
+  const list = html(createElement(ArticleItems, { ...props, docs, look: 'list' }))
+  assert.doesNotMatch(list, /<img/)
+  assert.match(list, /divide-y/)
+  const editorial = html(createElement(ArticleItems, { ...props, docs, look: 'editorial' }))
+  assert.match(editorial, /md:grid-cols-2/)
+  assert.match(editorial, /md:mt-24/) // the second column starts lower
+  assert.match(editorial, /Les mer/)
+})
