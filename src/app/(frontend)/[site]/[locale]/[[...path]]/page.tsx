@@ -153,7 +153,7 @@ export default async function Page({ params }: { params: Params }) {
       {found.kind === 'page' ? (
         <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={theme.blocks} first={!band} />
       ) : (
-        <ArticleView article={found.doc} site={site} locale={loc} layout={theme.article?.layout} related={theme.article?.related} />
+        <ArticleView article={found.doc} site={site} locale={loc} layout={theme.article?.layout} related={theme.article?.related} image={theme.article?.image} />
       )}
       {jsonLd.map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />

@@ -1128,6 +1128,17 @@
                 "aside"
               ]
             },
+            "image": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "natural",
+                "portrait"
+              ]
+            },
             "related": {
               "description": "Empty: the kit default.",
               "type": [
@@ -1785,6 +1796,9 @@
               "additionalProperties": false,
               "properties": {
                 "layout": {
+                  "type": "boolean"
+                },
+                "image": {
                   "type": "boolean"
                 },
                 "related": {

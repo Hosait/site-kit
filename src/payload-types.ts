@@ -4750,6 +4750,10 @@ export interface Appearance {
     /**
      * Empty: the kit default.
      */
+    image?: ('natural' | 'portrait') | null;
+    /**
+     * Empty: the kit default.
+     */
     related?: ('show' | 'hide') | null;
   };
   footer?: {
@@ -4991,6 +4995,7 @@ export interface AppearanceSelect<T extends boolean = true> {
     | T
     | {
         layout?: T;
+        image?: T;
         related?: T;
       };
   footer?:
