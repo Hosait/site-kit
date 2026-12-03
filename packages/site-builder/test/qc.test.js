@@ -23,7 +23,7 @@ const OLD_PAGES = [
 ]
 
 /** A crawl folder after extract: extract.json, inventory.json and urls.json. */
-function folder({ pages = OLD_PAGES, accept, config } = {}) {
+function folder({ pages = OLD_PAGES, accept, config, style } = {}) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'qc-'))
   const nav = [{ label: 'About', href: OLD + '/about' }]
   fs.writeFileSync(path.join(out, 'extract.json'), JSON.stringify({ version: 1, source: OLD + '/', pages, templates: [{ id: 'tpl1', count: 2, examples: pages.map((p) => p.url) }], nav, footer: { text: '', links: [] } }))
@@ -31,6 +31,7 @@ function folder({ pages = OLD_PAGES, accept, config } = {}) {
   fs.writeFileSync(path.join(out, 'urls.json'), JSON.stringify({ main: { en: pages.map((p) => ({ url: p.url, path: p.path, status: 200 })) } }))
   if (accept) fs.writeFileSync(path.join(out, 'qc.accept.json'), JSON.stringify(accept))
   if (config) fs.writeFileSync(path.join(out, 'qc.config.json'), JSON.stringify(config))
+  if (style) fs.writeFileSync(path.join(out, 'style.json'), JSON.stringify(style))
   return out
 }
 
@@ -51,7 +52,7 @@ function newSite({ about, sitemapCount = 2, extra = {} } = {}) {
  * A stand-in for Playwright: each screenshot is a PNG drawn from shots[url] (rectangles, height),
  * and the page reports heading boxes from the same entry.
  */
-function fakeBrowser(shots) {
+function fakeBrowser(shots, probe = () => undefined) {
   const calls = { goto: [], launched: false }
   const browser = {
     async newContext({ viewport }) {
@@ -65,7 +66,10 @@ function fakeBrowser(shots) {
             async goto(u) { url = u; calls.goto.push(u) },
             async addStyleTag() {},
             async waitForLoadState() {},
-            async evaluate(_fn, arg) { if (Array.isArray(arg)) return { height: spec().height, boxes: spec().boxes ?? [] } },
+            async evaluate(fn, arg) {
+              if (Array.isArray(arg)) return { height: spec().height, boxes: spec().boxes ?? [] }
+              if (fn?.name === 'PROBE') return probe(url, viewport)
+            },
             async screenshot(o) { const s = spec(); fs.writeFileSync(o.path, png(viewport.width > 500 ? 160 : 80, s.height, s.rects)) },
           }
         },
@@ -171,5 +175,38 @@ test('the menu is compared on a page that had it, not on the first page read', a
     const r = await qc(folder({ pages }), { newBase: s.url, allowPrivate: true, get: local, launchBrowser: fakeBrowser(same).launchBrowser })
     assert.equal(r.site.nav.score, 1, JSON.stringify(r.site.problems))
     assert.deepEqual(r.site.problems, [])
+  } finally { await s.close() }
+})
+
+test('with style.json the design is measured on the new site the same way; a difference fails until accepted', async () => {
+  const s = await newSite()
+  try {
+    // The old site, as `style` measured it: uppercase 40 px h3 in the display font, a Menu header, fade-ins.
+    const style = { tokens: { typography: { h3: { size: '2.5rem', transform: 'uppercase', family: 'display' } }, header: { layout: 'menu' }, motion: 'fade' }, pages: [{ url: OLD + '/' }] }
+    const t = (size) => ({ size, weight: 700, transform: 'none', family: 'DM Sans', generic: 'sans-serif' })
+    const probe = (url, vp) => ({ type: { h3: t(24), body: { ...t(17), weight: 400 } }, containers: [], textWidth: null, sections: [], button: null, card: null, linkUnderline: null, header: { height: 64, sticky: true, links: 6, menuButton: false, logoCenter: 100 }, reveal: 0, width: vp.width })
+    const fake = fakeBrowser(same, probe)
+    const r = await qc(folder({ style }), { newBase: s.url, allowPrivate: true, get: local, launchBrowser: fake.launchBrowser })
+    assert.equal(r.pass, false)
+    const design = r.site.problems.filter((p) => p.kind === 'design').map((p) => p.detail)
+    assert.deepEqual(design, [
+      'h3: 40 px on the old site, 24 px on the new (typography.h3.size)',
+      'h3: uppercase on the old site, none on the new (typography.h3.transform)',
+      'h3: the display font on the old site, the text font on the new (typography.h3.family and site/fonts.ts)',
+      'header: menu on the old site, bar on the new (header.layout)',
+      'motion: fade on the old site, none on the new (motion)',
+    ])
+    assert.ok(fake.calls.goto.filter((u) => u === s.url + '/').length >= 4) // screenshots and the design probe, two widths each
+    const accepted = await qc(folder({ style, accept: [{ page: '*', kind: 'design', reason: 'The customer chose the kit header and type' }] }), { newBase: s.url, allowPrivate: true, get: local, launchBrowser: fakeBrowser(same, probe).launchBrowser })
+    assert.equal(accepted.pass, true)
+  } finally { await s.close() }
+})
+
+test('without style.json qc says the design was not compared', async () => {
+  const s = await newSite()
+  try {
+    const r = await qc(folder(), { newBase: s.url, allowPrivate: true, get: local, launchBrowser: fakeBrowser(same).launchBrowser })
+    assert.ok(r.notes.some((n) => n.startsWith('The design was not compared')))
+    assert.equal(r.site.design, undefined)
   } finally { await s.close() }
 })
