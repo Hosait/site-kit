@@ -135,7 +135,8 @@ with the `logo` look, never cropped. A hero whose old page has a big name and no
 as they scroll into view; it is CSS only and off for visitors who ask for reduced motion. `style`
 measures both on the old site and puts them in the draft when they differ from the default.
 **Page frame.** `pageTitle: "band"` puts the name of the page's top-level section in a grey band,
-centred, instead of breadcrumbs (`plain` is the default). `footer.tone` is `dark` (the default)
+centred, instead of breadcrumbs (`plain` is the default); the band is the page's h1, and the page's
+title or hero heading follows as h2. `footer.tone` is `dark` (the default)
 or `light` (ink on the tint colour). `article.layout` is `stacked` (the default) or `aside` (image
 and share links on the left, title and text on the right); `article.related: "hide"` drops the
 three other articles under each one. A hero with the photo on the left and the text in a tinted
