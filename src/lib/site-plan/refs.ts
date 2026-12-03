@@ -41,6 +41,8 @@ export function findMissingRefs(plan: SitePlan): string[] {
   for (const c of Object.values(plan.settings.contact ?? {})) needPage(c?.page)
   for (const cols of Object.values(plan.settings.footer ?? {})) for (const col of cols ?? []) for (const l of col.links) needPage(l.page)
   for (const r of plan.redirects ?? []) needPage(r.toPage)
+  const fs = plan.settings.footerSection
+  if (fs && !globalSections.has(fs)) missing.add(`globalSection "${fs}"`)
   return [...missing]
 }
 

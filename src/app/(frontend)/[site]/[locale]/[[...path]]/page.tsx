@@ -112,20 +112,33 @@ export default async function Page({ params }: { params: Params }) {
   // Sider uten toppseksjon får tittelen som h1 (dagens nettsted mangler h1 på flere sider).
   const firstBlock = found.kind === 'page' ? found.doc.layout?.[0]?.blockType : null
   const needsTitle = found.kind === 'page' && firstBlock !== 'hero'
+  const theme = await getTheme(draft)
+  // «band»: the top-level section's name in a grey band instead of breadcrumbs (never on the home page).
+  // On a top-level page without a hero the band is the page's h1; otherwise the h1 comes after it.
+  const band = theme.pageTitle === 'band' && found.kind === 'page' && Boolean(found.doc.path)
+  const bandIsTitle = band && needsTitle && crumbs.length === 0
 
   return (
-    <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }}>
+    <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }} draft={draft}>
       {draft && <LivePreviewListener />}
-      {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} locale={loc} home={localePath(loc, '')} />}
-      {needsTitle && (
+      {band ? (
+        <div className="site-title-band bg-muted py-10 text-center md:py-14">
+          <div className="wrap-wide">
+            {bandIsTitle ? <h1 className="t-display">{found.doc.title}</h1> : <p className="t-display">{crumbs[0]?.title ?? found.doc.title}</p>}
+          </div>
+        </div>
+      ) : (
+        crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} locale={loc} home={localePath(loc, '')} />
+      )}
+      {needsTitle && !bandIsTitle && (
         <div className="wrap-wide pb-2 pt-10 md:pt-16">
           <h1 className="t-display">{found.doc.title}</h1>
         </div>
       )}
       {found.kind === 'page' ? (
-        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={(await getTheme(draft)).blocks} />
+        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={theme.blocks} />
       ) : (
-        <ArticleView article={found.doc} site={site} locale={loc} />
+        <ArticleView article={found.doc} site={site} locale={loc} layout={theme.article?.layout} related={theme.article?.related} />
       )}
       {jsonLd.map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />

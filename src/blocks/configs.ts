@@ -51,6 +51,7 @@ export const Hero: Block = {
         { label: 'Bare tekst (stor overskrift + ingress)', value: 'text' },
         { label: 'Stort bilde med tekst over', value: 'image' },
         { label: 'Tekst og bilde side om side', value: 'split' },
+        { label: 'Bilde til venstre, tekst i farget felt', value: 'panel' },
         { label: 'Stort navnetrekk (ordmerke), bilde under', value: 'wordmark' },
       ],
     },
@@ -251,6 +252,8 @@ export const Stats: Block = {
       ],
     },
     lookField('stats'),
+    { name: 'note', type: 'textarea', label: 'Fotnote under tallene' },
+    linkArray('links', 2),
     {
       name: 'bars',
       type: 'array',
@@ -334,6 +337,7 @@ export const People: Block = {
       options: [
         { label: 'Rutenett med portrett', value: 'grid' },
         { label: 'Kompakt liste', value: 'list' },
+        { label: 'Navneliste med utvidbar biografi', value: 'accordion' },
       ],
     },
     background,

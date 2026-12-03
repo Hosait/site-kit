@@ -1,15 +1,37 @@
 import { ArticleFeedComponent } from '@/blocks/components'
+import { ArticleAside } from '@/components/ArticleAside'
 import { Img } from '@/components/Img'
 import { RichText } from '@/components/RichText'
 import { t } from '@/lib/i18n'
 import { SITES, type Locale, type SiteKey } from '@/lib/sites'
 import type { Article, Media } from '@/payload-types'
+import type { ArticleLayout, ArticleRelated } from '@/lib/theme-tokens'
 import { formatDate } from '@/lib/locales'
 
-/** Kunngjøring/fagbloggartikkel: tittel, ingress, hovedbilde, brødtekst og relaterte artikler. */
-export function ArticleView({ article, site, locale }: { article: Article; site: SiteKey; locale: Locale }) {
+/** Kunngjøring/fagbloggartikkel: tittel, ingress, hovedbilde, brødtekst og relaterte artikler (site/theme.json `article`). */
+export function ArticleView({
+  article,
+  site,
+  locale,
+  layout = 'stacked',
+  related = 'show',
+}: {
+  article: Article
+  site: SiteKey
+  locale: Locale
+  layout?: ArticleLayout
+  related?: ArticleRelated
+}) {
   const s = t(locale)
   const publisher = SITES[article.site as SiteKey]
+  if (layout === 'aside') {
+    return (
+      <>
+        <ArticleAside article={article} site={site} locale={locale} />
+        {related === 'show' && <Related site={site} locale={locale} />}
+      </>
+    )
+  }
   return (
     <>
       <article>
@@ -33,13 +55,20 @@ export function ArticleView({ article, site, locale }: { article: Article; site:
           <RichText data={article.content} site={site} locale={locale} />
         </div>
       </article>
-      <aside className="border-t border-ink/10">
-        <ArticleFeedComponent
-          block={{ blockType: 'articleFeed', heading: s.related, sites: [site], kind: 'all', limit: 3 }}
-          site={site}
-          locale={locale}
-        />
-      </aside>
+      {related === 'show' && <Related site={site} locale={locale} />}
     </>
+  )
+}
+
+/** Three other articles from the site, under the article. */
+function Related({ site, locale }: { site: SiteKey; locale: Locale }) {
+  return (
+    <aside className="border-t border-ink/10">
+      <ArticleFeedComponent
+        block={{ blockType: 'articleFeed', heading: t(locale).related, sites: [site], kind: 'all', limit: 3 }}
+        site={site}
+        locale={locale}
+      />
+    </aside>
   )
 }

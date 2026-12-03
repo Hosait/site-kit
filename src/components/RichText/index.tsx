@@ -16,10 +16,12 @@ type Props = {
   site: SiteKey
   locale: Locale
   className?: string
+  /** false: no article styles (.prose-site), for short texts that take their size from around them. */
+  prose?: boolean
 }
 
 /** Rik tekst fra CMS-et med interne lenker løst til riktig nettsted og språk. */
-export function RichText({ data, site, locale, className }: Props) {
+export function RichText({ data, site, locale, className, prose = true }: Props) {
   if (!data?.root?.children?.length) return null
 
   const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
@@ -54,7 +56,7 @@ export function RichText({ data, site, locale, className }: Props) {
     },
   })
 
-  return <ConvertRichText data={data} converters={converters} className={cn('prose-site', className)} />
+  return <ConvertRichText data={data} converters={converters} className={cn(prose && 'prose-site', className)} />
 }
 
 export default RichText

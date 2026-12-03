@@ -229,19 +229,21 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
     }
     const link = (page?: string, url?: string, label?: string) =>
       page ? { type: 'reference', reference: { relationTo: 'pages', value: ids.pages.get(page) }, label } : { type: 'custom', url, label }
-    const settingsFor = (l: (typeof LOCALES)[number]) => ({
+    const settingsFor = async (l: (typeof LOCALES)[number]) => ({
       nav: (plan.settings.nav[l] ?? []).map((i) => ({ link: link(i.page, undefined, i.label) })),
       contactLink: plan.settings.contact?.[l] ? link(plan.settings.contact[l]!.page, undefined, plan.settings.contact[l]!.label) : undefined,
       footerColumns: (plan.settings.footer?.[l] ?? []).map((c) => ({ heading: c.heading, links: c.links.map((x) => ({ link: link(x.page, x.url, x.label) })) })),
       copyright: plan.settings.copyright?.[l],
+      footerText: plan.settings.footerText?.[l] ? await html(plan.settings.footerText[l]!) : undefined,
     })
+    const footerSection = plan.settings.footerSection ? ids.globalSections.get(plan.settings.footerSection) : undefined
     const settings = wrote('site-settings', await payload.create({
       collection: 'site-settings',
-      data: { site, ...settingsFor(DEFAULT_LOCALE), phone: plan.settings.phone, email: plan.settings.email, address: plan.settings.address } as never,
+      data: { site, ...(await settingsFor(DEFAULT_LOCALE)), footerSection, phone: plan.settings.phone, email: plan.settings.email, address: plan.settings.address } as never,
       locale: DEFAULT_LOCALE,
       context: ctx,
     }))
-    for (const l of others) await payload.update({ collection: 'site-settings', id: settings.id, locale: l, data: settingsFor(l) as never, context: ctx })
+    for (const l of others) await payload.update({ collection: 'site-settings', id: settings.id, locale: l, data: (await settingsFor(l)) as never, context: ctx })
     tick()
     for (const r of plan.redirects ?? []) {
       wrote('redirects', await payload.create({ collection: 'redirects', data: { from: r.from, to: link(r.toPage, r.toUrl), permanent: r.permanent ?? true } as never, context: ctx }))

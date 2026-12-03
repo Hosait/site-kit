@@ -67,6 +67,10 @@ export type SitePlan = {
     contact?: Localized<{ label: string; page: string }>
     footer?: Localized<{ heading: string; links: { label: string; page?: string; url?: string }[] }[]>
     copyright?: Localized<string>
+    /** HTML under the logo in the footer (converted like contentHtml). */
+    footerText?: Localized<string>
+    /** Ref of a global section drawn above the footer on every page. */
+    footerSection?: string
     phone?: string
     email?: string
     address?: { street?: string; postalCode?: string; city?: string; country?: string }

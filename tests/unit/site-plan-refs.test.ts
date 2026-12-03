@@ -78,3 +78,11 @@ test('resolveValue swaps $globalSection for the section id', async () => {
   const out = await resolveValue({ blockType: 'globalSection', globalSection: { $globalSection: 'contact' } }, ids, async () => null)
   assert.deepEqual(out, { blockType: 'globalSection', globalSection: 12 })
 })
+
+test('the footer section must be one of the plan\'s global sections', () => {
+  const p = plan()
+  p.settings.footerSection = 'follow'
+  assert.deepEqual(findMissingRefs(p), ['globalSection "follow"'])
+  p.globalSections = [{ ref: 'follow', title: 'Follow us', layout: {} }]
+  assert.deepEqual(findMissingRefs(p), [])
+})

@@ -275,7 +275,7 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
-  variant?: ('text' | 'image' | 'split' | 'wordmark') | null;
+  variant?: ('text' | 'image' | 'split' | 'panel' | 'wordmark') | null;
   eyebrow?: string | null;
   /**
    * Vises i blått, f.eks. «WE BUILD A BRIGHTER».
@@ -840,6 +840,28 @@ export interface StatsBlock {
         id?: string | null;
       }[]
     | null;
+  note?: string | null;
+  links?:
+    | {
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label?: string | null;
+          appearance?: ('primary' | 'secondary' | 'text') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.
    */
@@ -897,7 +919,7 @@ export interface ArticleFeedBlock {
   /**
    * «Nettstedets standard» følger valget for hele nettstedet.
    */
-  look?: ('auto' | 'cards' | 'list' | 'editorial') | null;
+  look?: ('auto' | 'cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -910,7 +932,7 @@ export interface ArticleFeedBlock {
 export interface PeopleBlock {
   heading?: string | null;
   people?: (number | Person)[] | null;
-  layout?: ('grid' | 'list') | null;
+  layout?: ('grid' | 'list' | 'accordion') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   section?: SectionSettings;
   id?: string | null;
@@ -1151,6 +1173,7 @@ export interface LogoWallBlock {
         id?: string | null;
       }[]
     | null;
+  columns?: ('auto' | '3' | '4' | '5' | '6' | '7') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   align?: ('left' | 'center') | null;
   /**
@@ -1976,6 +1999,28 @@ export interface SiteSetting {
     url?: string | null;
     label?: string | null;
   };
+  /**
+   * En felles seksjon som vises nederst på alle sider og artikler, rett over bunnteksten (for eksempel nyhetsbrev).
+   */
+  footerSection?: (number | null) | GlobalSection;
+  /**
+   * Kort om virksomheten, kontorer og lignende. Vises i bunnteksten under logoen.
+   */
+  footerText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   footerColumns?:
     | {
         heading: string;
@@ -2921,6 +2966,22 @@ export interface StatsBlockSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  note?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
   bars?:
     | T
     | {
@@ -3140,6 +3201,7 @@ export interface LogoWallBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  columns?: T;
   background?: T;
   align?: T;
   look?: T;
@@ -3793,6 +3855,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         label?: T;
       };
+  footerSection?: T;
+  footerText?: T;
   footerColumns?:
     | T
     | {
@@ -4559,6 +4623,26 @@ export interface Appearance {
     layout?: ('bar' | 'menu' | 'centered') | null;
   };
   /**
+   * Tom: kitets standard. Gjelder sider; forsiden får aldri båndet.
+   */
+  pageTitle?: ('plain' | 'band') | null;
+  article?: {
+    /**
+     * Tom: kitets standard.
+     */
+    layout?: ('stacked' | 'aside') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    related?: ('show' | 'hide') | null;
+  };
+  footer?: {
+    /**
+     * Tom: kitets standard.
+     */
+    tone?: ('dark' | 'light') | null;
+  };
+  /**
    * Tom: kitets standard. Besøkende som har bedt om mindre bevegelse, ser aldri toningen.
    */
   motion?: ('none' | 'fade') | null;
@@ -4570,7 +4654,7 @@ export interface Appearance {
     /**
      * Tom: kitets standard.
      */
-    articleFeed?: ('cards' | 'list' | 'editorial') | null;
+    articleFeed?: ('cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table') | null;
     /**
      * Tom: kitets standard.
      */
@@ -4773,6 +4857,18 @@ export interface AppearanceSelect<T extends boolean = true> {
     | T
     | {
         layout?: T;
+      };
+  pageTitle?: T;
+  article?:
+    | T
+    | {
+        layout?: T;
+        related?: T;
+      };
+  footer?:
+    | T
+    | {
+        tone?: T;
       };
   motion?: T;
   blocks?:
