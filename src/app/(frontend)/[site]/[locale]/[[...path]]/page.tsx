@@ -121,7 +121,9 @@ export default async function Page({ params }: { params: Params }) {
   // The band is the page's h1, as on the sites this look comes from; the page's own title and a hero's
   // heading follow as h2. A top-level page without a hero has only the band.
   const band = theme.pageTitle === 'band' && found.kind === 'page' && Boolean(found.doc.path)
-  const bandIsTitle = band && needsTitle && crumbs.length === 0
+  // «Tekst i båndet» replaces the top-level page's title there; the page's own title then shows as usual.
+  const bandText = (found.kind === 'page' && found.doc.bandTitle) || crumbs[0]?.title || found.doc.title
+  const bandIsTitle = band && needsTitle && crumbs.length === 0 && bandText === found.doc.title
 
   return (
     <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }} draft={draft}>
@@ -129,7 +131,7 @@ export default async function Page({ params }: { params: Params }) {
       {band ? (
         <div className="site-title-band bg-muted py-10 text-center md:py-14">
           <div className="wrap-wide">
-            <h1 className="t-display">{crumbs[0]?.title ?? found.doc.title}</h1>
+            <h1 className="t-display">{bandText}</h1>
           </div>
         </div>
       ) : (

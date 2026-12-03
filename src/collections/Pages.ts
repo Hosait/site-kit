@@ -233,6 +233,16 @@ export const Pages: CollectionConfig<'pages'> = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'bandTitle',
+      type: 'text',
+      localized: true,
+      label: 'Tekst i båndet',
+      admin: {
+        position: 'sidebar',
+        description: 'Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.',
+      },
+    },
+    {
       name: 'backLink',
       type: 'checkbox',
       label: 'Lenke tilbake til siden over',
