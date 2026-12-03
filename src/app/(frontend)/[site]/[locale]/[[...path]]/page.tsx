@@ -114,7 +114,8 @@ export default async function Page({ params }: { params: Params }) {
   const needsTitle = found.kind === 'page' && firstBlock !== 'hero'
   const theme = await getTheme(draft)
   // «band»: the top-level section's name in a grey band instead of breadcrumbs (never on the home page).
-  // On a top-level page without a hero the band is the page's h1; otherwise the h1 comes after it.
+  // The band is the page's h1, as on the sites this look comes from; the page's own title and a hero's
+  // heading follow as h2. A top-level page without a hero has only the band.
   const band = theme.pageTitle === 'band' && found.kind === 'page' && Boolean(found.doc.path)
   const bandIsTitle = band && needsTitle && crumbs.length === 0
 
@@ -124,7 +125,7 @@ export default async function Page({ params }: { params: Params }) {
       {band ? (
         <div className="site-title-band bg-muted py-10 text-center md:py-14">
           <div className="wrap-wide">
-            {bandIsTitle ? <h1 className="t-display">{found.doc.title}</h1> : <p className="t-display">{crumbs[0]?.title ?? found.doc.title}</p>}
+            <h1 className="t-display">{crumbs[0]?.title ?? found.doc.title}</h1>
           </div>
         </div>
       ) : (
@@ -132,11 +133,11 @@ export default async function Page({ params }: { params: Params }) {
       )}
       {needsTitle && !bandIsTitle && (
         <div className="wrap-wide pb-2 pt-10 md:pt-16">
-          <h1 className="t-display">{found.doc.title}</h1>
+          {band ? <h2 className="t-display">{found.doc.title}</h2> : <h1 className="t-display">{found.doc.title}</h1>}
         </div>
       )}
       {found.kind === 'page' ? (
-        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={theme.blocks} />
+        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={theme.blocks} first={!band} />
       ) : (
         <ArticleView article={found.doc} site={site} locale={loc} layout={theme.article?.layout} related={theme.article?.related} />
       )}

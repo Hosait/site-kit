@@ -48,17 +48,18 @@ export async function Shell({
         data-a-id={analytics?.id}
       >
         {children}
-        {footerSection && (
-          <RenderBlocks
-            blocks={[{ blockType: 'globalSection', globalSection: footerSection }] as Page['layout']}
-            site={site}
-            locale={locale}
-            draft={draft}
-            looks={theme.blocks}
-            first={false}
-          />
-        )}
       </main>
+      {/* The same on every page, like the footer, so it sits outside the page's own content. */}
+      {footerSection && (
+        <RenderBlocks
+          blocks={[{ blockType: 'globalSection', globalSection: footerSection }] as Page['layout']}
+          site={site}
+          locale={locale}
+          draft={draft}
+          looks={theme.blocks}
+          first={false}
+        />
+      )}
       <Footer site={site} locale={locale} settings={settings} tone={theme.footer?.tone} />
     </>
   )
