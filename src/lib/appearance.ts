@@ -4,7 +4,7 @@
  * theme.json's value. The merged theme goes through the same checks as theme.json before use.
  */
 import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from './theme'
-import type { ArticleLayout, ArticleRelated, Family, FooterBottom, FooterContact, FooterLayout, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
+import type { ArticleImage, ArticleLayout, ArticleRelated, Family, FooterBottom, FooterContact, FooterLayout, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 import type { UploadedFonts } from './site-fonts'
 import { norwegian, type Translate } from './admin-i18n'
@@ -19,7 +19,7 @@ export type AppearanceData = {
   header?: Maybe<{ layout?: Maybe<string> }>
   footer?: Maybe<{ tone?: Maybe<string> }>
   pageTitle?: Maybe<string>
-  article?: Maybe<{ layout?: Maybe<string>; related?: Maybe<string> }>
+  article?: Maybe<{ layout?: Maybe<string>; related?: Maybe<string>; image?: Maybe<string> }>
   motion?: Maybe<string>
   blocks?: Maybe<Partial<Record<LookBlock, Maybe<string>>>>
   /** Uploaded font files per slot (src/lib/site-fonts.ts); not part of the theme tokens. */
@@ -75,6 +75,11 @@ export const PAGE_TITLE_LABELS: Record<PageTitle, string> = {
 export const ARTICLE_LAYOUT_LABELS: Record<ArticleLayout, string> = {
   stacked: 'Tittel, bilde og tekst i én spalte',
   aside: 'Bilde og deling til venstre, tittel og tekst til høyre',
+}
+
+export const ARTICLE_IMAGE_LABELS: Record<ArticleImage, string> = {
+  natural: 'Bildet i sin egen form',
+  portrait: 'Stående 3:4, beskåret rundt fokuspunktet',
 }
 
 export const ARTICLE_RELATED_LABELS: Record<ArticleRelated, string> = {

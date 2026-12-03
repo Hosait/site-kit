@@ -5,7 +5,7 @@ import { RichText } from '@/components/RichText'
 import { t } from '@/lib/i18n'
 import { SITES, type Locale, type SiteKey } from '@/lib/sites'
 import type { Article, Media } from '@/payload-types'
-import type { ArticleLayout, ArticleRelated } from '@/lib/theme-tokens'
+import type { ArticleImage, ArticleLayout, ArticleRelated } from '@/lib/theme-tokens'
 import { formatDate } from '@/lib/locales'
 
 /** Kunngjøring/fagbloggartikkel: tittel, ingress, hovedbilde, brødtekst og relaterte artikler (site/theme.json `article`). */
@@ -15,19 +15,21 @@ export function ArticleView({
   locale,
   layout = 'stacked',
   related = 'show',
+  image,
 }: {
   article: Article
   site: SiteKey
   locale: Locale
   layout?: ArticleLayout
   related?: ArticleRelated
+  image?: ArticleImage
 }) {
   const s = t(locale)
   const publisher = SITES[article.site as SiteKey]
   if (layout === 'aside') {
     return (
       <>
-        <ArticleAside article={article} site={site} locale={locale} />
+        <ArticleAside article={article} site={site} locale={locale} image={image} />
         {related === 'show' && <Related site={site} locale={locale} />}
       </>
     )

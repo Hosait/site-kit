@@ -45,6 +45,9 @@ export type ArticleLayout = (typeof ARTICLE_LAYOUTS)[number]
 /** Whether an article ends with links to three other articles. */
 export const ARTICLE_RELATED = ['show', 'hide'] as const
 export type ArticleRelated = (typeof ARTICLE_RELATED)[number]
+/** The picture in the aside layout: natural, at its own shape; portrait, cut to an upright 3:4 from its focal point. */
+export const ARTICLE_IMAGES = ['natural', 'portrait'] as const
+export type ArticleImage = (typeof ARTICLE_IMAGES)[number]
 /** fade: sections fade in as they scroll into view (never with reduced motion). */
 export const MOTIONS = ['none', 'fade'] as const
 export type Motion = (typeof MOTIONS)[number]
@@ -85,7 +88,7 @@ export type ThemeTokens = {
   header?: { layout?: HeaderLayout }
   footer?: { tone?: FooterTone; layout?: FooterLayout; bottom?: FooterBottom; contact?: FooterContact }
   pageTitle?: PageTitle
-  article?: { layout?: ArticleLayout; related?: ArticleRelated }
+  article?: { layout?: ArticleLayout; related?: ArticleRelated; image?: ArticleImage }
   motion?: Motion
 }
 
@@ -152,6 +155,8 @@ export function tokenProblems(input: unknown): string[] {
   if (al !== undefined && !(ARTICLE_LAYOUTS as readonly unknown[]).includes(al)) problems.push(`article.layout must be ${ARTICLE_LAYOUTS.join(', ')}`)
   const ar = t.article?.related
   if (ar !== undefined && !(ARTICLE_RELATED as readonly unknown[]).includes(ar)) problems.push(`article.related must be ${ARTICLE_RELATED.join(', ')}`)
+  const ai = t.article?.image
+  if (ai !== undefined && !(ARTICLE_IMAGES as readonly unknown[]).includes(ai)) problems.push(`article.image must be ${ARTICLE_IMAGES.join(', ')}`)
   const motion = t.motion as unknown
   if (motion !== undefined && !(MOTIONS as readonly unknown[]).includes(motion)) problems.push(`motion must be ${MOTIONS.join(', ')}`)
   const classes = t.styleClasses as unknown

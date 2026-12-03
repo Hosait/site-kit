@@ -790,5 +790,8 @@
   "Teksten i en boks ved siden av bildet": "The text in a box beside the image",
   "Tekst i båndet": "Text in the band",
   "Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.": "When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.",
-  "Tre på rad, hele bildet, uten dato": "Three in a row, whole image, no date"
+  "Tre på rad, hele bildet, uten dato": "Three in a row, whole image, no date",
+  "Bildet ved siden av teksten": "The picture beside the text",
+  "Bildet i sin egen form": "The picture at its own shape",
+  "Stående 3:4, beskåret rundt fokuspunktet": "Upright 3:4, cut around the focal point"
 }

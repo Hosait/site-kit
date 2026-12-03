@@ -4,6 +4,7 @@ import { RichText } from '@/components/RichText'
 import { t } from '@/lib/i18n'
 import { formatDate } from '@/lib/locales'
 import { localePath, SITE_CONFIG, SITES, siteOrigin, type Locale, type SiteKey } from '@/lib/sites'
+import type { ArticleImage } from '@/lib/theme-tokens'
 import type { Article, Media } from '@/payload-types'
 
 /** Share links as plain addresses: nothing loads from the networks until the visitor clicks. */
@@ -20,20 +21,30 @@ function shareLinks(url: string, title: string, locale: Locale) {
 
 /**
  * Article layout «aside»: the image (or the logo on ink when there is none) and share links on the
- * left; the kind and date, title, lead and text on the right.
+ * left; the kind and date, title, lead and text on the right. `image` is the theme's article.image:
+ * the picture at its own shape, or an upright 3:4 cut around its focal point.
  */
-export function ArticleAside({ article, site, locale }: { article: Article; site: SiteKey; locale: Locale }) {
+export function ArticleAside({ article, site, locale, image: shape }: { article: Article; site: SiteKey; locale: Locale; image?: ArticleImage }) {
   const s = t(locale)
   const base = SITES[site].articleBase[locale]
   const kind = (SITE_CONFIG.articleKinds as Record<string, Record<string, string>>)[article.kind ?? '']?.[locale]
   const url = `${siteOrigin(site)}${localePath(locale, `${base}/${article.slug}`)}`
   const image = article.heroImage as Media | null | undefined
+  // Cut to 3:4, a wider picture is drawn wider than its column: ask for a file that wide.
+  const zoom = shape === 'portrait' && image?.width && image.height ? Math.max(1, image.width / image.height / 0.75) : 1
+  const sizes = `(min-width: 48rem) ${Math.round(40 * zoom)}vw, ${Math.round(100 * zoom)}vw`
   return (
-    <article className="wrap-wide grid gap-x-8 gap-y-8 pb-12 pt-8 md:grid-cols-2 md:pt-12">
+    <article className="wrap-wide grid gap-x-8 gap-y-8 pb-12 pt-8 md:grid-cols-[4fr_5fr] md:gap-x-20 md:pt-12">
       <div>
         {image ? (
           <figure>
-            <Img media={image} priority sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
+            {shape === 'portrait' ? (
+              <div className="aspect-[3/4] overflow-hidden">
+                <Img media={image} priority cover sizes={sizes} />
+              </div>
+            ) : (
+              <Img media={image} priority sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
+            )}
             {image.credit && <figcaption className="t-small mt-2 text-ink/70">Foto: {image.credit}</figcaption>}
           </figure>
         ) : (
