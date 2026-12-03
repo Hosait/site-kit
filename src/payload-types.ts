@@ -80,6 +80,7 @@ export interface Config {
     users: User;
     comments: Comment;
     'content-audit-log': ContentAuditLog;
+    'ai-requests': AiRequest;
     'search-index': SearchIndex;
     'analytics-events': AnalyticsEvent;
     'analytics-daily': AnalyticsDaily;
@@ -115,6 +116,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
+    'ai-requests': AiRequestsSelect<false> | AiRequestsSelect<true>;
     'search-index': SearchIndexSelect<false> | SearchIndexSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'analytics-daily': AnalyticsDailySelect<false> | AnalyticsDailySelect<true>;
@@ -2096,6 +2098,42 @@ export interface ContentAuditLog {
     | number
     | boolean
     | null;
+  /**
+   * Tomt når en person gjorde endringen selv.
+   */
+  via?: 'ai' | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Forslag fra «Beskriv endringen» i den visuelle redigeringen: hvem som ba om hva, hva som ble lagret som utkast, og hva det kostet.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-requests".
+ */
+export interface AiRequest {
+  id: number;
+  user?: (number | null) | User;
+  actor?: string | null;
+  site?: string | null;
+  page?: (number | null) | Page;
+  locale?: string | null;
+  request?: string | null;
+  outcome: 'applied' | 'nothing' | 'refused' | 'failed';
+  summary?: string | null;
+  changes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  model?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  costUsd?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2453,6 +2491,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'content-audit-log';
         value: number | ContentAuditLog;
+      } | null)
+    | ({
+        relationTo: 'ai-requests';
+        value: number | AiRequest;
       } | null)
     | ({
         relationTo: 'search-index';
@@ -3865,6 +3907,28 @@ export interface ContentAuditLogSelect<T extends boolean = true> {
   docTitle?: T;
   site?: T;
   changedFields?: T;
+  via?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-requests_select".
+ */
+export interface AiRequestsSelect<T extends boolean = true> {
+  user?: T;
+  actor?: T;
+  site?: T;
+  page?: T;
+  locale?: T;
+  request?: T;
+  outcome?: T;
+  summary?: T;
+  changes?: T;
+  model?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  costUsd?: T;
   updatedAt?: T;
   createdAt?: T;
 }

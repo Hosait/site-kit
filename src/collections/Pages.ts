@@ -4,6 +4,7 @@ import { APIError } from 'payload'
 import { canCreateContent, deleteDraftContent, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
 import { deleteComments, guardPublish, guardUnpublish, workflowOnChange } from '@/collections/editorial/hooks'
 import { editorialFields } from '@/collections/editorial/fields'
+import { aiEditEndpoint } from '@/collections/editorial/aiEdit'
 import { workflowEndpoint } from '@/collections/editorial/endpoint'
 import { pageLayoutBlocks } from '@/blocks/layouts'
 import { seoTab } from '@/fields/seo'
@@ -233,7 +234,7 @@ export const Pages: CollectionConfig<'pages'> = {
     },
     ...editorialFields(),
   ],
-  endpoints: [workflowEndpoint('pages')],
+  endpoints: [workflowEndpoint('pages'), aiEditEndpoint],
   hooks: {
     beforeChange: [guardPublish, workflowOnChange, startFromTemplate, expandPresets, computePath],
     afterChange: [guardUnpublish, resaveChildren, revalidateDoc, indexDoc],

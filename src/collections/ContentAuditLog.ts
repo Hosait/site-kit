@@ -46,5 +46,12 @@ export const ContentAuditLog: CollectionConfig = {
     { name: 'docTitle', type: 'text', label: 'Dokument' },
     { name: 'site', type: 'text', label: 'Nettsted' },
     { name: 'changedFields', type: 'json', label: 'Endrede felt', admin: { description: 'Navn på feltene som ble endret.' } },
+    {
+      name: 'via',
+      type: 'select',
+      label: 'Via',
+      options: [{ label: 'AI («Beskriv endringen»)', value: 'ai' }],
+      admin: { description: 'Tomt når en person gjorde endringen selv.' },
+    },
   ],
 }
