@@ -13,6 +13,7 @@ import { Comments } from './collections/Comments'
 import { ContentAuditLog } from './collections/ContentAuditLog'
 import { withAudit } from './collections/editorial/audit'
 import { AnalyticsDaily, AnalyticsEvents, AnalyticsSalts, AnalyticsSettings, AuditLog, ConsentLog } from './collections/Analytics'
+import { Appearance } from './collections/Appearance'
 import { jobs } from './jobs'
 import { migrations } from './migrations'
 import { Documents } from './collections/Documents'
@@ -84,7 +85,7 @@ export default buildConfig({
     ConsentLog,
     AuditLog,
   ],
-  globals: [AnalyticsSettings],
+  globals: [AnalyticsSettings, Appearance],
   cors: [getServerSideURL()].filter(Boolean),
   plugins,
   jobs,

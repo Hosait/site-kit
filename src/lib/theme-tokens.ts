@@ -10,7 +10,7 @@ import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 
 export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small', 'figure'] as const
 export type TypeKey = (typeof TYPE_KEYS)[number]
-const TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const
+export const TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const
 type Transform = (typeof TRANSFORMS)[number]
 /** The site's font slots (site/fonts.ts): text is siteFont, display and accent are optional. */
 export const FAMILIES = ['text', 'display', 'accent'] as const
@@ -63,9 +63,9 @@ export type ThemeTokens = {
 /** The kit's default section spacing (also in globals.css as --space-*). */
 export const DEFAULT_SPACING = { s: '1.5rem', m: '3rem', l: '5rem', xl: '7rem' } as const
 
-const LENGTH = /^\d+(\.\d+)?(px|rem)$/
-const SIGNED_LENGTH = /^-?\d+(\.\d+)?(px|rem|em)$/
-const LINE_HEIGHT = /^\d+(\.\d+)?(px|rem)?$/
+export const LENGTH = /^\d+(\.\d+)?(px|rem)$/
+export const SIGNED_LENGTH = /^-?\d+(\.\d+)?(px|rem|em)$/
+export const LINE_HEIGHT = /^\d+(\.\d+)?(px|rem)?$/
 const STYLE_CLASS = /^site-[a-z0-9-]{1,40}$/
 const isWeight = (v: unknown) => Number.isInteger(v) && (v as number) >= 100 && (v as number) <= 900 && (v as number) % 100 === 0
 

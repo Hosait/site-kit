@@ -279,6 +279,1219 @@
         }
       }
     },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Appearance",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ink": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "brand": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "brandText": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "brandDark": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "muted": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "highlight": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "background": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "radius": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "button": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "card": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "typography": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "display": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "h2": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "h3": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "h4": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "lead": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "eyebrow": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "small": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "figure": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "description": "Fra nettbrett og opp.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeMobile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineHeight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "letterSpacing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weight": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transform": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "uppercase",
+                    "lowercase",
+                    "capitalize"
+                  ]
+                },
+                "family": {
+                  "description": "Tom: kitets standard.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "text",
+                    "display",
+                    "accent"
+                  ]
+                }
+              },
+              "required": []
+            }
+          },
+          "required": []
+        },
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layout": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "bar",
+                "menu",
+                "centered"
+              ]
+            }
+          },
+          "required": []
+        },
+        "motion": {
+          "description": "Tom: kitets standard. Besøkende som har bedt om mindre bevegelse, ser aldri toningen.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "none",
+            "fade"
+          ]
+        },
+        "blocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stats": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "ruled",
+                "boxed",
+                "plain"
+              ]
+            },
+            "articleFeed": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "cards",
+                "list",
+                "editorial"
+              ]
+            },
+            "logoWall": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "row",
+                "tiles"
+              ]
+            },
+            "cards": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "photo",
+                "logo"
+              ]
+            }
+          },
+          "required": []
+        },
+        "_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "updatedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1)."
+    },
+    "appearance_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "colors": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ink": {
+                  "type": "boolean"
+                },
+                "brand": {
+                  "type": "boolean"
+                },
+                "brandText": {
+                  "type": "boolean"
+                },
+                "brandDark": {
+                  "type": "boolean"
+                },
+                "tint": {
+                  "type": "boolean"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "highlight": {
+                  "type": "boolean"
+                },
+                "background": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "radius": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "button": {
+                  "type": "boolean"
+                },
+                "card": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "typography": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "body": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "display": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "h2": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "h3": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "h4": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "lead": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "eyebrow": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "small": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "figure": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "boolean"
+                        },
+                        "sizeMobile": {
+                          "type": "boolean"
+                        },
+                        "lineHeight": {
+                          "type": "boolean"
+                        },
+                        "letterSpacing": {
+                          "type": "boolean"
+                        },
+                        "weight": {
+                          "type": "boolean"
+                        },
+                        "transform": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "header": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "layout": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "motion": {
+          "type": "boolean"
+        },
+        "blocks": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "stats": {
+                  "type": "boolean"
+                },
+                "articleFeed": {
+                  "type": "boolean"
+                },
+                "logoWall": {
+                  "type": "boolean"
+                },
+                "cards": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "_status": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        },
+        "globalType": {
+          "type": "boolean"
+        }
+      }
+    },
     "payload-jobs-stats": {
       "type": "object",
       "additionalProperties": false,

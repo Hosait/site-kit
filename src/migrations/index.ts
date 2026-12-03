@@ -10,6 +10,7 @@ import * as migration_20261115_125638_editorial_existing_users from './20261115_
 import * as migration_20261115_133523_visual_editor_simple_mode from './20261115_133523_visual_editor_simple_mode';
 import * as migration_20261115_134735_freeform_section from './20261115_134735_freeform_section';
 import * as migration_20261203_111907_block_looks from './20261203_111907_block_looks';
+import * as migration_20261203_121928_appearance_global from './20261203_121928_appearance_global';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261203_111907_block_looks.up,
     down: migration_20261203_111907_block_looks.down,
-    name: '20261203_111907_block_looks'
+    name: '20261203_111907_block_looks',
+  },
+  {
+    up: migration_20261203_121928_appearance_global.up,
+    down: migration_20261203_121928_appearance_global.down,
+    name: '20261203_121928_appearance_global'
   },
 ];

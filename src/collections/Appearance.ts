@@ -1,0 +1,221 @@
+import { APIError, type Field, type GlobalAfterChangeHook, type GlobalBeforeChangeHook, type GlobalConfig } from 'payload'
+import { revalidateTag } from 'next/cache'
+
+import themeJson from '@site/theme.json'
+import { canPublish, isAdmin } from '@/access/siteAccess'
+import { appearanceProblems, COLOR_LABELS, mergeAppearance, type AppearanceData } from '@/lib/appearance'
+import { changedFieldNames } from '@/lib/editorial/audit'
+import { LOOK_LABELS, LOOKS, type LookBlock } from '@/lib/looks'
+import { SINGLE_SITE } from '@/lib/sites'
+import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib/theme'
+import { FAMILIES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
+import type { User } from '@/payload-types'
+
+/**
+ * «Utseende for nettstedet»: colours, corners, type, header, motion and block looks, changed in the
+ * admin without a deploy. site/theme.json stays the default and shows as each field's placeholder;
+ * an empty field keeps it. Saves are drafts (previewed on the site); publishing is refused while
+ * text would be hard to read. Fonts themselves are still files in site/fonts.ts.
+ */
+
+/** One theme serves every site, so with several sites only an admin may change it. */
+export const canChangeAppearance = (user: User | null, singleSite: boolean): boolean =>
+  Boolean(user) && (singleSite ? canPublish(user) : isAdmin(user))
+
+/** Refuses to publish a theme that fails the checks theme.json passes (format, contrast). */
+export const appearanceGuard =
+  (base: Theme): GlobalBeforeChangeHook =>
+  async ({ data }) => {
+    if (data?._status !== 'published') return data
+    const problems = appearanceProblems(mergeAppearance(base, data as AppearanceData))
+    if (problems.length) throw new APIError(`Utseendet kan ikke publiseres: ${problems.join('; ')}.`, 400, null, true)
+    return data
+  }
+
+const BASE = validateTheme(themeJson)
+
+const optional = (re: RegExp, message: string) => (v: unknown) => (v === null || v === undefined || v === '' || (typeof v === 'string' && re.test(v)) ? true : message)
+const LENGTH_HINT = 'Skriv en lengde i px eller rem, for eksempel 1.25rem.'
+const from = (v: unknown) => (v === undefined || v === null || v === '' ? 'Tom: kitets standard.' : `Tom: ${v} (site/theme.json).`)
+
+const colorFields: Field[] = (Object.keys(COLOR_VARS) as ColorKey[]).map((key) => ({
+  name: key,
+  type: 'text',
+  label: COLOR_LABELS[key],
+  validate: optional(HEX, 'Skriv fargen som #rrggbb, for eksempel #34495a.'),
+  admin: { placeholder: BASE.colors[key], width: '25%' },
+}))
+
+const TYPE_LABELS: Record<TypeKey, string> = {
+  body: 'Brødtekst',
+  display: 'Store titler',
+  h2: 'Overskrift 2',
+  h3: 'Overskrift 3',
+  h4: 'Overskrift 4',
+  lead: 'Ingress',
+  eyebrow: 'Liten tekst over overskrift',
+  small: 'Liten tekst',
+  figure: 'Nøkkeltall',
+}
+const TRANSFORM_LABELS: Record<(typeof TRANSFORMS)[number], string> = {
+  none: 'Som skrevet',
+  uppercase: 'STORE BOKSTAVER',
+  lowercase: 'små bokstaver',
+  capitalize: 'Stor Forbokstav',
+}
+const FAMILY_LABELS: Record<(typeof FAMILIES)[number], string> = { text: 'Brødtekstskriften', display: 'Visningsskriften', accent: 'Aksentskriften' }
+
+const typeGroup = (key: TypeKey): Field => {
+  const t = BASE.typography?.[key] ?? {}
+  return {
+    name: key,
+    type: 'group',
+    label: TYPE_LABELS[key],
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          { name: 'size', type: 'text', label: 'Størrelse', validate: optional(LENGTH, LENGTH_HINT), admin: { placeholder: t.size, description: 'Fra nettbrett og opp.', width: '25%' } },
+          { name: 'sizeMobile', type: 'text', label: 'Størrelse på mobil', validate: optional(LENGTH, LENGTH_HINT), admin: { placeholder: t.sizeMobile, width: '25%' } },
+          { name: 'lineHeight', type: 'text', label: 'Linjehøyde', validate: optional(LINE_HEIGHT, 'Skriv et tall som 1.4, eller en lengde i px eller rem.'), admin: { placeholder: t.lineHeight, width: '25%' } },
+          { name: 'letterSpacing', type: 'text', label: 'Bokstavavstand', validate: optional(SIGNED_LENGTH, 'Skriv en lengde i px, rem eller em, for eksempel -0.02em.'), admin: { placeholder: t.letterSpacing, width: '25%' } },
+        ],
+      },
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'weight',
+            type: 'number',
+            label: 'Tykkelse',
+            min: 100,
+            max: 900,
+            validate: (v: unknown) => v === null || v === undefined || (Number.isInteger(v) && (v as number) % 100 === 0 && (v as number) >= 100 && (v as number) <= 900) || 'Velg 100, 200 … 900.',
+            admin: { placeholder: t.weight ? String(t.weight) : undefined, step: 100, description: from(t.weight), width: '25%' },
+          },
+          { name: 'transform', type: 'select', label: 'Bokstaver', options: TRANSFORMS.map((v) => ({ value: v, label: TRANSFORM_LABELS[v] })), admin: { description: from(t.transform && TRANSFORM_LABELS[t.transform]), width: '25%' } },
+          { name: 'family', type: 'select', label: 'Skrift', options: FAMILIES.map((v) => ({ value: v, label: FAMILY_LABELS[v] })), admin: { description: from(t.family && FAMILY_LABELS[t.family]), width: '25%' } },
+        ],
+      },
+    ],
+  }
+}
+
+const HEADER_LABELS: Record<(typeof HEADER_LAYOUTS)[number], string> = {
+  bar: 'Logo og meny på én linje',
+  menu: 'Logo og «Meny»-knapp',
+  centered: 'Logo i midten, meny under',
+}
+const MOTION_LABELS: Record<(typeof MOTIONS)[number], string> = { none: 'Ingen', fade: 'Seksjoner toner inn' }
+const BLOCK_LABELS: Record<LookBlock, string> = { stats: 'Nøkkeltall', articleFeed: 'Artikkelstrøm', logoWall: 'Logovegg', cards: 'Kort' }
+
+const revalidateAppearance: GlobalAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  try {
+    revalidateTag('appearance', { expire: 0 })
+  } catch {
+    // Outside a Next request (scripts, migrations) there is no cache to clear.
+  }
+  const changedFields = changedFieldNames(previousDoc, doc).filter((f) => f !== 'globalType')
+  if (changedFields.length || doc._status === 'published') {
+    await req.payload.create({
+      collection: 'content-audit-log',
+      data: {
+        collection: 'appearance',
+        docId: 'global',
+        docTitle: 'Utseende for nettstedet',
+        site: null,
+        operation: doc._status === 'published' ? 'publish' : 'update',
+        changedFields,
+        user: req.user?.id ?? null,
+        actor: req.user?.email ?? 'system',
+      },
+      overrideAccess: true,
+      req,
+    })
+  }
+  return doc
+}
+
+export const Appearance: GlobalConfig = {
+  slug: 'appearance',
+  label: 'Utseende for nettstedet',
+  admin: {
+    group: 'Nettsted',
+    description:
+      'Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). ' +
+      'Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).',
+  },
+  access: {
+    read: ({ req: { user } }) => Boolean(user),
+    readVersions: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => canChangeAppearance(user as User | null, SINGLE_SITE),
+  },
+  versions: { drafts: true, max: 50 },
+  hooks: { beforeChange: [appearanceGuard(BASE)], afterChange: [revalidateAppearance] },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Farger og hjørner',
+          fields: [
+            { name: 'colors', type: 'group', label: 'Farger', fields: [{ type: 'row', fields: colorFields }] },
+            {
+              name: 'radius',
+              type: 'group',
+              label: 'Hjørner',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'button', type: 'text', label: 'Knapper', validate: optional(LENGTH, LENGTH_HINT), admin: { placeholder: BASE.radius.button, width: '25%' } },
+                    { name: 'card', type: 'text', label: 'Kort og bilder', validate: optional(LENGTH, LENGTH_HINT), admin: { placeholder: BASE.radius.card, width: '25%' } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        { name: 'typography', label: 'Skrift', fields: TYPE_KEYS.map(typeGroup) },
+        {
+          label: 'Topp og bevegelse',
+          fields: [
+            {
+              name: 'header',
+              type: 'group',
+              label: 'Toppen av siden',
+              fields: [
+                {
+                  name: 'layout',
+                  type: 'select',
+                  label: 'Oppsett',
+                  options: HEADER_LAYOUTS.map((v) => ({ value: v, label: HEADER_LABELS[v] })),
+                  admin: { description: from(BASE.header?.layout && HEADER_LABELS[BASE.header.layout]) },
+                },
+              ],
+            },
+            {
+              name: 'motion',
+              type: 'select',
+              label: 'Bevegelse',
+              options: MOTIONS.map((v) => ({ value: v, label: MOTION_LABELS[v] })),
+              admin: { description: `${from(BASE.motion && MOTION_LABELS[BASE.motion])} Besøkende som har bedt om mindre bevegelse, ser aldri toningen.` },
+            },
+          ],
+        },
+        {
+          name: 'blocks',
+          label: 'Blokker',
+          description: 'Utseendet blokkene får når redaktøren lar «Utseende» stå på «Automatisk».',
+          fields: (Object.keys(LOOKS) as LookBlock[]).map((block) => ({
+            name: block,
+            type: 'select' as const,
+            label: BLOCK_LABELS[block],
+            options: LOOKS[block].map((v) => ({ value: v, label: LOOK_LABELS[block][v] })),
+            admin: { description: from(BASE.blocks?.[block] && LOOK_LABELS[block][BASE.blocks[block] as string]) },
+          })),
+        },
+      ],
+    },
+  ],
+}

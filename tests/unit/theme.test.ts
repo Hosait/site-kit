@@ -54,7 +54,7 @@ test('theme.json may name an icon in /brand/, and the site uses it', () => {
     assert.throws(() => validateTheme({ ...base, icon: { src } }), /icon\.src/, src)
   assert.equal(siteIcon(validateTheme(base)), '/favicon.ico')
   const layout = readFileSync('src/app/(frontend)/[site]/[locale]/layout.tsx', 'utf8')
-  assert.match(layout, /icons: \{ icon: siteIcon\(THEME\) \}/)
+  assert.match(layout, /icons: \{ icon: siteIcon\(BASE_THEME\) \}/)
 })
 
 // The icon is downloaded from the old site by the agent, not by site-builder's checked fetcher,
