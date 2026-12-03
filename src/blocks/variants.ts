@@ -24,7 +24,10 @@ export function lookField(block: LookBlock): Field {
     type: 'select',
     label: 'Utseende',
     defaultValue: 'auto',
-    admin: { description: '«Nettstedets standard» følger valget for hele nettstedet.' },
+    admin: {
+      description: '«Nettstedets standard» følger valget for hele nettstedet.',
+      components: { Field: { path: '/components/admin/LookPicker#LookPicker', clientProps: { block } } },
+    },
     options: [{ label: 'Nettstedets standard', value: 'auto' }, ...LOOKS[block].map((value) => ({ label: LOOK_LABELS[block][value], value }))],
   }
 }
@@ -172,7 +175,13 @@ export function sectionSettings(styleClasses: { name: string; label: string }[])
 /** Adds the `section` group to each block (last, so it sits under the block's own fields). */
 export function withSection(blocks: Block[], styleClasses: { name: string; label: string }[]): Block[] {
   const field = sectionSettings(styleClasses)
-  return blocks.map((b) => (b.fields.some((f) => 'name' in f && f.name === 'section') ? b : { ...b, fields: [...b.fields, field] }))
+  const named = (f: Field, name: string) => 'name' in f && f.name === name
+  return blocks.map((b) => {
+    if (b.fields.some((f) => named(f, 'section'))) return b
+    // «Utseende» goes next to «Seksjonsoppsett»: both are about how the section looks.
+    const look = b.fields.filter((f) => named(f, 'look'))
+    return { ...b, fields: [...b.fields.filter((f) => !named(f, 'look')), ...look, field] }
+  })
 }
 
 export type SectionValues = {

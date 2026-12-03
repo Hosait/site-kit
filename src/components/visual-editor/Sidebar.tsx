@@ -2,11 +2,11 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useState } from 'react'
 
+import { galleryGroups, thumbSrc, variantsOf } from '@/lib/visual-editor/gallery'
 import type { EditorConfig } from '@/lib/visual-editor/schema'
 
 import type { Block, Preset } from './api'
 import type { Drag } from './Frame'
-import { thumbSrc } from './Inspector'
 import s from './editor.module.css'
 import p from './panels.module.css'
 
@@ -42,55 +42,74 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
           Legg til seksjon
         </h2>
         <p className={s.hint}>Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.</p>
-        <ul className={p.libraryGrid}>
-          {config.library.map((slug) => (
-            <li key={slug}>
-              <button
-                type="button"
-                className={p.libraryItem}
-                draggable
-                data-block={slug}
-                onClick={() => onAdd(slug)}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('text/plain', `new:${slug}`)
-                  e.dataTransfer.effectAllowed = 'copy'
-                  onDragStart({ kind: 'new', slug })
-                }}
-                onDragEnd={onDragEnd}
-              >
-                <LibraryThumb slug={slug} />
-                <span>{config.blocks[slug]?.label ?? slug}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
         {presets.length > 0 && (
-          <>
-            <h3 className={s.panelTitle}>Lagrede seksjoner</h3>
-            <ul className={p.libraryGrid}>
+          <details className={p.galleryGroup} open>
+            <summary>Lagrede seksjoner</summary>
+            <ul className={p.gallery}>
               {presets.map((preset) => (
                 <li key={preset.id}>
-                  <button
-                    type="button"
-                    className={p.libraryItem}
-                    draggable
-                    data-preset={preset.id}
-                    onClick={() => onAddPreset(preset.block)}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('text/plain', `preset:${preset.id}`)
-                      e.dataTransfer.effectAllowed = 'copy'
-                      onDragStart({ kind: 'preset', block: preset.block })
-                    }}
+                  <GalleryItem
+                    thumb={thumbSrc(preset.block.blockType)}
+                    label={preset.name}
+                    description={config.blocks[preset.block.blockType]?.label ?? ''}
+                    data={{ 'data-preset': preset.id }}
+                    dragText={`preset:${preset.id}`}
+                    drag={{ kind: 'preset', block: preset.block }}
+                    onAdd={() => onAddPreset(preset.block)}
+                    onDragStart={onDragStart}
                     onDragEnd={onDragEnd}
-                  >
-                    <LibraryThumb slug={preset.block.blockType} />
-                    <span>{preset.name}</span>
-                  </button>
+                  />
                 </li>
               ))}
             </ul>
-          </>
+          </details>
         )}
+        {galleryGroups(config).map((group, i) => (
+          <details key={group.label} className={p.galleryGroup} open={i === 0}>
+            <summary>{group.label}</summary>
+            <ul className={p.gallery}>
+              {group.blocks.map((b) => {
+                const variants = variantsOf(config, b.slug)
+                return (
+                  <li key={b.slug}>
+                    <GalleryItem
+                      thumb={thumbSrc(b.slug)}
+                      label={b.label}
+                      description={b.description}
+                      data={{ 'data-block': b.slug }}
+                      dragText={`new:${b.slug}`}
+                      drag={{ kind: 'new', slug: b.slug }}
+                      onAdd={() => onAdd(b.slug)}
+                      onDragStart={onDragStart}
+                      onDragEnd={onDragEnd}
+                    />
+                    {variants.length > 0 && (
+                      <details className={p.variants}>
+                        <summary>Flere utgaver ({variants.length})</summary>
+                        <ul className={p.variantGrid}>
+                          {variants.map((v) => (
+                            <li key={`${v.field}-${v.value}`}>
+                              <GalleryItem
+                                thumb={v.thumb}
+                                label={v.label}
+                                data={{ 'data-variant': `${b.slug}--${v.field}-${v.value}` }}
+                                dragText={`variant:${b.slug}`}
+                                drag={{ kind: 'preset', block: v.block as Block }}
+                                onAdd={() => onAddPreset(v.block as Block)}
+                                onDragStart={onDragStart}
+                                onDragEnd={onDragEnd}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </details>
+        ))}
       </section>
 
       <section aria-labelledby="vb-outline" className={s.panel}>
@@ -152,8 +171,41 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
   )
 }
 
-function LibraryThumb({ slug }: { slug: string }) {
+type ItemProps = {
+  thumb: string
+  label: string
+  description?: string
+  data: Record<string, string | number>
+  dragText: string
+  drag: Drag
+  onAdd: () => void
+  onDragStart: (drag: Drag) => void
+  onDragEnd: () => void
+}
+
+/** A section in the gallery: click adds it under the selected one, or drag it onto the page. */
+function GalleryItem({ thumb, label, description, data, dragText, drag, onAdd, onDragStart, onDragEnd }: ItemProps) {
   const [ok, setOk] = useState(true)
-  // eslint-disable-next-line @next/next/no-img-element
-  return ok ? <img src={thumbSrc(slug)} alt="" loading="lazy" onError={() => setOk(false)} /> : <span className={s.noThumb} aria-hidden />
+  return (
+    <button
+      type="button"
+      className={p.galleryItem}
+      draggable
+      {...data}
+      onClick={onAdd}
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', dragText)
+        e.dataTransfer.effectAllowed = 'copy'
+        onDragStart(drag)
+      }}
+      onDragEnd={onDragEnd}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {ok ? <img src={thumb} alt="" loading="lazy" onError={() => setOk(false)} /> : <span className={s.noThumb} aria-hidden />}
+      <span className={p.galleryText}>
+        <span className={p.galleryLabel}>{label}</span>
+        {description && <span className={p.galleryDescription}>{description}</span>}
+      </span>
+    </button>
+  )
 }

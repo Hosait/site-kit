@@ -11270,18 +11270,6 @@
             "4"
           ]
         },
-        "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "auto",
-            "photo",
-            "logo"
-          ]
-        },
         "items": {
           "type": [
             "array",
@@ -11437,6 +11425,18 @@
           "enum": [
             "left",
             "center"
+          ]
+        },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "photo",
+            "logo"
           ]
         },
         "section": {
@@ -11855,19 +11855,6 @@
             ]
           }
         },
-        "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "auto",
-            "ruled",
-            "boxed",
-            "plain"
-          ]
-        },
         "bars": {
           "description": "Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.",
           "type": [
@@ -11918,6 +11905,19 @@
           "enum": [
             "left",
             "center"
+          ]
+        },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "ruled",
+            "boxed",
+            "plain"
           ]
         },
         "section": {
@@ -12063,19 +12063,6 @@
             "null"
           ]
         },
-        "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "auto",
-            "cards",
-            "list",
-            "editorial"
-          ]
-        },
         "background": {
           "type": [
             "string",
@@ -12087,6 +12074,19 @@
             "tint",
             "dark",
             "brand"
+          ]
+        },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "cards",
+            "list",
+            "editorial"
           ]
         },
         "section": {
@@ -13153,18 +13153,6 @@
             ]
           }
         },
-        "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "auto",
-            "row",
-            "tiles"
-          ]
-        },
         "background": {
           "type": [
             "string",
@@ -13186,6 +13174,18 @@
           "enum": [
             "left",
             "center"
+          ]
+        },
+        "look": {
+          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "row",
+            "tiles"
           ]
         },
         "section": {
@@ -15468,9 +15468,6 @@
         "columns": {
           "type": "boolean"
         },
-        "look": {
-          "type": "boolean"
-        },
         "items": {
           "oneOf": [
             {
@@ -15528,6 +15525,9 @@
           "type": "boolean"
         },
         "align": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "section": {
@@ -15741,9 +15741,6 @@
             }
           ]
         },
-        "look": {
-          "type": "boolean"
-        },
         "bars": {
           "oneOf": [
             {
@@ -15770,6 +15767,9 @@
           "type": "boolean"
         },
         "align": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "section": {
@@ -15859,10 +15859,10 @@
         "paginate": {
           "type": "boolean"
         },
-        "look": {
+        "background": {
           "type": "boolean"
         },
-        "background": {
+        "look": {
           "type": "boolean"
         },
         "section": {
@@ -16353,13 +16353,13 @@
             }
           ]
         },
-        "look": {
-          "type": "boolean"
-        },
         "background": {
           "type": "boolean"
         },
         "align": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "section": {

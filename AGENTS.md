@@ -266,8 +266,12 @@ picks «Enkel» or «Avansert» (kept on their user): Enkel opens pages there di
 looks, background and pictures; Avansert opens pages in the form and shows every setting. Switching
 changes nothing on the page. It edits the same
 sections as the form, on the real page: drag sections in, click text to change it, drop an image
-on an image. Blocks in `site/blocks/custom/` work there too; they show without a picture in the
-section library. «Fri plassering» puts text, images, buttons and shapes where the user
+on an image. The section gallery groups the sections, says what each is for, and offers each
+one's other layouts and looks («Flere utgaver»); blocks in `site/blocks/custom/` are there too,
+under «Nettstedets egne». Its pictures, and those in the form's block picker and «Utseende»
+pickers, are photographs of the blocks: once the theme is done, take them in the site's own theme
+with `pnpm kit:editor-thumbnails` (dev server running, the local admin from `scripts/dev-admin.ts`,
+`PREVIEW_SECRET` set). «Fri plassering» puts text, images, buttons and shapes where the user
 wants them on a 12-column grid; on mobile they stack in the order set in the panel, which is
 also the order screen readers follow. Saved sections («Lagrede seksjoner») are in the library,
 and an editor sends the page with «Send til godkjenning» there.

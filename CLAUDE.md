@@ -16,7 +16,8 @@ Each customer site is generated from it.
 - Kit code is in `src/`. A customer's own files are only `site/config.ts`, `site/theme.json`,
   `site/fonts.ts`, `site/styles.css`, `site/blocks/custom/` and `public/brand/`. Don't put customer specifics in `src/`.
 - `src/lib/sites.ts` derives sites and locales from `site/config.ts`; `src/proxy.ts` maps Host → `/{site}/{locale}/...`.
-- Blocks: config in `src/blocks/configs.ts`, rendering in `src/blocks/components.tsx`, registered in `RenderBlocks.tsx`.
+- Blocks: config in `src/blocks/configs.ts`, rendering in `src/blocks/components.tsx`, registered in `RenderBlocks.tsx`;
+  groups and Norwegian descriptions for the block pickers in `src/blocks/catalog.ts`.
   Every block gets the `section` group («Seksjonsoppsett», `src/blocks/variants.ts`), applied by `SectionFrame.tsx`;
   with default settings it adds nothing. Theme tokens: `src/lib/theme-tokens.ts`; the admin's «Utseende for nettstedet»
   (`src/collections/Appearance.ts`) overrides `site/theme.json` at runtime, read via `getTheme()` in `src/lib/site-theme.ts`.
