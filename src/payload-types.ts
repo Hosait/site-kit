@@ -267,7 +267,7 @@ export interface Page {
   summary?: string | null;
   hideFromNav?: boolean | null;
   /**
-   * Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.
+   * When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.
    */
   bandTitle?: string | null;
   backLink?: boolean | null;
