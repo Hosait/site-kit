@@ -1158,7 +1158,7 @@
               ]
             },
             "layout": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1169,7 +1169,7 @@
               ]
             },
             "bottom": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1180,7 +1180,7 @@
               ]
             },
             "contact": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -6048,7 +6048,7 @@
                 ]
               },
               "text": {
-                "description": "Kort tekst over lenkene, for eksempel om nyhetsbrevet.",
+                "description": "Short text above the links, for example about the newsletter.",
                 "type": [
                   "object",
                   "null"

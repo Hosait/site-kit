@@ -777,5 +777,18 @@
   "Utseendet kan ikke publiseres: {problems}.": "The appearance cannot be published: {problems}.",
   "Tom: {value} (site/theme.json).": "Empty: {value} (site/theme.json).",
   "Gjelder sider; forsiden får aldri båndet.": "Applies to pages; the home page never gets the band.",
-  "Besøkende som har bedt om mindre bevegelse, ser aldri toningen.": "Visitors who have asked for reduced motion never see the fade."
+  "Besøkende som har bedt om mindre bevegelse, ser aldri toningen.": "Visitors who have asked for reduced motion never see the fade.",
+  "Kort tekst over lenkene, for eksempel om nyhetsbrevet.": "Short text above the links, for example about the newsletter.",
+  "Logoen øverst i første kolonne": "Logo at the top of the first column",
+  "Logoen på en egen rad over tekst og kolonner": "Logo on its own row above the text and columns",
+  "Nederste linje": "Bottom line",
+  "Egen linje med strek: copyright til venstre, lenker til høyre": "Own line with a rule: copyright on the left, links on the right",
+  "Copyright og lenker på én linje, skilt med |": "Copyright and links on one line, separated by |",
+  "Kontaktinfo": "Contact details",
+  "Vis adresse, telefon og e-post": "Show address, phone and email",
+  "Ikke vis (brukes fortsatt for søkemotorer)": "Hide (still used by search engines)",
+  "Teksten i en boks ved siden av bildet": "The text in a box beside the image",
+  "Tekst i båndet": "Text in the band",
+  "Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.": "When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.",
+  "Tre på rad, hele bildet, uten dato": "Three in a row, whole image, no date"
 }

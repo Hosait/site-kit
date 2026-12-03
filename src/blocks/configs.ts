@@ -320,7 +320,7 @@ export const ArticleFeed: Block = {
       defaultValue: 'all',
       options: [
         { label: 'Alle', value: 'all' },
-        ...Object.entries(SITE_CONFIG.articleKinds).map(([value, l]) => ({ value, label: (l as Record<string, string>)[DEFAULT_LOCALE] })),
+        ...Object.entries(SITE_CONFIG.articleKinds as Record<string, Record<string, string>>).map(([value, l]) => ({ value, label: { nb: l[DEFAULT_LOCALE], en: l.en ?? l[DEFAULT_LOCALE] } })),
       ],
     },
     { name: 'limit', type: 'number', label: 'Antall', defaultValue: 3, min: 1, max: 48 },

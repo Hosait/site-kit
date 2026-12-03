@@ -2070,7 +2070,7 @@ export interface SiteSetting {
     | {
         heading?: string | null;
         /**
-         * Kort tekst over lenkene, for eksempel om nyhetsbrevet.
+         * Short text above the links, for example about the newsletter.
          */
         text?: {
           root: {
@@ -4753,15 +4753,15 @@ export interface Appearance {
      */
     tone?: ('dark' | 'light') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     layout?: ('side' | 'above') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     bottom?: ('bar' | 'line') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     contact?: ('show' | 'hide') | null;
   };
