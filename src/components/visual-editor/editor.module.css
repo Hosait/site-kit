@@ -66,6 +66,10 @@
   gap: 0.25rem;
 }
 
+.modes button {
+  padding: 0 0.75rem;
+}
+
 .status {
   margin: 0;
   color: var(--theme-elevation-700);

@@ -504,7 +504,7 @@ export interface User {
    */
   analyticsAccess?: boolean | null;
   /**
-   * Åpner sider i den visuelle editoren. Det vanlige skjemaet er alltid ett klikk unna («Avansert redigering»).
+   * Åpner sider i den visuelle editoren, med færre valg (utseende, bakgrunn og bilder). Kan også byttes øverst i den visuelle editoren («Enkel» / «Avansert»). Skjemaet er alltid ett klikk unna («Åpne skjema»).
    */
   simpleMode?: boolean | null;
   updatedAt: string;

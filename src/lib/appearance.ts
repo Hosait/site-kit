@@ -4,7 +4,7 @@
  * theme.json's value. The merged theme goes through the same checks as theme.json before use.
  */
 import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from './theme'
-import type { TypeKey, TypeStyle } from './theme-tokens'
+import type { Family, HeaderLayout, TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 import type { UploadedFonts } from './site-fonts'
 
@@ -33,6 +33,14 @@ export const COLOR_LABELS: Record<ColorKey | 'white', string> = {
   highlight: 'Fremheving',
   background: 'Bakgrunn',
   white: 'Hvit',
+}
+
+export const FAMILY_LABELS: Record<Family, string> = { text: 'Brødtekstskriften', display: 'Visningsskriften', accent: 'Aksentskriften' }
+
+export const HEADER_LABELS: Record<HeaderLayout, string> = {
+  bar: 'Logo og meny på én linje',
+  menu: 'Logo og «Meny»-knapp',
+  centered: 'Logo i midten, meny under',
 }
 
 const filled = (v: unknown) => v !== null && v !== undefined && v !== ''

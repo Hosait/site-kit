@@ -1,18 +1,21 @@
 'use client'
-import { ChevronLeft, Monitor, Redo2, Smartphone, Undo2 } from 'lucide-react'
+import { ChevronLeft, Monitor, Palette, Redo2, Smartphone, Undo2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { applyText, historyOf, moveItem, pushHistory, redo, undo, type History, type TextLeaf } from '@/lib/visual-editor/leaves'
 import { newBlock, withNewIds } from '@/lib/visual-editor/presets'
 import { normalizeLayout, setAt, type EditorConfig, type Path } from '@/lib/visual-editor/schema'
 
+import type { Theme } from '@/lib/theme'
+import type { Family } from '@/lib/theme-tokens'
 import { rolesThatEdit, rolesThatPublish } from '@/lib/editorial/roles'
 import { availableActions, stateOf, WORKFLOW_LABELS, type WorkflowState } from '@/lib/editorial/workflow'
 
-import { listPresets, loadPage, publish, saveDraft, submitForReview, uploadMedia, type Block, type Preset } from './api'
+import { listPresets, loadPage, publish, saveDraft, saveEditorMode, submitForReview, uploadMedia, type Block, type Preset } from './api'
 import { Frame, type Drag } from './Frame'
 import { Inspector, type Swatch } from './Inspector'
 import { Sidebar } from './Sidebar'
+import { StylePanel } from './StylePanel'
 import s from './editor.module.css'
 import p from './panels.module.css'
 
@@ -30,6 +33,14 @@ type Props = {
   listHref: string
   swatches: Swatch[]
   titles: Record<string, string>
+  userId: number | string
+  /** Users.simpleMode: Enkel (fewer settings) or Avansert. It changes the panels, never the page. */
+  simpleMode: boolean
+  /** May change «Utseende for nettstedet»; then the «Stil» panel shows. */
+  canStyle: boolean
+  baseTheme: Theme
+  fontSlots: Family[]
+  appearanceHref: string
 }
 
 type Status = 'loading' | 'idle' | 'dirty' | 'saving' | 'saved' | 'uploading' | 'publishing' | 'published' | 'submitting' | 'submitted' | 'error'
@@ -49,7 +60,8 @@ const STATUS_TEXT: Record<Status, string> = {
 
 const MOBILE_WIDTH = 390
 
-export function VisualEditor({ id, site, role, locale, config, previewSrc, formHref, listHref, swatches, titles }: Props) {
+export function VisualEditor(props: Props) {
+  const { id, site, role, locale, config, previewSrc, formHref, listHref, swatches, titles } = props
   const [hist, setHistState] = useState<History<Block[]>>(historyOf([]))
   const histRef = useRef(hist)
   const [title, setTitle] = useState('')
@@ -65,6 +77,9 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
   const [focusImage, setFocusImage] = useState<Path | null>(null)
   const [presets, setPresets] = useState<Preset[]>([])
   const [workflow, setWorkflow] = useState<WorkflowState>('draft')
+  const [simple, setSimple] = useState(props.simpleMode)
+  const [styleOpen, setStyleOpen] = useState(false)
+  const [styleSeen, setStyleSeen] = useState(false)
   const canEdit = rolesThatEdit(role)
   const canPublish = rolesThatPublish(role)
   const canSubmit = canEdit && availableActions(workflow, { edit: canEdit, review: false }).includes('submit')
@@ -208,6 +223,17 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
       })
   }
 
+  /** Enkel or Avansert, saved on the user. Only the panels change; nothing on the page is saved. */
+  const setMode = (next: boolean) => {
+    if (next === simple) return
+    setSimple(next)
+    saveEditorMode(props.userId, next).catch((e: Error) => {
+      setSimple(!next)
+      setError(e.message)
+      setStatus('error')
+    })
+  }
+
   /** Saves what is pending first, so the approval is for the text on the screen. */
   const doSubmit = async () => {
     if (!loaded.current) return
@@ -292,6 +318,14 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
             <Redo2 size={18} aria-hidden />
           </button>
         </div>
+        <div className={`${p.segments} ${s.modes}`} role="group" aria-label="Redigeringsmodus">
+          <button type="button" aria-pressed={simple} title="Færre valg: utseende, bakgrunn og bilder. Sider åpnes her." onClick={() => setMode(true)}>
+            Enkel
+          </button>
+          <button type="button" aria-pressed={!simple} title="Alle innstillinger. Sider åpnes i skjemaet." onClick={() => setMode(false)}>
+            Avansert
+          </button>
+        </div>
         <div className={s.tools} role="group" aria-label="Forhåndsvis som">
           <button type="button" className={s.iconBtn} aria-pressed={!mobile} aria-label="Stor skjerm" title="Stor skjerm" onClick={() => setMobile(false)}>
             <Monitor size={18} aria-hidden />
@@ -305,8 +339,21 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
           {status === 'idle' && (isPublished ? 'Publisert' : 'Utkast – ikke publisert')}
           {workflow !== 'draft' && ` · ${WORKFLOW_LABELS[workflow]}`}
         </p>
+        {props.canStyle && (
+          <button
+            type="button"
+            className={s.btn}
+            aria-pressed={styleOpen}
+            onClick={() => {
+              setStyleOpen(!styleOpen)
+              setStyleSeen(true)
+            }}
+          >
+            <Palette size={18} aria-hidden /> Stil
+          </button>
+        )}
         <a href={formHref} className={s.btn}>
-          Avansert redigering
+          Åpne skjema
         </a>
         {canSubmit && (
           <button type="button" className={canPublish ? s.btn : s.primary} onClick={doSubmit} disabled={!ready || status === 'submitting'}>
@@ -351,6 +398,7 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
           onSelect={(i) => {
             setSelected(i)
             setFocusImage(null)
+            setStyleOpen(false)
           }}
           onText={onText}
           onImage={(_, path) => setFocusImage(path)}
@@ -375,8 +423,13 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
         />
       </main>
 
-      <aside className={s.right} aria-label="Innstillinger">
-        {block && def ? (
+      <aside className={s.right} aria-label={styleOpen ? 'Stil' : 'Innstillinger'}>
+        {styleSeen && (
+          <div hidden={!styleOpen}>
+            <StylePanel base={props.baseTheme} fontSlots={props.fontSlots} appearanceHref={props.appearanceHref} onSaved={() => setRefreshToken((t) => t + 1)} />
+          </div>
+        )}
+        {styleOpen ? null : block && def ? (
           <Inspector
             key={block.id ?? sel}
             block={block}
@@ -384,6 +437,8 @@ export function VisualEditor({ id, site, role, locale, config, previewSrc, formH
             swatches={swatches}
             ctx={{ config, locale, titles }}
             focusImage={focusImage}
+            simple={simple}
+            onAdvanced={() => setMode(false)}
             onChange={(next, opts) => updateBlock(sel!, next, opts?.typing ? { delay: 700, typing: true } : {})}
             onImageFile={(path, file) => onImageFile(sel!, path, file)}
           />

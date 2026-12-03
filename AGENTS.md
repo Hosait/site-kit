@@ -135,7 +135,8 @@ with the `logo` look, never cropped. A hero whose old page has a big name and no
 as they scroll into view; it is CSS only and off for visitors who ask for reduced motion. `style`
 measures both on the old site and puts them in the draft when they differ from the default.
 **After launch.** The customer changes colours, corners, type, header layout, motion and block looks
-in the admin under «Utseende for nettstedet», without a deploy. `site/theme.json` stays the
+in the admin under «Utseende for nettstedet», without a deploy; the main choices (fonts per role,
+colours, button corners, header) are also in the visual editor's «Stil» panel. `site/theme.json` stays the
 default: an empty field there keeps its value. A save is a draft the preview shows; publishing is
 refused while text fails 4.5:1 contrast. Only an admin or a publisher (with several sites, only an
 admin) may change it. Font files can be uploaded there too (Nettsted → Skriftfiler: woff2 or woff,
@@ -260,8 +261,10 @@ hand-off: they are the owner's decision, not part of the plan. The admin sidebar
 article holds the approval buttons and the comments. Administratorer read «Endringslogg»: who
 changed what and when (field names only), kept for two years.
 
-Tell the user about «Visuell redigering»: each page has a button for it, and a user with
-«Enkel modus» (on their user, under Brukere) opens pages there directly. It edits the same
+Tell the user about «Visuell redigering»: each page has a button for it. At the top, each user
+picks «Enkel» or «Avansert» (kept on their user): Enkel opens pages there directly and shows only
+looks, background and pictures; Avansert opens pages in the form and shows every setting. Switching
+changes nothing on the page. It edits the same
 sections as the form, on the real page: drag sections in, click text to change it, drop an image
 on an image. Blocks in `site/blocks/custom/` work there too; they show without a picture in the
 section library. «Fri plassering» puts text, images, buttons and shapes where the user
