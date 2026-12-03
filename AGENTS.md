@@ -123,6 +123,12 @@ self-hosted when the customer has a web licence: then put its woff2 (or woff) in
 look-alike's @fontsource package and load it from `node_modules`. Ask the user which applies.
 `kit:theme-check` refuses anything in `public/brand/fonts/` that is not a real woff2 or woff,
 or is over 1 MB.
+**Block looks.** Some blocks can be drawn more than one way; `blocks` in `site/theme.json` sets the
+site's look for each: `stats` (`ruled`, `boxed`, `plain`), `articleFeed` (`cards`, `list`,
+`editorial`), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`). A block left at «Nettstedets
+standard» takes it; an editor can pick another per block. Logos go in a `logoWall` or in `cards`
+with the `logo` look, never cropped. A hero whose old page has a big name and no photo on top is
+`variant: "wordmark"`, with the heading taken from the old page, never written new.
 
 What the tokens cannot say goes in `site/styles.css`, loaded after the kit's CSS. Classes editors
 may pick per section are listed in `styleClasses` (`[{ "name": "site-…", "label": "…" }]`) and
