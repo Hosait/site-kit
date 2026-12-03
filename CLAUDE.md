@@ -29,7 +29,8 @@ Each customer site is generated from it.
 
 ## Rules
 - Editor-facing admin UI in Norwegian and English: write the Norwegian text in config and components and its English in
-  `src/lib/admin-i18n/en.json` (config labels become `{ nb, en }`; components use `useAdminText`). `pnpm test:unit` fails on
+  `src/lib/admin-i18n/en.json` (config labels become `{ nb, en }`; components use `useAdminText`, server views `tr`;
+  messages from server code — validation, errors, endpoint replies — use `msg()`). `pnpm test:unit` fails on
   a text without English. Visitor texts in `src/lib/i18n.ts` (no/en). Code comments in new files: English.
 - Mobile first, tap targets ≥ 44 px, WCAG 2.1 AA.
 - Nothing optional loads before the visitor consents.

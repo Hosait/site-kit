@@ -13,8 +13,9 @@ import { aiSettings, aiSetup, costUsd, limitProblem, monthStart } from '@/lib/ai
 import { AI, isLocale, SINGLE_SITE, SITE_CONFIG } from '@/lib/sites'
 import { validateTheme } from '@/lib/theme'
 import { appearanceBody } from '@/lib/visual-editor/style'
-import { buildEditorConfig } from '@/lib/visual-editor/schema'
+import { buildEditorConfig, translateEditorConfig } from '@/lib/visual-editor/schema'
 import type { User } from '@/payload-types'
+import { tr, type AdminLanguage, type Translate } from '@/lib/admin-i18n'
 
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status })
 /** Errors in Payload's shape, so the editor's api.ts shows the message (and the reasons, if any). */
@@ -23,6 +24,8 @@ const fail = (status: number, message: string, reasons: string[] = []) =>
 
 const cfg = buildEditorConfig(pageBlocks)
 const addable = addableBlocks(cfg)
+// Block and field labels in each admin language: the model sees them, and the change list names them.
+const CFG: Record<AdminLanguage, typeof cfg> = { nb: cfg, en: translateEditorConfig(cfg, (nb: string) => tr(nb, 'en')) }
 // site/theme.json itself, not src/lib/site-theme.ts: that loads the Payload config, which loads this file.
 const BASE_THEME = validateTheme(themeJson)
 
@@ -36,20 +39,22 @@ export const aiEditEndpoint: Endpoint = {
   path: '/:id/ai-edit',
   method: 'post',
   handler: async (req: PayloadRequest) => {
+    const language: AdminLanguage = req.i18n?.language === 'en' ? 'en' : 'nb'
+    const say: Translate = (nb, vars) => tr(nb, language, vars)
     const user = req.user as User | null
-    if (!user) return fail(401, 'Logg inn for å fortsette.')
+    if (!user) return fail(401, say('Logg inn for å fortsette.'))
     const settings = aiSettings(AI)
     const setup = aiSetup()
-    if (!settings.enabled || !setup) return fail(404, 'AI-forslag er ikke slått på for dette nettstedet.')
-    if (!canEditContent(user)) return fail(403, 'Rollen din kan ikke endre sider.')
+    if (!settings.enabled || !setup) return fail(404, say('AI-forslag er ikke slått på for dette nettstedet.'))
+    if (!canEditContent(user)) return fail(403, say('Rollen din kan ikke endre sider.'))
     await addDataAndFileToRequest(req)
     const { request, locale } = (req.data ?? {}) as { request?: unknown; locale?: unknown }
     const id = Number(req.routeParams?.id)
-    if (!Number.isInteger(id) || !isLocale(locale) || typeof request !== 'string') return fail(400, 'Mangler side, språk eller beskrivelse.')
+    if (!Number.isInteger(id) || !isLocale(locale) || typeof request !== 'string') return fail(400, say('Mangler side, språk eller beskrivelse.'))
 
     // The page as this user may see it; the save below checks that they may change it.
     const page = await req.payload.findByID({ collection: 'pages', id, draft: true, depth: 0, locale, overrideAccess: false, req }).catch(() => null)
-    if (!page || !belongsToSite(user, page.site, SINGLE_SITE)) return fail(404, 'Fant ikke siden.')
+    if (!page || !belongsToSite(user, page.site, SINGLE_SITE)) return fail(404, say('Fant ikke siden.'))
     const site = String(page.site ?? '')
 
     const now = new Date()
@@ -70,7 +75,7 @@ export const aiEditEndpoint: Endpoint = {
     })
     const spent = month.docs.reduce((sum, d) => sum + (d.costUsd ?? 0), 0)
     const wait = limitProblem(settings, { lastHourByUser: lastHour.totalDocs, spentThisMonthUsd: spent })
-    if (wait) return fail(429, wait)
+    if (wait) return fail(429, say(wait))
 
     const canStyle = canChangeAppearance(user, SINGLE_SITE)
     const appearance = canStyle ? appearanceBody((await req.payload.findGlobal({ slug: 'appearance', draft: true, depth: 0, overrideAccess: true, req })) as unknown as Record<string, unknown>) : null
@@ -79,7 +84,8 @@ export const aiEditEndpoint: Endpoint = {
     try {
       result = await propose({
         model: modelFor(setup),
-        cfg,
+        cfg: CFG[language],
+        language,
         layout: (page.layout ?? []) as Block[],
         request,
         locale,
@@ -91,7 +97,7 @@ export const aiEditEndpoint: Endpoint = {
       })
     } catch (e) {
       await log(req, { user, site, id, locale, request, setup, outcome: 'failed', summary: (e as Error).message })
-      return fail(502, (e as Error).message || 'AI-tjenesten svarte ikke.')
+      return fail(502, say((e as Error).message || 'AI-tjenesten svarte ikke.'))
     }
 
     // A request stopped before the model was asked (empty, too long) is not logged.
@@ -116,7 +122,7 @@ export const aiEditEndpoint: Endpoint = {
         await req.payload.updateGlobal({ slug: 'appearance', data: applied.appearance as never, draft: true, depth: 0, overrideAccess: false, context: { via: 'ai' }, req })
     } catch (e) {
       await log(req, { ...base, outcome: 'failed', summary: (e as Error).message })
-      return fail(422, `Forslaget kunne ikke lagres: ${(e as Error).message}`)
+      return fail(422, say('Forslaget kunne ikke lagres: {reason}', { reason: say((e as Error).message) }))
     }
     await log(req, { ...base, outcome: 'applied', summary, changes: applied.changes })
     return reply(200, { ok: true, summary, changes: applied.changes, pageChanged, styleBefore: applied.appearance ? appearance : null })

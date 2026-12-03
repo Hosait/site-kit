@@ -14,6 +14,7 @@ import { indexDoc, unindexDoc } from '@/lib/search/indexer'
 import { slugify } from '@/lib/slugify'
 import type { Article } from '@/payload-types'
 import { DEFAULT_LOCALE, SITE_CONFIG } from '@/lib/sites'
+import { msg } from '@/lib/admin-i18n'
 
 /** Artikler (nyheter, fagblogg …; typene står i site/config.ts). Adresse: /{språk}/{articleBase}/{slug}. */
 const normalizeSlug: CollectionBeforeChangeHook<Article> = async ({ data, req, originalDoc }) => {
@@ -24,7 +25,7 @@ const normalizeSlug: CollectionBeforeChangeHook<Article> = async ({ data, req, o
   if (!data.slug) {
     // Autosave stores an empty draft as soon as «create» opens; only publishing needs an address.
     if (data._status !== 'published') return data
-    throw new APIError('Artikkelen må ha en slug eller tittel.', 400)
+    throw new APIError(msg('Artikkelen må ha en slug eller tittel.'), 400)
   }
   if (!data.publishedAt && data._status === 'published') data.publishedAt = new Date().toISOString()
 
@@ -44,7 +45,7 @@ const normalizeSlug: CollectionBeforeChangeHook<Article> = async ({ data, req, o
       ],
     },
   })
-  if (clash.totalDocs > 0) throw new APIError(`Slug «${data.slug}» er allerede i bruk.`, 400)
+  if (clash.totalDocs > 0) throw new APIError(msg('Slug «{slug}» er allerede i bruk.', { slug: String(data.slug) }), 400)
   return data
 }
 

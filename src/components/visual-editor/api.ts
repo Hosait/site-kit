@@ -1,5 +1,6 @@
 /** The visual editor talks to Payload's REST API, so access control and hooks apply as in the form. */
 import type { AppearanceData } from '@/lib/appearance'
+import { msg } from '@/lib/admin-i18n'
 
 export type Block = Record<string, unknown> & { id?: string; blockType: string }
 export type PageDoc = { id: number; title?: string | null; layout?: Block[] | null; _status?: 'draft' | 'published' | null; workflow?: string | null }
@@ -13,7 +14,8 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     const first = body.errors?.[0]
     const detail = first?.data?.errors?.map((e) => e.label ?? e.path ?? e.message).filter(Boolean).join(', ')
-    throw new Error(detail ? `${first?.message ?? 'Feil'}: ${detail}` : (first?.message ?? `Feil ${res.status}`))
+    // Payload's messages come in the editor's language; the panels pass the rest through t().
+    throw new Error(detail ? `${first?.message ?? msg('Feil')}: ${detail}` : (first?.message ?? msg('Feil {status}', { status: res.status })))
   }
   return body
 }
@@ -65,7 +67,7 @@ export type Preset = { id: number; name: string; block: Block }
 export const listPresets = (site: string, locale: string) =>
   call<{ docs: { id: number; name?: string | null; block?: Block[] | null }[] }>(
     `/api/sectionPresets?${qs({ limit: 100, depth: 1, locale, sort: 'name', 'where[site][equals]': site })}`,
-  ).then((r) => r.docs.filter((d) => d.block?.[0]).map((d) => ({ id: d.id, name: d.name || `Seksjon ${d.id}`, block: d.block![0] })))
+  ).then((r) => r.docs.filter((d) => d.block?.[0]).map((d) => ({ id: d.id, name: d.name ?? '', block: d.block![0] })))
 
 export type OptionDoc = { id: number | string } & Record<string, unknown>
 const optionCache = new Map<string, Promise<{ id: number | string; title: string }[]>>()

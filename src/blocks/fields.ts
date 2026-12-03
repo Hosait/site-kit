@@ -1,6 +1,7 @@
 import type { Field } from 'payload'
 
 import { richTextEditor } from '@/fields/richText'
+import { msg } from '@/lib/admin-i18n'
 
 /** Fields several block configs share (configs.ts and moreBlocks.ts both import them). */
 
@@ -29,7 +30,7 @@ export function validateHttpsUrl(value: unknown): true | string {
   } catch {
     // falls through to the message
   }
-  return 'Adressen må begynne med https://.'
+  return msg('Adressen må begynne med https://.')
 }
 
 /** The networks a call to action can link to, with the names screen readers hear. */

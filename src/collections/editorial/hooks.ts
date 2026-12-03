@@ -10,6 +10,7 @@ import {
 import { canPublish, publishesStatus } from '@/access/siteAccess'
 import { stateAfterEdit, stateOf } from '@/lib/editorial/workflow'
 import type { User } from '@/payload-types'
+import { msg } from '@/lib/admin-i18n'
 
 /**
  * Publishing needs the publish right, whichever way the request is written. Access control
@@ -25,7 +26,7 @@ export const guardPublish: CollectionBeforeChangeHook = async ({ collection, dat
   const user = req.user as User | null
   if (!user || canPublish(user)) return data
   const publishes = operation === 'update' ? data._status !== 'draft' : publishesStatus(data)
-  if (publishes) throw new APIError('Du kan ikke publisere. Lagre som utkast og send til godkjenning, så publiserer en utgiver.', 403)
+  if (publishes) throw new APIError(msg('Du kan ikke publisere. Lagre som utkast og send til godkjenning, så publiserer en utgiver.'), 403)
   return data
 }
 
@@ -46,7 +47,7 @@ export async function isLive(req: PayloadRequest, collection: CollectionSlug, id
 export const guardUnpublish: CollectionAfterChangeHook = async ({ collection, doc, req }) => {
   const user = req.user as User | null
   if (!user || canPublish(user) || !req.context.wasLive || (await isLive(req, collection.slug, doc.id))) return doc
-  throw new APIError('Du kan ikke avpublisere. Be en utgiver ta siden av nettstedet.', 403)
+  throw new APIError(msg('Du kan ikke avpublisere. Be en utgiver ta siden av nettstedet.'), 403)
 }
 
 /** A change to the text sends a document in review or approved back to draft; «workflowTransition» marks the endpoint's own save. */

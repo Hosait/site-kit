@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 
 import type { AiModel, ModelReply } from './propose'
 import type { AiSetup } from './usage'
+import { msg } from '@/lib/admin-i18n'
 
 /**
  * The model calls. Server only: the Anthropic key stays in the server's environment. Errors become
@@ -28,10 +29,10 @@ function anthropicModel(model: string): AiModel {
         return { text, stop, usage: { inputTokens: u.input_tokens, outputTokens: u.output_tokens, cacheReadTokens: u.cache_read_input_tokens ?? 0, cacheWriteTokens: u.cache_creation_input_tokens ?? 0 } }
       } catch (e) {
         if (e instanceof Anthropic.APIError) console.error(`[ai-edit] Anthropic ${e.status ?? 'connection'} ${e.name}`)
-        if (e instanceof Anthropic.RateLimitError) throw new Error('AI-tjenesten har for mange forespørsler akkurat nå. Prøv igjen om litt.')
-        if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new Error('AI-tjenesten godtar ikke nøkkelen på serveren.')
-        if (e instanceof Anthropic.APIConnectionError) throw new Error('Fikk ikke kontakt med AI-tjenesten.')
-        if (e instanceof Anthropic.APIError) throw new Error(`AI-tjenesten svarte med feil ${e.status ?? ''}.`.replace(' .', '.'))
+        if (e instanceof Anthropic.RateLimitError) throw new Error(msg('AI-tjenesten har for mange forespørsler akkurat nå. Prøv igjen om litt.'))
+        if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new Error(msg('AI-tjenesten godtar ikke nøkkelen på serveren.'))
+        if (e instanceof Anthropic.APIConnectionError) throw new Error(msg('Fikk ikke kontakt med AI-tjenesten.'))
+        if (e instanceof Anthropic.APIError) throw new Error(e.status ? msg('AI-tjenesten svarte med feil {status}.', { status: e.status }) : msg('AI-tjenesten svarte med en feil.'))
         throw e
       }
     },
@@ -61,7 +62,7 @@ function ollamaModel(model: string, baseUrl: string): AiModel {
       }).catch(() => null)
       if (!res?.ok) {
         console.error(`[ai-edit] Ollama ${res?.status ?? 'connection'}`)
-        throw new Error('Fikk ikke svar fra den lokale modellen.')
+        throw new Error(msg('Fikk ikke svar fra den lokale modellen.'))
       }
       const body = (await res.json()) as { message?: { content?: string }; prompt_eval_count?: number; eval_count?: number; done_reason?: string }
       return {

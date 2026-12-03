@@ -6,9 +6,11 @@ import { emailRequester, emailReviewers } from '@/lib/editorial/notify'
 import { isWorkflowAction, stateOf, transition } from '@/lib/editorial/workflow'
 import { SINGLE_SITE } from '@/lib/sites'
 import type { User } from '@/payload-types'
+import { msg } from '@/lib/admin-i18n'
 
 type Slug = 'pages' | 'articles'
 
+// Errors are msg() texts; EditorialPanel shows them in the editor's language.
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status })
 
 /**
@@ -22,15 +24,15 @@ export const workflowEndpoint = (slug: Slug): Endpoint => ({
   method: 'post',
   handler: async (req: PayloadRequest) => {
     const user = req.user as User | null
-    if (!user) return reply(401, { error: 'Logg inn for å fortsette.' })
+    if (!user) return reply(401, { error: msg('Logg inn for å fortsette.') })
     await addDataAndFileToRequest(req)
     const { action, message } = (req.data ?? {}) as { action?: unknown; message?: unknown }
-    if (!isWorkflowAction(action)) return reply(400, { error: 'Ukjent handling.' })
+    if (!isWorkflowAction(action)) return reply(400, { error: msg('Ukjent handling.') })
     const id = Number(req.routeParams?.id)
-    if (!Number.isInteger(id)) return reply(400, { error: 'Mangler dokument.' })
+    if (!Number.isInteger(id)) return reply(400, { error: msg('Mangler dokument.') })
 
     const doc = await req.payload.findByID({ collection: slug, id, draft: true, depth: 0, overrideAccess: true, req }).catch(() => null)
-    if (!doc || !belongsToSite(user, doc.site, SINGLE_SITE)) return reply(404, { error: 'Fant ikke dokumentet.' })
+    if (!doc || !belongsToSite(user, doc.site, SINGLE_SITE)) return reply(404, { error: msg('Fant ikke dokumentet.') })
 
     const step = transition(stateOf(doc.workflow), action, { edit: canEditContent(user), review: canReview(user) })
     if (!step.ok) return reply(step.reason === 'not-allowed' ? 403 : 409, { error: step.message })

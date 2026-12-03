@@ -64,7 +64,7 @@ export function SeedPanelClient() {
     setBusy(true)
     const body = await call('media', 'POST')
     setBusy(false)
-    if (!body.ok) setMessage(t('Feil: {error}', { error: body.error }))
+    if (!body.ok) setMessage(t('Feil: {error}', { error: t(body.error ?? '') }))
     else setMessage(null)
     await refresh()
   }

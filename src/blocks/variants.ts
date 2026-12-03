@@ -2,6 +2,7 @@ import themeJson from '@site/theme.json'
 import type { Block, Field } from 'payload'
 
 import { LOOK_LABELS, LOOKS, resolveLook, type LookBlock, type LookDefaults } from '@/lib/looks'
+import { msg } from '@/lib/admin-i18n'
 
 /** Alignment for a block's heading and intro. */
 export const align: Field = {
@@ -74,15 +75,15 @@ function anchorsInLayout(data: unknown): string[] {
 
 export function validateAnchor(value: unknown, data: unknown): true | string {
   if (value === null || value === undefined || value === '') return true
-  if (typeof value !== 'string' || !ANCHOR.test(value)) return 'Bruk små bokstaver, tall og bindestrek (f.eks. «kontakt-oss»).'
-  if (anchorsInLayout(data).filter((a) => a === value).length > 1) return `Ankeret «${value}» er brukt på en annen seksjon på denne siden.`
+  if (typeof value !== 'string' || !ANCHOR.test(value)) return msg('Bruk små bokstaver, tall og bindestrek (f.eks. «kontakt-oss»).')
+  if (anchorsInLayout(data).filter((a) => a === value).length > 1) return msg('Ankeret «{value}» er brukt på en annen seksjon på denne siden.', { value })
   return true
 }
 
 export function validateStyleClass(value: unknown, declared: string[]): true | string {
   if (value === null || value === undefined || value === '') return true
   if (typeof value !== 'string' || !declared.includes(value))
-    return declared.length ? `Velg en av stilene i site/theme.json: ${declared.join(', ')}.` : 'site/theme.json har ingen stiler (styleClasses).'
+    return declared.length ? msg('Velg en av stilene i site/theme.json: {names}.', { names: declared.join(', ') }) : msg('site/theme.json har ingen stiler (styleClasses).')
   return true
 }
 

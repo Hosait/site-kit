@@ -16,6 +16,7 @@ import { indexDoc, unindexDoc } from '@/lib/search/indexer'
 import { previewUrl } from '@/lib/preview'
 import type { Page } from '@/payload-types'
 import { DEFAULT_LOCALE } from '@/lib/sites'
+import { msg } from '@/lib/admin-i18n'
 
 /**
  * Sider er hierarkiske: `path` (f.eks. `om-oss/kontakt`) bygges av forelderens sti + egen slug,
@@ -34,7 +35,7 @@ const computePath: CollectionBeforeChangeHook<Page> = async ({ data, req, origin
     if (!slug) {
       // Autosave stores an empty draft as soon as «create» opens; only publishing needs an address.
       if (data._status !== 'published') return data
-      throw new APIError('Siden må ha en slug eller tittel.', 400)
+      throw new APIError(msg('Siden må ha en slug eller tittel.'), 400)
     }
     data.slug = slug
 
@@ -50,7 +51,7 @@ const computePath: CollectionBeforeChangeHook<Page> = async ({ data, req, origin
         req,
         select: { path: true, site: true },
       })
-      if (parent.site !== site) throw new APIError('Forelder må høre til samme nettsted.', 400)
+      if (parent.site !== site) throw new APIError(msg('Forelder må høre til samme nettsted.'), 400)
       parentPath = parent.path ?? ''
     }
     // «Fast adresse» vinner, slik at adresser fra et gammelt nettsted kan beholdes uendret.
@@ -74,7 +75,7 @@ const computePath: CollectionBeforeChangeHook<Page> = async ({ data, req, origin
     },
   })
   if (clash.totalDocs > 0) {
-    throw new APIError(`Stien «/${data.path}» er allerede i bruk på dette nettstedet.`, 400)
+    throw new APIError(msg('Stien «/{path}» er allerede i bruk på dette nettstedet.', { path: String(data.path) }), 400)
   }
   return data
 }

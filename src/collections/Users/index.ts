@@ -6,6 +6,7 @@ import { firstUserAllowed } from '@/lib/admin-claim'
 import { ADMIN_LANGUAGE, SINGLE_SITE, SITE_OPTIONS } from '@/lib/sites'
 import { audit } from '@/lib/analytics/audit'
 import type { User } from '@/payload-types'
+import { msg } from '@/lib/admin-i18n'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -76,7 +77,7 @@ export const Users: CollectionConfig = {
     afterChange: [
       async ({ doc, previousDoc, req, operation }) => {
         if (operation === 'update' && Boolean(doc.analyticsAccess) !== Boolean(previousDoc?.analyticsAccess)) {
-          await audit(req.payload, req.user, doc.analyticsAccess ? 'Ga tilgang til besøksanalyse' : 'Fjernet tilgang til besøksanalyse', {
+          await audit(req.payload, req.user, doc.analyticsAccess ? msg('Ga tilgang til besøksanalyse') : msg('Fjernet tilgang til besøksanalyse'), {
             userId: doc.id,
             email: doc.email,
           })
@@ -98,7 +99,7 @@ export const Users: CollectionConfig = {
               nowMs: Date.now(),
             })
             if (!allowed) throw new APIError(ADMIN_LANGUAGE === 'nb'
-              ? 'Den første administratoren opprettes fra lenken på prosjektsiden i Hosait.'
+              ? msg('Den første administratoren opprettes fra lenken på prosjektsiden i Hosait.')
               : 'The first admin user is created from the link on the project page in Hosait.', 403)
             data.role = 'admin'
           }

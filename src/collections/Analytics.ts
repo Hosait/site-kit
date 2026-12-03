@@ -5,6 +5,7 @@ import { audit } from '@/lib/analytics/audit'
 import { clearSettingsCache } from '@/lib/analytics/ingest'
 import type { User } from '@/payload-types'
 import { revalidatePath } from 'next/cache'
+import { msg, tr } from '@/lib/admin-i18n'
 
 /**
  * Besøksanalyse: rådata, døgnsalt, samtykkelogg, revisjonslogg og innstillinger.
@@ -129,7 +130,8 @@ export const AuditLog: CollectionConfig = {
   access: readOnly,
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users' },
-    { name: 'action', type: 'text', required: true },
+    // Stored in Norwegian (msg); read in the reader's admin language.
+    { name: 'action', type: 'text', required: true, hooks: { afterRead: [({ value, req }) => (typeof value === 'string' ? tr(value, req.i18n?.language) : value)] } },
     { name: 'details', type: 'json' },
   ],
 }
@@ -150,7 +152,7 @@ export const AnalyticsSettings: GlobalConfig = {
             .filter((k) => doc[k] !== previousDoc?.[k])
             .map((k) => [k, { fra: previousDoc?.[k] ?? null, til: doc[k] }]),
         )
-        if (Object.keys(changed).length) await audit(req.payload, req.user, 'Endret innstillinger for besøksanalyse', changed)
+        if (Object.keys(changed).length) await audit(req.payload, req.user, msg('Endret innstillinger for besøksanalyse'), changed)
         return doc
       },
     ],

@@ -1,3 +1,4 @@
+import { msg } from '@/lib/admin-i18n'
 /**
  * «Fri plassering»: elements placed on a 12-column grid. Plain data and functions (no Payload, no
  * React), shared by the block config, the renderer, the visual editor and the tests.
@@ -84,5 +85,5 @@ export const rowCount = (items: FreeformItem[]) => Math.max(1, nextRow(items) - 
 /** An element must fit inside the 12 columns. */
 export function validateWidth(w: unknown, x: unknown): true | string {
   if (typeof w !== 'number' || typeof x !== 'number') return true
-  return x + w - 1 <= GRID_COLUMNS ? true : `Elementet går utenfor rutenettet: kolonne ${x} + bredde ${w} er mer enn ${GRID_COLUMNS} kolonner.`
+  return x + w - 1 <= GRID_COLUMNS ? true : msg('Elementet går utenfor rutenettet: kolonne {x} + bredde {w} er mer enn {max} kolonner.', { x, w, max: GRID_COLUMNS })
 }
