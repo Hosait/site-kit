@@ -18,7 +18,8 @@ Each customer site is generated from it.
 - `src/lib/sites.ts` derives sites and locales from `site/config.ts`; `src/proxy.ts` maps Host → `/{site}/{locale}/...`.
 - Blocks: config in `src/blocks/configs.ts`, rendering in `src/blocks/components.tsx`, registered in `RenderBlocks.tsx`.
   Every block gets the `section` group («Seksjonsoppsett», `src/blocks/variants.ts`), applied by `SectionFrame.tsx`;
-  with default settings it adds nothing. Theme tokens: `src/lib/theme-tokens.ts`.
+  with default settings it adds nothing. Theme tokens: `src/lib/theme-tokens.ts`; the admin's «Utseende for nettstedet»
+  (`src/collections/Appearance.ts`) overrides `site/theme.json` at runtime, read via `getTheme()` in `src/lib/site-theme.ts`.
 - Site plans: schema in `schema/`, validator and refs in `src/lib/site-plan/`, importer `scripts/kit/import-plan.ts`.
 - After changing collections or blocks: `pnpm generate:types`, `pnpm generate:importmap`, `pnpm kit:schema`,
   and a migration (`pnpm payload migrate:create <name>`).

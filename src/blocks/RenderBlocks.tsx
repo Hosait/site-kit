@@ -46,6 +46,8 @@ import { VideoComponent } from './VideoComponent'
 import { SectionFrame } from './SectionFrame'
 import type { SectionValues } from './variants'
 import themeJson from '@site/theme.json'
+import { withLookDefault } from '@/lib/appearance'
+import type { LookDefaults } from '@/lib/looks'
 
 /** Style classes editors may pick per section (site/theme.json styleClasses). */
 const STYLE_CLASSES = ((themeJson as { styleClasses?: { name: string }[] }).styleClasses ?? []).map(
@@ -54,7 +56,8 @@ const STYLE_CLASSES = ((themeJson as { styleClasses?: { name: string }[] }).styl
 
 type AnyBlock = NonNullable<Page['layout']>[number]
 
-type RenderContext = { site: SiteKey; locale: Locale; pageId?: number; draft?: boolean; nested?: boolean }
+/** `looks`: the site's block looks («Utseende for nettstedet» over site/theme.json), for blocks on «auto». */
+type RenderContext = { site: SiteKey; locale: Locale; pageId?: number; draft?: boolean; nested?: boolean; looks?: LookDefaults }
 
 /**
  * Tegner sidens seksjoner i rekkefølge. Første seksjon får h1 og laster bildet med en gang.
@@ -67,10 +70,11 @@ export function RenderBlocks({
   pageId,
   draft,
   nested,
+  looks,
   first = true,
 }: { blocks: Page['layout']; first?: boolean } & RenderContext) {
   if (!blocks?.length) return null
-  const ctx = { site, locale, pageId, draft, nested }
+  const ctx = { site, locale, pageId, draft, nested, looks }
   return (
     <>
       {blocks.map((block, index) => {
@@ -93,7 +97,7 @@ export function RenderBlocks({
 function renderFramed(block: AnyBlock, props: { site: SiteKey; locale: Locale; isFirst: boolean }, ctx: RenderContext, index: number) {
   return (
     <SectionFrame key={block.id ?? index} section={(block as { section?: SectionValues | null }).section} styleClasses={STYLE_CLASSES}>
-      {renderBlock(block, props, ctx)}
+      {renderBlock(withLookDefault(block, ctx.looks), props, ctx)}
     </SectionFrame>
   )
 }

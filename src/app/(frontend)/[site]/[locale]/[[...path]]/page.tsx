@@ -8,6 +8,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Shell } from '@/components/Shell'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { getAllRoutes, getAlternatePaths, getArticle, getPage, getRedirects } from '@/lib/data'
+import { getTheme } from '@/lib/site-theme'
 import { docPath, resolveLink } from '@/lib/links'
 import { buildMetadata, jsonLdFor } from '@/lib/seo'
 import { DEFAULT_LOCALE, isLocale, isSiteKey, type Locale, localePath, SITE_KEYS, type SiteKey, SITES } from '@/lib/sites'
@@ -122,7 +123,7 @@ export default async function Page({ params }: { params: Params }) {
         </div>
       )}
       {found.kind === 'page' ? (
-        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} />
+        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={(await getTheme(draft)).blocks} />
       ) : (
         <ArticleView article={found.doc} site={site} locale={loc} />
       )}

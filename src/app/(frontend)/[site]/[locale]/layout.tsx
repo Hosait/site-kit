@@ -8,10 +8,11 @@ import { t } from '@/lib/i18n'
 import { DEFAULT_LOCALE, DEFAULT_SITE, FEATURES, HREFLANG, isLocale, isProduction, isSiteKey, LOCALE_CONFIG, localePath, LOCALES, SITE_KEYS, siteHref, siteOrigin, SITES } from '@/lib/sites'
 
 import configPromise from '@payload-config'
-import themeJson from '@site/theme.json'
 import { getPayload } from 'payload'
 import * as siteFonts from '@site/fonts'
-import { siteIcon, themeToCss, validateTheme } from '@/lib/theme'
+import { siteIcon, themeToCss } from '@/lib/theme'
+import { BASE_THEME, getTheme } from '@/lib/site-theme'
+import { draftMode } from 'next/headers'
 
 import '../../globals.css'
 
@@ -19,9 +20,6 @@ import '../../globals.css'
 const FONT_CLASSES = Object.values(siteFonts as Record<string, { variable?: string }>).map((f) => f?.variable).filter(Boolean).join(' ')
 // The site's own CSS, after the kit's (checked by kit:theme-check: nothing loads from elsewhere).
 import '@site/styles.css'
-
-const THEME = validateTheme(themeJson)
-const THEME_CSS = themeToCss(THEME)
 
 export function generateStaticParams() {
   return SITE_KEYS.flatMap((site) => LOCALES.map((locale) => ({ site, locale })))
@@ -35,25 +33,29 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     metadataBase: new URL(siteOrigin(key)),
     title: { default: SITES[key].name, template: `%s | ${SITES[key].name}` },
-    icons: { icon: siteIcon(THEME) },
+    icons: { icon: siteIcon(BASE_THEME) },
     // Staging skal aldri indekseres; bare produksjonsdomenene.
     robots: isProduction() ? undefined : { index: false, follow: false },
   }
 }
 
-export const viewport: Viewport = { themeColor: THEME.colors.background, width: 'device-width', initialScale: 1 }
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: (await getTheme()).colors.background, width: 'device-width', initialScale: 1 }
+}
 
 export default async function SiteLayout({ children, params }: { children: ReactNode; params: Params }) {
   const { site, locale } = await params
   const key = isSiteKey(site) ? site : DEFAULT_SITE
   const loc = isLocale(locale) ? locale : DEFAULT_LOCALE
   const stats = await analyticsSettings(await getPayload({ config: configPromise }))
+  // site/theme.json with «Utseende for nettstedet» on top; its latest draft in preview.
+  const themeCss = themeToCss(await getTheme((await draftMode()).isEnabled))
 
   return (
     <html lang={HREFLANG[loc]} className={FONT_CLASSES} data-site={key}>
       <head>
-        {/* Colours, radius and design tokens from site/theme.json (each value validated in src/lib/theme). */}
-        <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
+        {/* Colours, radius and design tokens (each value validated in src/lib/theme). */}
+        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       </head>
       <body>
         {children}

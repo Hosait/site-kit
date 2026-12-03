@@ -24,7 +24,7 @@ export const COLOR_VARS: Record<ColorKey, string> = {
   background: '--color-background',
 }
 
-const HEX = /^#[0-9a-f]{6}$/i
+export const HEX = /^#[0-9a-f]{6}$/i
 const LENGTH = /^\d+(\.\d+)?(px|rem)$/
 const LOGO = /^\/brand\/[a-z0-9._-]+\.(svg|png|webp)$/
 const ICON = /^\/brand\/[a-z0-9_-][a-z0-9._-]*\.(svg|png|webp|ico)$/
@@ -161,10 +161,12 @@ const PAIRS: [fg: ColorKey | 'white', bg: ColorKey | 'white'][] = [
   ['tint', 'ink'], ['tint', 'brandDark'], // links in dark sections (globals.css .bg-section-dark/-brand)
 ]
 
-export function checkTheme(theme: Theme): string[] {
+/** The text/background pairs below 4.5:1. */
+export function contrastFailures(theme: Theme): { fg: ColorKey | 'white'; bg: ColorKey | 'white'; ratio: number }[] {
   const color = (k: ColorKey | 'white') => (k === 'white' ? '#ffffff' : theme.colors[k])
-  return PAIRS.flatMap(([fg, bg]) => {
-    const r = contrastRatio(color(fg), color(bg))
-    return r >= 4.5 ? [] : [`${fg} on ${bg}: ${r.toFixed(2)}:1, needs 4.5:1`]
-  })
+  return PAIRS.map(([fg, bg]) => ({ fg, bg, ratio: contrastRatio(color(fg), color(bg)) })).filter((p) => p.ratio < 4.5)
+}
+
+export function checkTheme(theme: Theme): string[] {
+  return contrastFailures(theme).map(({ fg, bg, ratio }) => `${fg} on ${bg}: ${ratio.toFixed(2)}:1, needs 4.5:1`)
 }

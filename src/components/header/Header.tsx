@@ -1,9 +1,10 @@
+import { draftMode } from 'next/headers'
+
 import { t } from '@/lib/i18n'
 import { linkLabel, resolveLink } from '@/lib/links'
 import type { Locale, SiteKey } from '@/lib/sites'
-import type { ThemeTokens } from '@/lib/theme-tokens'
 import type { SiteSetting } from '@/payload-types'
-import theme from '@site/theme.json'
+import { getTheme } from '@/lib/site-theme'
 import { HeaderClient, type NavItem } from './HeaderClient'
 
 type Props = {
@@ -15,7 +16,8 @@ type Props = {
 }
 
 /** Gjør menyen om til ferdige lenker på serveren; klientdelen håndterer bare åpne/lukke. */
-export function Header({ site, locale, settings, alternateHref }: Props) {
+export async function Header({ site, locale, settings, alternateHref }: Props) {
+  const theme = await getTheme((await draftMode()).isEnabled)
   const nav: NavItem[] = (settings?.nav ?? [])
     .map((item) => ({
       label: linkLabel(item.link),
@@ -37,7 +39,7 @@ export function Header({ site, locale, settings, alternateHref }: Props) {
       contact={contactHref ? { href: contactHref, label: contactLabel } : null}
       alternateHref={alternateHref}
       strings={t(locale)}
-      layout={(theme as ThemeTokens).header?.layout}
+      layout={theme.header?.layout}
     />
   )
 }

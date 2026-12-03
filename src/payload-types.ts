@@ -135,10 +135,12 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('no' | 'en') | ('no' | 'en')[];
   globals: {
     'analytics-settings': AnalyticsSetting;
+    appearance: Appearance;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'analytics-settings': AnalyticsSettingsSelect<false> | AnalyticsSettingsSelect<true>;
+    appearance: AppearanceSelect<false> | AppearanceSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'no' | 'en';
@@ -4186,6 +4188,251 @@ export interface AnalyticsSetting {
   createdAt?: string | null;
 }
 /**
+ * Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appearance".
+ */
+export interface Appearance {
+  id: number;
+  colors?: {
+    ink?: string | null;
+    brand?: string | null;
+    brandText?: string | null;
+    brandDark?: string | null;
+    tint?: string | null;
+    muted?: string | null;
+    highlight?: string | null;
+    background?: string | null;
+  };
+  radius?: {
+    button?: string | null;
+    card?: string | null;
+  };
+  typography?: {
+    body?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    display?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    h2?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    h3?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    h4?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    lead?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    eyebrow?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    small?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+    figure?: {
+      /**
+       * Fra nettbrett og opp.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Tom: kitets standard.
+       */
+      weight?: number | null;
+      /**
+       * Tom: kitets standard.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Tom: kitets standard.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
+  };
+  header?: {
+    /**
+     * Tom: kitets standard.
+     */
+    layout?: ('bar' | 'menu' | 'centered') | null;
+  };
+  /**
+   * Tom: kitets standard. Besøkende som har bedt om mindre bevegelse, ser aldri toningen.
+   */
+  motion?: ('none' | 'fade') | null;
+  blocks?: {
+    /**
+     * Tom: kitets standard.
+     */
+    stats?: ('ruled' | 'boxed' | 'plain') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    articleFeed?: ('cards' | 'list' | 'editorial') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    logoWall?: ('row' | 'tiles') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    cards?: ('photo' | 'logo') | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -4212,6 +4459,151 @@ export interface AnalyticsSettingsSelect<T extends boolean = true> {
   retentionDays?: T;
   aggregateDays?: T;
   consentLogDays?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appearance_select".
+ */
+export interface AppearanceSelect<T extends boolean = true> {
+  colors?:
+    | T
+    | {
+        ink?: T;
+        brand?: T;
+        brandText?: T;
+        brandDark?: T;
+        tint?: T;
+        muted?: T;
+        highlight?: T;
+        background?: T;
+      };
+  radius?:
+    | T
+    | {
+        button?: T;
+        card?: T;
+      };
+  typography?:
+    | T
+    | {
+        body?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        display?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        h2?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        h3?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        h4?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        lead?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        eyebrow?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        small?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        figure?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+      };
+  header?:
+    | T
+    | {
+        layout?: T;
+      };
+  motion?: T;
+  blocks?:
+    | T
+    | {
+        stats?: T;
+        articleFeed?: T;
+        logoWall?: T;
+        cards?: T;
+      };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

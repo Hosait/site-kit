@@ -39,7 +39,7 @@ export const revalidateDocDelete: CollectionAfterDeleteHook = ({ doc, collection
   return doc
 }
 
-const CONTENT_TAGS = ['pages', 'globalSections', 'articles', 'people', 'documents', 'media', 'site-settings', 'redirects']
+const CONTENT_TAGS = ['pages', 'globalSections', 'articles', 'people', 'documents', 'media', 'site-settings', 'redirects', 'appearance']
 
 /**
  * Tømmer all cache etter en import eller et skript som skriver direkte til databasen.
