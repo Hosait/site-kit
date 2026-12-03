@@ -3,7 +3,7 @@ import { APIError, type CollectionConfig } from 'payload'
 import { adminOnly, isAdmin } from '@/access/siteAccess'
 import { authenticated } from '@/access/authenticated'
 import { firstUserAllowed } from '@/lib/admin-claim'
-import { SINGLE_SITE, SITE_CONFIG, SITE_OPTIONS } from '@/lib/sites'
+import { ADMIN_LANGUAGE, SINGLE_SITE, SITE_OPTIONS } from '@/lib/sites'
 import { audit } from '@/lib/analytics/audit'
 import type { User } from '@/payload-types'
 
@@ -97,7 +97,7 @@ export const Users: CollectionConfig = {
               cookieHeader: req.headers?.get('cookie') ?? null,
               nowMs: Date.now(),
             })
-            if (!allowed) throw new APIError(SITE_CONFIG.admin.language === 'nb'
+            if (!allowed) throw new APIError(ADMIN_LANGUAGE === 'nb'
               ? 'Den første administratoren opprettes fra lenken på prosjektsiden i Hosait.'
               : 'The first admin user is created from the link on the project page in Hosait.', 403)
             data.role = 'admin'

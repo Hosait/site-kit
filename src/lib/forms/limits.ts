@@ -3,7 +3,8 @@
  * The body size is checked in src/proxy.ts before Payload reads it; the rest in the
  * form-submissions hook (src/collections/formSubmissionHooks.ts).
  */
-import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/sites'
+import { DEFAULT_LOCALE, isLocale } from '@/lib/sites'
+import type { STRING_LOCALES } from '@/lib/string-locales'
 
 export const MAX_BODY_BYTES = 64 * 1024
 export const MAX_FIELDS = 50
@@ -15,7 +16,7 @@ export const MAX_META = 512
 export const PER_IP = { windowMs: 10 * 60_000, max: 10 }
 export const PER_FORM_PER_DAY = 500
 
-const TEXT: Record<Locale, Record<'tooLarge' | 'tooMany' | 'formFull', string>> = {
+const TEXT = {
   no: {
     tooLarge: 'Skjemaet er for stort til å sendes. Kort ned teksten og prøv igjen.',
     tooMany: 'For mange innsendinger fra deg på kort tid. Vent noen minutter og prøv igjen.',
@@ -26,7 +27,7 @@ const TEXT: Record<Locale, Record<'tooLarge' | 'tooMany' | 'formFull', string>> 
     tooMany: 'Too many submissions from you in a short time. Wait a few minutes and try again.',
     formFull: 'This form takes no more submissions today. Try again tomorrow, or get in touch another way.',
   },
-}
+} satisfies Record<(typeof STRING_LOCALES)[number], Record<'tooLarge' | 'tooMany' | 'formFull', string>>
 
 export function limitText(kind: keyof (typeof TEXT)['no'], locale: unknown): string {
   return TEXT[isLocale(locale) ? locale : DEFAULT_LOCALE][kind]

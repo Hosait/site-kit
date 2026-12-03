@@ -84,6 +84,8 @@ function pageImage(layout: Block[], origin: string): string | undefined {
 }
 
 const LOGO_SRC = validateTheme(themeJson).logo.src
+/** Article kinds marked up as BlogPosting; the rest are NewsArticle. A site need not have them. */
+const BLOG_KINDS: readonly string[] = ['blog']
 
 /**
  * Tittel, beskrivelse, canonical, hreflang og Open Graph for en side eller artikkel. En side uten
@@ -166,7 +168,7 @@ export function jsonLdFor({
     const a = doc as Article
     out.push({
       '@context': 'https://schema.org',
-      '@type': a.kind === 'blog' ? 'BlogPosting' : 'NewsArticle',
+      '@type': BLOG_KINDS.includes(a.kind) ? 'BlogPosting' : 'NewsArticle',
       headline: a.title,
       description: a.lead ?? undefined,
       datePublished: a.publishedAt ?? undefined,

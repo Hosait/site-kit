@@ -6,6 +6,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { flushAllCaches } from '@/lib/revalidate'
+import { LOCALES } from '@/lib/sites'
 import { planReset, seedDbDecision } from '@/lib/seed-guard'
 import { reindexAll } from '@/lib/search/indexer'
 import { loadSeedPlan, runPlanSeed, seedSource, type PlanSeedProgress } from '@/lib/site-plan/seed-plan'
@@ -110,7 +111,7 @@ async function seedMedia(only: string | null) {
         const data = Buffer.from(await res.arrayBuffer())
         // Lagres på et språk der dokumentet har tittel (noen finnes bare på engelsk).
         let lastErr: unknown
-        for (const locale of ['no', 'en'] as const) {
+        for (const locale of LOCALES) {
           try {
             await payload.update({
               collection: job.collection,

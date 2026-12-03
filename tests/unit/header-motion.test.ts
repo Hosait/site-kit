@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { HeaderClient } from '../../src/components/header/HeaderClient'
 import { t } from '../../src/lib/i18n'
+import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 import { tokenProblems, tokensToCss } from '../../src/lib/theme-tokens'
 
 // theme.json `header.layout` (bar, menu, centered) and `motion` (none, fade).
@@ -31,22 +32,23 @@ test('motion fade: sections fade in with CSS only, never with reduced motion; no
 const header = (layout?: 'bar' | 'menu' | 'centered') =>
   renderToStaticMarkup(
     createElement(HeaderClient, {
-      site: 'main',
-      locale: 'no',
+      site: DEFAULT_SITE,
+      locale: DEFAULT_LOCALE,
       nav: [{ label: 'Om oss', href: 'https://example.com/om-oss', children: [] }],
       contact: { href: 'https://example.com/kontakt', label: 'Kontakt' },
       alternateHref: null,
-      strings: t('no'),
+      strings: t(DEFAULT_LOCALE),
       layout,
     }),
   )
 
+const mainNav = `aria-label="${t(DEFAULT_LOCALE).mainNav}"`
 const menuButton = (html: string) => html.match(/<button[^>]*aria-controls="mobile-menu"[^>]*>/)![0]
 const overlay = (html: string) => html.match(/<div[^>]*id="mobile-menu"[^>]*>/)![0]
 
 test('bar (the default): menu in the row on large screens, Menu button and overlay only on small', () => {
   const html = header()
-  assert.match(html, /aria-label="Hovedmeny"[^>]*class="hidden lg:block"/)
+  assert.match(html, new RegExp(`${mainNav}[^>]*class="hidden lg:block"`))
   assert.match(menuButton(html), /lg:hidden/)
   assert.match(overlay(html), /lg:hidden/)
 })
@@ -66,7 +68,7 @@ test('centered: logo in the middle column, the menu in its own row under it', ()
   assert.match(html, /lg:grid-cols-\[1fr_auto_1fr\]/)
   assert.match(html, /lg:justify-self-center/)
   const row = html.indexOf('lg:grid-cols-')
-  const nav = html.indexOf('aria-label="Hovedmeny"')
+  const nav = html.indexOf(mainNav)
   const navRow = html.lastIndexOf('border-t', nav)
   assert.ok(row < navRow && navRow < nav, 'the menu is in a row after the logo row')
   assert.match(menuButton(html), /lg:hidden/)

@@ -3,7 +3,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { pageBlocks } from '@/blocks/configs'
 import { canChangeAppearance } from '@/collections/Appearance'
-import { DEFAULT_SITE, SINGLE_SITE, SITE_CONFIG, type Locale } from '@/lib/sites'
+import { AI, DEFAULT_SITE, SINGLE_SITE, type Locale } from '@/lib/sites'
 import { aiSettings, aiSetup } from '@/lib/ai-edit/usage'
 import { canEditContent } from '@/access/siteAccess'
 import { previewUrl } from '@/lib/preview'
@@ -49,7 +49,7 @@ export async function VisualEditorView({ initPageResult, params }: AdminViewServ
   const user = req.user as User
   // Font slots site/fonts.ts fills (siteFont is the text font, see that file).
   // «Beskriv endringen» only when the site has it on and the server has a model (src/lib/ai-edit/usage.ts).
-  const ai = aiSettings(SITE_CONFIG.ai).enabled && canEditContent(user) ? aiSetup() : null
+  const ai = aiSettings(AI).enabled && canEditContent(user) ? aiSetup() : null
   const fontSlots: Family[] = ['text', ...('displayFont' in siteFonts ? (['display'] as const) : []), ...('accentFont' in siteFonts ? (['accent'] as const) : [])]
 
   return (
