@@ -67,7 +67,10 @@ export type SitePlan = {
   settings: {
     nav: Localized<{ label: string; page: string }[]>
     contact?: Localized<{ label: string; page: string }>
-    footer?: Localized<{ heading: string; links: { label: string; page?: string; url?: string }[] }[]>
+    /** Footer columns: a heading, a short text (HTML, converted like contentHtml) and links; each is optional. */
+    footer?: Localized<{ heading?: string; text?: string; links?: { label: string; page?: string; url?: string }[] }[]>
+    /** Links on the footer's bottom line, next to the cookie settings (privacy, cookies, complaints). */
+    legalLinks?: Localized<{ label: string; page?: string; url?: string }[]>
     copyright?: Localized<string>
     /** HTML under the logo in the footer (converted like contentHtml). */
     footerText?: Localized<string>

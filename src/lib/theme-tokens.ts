@@ -23,6 +23,17 @@ export type HeaderLayout = (typeof HEADER_LAYOUTS)[number]
 /** dark: white text on the ink colour. light: ink text on the tint colour. */
 export const FOOTER_TONES = ['dark', 'light'] as const
 export type FooterTone = (typeof FOOTER_TONES)[number]
+/** side: the logo at the top of the first column. above: the logo on a row of its own over the text and columns. */
+export const FOOTER_LAYOUTS = ['side', 'above'] as const
+export type FooterLayout = (typeof FOOTER_LAYOUTS)[number]
+/** bar: a ruled bottom bar, copyright on the left and links on the right. line: copyright and links on one line, split by «|». */
+export const FOOTER_BOTTOMS = ['bar', 'line'] as const
+export type FooterBottom = (typeof FOOTER_BOTTOMS)[number]
+/** show: address, phone and email under the footer text. hide: not shown (still used for search engines). */
+export const FOOTER_CONTACTS = ['show', 'hide'] as const
+export type FooterContact = (typeof FOOTER_CONTACTS)[number]
+/** The footer's options and their values, checked by validateTheme. */
+const FOOTER_OPTIONS = { tone: FOOTER_TONES, layout: FOOTER_LAYOUTS, bottom: FOOTER_BOTTOMS, contact: FOOTER_CONTACTS } as const
 /** plain: breadcrumbs and the page's title over the content. band: a grey band with the name of
  * the page's top-level section, centred, in place of the breadcrumbs. */
 export const PAGE_TITLES = ['plain', 'band'] as const
@@ -72,7 +83,7 @@ export type ThemeTokens = {
   /** The site's look for each block that has looks, e.g. { "stats": "boxed" }. */
   blocks?: LookDefaults
   header?: { layout?: HeaderLayout }
-  footer?: { tone?: FooterTone }
+  footer?: { tone?: FooterTone; layout?: FooterLayout; bottom?: FooterBottom; contact?: FooterContact }
   pageTitle?: PageTitle
   article?: { layout?: ArticleLayout; related?: ArticleRelated }
   motion?: Motion
@@ -131,8 +142,10 @@ export function tokenProblems(input: unknown): string[] {
   }
   const layout = t.header?.layout
   if (layout !== undefined && !(HEADER_LAYOUTS as readonly unknown[]).includes(layout)) problems.push(`header.layout must be ${HEADER_LAYOUTS.join(', ')}`)
-  const tone = t.footer?.tone
-  if (tone !== undefined && !(FOOTER_TONES as readonly unknown[]).includes(tone)) problems.push(`footer.tone must be ${FOOTER_TONES.join(', ')}`)
+  for (const [key, list] of Object.entries(FOOTER_OPTIONS)) {
+    const v = (t.footer as Record<string, unknown> | undefined)?.[key]
+    if (v !== undefined && !(list as readonly unknown[]).includes(v)) problems.push(`footer.${key} must be ${list.join(', ')}`)
+  }
   const pageTitle = t.pageTitle as unknown
   if (pageTitle !== undefined && !(PAGE_TITLES as readonly unknown[]).includes(pageTitle)) problems.push(`pageTitle must be ${PAGE_TITLES.join(', ')}`)
   const al = t.article?.layout

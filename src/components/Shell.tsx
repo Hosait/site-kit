@@ -60,7 +60,7 @@ export async function Shell({
           first={false}
         />
       )}
-      <Footer site={site} locale={locale} settings={settings} tone={theme.footer?.tone} />
+      <Footer site={site} locale={locale} settings={settings} look={theme.footer} />
     </>
   )
 }

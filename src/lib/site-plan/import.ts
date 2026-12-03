@@ -334,7 +334,14 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
     const settingsFor = async (l: (typeof LOCALES)[number]) => ({
       nav: (plan.settings.nav[l] ?? []).map((i) => ({ link: link(i.page, undefined, i.label) })),
       contactLink: plan.settings.contact?.[l] ? link(plan.settings.contact[l]!.page, undefined, plan.settings.contact[l]!.label) : undefined,
-      footerColumns: (plan.settings.footer?.[l] ?? []).map((c) => ({ heading: c.heading, links: c.links.map((x) => ({ link: link(x.page, x.url, x.label) })) })),
+      footerColumns: await Promise.all(
+        (plan.settings.footer?.[l] ?? []).map(async (c) => ({
+          heading: c.heading,
+          text: c.text ? await html(c.text) : undefined,
+          links: (c.links ?? []).map((x) => ({ link: link(x.page, x.url, x.label) })),
+        })),
+      ),
+      legalLinks: (plan.settings.legalLinks?.[l] ?? []).map((x) => ({ link: link(x.page, x.url, x.label) })),
       copyright: plan.settings.copyright?.[l],
       footerText: plan.settings.footerText?.[l] ? await html(plan.settings.footerText[l]!) : undefined,
     })

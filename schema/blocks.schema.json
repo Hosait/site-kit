@@ -1156,6 +1156,39 @@
                 "dark",
                 "light"
               ]
+            },
+            "layout": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "side",
+                "above"
+              ]
+            },
+            "bottom": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "bar",
+                "line"
+              ]
+            },
+            "contact": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "show",
+                "hide"
+              ]
             }
           },
           "required": []
@@ -1770,6 +1803,15 @@
               "additionalProperties": false,
               "properties": {
                 "tone": {
+                  "type": "boolean"
+                },
+                "layout": {
+                  "type": "boolean"
+                },
+                "bottom": {
+                  "type": "boolean"
+                },
+                "contact": {
                   "type": "boolean"
                 }
               }
@@ -6000,7 +6042,90 @@
             "additionalProperties": false,
             "properties": {
               "heading": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "description": "Kort tekst over lenkene, for eksempel om nyhetsbrevet.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "root": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "children": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "tsType": "any"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "version"
+                          ]
+                        }
+                      },
+                      "direction": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "ltr",
+                              "rtl"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "format": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "start",
+                          "center",
+                          "right",
+                          "end",
+                          "justify",
+                          ""
+                        ]
+                      },
+                      "indent": {
+                        "type": "integer"
+                      },
+                      "version": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "children",
+                      "direction",
+                      "format",
+                      "indent",
+                      "type",
+                      "version"
+                    ]
+                  }
+                },
+                "required": [
+                  "root"
+                ]
               },
               "links": {
                 "type": [
@@ -6119,9 +6244,7 @@
                 ]
               }
             },
-            "required": [
-              "heading"
-            ]
+            "required": []
           }
         },
         "copyright": {
@@ -6488,6 +6611,9 @@
               "additionalProperties": false,
               "properties": {
                 "heading": {
+                  "type": "boolean"
+                },
+                "text": {
                   "type": "boolean"
                 },
                 "links": {

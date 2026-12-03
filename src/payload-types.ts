@@ -2068,7 +2068,25 @@ export interface SiteSetting {
   } | null;
   footerColumns?:
     | {
-        heading: string;
+        heading?: string | null;
+        /**
+         * Kort tekst over lenkene, for eksempel om nyhetsbrevet.
+         */
+        text?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
         links?:
           | {
               link?: {
@@ -3939,6 +3957,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         heading?: T;
+        text?: T;
         links?:
           | T
           | {
@@ -4733,6 +4752,18 @@ export interface Appearance {
      * Empty: the kit default.
      */
     tone?: ('dark' | 'light') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    layout?: ('side' | 'above') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    bottom?: ('bar' | 'line') | null;
+    /**
+     * Tom: kitets standard.
+     */
+    contact?: ('show' | 'hide') | null;
   };
   /**
    * Empty: the kit default. Visitors who have asked for reduced motion never see the fade.
@@ -4961,6 +4992,9 @@ export interface AppearanceSelect<T extends boolean = true> {
     | T
     | {
         tone?: T;
+        layout?: T;
+        bottom?: T;
+        contact?: T;
       };
   motion?: T;
   blocks?:

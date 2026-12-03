@@ -3,12 +3,12 @@ import { revalidateTag } from 'next/cache'
 
 import themeJson from '@site/theme.json'
 import { canPublish, isAdmin } from '@/access/siteAccess'
-import { appearanceProblems, ARTICLE_LAYOUT_LABELS, ARTICLE_RELATED_LABELS, COLOR_LABELS, FAMILY_LABELS, FOOTER_LABELS, HEADER_LABELS, mergeAppearance, PAGE_TITLE_LABELS, type AppearanceData } from '@/lib/appearance'
+import { appearanceProblems, ARTICLE_LAYOUT_LABELS, ARTICLE_RELATED_LABELS, COLOR_LABELS, FAMILY_LABELS, FOOTER_BOTTOM_LABELS, FOOTER_CONTACT_LABELS, FOOTER_LABELS, FOOTER_LAYOUT_LABELS, HEADER_LABELS, mergeAppearance, PAGE_TITLE_LABELS, type AppearanceData } from '@/lib/appearance'
 import { changedFieldNames } from '@/lib/editorial/audit'
 import { LOOK_LABELS, LOOKS, type LookBlock } from '@/lib/looks'
 import { SINGLE_SITE } from '@/lib/sites'
 import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib/theme'
-import { ARTICLE_LAYOUTS, ARTICLE_RELATED, FAMILIES, FOOTER_TONES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, PAGE_TITLES, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
+import { ARTICLE_LAYOUTS, ARTICLE_RELATED, FAMILIES, FOOTER_BOTTOMS, FOOTER_CONTACTS, FOOTER_LAYOUTS, FOOTER_TONES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, PAGE_TITLES, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
 import type { User } from '@/payload-types'
 import { FONT_WEIGHT } from '@/lib/site-fonts'
 import { tr, type AdminLanguage, type Translate } from '@/lib/admin-i18n'
@@ -265,6 +265,27 @@ export const Appearance: GlobalConfig = {
                   label: 'Farge',
                   options: FOOTER_TONES.map((v) => ({ value: v, label: FOOTER_LABELS[v] })),
                   admin: { description: from(BASE.footer?.tone && FOOTER_LABELS[BASE.footer.tone]) },
+                },
+                {
+                  name: 'layout',
+                  type: 'select',
+                  label: 'Logo',
+                  options: FOOTER_LAYOUTS.map((v) => ({ value: v, label: FOOTER_LAYOUT_LABELS[v] })),
+                  admin: { description: from(BASE.footer?.layout && FOOTER_LAYOUT_LABELS[BASE.footer.layout]) },
+                },
+                {
+                  name: 'bottom',
+                  type: 'select',
+                  label: 'Nederste linje',
+                  options: FOOTER_BOTTOMS.map((v) => ({ value: v, label: FOOTER_BOTTOM_LABELS[v] })),
+                  admin: { description: from(BASE.footer?.bottom && FOOTER_BOTTOM_LABELS[BASE.footer.bottom]) },
+                },
+                {
+                  name: 'contact',
+                  type: 'select',
+                  label: 'Kontaktinfo',
+                  options: FOOTER_CONTACTS.map((v) => ({ value: v, label: FOOTER_CONTACT_LABELS[v] })),
+                  admin: { description: from(BASE.footer?.contact && FOOTER_CONTACT_LABELS[BASE.footer.contact]) },
                 },
               ],
             },

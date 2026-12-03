@@ -77,7 +77,8 @@ export const SiteSettings: CollectionConfig = {
               maxRows: 5,
               admin: { initCollapsed: true },
               fields: [
-                { name: 'heading', type: 'text', label: 'Overskrift', required: true },
+                { name: 'heading', type: 'text', label: 'Overskrift' },
+                { name: 'text', type: 'richText', label: 'Tekst', admin: { description: 'Kort tekst over lenkene, for eksempel om nyhetsbrevet.' } },
                 { name: 'links', type: 'array', label: 'Lenker', fields: navItem },
               ],
             },
