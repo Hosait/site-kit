@@ -2,16 +2,20 @@ import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
 import { pageBlocks } from '@/blocks/configs'
-import { DEFAULT_SITE, type Locale } from '@/lib/sites'
+import { canChangeAppearance } from '@/collections/Appearance'
+import { DEFAULT_SITE, SINGLE_SITE, type Locale } from '@/lib/sites'
 import { previewUrl } from '@/lib/preview'
+import { BASE_THEME, getTheme } from '@/lib/site-theme'
+import type { Theme } from '@/lib/theme'
+import type { Family } from '@/lib/theme-tokens'
 import { buildEditorConfig } from '@/lib/visual-editor/schema'
-import themeJson from '@site/theme.json'
+import type { User } from '@/payload-types'
+import * as siteFonts from '@site/fonts'
 
 import { VisualEditor, type Swatch } from './VisualEditor'
 
-/** Section backgrounds as the visitor sees them (globals.css `.bg-section-*`, colours from site/theme.json). */
-function swatches(): Swatch[] {
-  const c = (themeJson as { colors?: Record<string, string> }).colors ?? {}
+/** Section backgrounds as the visitor sees them (globals.css `.bg-section-*`, colours from the latest theme draft). */
+function swatches(c: Partial<Theme['colors']>): Swatch[] {
   return [
     { value: 'none', label: 'Ingen', color: c.background ?? '#ffffff' },
     { value: 'muted', label: 'Lys grå', color: c.muted ?? '#f4f5f7' },
@@ -40,6 +44,9 @@ export async function VisualEditorView({ initPageResult, params }: AdminViewServ
 
   // Titles for relationship pickers (people, documents, pages …), from each collection's admin config.
   const titles = Object.fromEntries(req.payload.config.collections.map((c) => [c.slug, c.admin?.useAsTitle ?? 'id']))
+  const user = req.user as User
+  // Font slots site/fonts.ts fills (siteFont is the text font, see that file).
+  const fontSlots: Family[] = ['text', ...('displayFont' in siteFonts ? (['display'] as const) : []), ...('accentFont' in siteFonts ? (['accent'] as const) : [])]
 
   return (
     <VisualEditor
@@ -51,8 +58,14 @@ export async function VisualEditorView({ initPageResult, params }: AdminViewServ
       previewSrc={previewUrl('pages', page, locale?.code)}
       formHref={`${adminRoute}/collections/pages/${id}?form=1`}
       listHref={`${adminRoute}/collections/pages`}
-      swatches={swatches()}
+      swatches={swatches((await getTheme(true)).colors)}
       titles={titles}
+      userId={user.id}
+      simpleMode={Boolean(user.simpleMode)}
+      canStyle={canChangeAppearance(user, SINGLE_SITE)}
+      baseTheme={BASE_THEME}
+      fontSlots={fontSlots}
+      appearanceHref={`${adminRoute}/globals/appearance`}
     />
   )
 }

@@ -34,11 +34,14 @@ type Props = {
   swatches: Swatch[]
   ctx: FieldsCtx
   focusImage: Path | null
+  /** Enkel: looks, background and pictures only (text is typed on the page). Avansert adds spacing and every field. */
+  simple: boolean
   onChange: (next: Block, opts?: { typing?: boolean }) => void
   onImageFile: (path: Path, file: File) => void
+  onAdvanced: () => void
 }
 
-export function Inspector({ block, def, swatches, ctx, focusImage, onChange, onImageFile }: Props) {
+export function Inspector({ block, def, swatches, ctx, focusImage, simple, onChange, onImageFile, onAdvanced }: Props) {
   const set = (path: Path, value: unknown) => onChange(setAt(block, path, value))
   const field = (name: string) => def.fields.find((f) => f.name === name) as Extract<EdField, { kind: 'select' }> | undefined
   const images = imageLeaves(block, def.fields, ctx.config)
@@ -69,7 +72,7 @@ export function Inspector({ block, def, swatches, ctx, focusImage, onChange, onI
         )
       })}
 
-      {def.section && (
+      {def.section && !simple && (
         <>
           {(['spaceTop', 'spaceBottom'] as const).map((key) => {
             const current = String(getAt(block, ['section', key]) ?? 'auto')
@@ -127,10 +130,20 @@ export function Inspector({ block, def, swatches, ctx, focusImage, onChange, onI
         </fieldset>
       )}
 
-      <details className={p.all} onToggle={(e) => setAllOpen(e.currentTarget.open)}>
-        <summary>Alle innstillinger for seksjonen</summary>
-        {allOpen && <FieldsForm fields={def.fields} value={block} onChange={(next) => onChange(next as Block, { typing: true })} ctx={ctx} />}
-      </details>
+      {simple ? (
+        <p className={s.hint}>
+          Lenker, luft og de andre innstillingene finner du i{' '}
+          <button type="button" className={p.inlineLink} onClick={onAdvanced}>
+            Avansert
+          </button>
+          . Siden blir den samme.
+        </p>
+      ) : (
+        <details className={p.all} onToggle={(e) => setAllOpen(e.currentTarget.open)}>
+          <summary>Alle innstillinger for seksjonen</summary>
+          {allOpen && <FieldsForm fields={def.fields} value={block} onChange={(next) => onChange(next as Block, { typing: true })} ctx={ctx} />}
+        </details>
+      )}
     </div>
   )
 }

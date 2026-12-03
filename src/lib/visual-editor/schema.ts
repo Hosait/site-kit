@@ -35,7 +35,7 @@ export type EdBlock = {
 export type EditorConfig = { blocks: Record<string, EdBlock>; library: string[] }
 
 /** Select fields that change a block's layout; the editor shows them as pictures. */
-export const VARIANT_FIELDS = ['variant', 'layout', 'imagePosition', 'columns', 'size', 'width', 'ratio'] as const
+export const VARIANT_FIELDS = ['look', 'variant', 'layout', 'imagePosition', 'columns', 'size', 'width', 'ratio'] as const
 
 function labelOf(label: unknown, fallback: string): string {
   if (typeof label === 'string') return label

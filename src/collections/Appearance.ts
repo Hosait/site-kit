@@ -3,7 +3,7 @@ import { revalidateTag } from 'next/cache'
 
 import themeJson from '@site/theme.json'
 import { canPublish, isAdmin } from '@/access/siteAccess'
-import { appearanceProblems, COLOR_LABELS, mergeAppearance, type AppearanceData } from '@/lib/appearance'
+import { appearanceProblems, COLOR_LABELS, FAMILY_LABELS, HEADER_LABELS, mergeAppearance, type AppearanceData } from '@/lib/appearance'
 import { changedFieldNames } from '@/lib/editorial/audit'
 import { LOOK_LABELS, LOOKS, type LookBlock } from '@/lib/looks'
 import { SINGLE_SITE } from '@/lib/sites'
@@ -65,7 +65,6 @@ const TRANSFORM_LABELS: Record<(typeof TRANSFORMS)[number], string> = {
   lowercase: 'små bokstaver',
   capitalize: 'Stor Forbokstav',
 }
-const FAMILY_LABELS: Record<(typeof FAMILIES)[number], string> = { text: 'Brødtekstskriften', display: 'Visningsskriften', accent: 'Aksentskriften' }
 
 const typeGroup = (key: TypeKey): Field => {
   const t = BASE.typography?.[key] ?? {}
@@ -123,11 +122,6 @@ const fontSlot = (slot: (typeof FAMILIES)[number]): Field => ({
   ],
 })
 
-const HEADER_LABELS: Record<(typeof HEADER_LAYOUTS)[number], string> = {
-  bar: 'Logo og meny på én linje',
-  menu: 'Logo og «Meny»-knapp',
-  centered: 'Logo i midten, meny under',
-}
 const MOTION_LABELS: Record<(typeof MOTIONS)[number], string> = { none: 'Ingen', fade: 'Seksjoner toner inn' }
 const BLOCK_LABELS: Record<LookBlock, string> = { stats: 'Nøkkeltall', articleFeed: 'Artikkelstrøm', logoWall: 'Logovegg', cards: 'Kort' }
 

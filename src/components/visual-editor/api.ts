@@ -1,4 +1,6 @@
 /** The visual editor talks to Payload's REST API, so access control and hooks apply as in the form. */
+import type { AppearanceData } from '@/lib/appearance'
+
 export type Block = Record<string, unknown> & { id?: string; blockType: string }
 export type PageDoc = { id: number; title?: string | null; layout?: Block[] | null; _status?: 'draft' | 'published' | null; workflow?: string | null }
 export type MediaDoc = { id: number; url?: string | null; alt?: string | null; filename?: string | null; sizes?: Record<string, { url?: string | null } | undefined> }
@@ -79,3 +81,24 @@ export function listDocs(collection: string, titleField: string, locale: string)
   }
   return optionCache.get(key)!
 }
+
+/** Enkel or Avansert, kept on the user (Users.simpleMode), who may change their own. */
+export const saveEditorMode = (userId: number | string, simple: boolean) =>
+  call(`/api/users/${userId}?${qs({ depth: 0 })}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ simpleMode: simple }),
+  })
+
+export type AppearanceDoc = AppearanceData & { _status?: 'draft' | 'published' | null } & Record<string, unknown>
+
+/** «Utseende for nettstedet», its latest draft. Upload fields stay ids (depth 0), so they save back as they are. */
+export const loadAppearance = () => call<AppearanceDoc>(`/api/globals/appearance?${qs({ draft: 'true', depth: 0 })}`)
+
+/** Saves the whole draft (not a patch), so publishing never falls back to older published values. */
+export const saveAppearance = (data: AppearanceData, publish = false) =>
+  call<{ result: AppearanceDoc }>(`/api/globals/appearance?${qs({ draft: publish ? undefined : 'true', depth: 0 })}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(publish ? { ...data, _status: 'published' } : data),
+  }).then((r) => r.result)
