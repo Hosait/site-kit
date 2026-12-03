@@ -2,6 +2,7 @@
 import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { imageLeaves, mediaUrls, normalizeText, textLeaves, type TextLeaf } from '@/lib/visual-editor/leaves'
 import type { EditorConfig, Path } from '@/lib/visual-editor/schema'
 import type { FreeformItem, Place } from '@/blocks/freeform'
@@ -88,6 +89,7 @@ const pathsOf = (el: Element, base: string) =>
 
 export function Frame(props: Props) {
   const { src, selected, width, refreshToken, stale, drag } = props
+  const { t } = useAdminText()
   // Handlers inside the frame's document read the latest props through this ref.
   const p = useRef(props)
   useLayoutEffect(() => {
@@ -381,18 +383,18 @@ export function Frame(props: Props) {
 
   return (
     <div className={s.frameWrap} style={{ width: width ?? '100%' }}>
-      <iframe ref={frameRef} src={src} title="Forhåndsvisning av siden" className={s.frame} data-stale={hidden || undefined} onLoad={onLoad} />
+      <iframe ref={frameRef} src={src} title={t('Forhåndsvisning av siden')} className={s.frame} data-stale={hidden || undefined} onLoad={onLoad} />
       <div ref={overlayRef} className={s.overlay}>
         {hov && <div className={s.hoverBox} style={{ top: hov.top, left: hov.left, width: hov.width, height: hov.height }} />}
         {sel && !props.readOnly && (
           <div className={s.selectBox} style={{ top: sel.top, left: sel.left, width: sel.width, height: sel.height }}>
-            <div className={s.toolbar} style={{ top: sel.top > 60 ? -54 : Math.max(0, -sel.top) + 8 }} role="toolbar" aria-label="Valgt seksjon">
+            <div className={s.toolbar} style={{ top: sel.top > 60 ? -54 : Math.max(0, -sel.top) + 8 }} role="toolbar" aria-label={t('Valgt seksjon')}>
               <button
                 type="button"
                 className={s.iconBtn}
                 draggable
-                aria-label="Dra for å flytte seksjonen"
-                title="Dra for å flytte"
+                aria-label={t('Dra for å flytte seksjonen')}
+                title={t('Dra for å flytte')}
                 onDragStart={(e) => {
                   e.dataTransfer.setData('text/plain', `move:${sel.i}`)
                   e.dataTransfer.effectAllowed = 'move'
@@ -403,16 +405,16 @@ export function Frame(props: Props) {
                 <GripVertical size={18} aria-hidden />
               </button>
               <span className={s.toolbarLabel}>{props.config.blocks[props.layout[sel.i]?.blockType]?.label}</span>
-              <button type="button" className={s.iconBtn} aria-label="Flytt opp" title="Flytt opp" disabled={sel.i === 0} onClick={() => p.current.onMove(sel.i, -1)}>
+              <button type="button" className={s.iconBtn} aria-label={t('Flytt opp')} title={t('Flytt opp')} disabled={sel.i === 0} onClick={() => p.current.onMove(sel.i, -1)}>
                 <ArrowUp size={18} aria-hidden />
               </button>
-              <button type="button" className={s.iconBtn} aria-label="Flytt ned" title="Flytt ned" disabled={sel.i >= count - 1} onClick={() => p.current.onMove(sel.i, 1)}>
+              <button type="button" className={s.iconBtn} aria-label={t('Flytt ned')} title={t('Flytt ned')} disabled={sel.i >= count - 1} onClick={() => p.current.onMove(sel.i, 1)}>
                 <ArrowDown size={18} aria-hidden />
               </button>
-              <button type="button" className={s.iconBtn} aria-label="Dupliser seksjonen" title="Dupliser" onClick={() => p.current.onDuplicate(sel.i)}>
+              <button type="button" className={s.iconBtn} aria-label={t('Dupliser seksjonen')} title={t('Dupliser')} onClick={() => p.current.onDuplicate(sel.i)}>
                 <Copy size={18} aria-hidden />
               </button>
-              <button type="button" className={s.iconBtn} aria-label="Slett seksjonen" title="Slett" onClick={() => p.current.onRemove(sel.i)}>
+              <button type="button" className={s.iconBtn} aria-label={t('Slett seksjonen')} title={t('Slett')} onClick={() => p.current.onRemove(sel.i)}>
                 <Trash2 size={18} aria-hidden />
               </button>
             </div>
@@ -426,7 +428,7 @@ export function Frame(props: Props) {
           />
         )}
         {count === 0 && !drag && (
-          <p className={s.empty}>Siden er tom. Dra en seksjon hit fra biblioteket, eller klikk på en seksjon i biblioteket.</p>
+          <p className={s.empty}>{t('Siden er tom. Dra en seksjon hit fra biblioteket, eller klikk på en seksjon i biblioteket.')}</p>
         )}
         {drag && (
           <div
@@ -448,7 +450,7 @@ export function Frame(props: Props) {
             {lineY !== null && <div className={s.dropLine} style={{ top: Math.max(2, lineY - 2) }} />}
           </div>
         )}
-        {hidden && <p className={s.updating} role="status">Oppdaterer forhåndsvisningen …</p>}
+        {hidden && <p className={s.updating} role="status">{t('Oppdaterer forhåndsvisningen …')}</p>}
       </div>
     </div>
   )

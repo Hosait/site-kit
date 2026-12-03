@@ -2,6 +2,7 @@
 import { ImageUp, Images } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { thumbSrc } from '@/lib/visual-editor/gallery'
 import { imageLeaves } from '@/lib/visual-editor/leaves'
 import { getAt, setAt, type EdBlock, type EdField, type Path } from '@/lib/visual-editor/schema'
@@ -46,6 +47,7 @@ export function Inspector({ block, def, swatches, ctx, focusImage, simple, onCha
   const field = (name: string) => def.fields.find((f) => f.name === name) as Extract<EdField, { kind: 'select' }> | undefined
   const images = imageLeaves(block, def.fields, ctx.config)
   const [allOpen, setAllOpen] = useState(false)
+  const { t } = useAdminText()
 
   return (
     <div className={p.inspector}>
@@ -78,7 +80,7 @@ export function Inspector({ block, def, swatches, ctx, focusImage, simple, onCha
             const current = String(getAt(block, ['section', key]) ?? 'auto')
             return (
               <fieldset key={key} className={p.pickGroup}>
-                <legend>{key === 'spaceTop' ? 'Luft over' : 'Luft under'}</legend>
+                <legend>{key === 'spaceTop' ? t('Luft over') : t('Luft under')}</legend>
                 <div className={p.segments}>
                   {SPACES.map((o) => (
                     <button key={o.value} type="button" aria-pressed={current === o.value} onClick={() => set(['section', key], o.value)}>
@@ -94,7 +96,7 @@ export function Inspector({ block, def, swatches, ctx, focusImage, simple, onCha
 
       {def.background && (
         <fieldset className={p.pickGroup}>
-          <legend>Bakgrunn</legend>
+          <legend>{t('Bakgrunn')}</legend>
           <div className={p.swatches}>
             {swatches.map((w) => (
               <button
@@ -115,7 +117,7 @@ export function Inspector({ block, def, swatches, ctx, focusImage, simple, onCha
 
       {images.length > 0 && (
         <fieldset className={p.pickGroup}>
-          <legend>Bilder</legend>
+          <legend>{t('Bilder')}</legend>
           {images.map((leaf) => (
             <ImageSlot
               key={leaf.path.join('.')}
@@ -132,15 +134,15 @@ export function Inspector({ block, def, swatches, ctx, focusImage, simple, onCha
 
       {simple ? (
         <p className={s.hint}>
-          Lenker, luft og de andre innstillingene finner du i{' '}
+          {t('Lenker, luft og de andre innstillingene finner du i')}{' '}
           <button type="button" className={p.inlineLink} onClick={onAdvanced}>
-            Avansert
+            {t('Avansert')}
           </button>
-          . Siden blir den samme.
+          {t('. Siden blir den samme.')}
         </p>
       ) : (
         <details className={p.all} onToggle={(e) => setAllOpen(e.currentTarget.open)}>
-          <summary>Alle innstillinger for seksjonen</summary>
+          <summary>{t('Alle innstillinger for seksjonen')}</summary>
           {allOpen && <FieldsForm fields={def.fields} value={block} onChange={(next) => onChange(next as Block, { typing: true })} ctx={ctx} />}
         </details>
       )}
@@ -156,6 +158,7 @@ function Thumb({ src }: { src: string }) {
 }
 
 function ImageSlot(props: { label: string; media: unknown; focused: boolean; locale: string; onFile: (f: File) => void; onPick: (m: MediaDoc) => void }) {
+  const { t } = useAdminText()
   const inputId = useId()
   const ref = useRef<HTMLDivElement>(null)
   const [library, setLibrary] = useState<MediaDoc[] | null>(null)
@@ -194,7 +197,7 @@ function ImageSlot(props: { label: string; media: unknown; focused: boolean; loc
           type="file"
           accept="image/*"
           className={s.srOnly}
-          aria-label={`Last opp nytt bilde: ${props.label}`}
+          aria-label={t('Last opp nytt bilde: {label}', { label: props.label })}
           onChange={(e) => {
             const file = e.target.files?.[0]
             if (file) props.onFile(file)
@@ -202,7 +205,7 @@ function ImageSlot(props: { label: string; media: unknown; focused: boolean; loc
           }}
         />
         <label htmlFor={inputId} className={s.btn}>
-          <ImageUp size={16} aria-hidden /> Last opp
+          <ImageUp size={16} aria-hidden /> {t('Last opp')}
         </label>
         <button
           type="button"
@@ -210,11 +213,11 @@ function ImageSlot(props: { label: string; media: unknown; focused: boolean; loc
           aria-expanded={library !== null}
           onClick={() => (library ? setLibrary(null) : listMedia(props.locale).then(setLibrary).catch(() => setLibrary([])))}
         >
-          <Images size={16} aria-hidden /> Velg fra biblioteket
+          <Images size={16} aria-hidden /> {t('Velg fra biblioteket')}
         </button>
       </div>
       {library && (
-        <ul className={p.library} aria-label="Bilder i biblioteket">
+        <ul className={p.library} aria-label={t('Bilder i biblioteket')}>
           {library.map((m) => (
             <li key={m.id}>
               <button
@@ -225,14 +228,14 @@ function ImageSlot(props: { label: string; media: unknown; focused: boolean; loc
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mediaThumb(m) ?? ''} alt={m.alt || m.filename || `Bilde ${m.id}`} />
+                <img src={mediaThumb(m) ?? ''} alt={m.alt || m.filename || t('Bilde {id}', { id: m.id })} />
               </button>
             </li>
           ))}
-          {library.length === 0 && <li className={s.hint}>Ingen bilder ennå.</li>}
+          {library.length === 0 && <li className={s.hint}>{t('Ingen bilder ennå.')}</li>}
         </ul>
       )}
-      <p className={s.hint}>Eller slipp en bildefil her eller på bildet i forhåndsvisningen.</p>
+      <p className={s.hint}>{t('Eller slipp en bildefil her eller på bildet i forhåndsvisningen.')}</p>
     </div>
   )
 }

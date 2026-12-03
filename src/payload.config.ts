@@ -2,7 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nb } from '@payloadcms/translations/languages/nb'
 import { en } from '@payloadcms/translations/languages/en'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
@@ -31,13 +31,15 @@ import { SiteSettings } from './collections/SiteSettings'
 import { Users } from './collections/Users'
 import { richTextEditor } from './fields/richText'
 import { plugins } from './plugins'
+import { adminLanguages } from './lib/admin-i18n'
 import { getServerSideURL } from './utilities/getURL'
 import { DEFAULT_LOCALE, FEATURES, LOCALE_CONFIG, LOCALES, SITE_CONFIG } from './lib/sites'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export default buildConfig({
+/** The kit's config as written, before plugins; the admin-language test reads its labels. */
+export const kitConfig: Config = {
   admin: {
     importMap: { baseDir: path.resolve(dirname) },
     user: Users.slug,
@@ -92,7 +94,8 @@ export default buildConfig({
   ],
   globals: [AnalyticsSettings, Appearance],
   cors: [getServerSideURL()].filter(Boolean),
-  plugins,
+  // adminLanguages last, so it also gives English text to labels the kit sets in plugin overrides.
+  plugins: [...plugins, adminLanguages],
   jobs,
   // E-post (kvitteringer fra kontaktskjema) når SMTP er satt opp; ellers skrives e-post til loggen.
   email: process.env.SMTP_HOST
@@ -110,4 +113,6 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   sharp,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-})
+}
+
+export default buildConfig(kitConfig)

@@ -19,7 +19,21 @@ test('/ sends a browser to the default locale when its own locale has no home pa
   }
 })
 
-// Keep this test last: it moves the clock an hour ahead, past the answer the test above cached.
+test('admin and API requests leave out the browser language unless the user picked one in the admin', async () => {
+  // NextResponse.next({ request: { headers } }) lists the headers the app gets in x-middleware-override-headers.
+  const passed = async (path: string, cookie?: string) => {
+    const headers: Record<string, string> = { 'accept-language': 'nb-NO,nb;q=0.9', ...(cookie ? { cookie } : {}) }
+    const res = await proxy(new NextRequest(`http://localhost:3100${path}`, { headers }))
+    return res.headers.get('x-middleware-override-headers')
+  }
+  for (const path of ['/admin', '/admin/collections/pages', '/api/pages']) {
+    const list = await passed(path)
+    assert.ok(list !== null && !list.split(',').includes('accept-language'), `${path}: ${list}`)
+    assert.equal(await passed(path, 'payload-lng=nb'), null, `${path} with the user's own choice`)
+  }
+})
+
+// Keep this test last: it moves the clock an hour ahead, past the answer the first test cached.
 test('a failed home-page lookup is remembered, so / does not ask again on every visit', async (t) => {
   const realFetch = globalThis.fetch
   let calls = 0

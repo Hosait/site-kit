@@ -7,6 +7,7 @@ import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from 
 import type { ArticleLayout, ArticleRelated, Family, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 import type { UploadedFonts } from './site-fonts'
+import { norwegian, type Translate } from './admin-i18n'
 
 type Maybe<T> = T | null | undefined
 
@@ -95,17 +96,17 @@ export function mergeAppearance(base: Theme, a: Maybe<AppearanceData>): Theme {
 }
 
 /** Why a merged theme may not be published: values the theme check refuses, and text that is hard to read. */
-export function appearanceProblems(theme: Theme): string[] {
+export function appearanceProblems(theme: Theme, t: Translate = norwegian): string[] {
   const problems: string[] = []
   try {
     validateTheme(theme)
   } catch (e) {
-    problems.push(...(e as Error).message.replace(/^site\/theme\.json: /, '').split('; ').map((p) => `Ugyldig verdi: ${p}`))
+    problems.push(...(e as Error).message.replace(/^site\/theme\.json: /, '').split('; ').map((p) => t('Ugyldig verdi: {problem}', { problem: p })))
   }
   // Contrast only between valid colours.
   if (Object.values(theme.colors ?? {}).every((c) => HEX.test(c))) {
     for (const { fg, bg, ratio } of contrastFailures(theme)) {
-      problems.push(`«${COLOR_LABELS[fg]}» på «${COLOR_LABELS[bg]}»: ${ratio.toFixed(2).replace('.', ',')}:1, må være minst 4,5:1`)
+      problems.push(t('«{fg}» på «{bg}»: {ratio}:1, må være minst 4,5:1', { fg: t(COLOR_LABELS[fg]), bg: t(COLOR_LABELS[bg]), ratio: ratio.toFixed(2).replace('.', ',') }))
     }
   }
   return problems

@@ -2,6 +2,8 @@
 
 import { useId, useState, type FormEvent } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
+
 import { proposeAiEdit, saveAppearance, type AiChange, type AiResult, type Block } from './api'
 import s from './editor.module.css'
 import p from './panels.module.css'
@@ -29,6 +31,7 @@ const VERB: Partial<Record<AiChange['kind'], string>> = { added: 'Legges til', r
  * (and the site's style) back as it was. Nothing is published here.
  */
 export function AiPanel(props: Props) {
+  const { t } = useAdminText()
   const fieldId = useId()
   const [request, setRequest] = useState('')
   const [busy, setBusy] = useState(false)
@@ -76,39 +79,38 @@ export function AiPanel(props: Props) {
   const changes = result?.res.changes ?? []
   return (
     <div className={p.inspector} hidden={props.hidden}>
-      <h2 className={s.panelTitle}>Beskriv endringen</h2>
+      <h2 className={s.panelTitle}>{t('Beskriv endringen')}</h2>
       <p className={s.hint}>
-        Skriv hva du vil endre på siden, for eksempel «Vis tallene i bokser» eller «Gjør innledningen kortere». Forslaget lagres som utkast; ingenting publiseres før
-        noen godkjenner det.
+        {t('Skriv hva du vil endre på siden, for eksempel «Vis tallene i bokser» eller «Gjør innledningen kortere». Forslaget lagres som utkast; ingenting publiseres før noen godkjenner det.')}
       </p>
       <form className={s.field} onSubmit={submit}>
-        <label htmlFor={fieldId}>Hva vil du endre?</label>
+        <label htmlFor={fieldId}>{t('Hva vil du endre?')}</label>
         <textarea id={fieldId} rows={4} maxLength={1000} value={request} disabled={busy} onChange={(e) => setRequest(e.target.value)} />
         <button type="submit" className={s.primary} disabled={busy || !request.trim()}>
-          {busy && !result ? 'Lager forslag …' : 'Lag forslag'}
+          {busy && !result ? t('Lager forslag …') : t('Lag forslag')}
         </button>
       </form>
-      <p className={s.hint}>Teksten på siden og beskrivelsen din sendes til {props.provider}. Bilder og lenker til andre sider velger du selv.</p>
+      <p className={s.hint}>{t('Teksten på siden og beskrivelsen din sendes til {provider}. Bilder og lenker til andre sider velger du selv.', { provider: props.provider })}</p>
 
       <div role="status" aria-live="polite">
         {error && <p className={p.aiError}>{error}</p>}
         {result && (
-          <section aria-label="Forslaget">
+          <section aria-label={t('Forslaget')}>
             <p>{result.res.summary}</p>
             {changes.length > 0 && (
               <ul className={p.aiChanges}>
                 {changes.map((c, i) => (
                   <li key={i}>
                     <strong>{c.where}</strong>
-                    {VERB[c.kind] && <span>{c.kind === 'moved' ? `${VERB[c.kind]} ${c.after ?? ''}` : VERB[c.kind]}</span>}
+                    {VERB[c.kind] && <span>{c.kind === 'moved' ? `${t(VERB[c.kind] ?? '')} ${c.after ?? ''}` : t(VERB[c.kind] ?? '')}</span>}
                     {c.before !== undefined && (
                       <span>
-                        <span className={p.aiTag}>Før</span> <del>{c.before}</del>
+                        <span className={p.aiTag}>{t('Før')}</span> <del>{c.before}</del>
                       </span>
                     )}
                     {c.after !== undefined && c.kind !== 'moved' && (
                       <span>
-                        <span className={p.aiTag}>Etter</span> <ins>{c.after}</ins>
+                        <span className={p.aiTag}>{t('Etter')}</span> <ins>{c.after}</ins>
                       </span>
                     )}
                   </li>
@@ -118,15 +120,15 @@ export function AiPanel(props: Props) {
             {changes.length > 0 && !decided && (
               <div className={p.aiActions}>
                 <button type="button" className={s.primary} disabled={busy} onClick={() => setDecided('kept')}>
-                  Behold
+                  {t('Behold')}
                 </button>
                 <button type="button" className={s.btn} disabled={busy} onClick={undo}>
-                  Angre
+                  {t('Angre')}
                 </button>
               </div>
             )}
-            {decided === 'kept' && <p className={s.hint}>Endringen er lagret som utkast. Publiser eller send til godkjenning når du er klar.</p>}
-            {decided === 'undone' && <p className={s.hint}>Siden er slik den var før forslaget.</p>}
+            {decided === 'kept' && <p className={s.hint}>{t('Endringen er lagret som utkast. Publiser eller send til godkjenning når du er klar.')}</p>}
+            {decided === 'undone' && <p className={s.hint}>{t('Siden er slik den var før forslaget.')}</p>}
           </section>
         )}
       </div>

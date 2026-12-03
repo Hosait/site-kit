@@ -2,6 +2,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { galleryGroups, thumbSrc, variantsOf } from '@/lib/visual-editor/gallery'
 import type { EditorConfig } from '@/lib/visual-editor/schema'
 
@@ -35,16 +36,17 @@ function summary(block: Block): string {
 
 export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd }: Props) {
   const [over, setOver] = useState<number | null>(null)
+  const { t } = useAdminText()
   return (
     <>
       <section aria-labelledby="vb-library" className={s.panel}>
         <h2 id="vb-library" className={s.panelTitle}>
-          Legg til seksjon
+          {t('Legg til seksjon')}
         </h2>
-        <p className={s.hint}>Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.</p>
+        <p className={s.hint}>{t('Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.')}</p>
         {presets.length > 0 && (
           <details className={p.galleryGroup} open>
-            <summary>Lagrede seksjoner</summary>
+            <summary>{t('Lagrede seksjoner')}</summary>
             <ul className={p.gallery}>
               {presets.map((preset) => (
                 <li key={preset.id}>
@@ -66,7 +68,7 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
         )}
         {galleryGroups(config).map((group, i) => (
           <details key={group.label} className={p.galleryGroup} open={i === 0}>
-            <summary>{group.label}</summary>
+            <summary>{t(group.label)}</summary>
             <ul className={p.gallery}>
               {group.blocks.map((b) => {
                 const variants = variantsOf(config, b.slug)
@@ -75,7 +77,7 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
                     <GalleryItem
                       thumb={thumbSrc(b.slug)}
                       label={b.label}
-                      description={b.description}
+                      description={b.description && t(b.description)}
                       data={{ 'data-block': b.slug }}
                       dragText={`new:${b.slug}`}
                       drag={{ kind: 'new', slug: b.slug }}
@@ -85,7 +87,7 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
                     />
                     {variants.length > 0 && (
                       <details className={p.variants}>
-                        <summary>Flere utgaver ({variants.length})</summary>
+                        <summary>{t('Flere utgaver ({n})', { n: variants.length })}</summary>
                         <ul className={p.variantGrid}>
                           {variants.map((v) => (
                             <li key={`${v.field}-${v.value}`}>
@@ -114,9 +116,9 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
 
       <section aria-labelledby="vb-outline" className={s.panel}>
         <h2 id="vb-outline" className={s.panelTitle}>
-          Seksjoner på siden
+          {t('Seksjoner på siden')}
         </h2>
-        {layout.length === 0 && <p className={s.hint}>Ingen ennå.</p>}
+        {layout.length === 0 && <p className={s.hint}>{t('Ingen ennå.')}</p>}
         <ol className={p.outline}>
           {layout.map((block, i) => {
             const label = config.blocks[block.blockType]?.label ?? block.blockType
@@ -156,10 +158,10 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
                   </span>
                   {text && <span className={p.outlineText}>{text}</span>}
                 </button>
-                <button type="button" className={s.iconBtn} aria-label={`Flytt «${text || label}» opp`} disabled={i === 0} onClick={() => onMove(i, i - 1)}>
+                <button type="button" className={s.iconBtn} aria-label={t('Flytt «{name}» opp', { name: text || label })} disabled={i === 0} onClick={() => onMove(i, i - 1)}>
                   <ArrowUp size={16} aria-hidden />
                 </button>
-                <button type="button" className={s.iconBtn} aria-label={`Flytt «${text || label}» ned`} disabled={i === layout.length - 1} onClick={() => onMove(i, i + 2)}>
+                <button type="button" className={s.iconBtn} aria-label={t('Flytt «{name}» ned', { name: text || label })} disabled={i === layout.length - 1} onClick={() => onMove(i, i + 2)}>
                   <ArrowDown size={16} aria-hidden />
                 </button>
               </li>

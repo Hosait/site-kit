@@ -91,6 +91,18 @@ export async function proxy(req: NextRequest) {
   return res
 }
 
+/**
+ * Admin and API requests: unless the user has picked a language on their account page (Payload's
+ * `payload-lng` cookie), the browser's language is left out, so Payload uses the site's
+ * (site/config.ts `admin.language`) rather than the browser's.
+ */
+function nextInAdminLanguage(req: NextRequest): NextResponse {
+  if (req.cookies.has('payload-lng') || !req.headers.has('accept-language')) return NextResponse.next()
+  const headers = new Headers(req.headers)
+  headers.delete('accept-language')
+  return NextResponse.next({ request: { headers } })
+}
+
 async function route(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl
 
@@ -101,8 +113,8 @@ async function route(req: NextRequest) {
     let api = pathname
     try { api = decodeURIComponent(pathname) } catch { /* ugyldig koding: Payload finner ingen rute */ }
     api = api.replace(/\/+$/, '')
-    if (api !== '/api/form-submissions' && api !== '/api/graphql') return NextResponse.next()
-    if (req.method !== 'POST') return NextResponse.next()
+    if (api !== '/api/form-submissions' && api !== '/api/graphql') return nextInAdminLanguage(req)
+    if (req.method !== 'POST') return nextInAdminLanguage(req)
     const length = req.headers.get('content-length')
     if (length === null) return NextResponse.json({ errors: [{ message: 'Content-Length required' }] }, { status: 411 })
     if (!/^\d{1,12}$/.test(length) || Number(length) > MAX_BODY_BYTES) {
@@ -114,14 +126,14 @@ async function route(req: NextRequest) {
       }
       return NextResponse.json({ errors: [{ message: limitText('tooLarge', from) }] }, { status: 413 })
     }
-    return NextResponse.next()
+    return nextInAdminLanguage(req)
   }
 
   // Den første brukeren opprettes bare via lenken fra Hosait (src/lib/admin-claim.ts). Uten
   // den svarer API-et 403 uten melding i skjemaet, så siden forklarer hvor lenken er.
   if (pathname === '/admin/create-first-user') {
     if (firstUserAllowed({ secret: process.env.ADMIN_CLAIM_SECRET, cookieHeader: req.headers.get('cookie'), nowMs: Date.now() })) {
-      return NextResponse.next()
+      return nextInAdminLanguage(req)
     }
     // Finnes det alt en bruker, er det innloggingen de trenger.
     if (await usersExist()) return NextResponse.redirect(publicUrl(req, '/admin'), 303)
@@ -130,6 +142,8 @@ async function route(req: NextRequest) {
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
     })
   }
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return nextInAdminLanguage(req)
 
   let site: SiteKey | null = siteFromHost(req.headers.get('x-forwarded-host') || req.headers.get('host'))
   let setCookie: SiteKey | null = null
@@ -189,7 +203,7 @@ async function route(req: NextRequest) {
 }
 
 export const config = {
-  // Alt unntatt admin, API, Next-interne filer, forhåndsvisningsruter og statiske filer; av
-  // admin bare siden for den første brukeren. API-et går gjennom for å sjekke størrelsen på innsendinger.
-  matcher: ['/((?!admin|api|_next|next/|brand/|fonts/|media/|sequences/|favicon|.*\\.(?:svg|png|jpg|jpeg|webp|avif|ico|woff2?|txt|js|css|map)$).*)', '/robots.txt', '/admin/create-first-user', '/api/:path*'],
+  // Alt unntatt admin, API, Next-interne filer, forhåndsvisningsruter og statiske filer. Admin og
+  // API-et går gjennom for admin-språket (nextInAdminLanguage), API-et også for størrelsen på innsendinger.
+  matcher: ['/((?!admin|api|_next|next/|brand/|fonts/|media/|sequences/|favicon|.*\\.(?:svg|png|jpg|jpeg|webp|avif|ico|woff2?|txt|js|css|map)$).*)', '/robots.txt', '/admin/:path*', '/api/:path*'],
 }

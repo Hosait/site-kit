@@ -35,6 +35,7 @@ export const GlobalSections: CollectionConfig<'globalSections'> = {
       name: 'layout',
       type: 'blocks',
       label: 'Seksjoner',
+      labels: { singular: 'Seksjon', plural: 'Seksjoner' },
       blocks: reusableBlocks,
       localized: true,
       admin: { initCollapsed: true },
