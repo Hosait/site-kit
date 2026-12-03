@@ -13,6 +13,7 @@ import * as siteFonts from '@site/fonts'
 import { siteIcon, themeToCss } from '@/lib/theme'
 import { BASE_THEME, getTheme, getUploadedFontsCss } from '@/lib/site-theme'
 import { draftMode } from 'next/headers'
+import { EditOnPage } from '@/components/visual-editor/EditOnPage'
 
 import '../../globals.css'
 
@@ -60,6 +61,8 @@ export default async function SiteLayout({ children, params }: { children: React
       </head>
       <body>
         {children}
+        {/* Pencils on each section for signed-in editors; visitors load nothing (see EditOnPage). */}
+        <EditOnPage site={key} locale={loc} />
         {/* Besøksanalyse og samtykke (se src/lib/analytics); av når site/config.ts sier analytics: 'none'. useSearchParams krever Suspense. */}
         {FEATURES.analytics === 'builtin' && (
           <>

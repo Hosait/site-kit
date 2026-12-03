@@ -793,5 +793,10 @@
   "Tre på rad, hele bildet, uten dato": "Three in a row, whole image, no date",
   "Bildet ved siden av teksten": "The picture beside the text",
   "Bildet i sin egen form": "The picture at its own shape",
-  "Stående 3:4, beskåret rundt fokuspunktet": "Upright 3:4, cut around the focal point"
+  "Stående 3:4, beskåret rundt fokuspunktet": "Upright 3:4, cut around the focal point",
+  "Rediger seksjon {n}": "Edit section {n}",
+  "Rediger siden": "Edit page",
+  "Redigering": "Editing",
+  "Vis redigeringsknappene": "Show edit buttons",
+  "Skjul redigeringsknappene": "Hide edit buttons"
 }

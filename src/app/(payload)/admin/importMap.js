@@ -38,6 +38,7 @@ import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } f
 import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '../../../components/analytics/admin/AnalyticsNav'
 import { SeedPanel as SeedPanel_b87cfb84f1f2c39ca3d119422578c92f } from '../../../components/admin/SeedPanel'
 import { SearchPanel as SearchPanel_fca060b7c9ab73a646724a4fe1961b02 } from '../../../components/admin/SearchPanel'
+import { EditHint as EditHint_f67486c03826b9649283c149e56daed2 } from '../../../components/visual-editor/EditHint'
 import { VisualEditorView as VisualEditorView_98eb8935459ca7224a0e103f92c506fd } from '../../../components/visual-editor/VisualEditorView'
 import { AnalyticsView as AnalyticsView_b7319719689282746bbc0f018d0eb02e } from '../../../components/analytics/admin/AnalyticsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -85,6 +86,7 @@ export const importMap = {
   "/components/analytics/admin/AnalyticsNav#AnalyticsNav": AnalyticsNav_a4dea861fdcd494d9251fd756a68779c,
   "/components/admin/SeedPanel#SeedPanel": SeedPanel_b87cfb84f1f2c39ca3d119422578c92f,
   "/components/admin/SearchPanel#SearchPanel": SearchPanel_fca060b7c9ab73a646724a4fe1961b02,
+  "/components/visual-editor/EditHint#EditHint": EditHint_f67486c03826b9649283c149e56daed2,
   "/components/visual-editor/VisualEditorView#VisualEditorView": VisualEditorView_98eb8935459ca7224a0e103f92c506fd,
   "/components/analytics/admin/AnalyticsView#AnalyticsView": AnalyticsView_b7319719689282746bbc0f018d0eb02e,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,

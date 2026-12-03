@@ -7,6 +7,8 @@ import { imageLeaves, mediaUrls, normalizeText, textLeaves, type TextLeaf } from
 import type { EditorConfig, Path } from '@/lib/visual-editor/schema'
 import type { FreeformItem, Place } from '@/blocks/freeform'
 
+import { boxOf } from '@/lib/visual-editor/box'
+
 import type { Block } from './api'
 import s from './editor.module.css'
 import { FreeformOverlay, gridMetrics } from './FreeformOverlay'
@@ -63,17 +65,6 @@ const unquote = (s: string) => s.replace(/^[«»“”„"']+|[«»“”„"']+
 
 function markers(doc: Document): HTMLElement[] {
   return Array.from(doc.querySelectorAll<HTMLElement>('[data-vb-block]'))
-}
-
-/** A marker is `display: contents`, so its box is the union of its children's boxes. */
-function boxOf(marker: HTMLElement): Omit<Box, 'i'> | null {
-  let top = Infinity, left = Infinity, right = -Infinity, bottom = -Infinity
-  for (const child of Array.from(marker.children)) {
-    const r = child.getBoundingClientRect()
-    if (!r.width && !r.height) continue
-    top = Math.min(top, r.top); left = Math.min(left, r.left); right = Math.max(right, r.right); bottom = Math.max(bottom, r.bottom)
-  }
-  return top === Infinity ? null : { top, left, width: right - left, height: bottom - top }
 }
 
 const pathsOf = (el: Element, base: string) =>
