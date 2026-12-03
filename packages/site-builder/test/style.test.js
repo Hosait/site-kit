@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { containerWidths, fontRoles, lookAlike, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
+import { containerWidths, fontRoles, headerLayout, lookAlike, motionFrom, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
 
 // Lengths and values as Site Kit's theme check accepts them (src/lib/theme-tokens.ts).
 const LENGTH = /^\d+(\.\d+)?(px|rem)$/
@@ -151,4 +151,29 @@ test('tokens name the font slot of a heading whose family differs from the body 
   assert.equal(fonts.text.name, 'Untitled Serif')
   assert.equal(fonts.text.lookAlike.family, 'Source Serif 4')
   assert.equal(fonts.display.name, 'Trade Gothic LT W04 Roman')
+})
+
+// The header layout and motion become theme.json header.layout and motion.
+test('header layout: a Menu button with few links is menu, a logo in the middle centered, else bar', () => {
+  assert.equal(headerLayout({ links: 2, menuButton: true, logoCenter: 80 }, 1440), 'menu')
+  assert.equal(headerLayout({ links: 9, menuButton: true, logoCenter: 80 }, 1440), 'bar') // a full menu with a Menu link
+  assert.equal(headerLayout({ links: 7, menuButton: false, logoCenter: 722 }, 1440), 'centered')
+  assert.equal(headerLayout({ links: 7, menuButton: false, logoCenter: 120 }, 1440), 'bar')
+  assert.equal(headerLayout(null, 1440), null)
+})
+
+test('motion fade when at least half the pages hide content below the first screen', () => {
+  assert.equal(motionFrom([{ desktop: { reveal: 12 } }, { desktop: { reveal: 0 } }]), 'fade')
+  assert.equal(motionFrom([{ desktop: { reveal: 2 } }, { desktop: { reveal: 0 } }]), null)
+  assert.equal(motionFrom([]), null)
+})
+
+test('tokens carry the header layout and motion only when they differ from the kit default', () => {
+  const abler = probe({ header: { height: 96, sticky: false, links: 2, menuButton: true, logoCenter: 90 }, reveal: 8 })
+  const { tokens } = tokensFrom([{ desktop: abler, mobile: mobile() }])
+  assert.deepEqual(tokens.header, { layout: 'menu' })
+  assert.equal(tokens.motion, 'fade')
+  const plain = tokensFrom([{ desktop: probe(), mobile: mobile() }]).tokens
+  assert.equal(plain.header, undefined)
+  assert.equal(plain.motion, undefined)
 })
