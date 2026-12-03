@@ -4,7 +4,7 @@
  * theme.json's value. The merged theme goes through the same checks as theme.json before use.
  */
 import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from './theme'
-import type { ArticleLayout, ArticleRelated, Family, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
+import type { ArticleLayout, ArticleRelated, Family, FooterBottom, FooterContact, FooterLayout, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 import type { UploadedFonts } from './site-fonts'
 
@@ -51,6 +51,21 @@ export const FOOTER_LABELS: Record<FooterTone, string> = {
   light: 'Lys (tonefargen), med mørk tekst',
 }
 
+export const FOOTER_LAYOUT_LABELS: Record<FooterLayout, string> = {
+  side: 'Logoen øverst i første kolonne',
+  above: 'Logoen på en egen rad over tekst og kolonner',
+}
+
+export const FOOTER_BOTTOM_LABELS: Record<FooterBottom, string> = {
+  bar: 'Egen linje med strek: copyright til venstre, lenker til høyre',
+  line: 'Copyright og lenker på én linje, skilt med |',
+}
+
+export const FOOTER_CONTACT_LABELS: Record<FooterContact, string> = {
+  show: 'Vis adresse, telefon og e-post',
+  hide: 'Ikke vis (brukes fortsatt for søkemotorer)',
+}
+
 export const PAGE_TITLE_LABELS: Record<PageTitle, string> = {
   plain: 'Brødsmuler og sidetittel over innholdet',
   band: 'Grått bånd med navnet på seksjonen, midtstilt',
@@ -84,7 +99,8 @@ export function mergeAppearance(base: Theme, a: Maybe<AppearanceData>): Theme {
   }
   if (Object.keys(typography).length) out.typography = typography
   if (filled(a.header?.layout)) out.header = { ...base.header, layout: a.header!.layout as never }
-  if (filled(a.footer?.tone)) out.footer = { ...base.footer, tone: a.footer!.tone as never }
+  const footer = { ...base.footer, ...setFields<NonNullable<Theme['footer']>>(a.footer) }
+  if (Object.keys(footer).length) out.footer = footer
   if (filled(a.pageTitle)) out.pageTitle = a.pageTitle as never
   const article = { ...base.article, ...setFields<NonNullable<Theme['article']>>(a.article) }
   if (Object.keys(article).length) out.article = article

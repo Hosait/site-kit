@@ -404,3 +404,20 @@ test('site settings get the footer text as rich text and the footer section by i
   assert.equal(data.footerSection, section.id)
   assert.ok(data.footerText, 'footer text converted')
 })
+
+test('footer columns may carry a text without a heading, and the legal links come from the plan', async () => {
+  const p = plan()
+  p.settings.footer = { [L1]: [{ text: '<p>Subscribe</p>' }, { heading: 'Menu', links: [{ label: 'Home', page: p.pages[0].ref }] }] }
+  p.settings.legalLinks = { [L1]: [{ label: 'Privacy', page: p.pages[0].ref }, { label: 'Cookies', url: 'https://example.com/cookies' }] }
+  const payload = fakePayload()
+  await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
+  const data = payload.calls.find((c) => c.op === 'create' && c.collection === 'site-settings')!.data as {
+    footerColumns: { heading?: string; text?: unknown; links: unknown[] }[]
+    legalLinks: { link: { type: string; url?: string; label: string } }[]
+  }
+  assert.ok(data.footerColumns[0].text && data.footerColumns[0].heading === undefined && data.footerColumns[0].links.length === 0)
+  assert.equal(data.legalLinks.length, 2)
+  assert.deepEqual(data.legalLinks[1].link, { type: 'custom', url: 'https://example.com/cookies', label: 'Cookies' })
+  p.settings.legalLinks = { [L1]: [{ label: 'Gone', page: 'nope' }] }
+  await assert.rejects(importPlan(fakePayload(), p, { baseDir: 'tests/fixtures', toLexical }), /page "nope"/)
+})
