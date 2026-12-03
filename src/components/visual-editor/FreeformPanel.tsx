@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Image, MousePointerClick, Square, Trash2, Type } fr
 
 import { useAdminText } from '@/lib/admin-i18n/client'
 import { domOrder, nextRow, withMobileOrder, type FreeformItem } from '@/blocks/freeform'
-import { freeformItem } from '@/lib/visual-editor/presets'
+import { freeformItem, sampleFor } from '@/lib/visual-editor/presets'
 import type { EdBlock, EdField } from '@/lib/visual-editor/schema'
 
 import type { Block } from './api'
@@ -48,7 +48,7 @@ export function FreeformPanel({ block, def, ctx, onChange }: { block: Block; def
       <legend>{t('Elementer')}</legend>
       <div className={f.adds}>
         {ADD.map(({ kind, label, Icon, size }) => (
-          <button key={kind} type="button" className={s.btn} onClick={() => set([...items, freeformItem(kind, { x: 1, y: nextRow(items), ...size }) as Item])}>
+          <button key={kind} type="button" className={s.btn} onClick={() => set([...items, freeformItem(kind, { x: 1, y: nextRow(items), ...size }, {}, sampleFor(ctx.locale)) as Item])}>
             <Icon size={16} aria-hidden /> {t(label)}
           </button>
         ))}

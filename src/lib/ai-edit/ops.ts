@@ -4,6 +4,7 @@ import { COLOR_VARS } from '@/lib/theme'
 import { HEADER_LAYOUTS } from '@/lib/theme-tokens'
 import { BUTTON_SHAPES } from '@/lib/visual-editor/style'
 import type { EditorConfig } from '@/lib/visual-editor/schema'
+import { msg } from '@/lib/admin-i18n'
 
 /**
  * What the model may answer for «Beskriv endringen»: a short summary and a list of typed ops on the
@@ -71,12 +72,12 @@ export function parsePatch(text: string, schema: object): { ok: true; patch: AiP
   try {
     data = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
   } catch {
-    return { ok: false, error: 'AI-svaret var ikke gyldig JSON.' }
+    return { ok: false, error: msg('AI-svaret var ikke gyldig JSON.') }
   }
   let check = compiled.get(schema)
   if (!check) compiled.set(schema, (check = ajv.compile(schema)))
-  if (!check(data)) return { ok: false, error: `AI-svaret fulgte ikke formatet (${check.errors?.[0]?.instancePath || '/'} ${check.errors?.[0]?.message ?? ''}).` }
+  if (!check(data)) return { ok: false, error: msg('AI-svaret fulgte ikke formatet ({detail}).', { detail: `${check.errors?.[0]?.instancePath || '/'} ${check.errors?.[0]?.message ?? ''}` }) }
   const patch = data as AiPatch
-  if (patch.ops.length > MAX_OPS) return { ok: false, error: `AI-svaret hadde ${patch.ops.length} endringer; høyst ${MAX_OPS} går i ett forslag.` }
+  if (patch.ops.length > MAX_OPS) return { ok: false, error: msg('AI-svaret hadde {n} endringer; høyst {max} går i ett forslag.', { n: patch.ops.length, max: MAX_OPS }) }
   return { ok: true, patch }
 }

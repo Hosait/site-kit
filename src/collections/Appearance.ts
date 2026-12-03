@@ -11,7 +11,7 @@ import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib
 import { ARTICLE_IMAGES, ARTICLE_LAYOUTS, ARTICLE_RELATED, FAMILIES, FOOTER_BOTTOMS, FOOTER_CONTACTS, FOOTER_LAYOUTS, FOOTER_TONES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, PAGE_TITLES, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
 import type { User } from '@/payload-types'
 import { FONT_WEIGHT } from '@/lib/site-fonts'
-import { tr, type AdminLanguage, type Translate } from '@/lib/admin-i18n'
+import { type AdminLanguage, msg, tr, type Translate } from '@/lib/admin-i18n'
 
 /**
  * «Utseende for nettstedet»: colours, corners, type, header, footer, page title, motion and block looks, changed in the
@@ -39,7 +39,7 @@ export const appearanceGuard =
 const BASE = validateTheme(themeJson)
 
 const optional = (re: RegExp, message: string) => (v: unknown) => (v === null || v === undefined || v === '' || (typeof v === 'string' && re.test(v)) ? true : message)
-const LENGTH_HINT = 'Skriv en lengde i px eller rem, for eksempel 1.25rem.'
+const LENGTH_HINT = msg('Skriv en lengde i px eller rem, for eksempel 1.25rem.')
 /** «Tom: …» for a field whose default comes from site/theme.json, in both admin languages; `tail` is a dictionary text. */
 const from = (v: unknown, tail?: string): Record<AdminLanguage, string> => {
   const text = (lang: AdminLanguage) => {
@@ -53,7 +53,7 @@ const colorFields: Field[] = (Object.keys(COLOR_VARS) as ColorKey[]).map((key) =
   name: key,
   type: 'text',
   label: COLOR_LABELS[key],
-  validate: optional(HEX, 'Skriv fargen som #rrggbb, for eksempel #34495a.'),
+  validate: optional(HEX, msg('Skriv fargen som #rrggbb, for eksempel #34495a.')),
   admin: { placeholder: BASE.colors[key], width: '25%' },
 }))
 
@@ -87,8 +87,8 @@ const typeGroup = (key: TypeKey): Field => {
         fields: [
           { name: 'size', type: 'text', label: 'Størrelse', validate: optional(LENGTH, LENGTH_HINT), admin: { placeholder: t.size, description: 'Fra nettbrett og opp.', width: '25%' } },
           { name: 'sizeMobile', type: 'text', label: 'Størrelse på mobil', validate: optional(LENGTH, LENGTH_HINT), admin: { placeholder: t.sizeMobile, width: '25%' } },
-          { name: 'lineHeight', type: 'text', label: 'Linjehøyde', validate: optional(LINE_HEIGHT, 'Skriv et tall som 1.4, eller en lengde i px eller rem.'), admin: { placeholder: t.lineHeight, width: '25%' } },
-          { name: 'letterSpacing', type: 'text', label: 'Bokstavavstand', validate: optional(SIGNED_LENGTH, 'Skriv en lengde i px, rem eller em, for eksempel -0.02em.'), admin: { placeholder: t.letterSpacing, width: '25%' } },
+          { name: 'lineHeight', type: 'text', label: 'Linjehøyde', validate: optional(LINE_HEIGHT, msg('Skriv et tall som 1.4, eller en lengde i px eller rem.')), admin: { placeholder: t.lineHeight, width: '25%' } },
+          { name: 'letterSpacing', type: 'text', label: 'Bokstavavstand', validate: optional(SIGNED_LENGTH, msg('Skriv en lengde i px, rem eller em, for eksempel -0.02em.')), admin: { placeholder: t.letterSpacing, width: '25%' } },
         ],
       },
       {
@@ -100,7 +100,7 @@ const typeGroup = (key: TypeKey): Field => {
             label: 'Tykkelse',
             min: 100,
             max: 900,
-            validate: (v: unknown) => v === null || v === undefined || (Number.isInteger(v) && (v as number) % 100 === 0 && (v as number) >= 100 && (v as number) <= 900) || 'Velg 100, 200 … 900.',
+            validate: (v: unknown) => v === null || v === undefined || (Number.isInteger(v) && (v as number) % 100 === 0 && (v as number) >= 100 && (v as number) <= 900) || msg('Velg 100, 200 … 900.'),
             admin: { placeholder: t.weight ? String(t.weight) : undefined, step: 100, description: from(t.weight), width: '25%' },
           },
           { name: 'transform', type: 'select', label: 'Bokstaver', options: TRANSFORMS.map((v) => ({ value: v, label: TRANSFORM_LABELS[v] })), admin: { description: from(t.transform && TRANSFORM_LABELS[t.transform]), width: '25%' } },
@@ -124,7 +124,7 @@ const fontSlot = (slot: (typeof FAMILIES)[number]): Field => ({
       type: 'row',
       fields: [
         { name: 'file', type: 'upload', relationTo: 'site-fonts', required: true, label: 'Fil', admin: { width: '50%' } },
-        { name: 'weight', type: 'text', label: 'Tykkelse', defaultValue: '400', required: true, validate: optional(FONT_WEIGHT, 'Skriv 400, 700 osv., eller 100 900 for en variabel skrift.'), admin: { width: '25%' } },
+        { name: 'weight', type: 'text', label: 'Tykkelse', defaultValue: '400', required: true, validate: optional(FONT_WEIGHT, msg('Skriv 400, 700 osv., eller 100 900 for en variabel skrift.')), admin: { width: '25%' } },
         { name: 'style', type: 'select', label: 'Stil', defaultValue: 'normal', required: true, options: [{ value: 'normal', label: 'Vanlig' }, { value: 'italic', label: 'Kursiv' }], admin: { width: '25%' } },
       ],
     },

@@ -1,6 +1,7 @@
 import type { Field } from 'payload'
 
 import { RETENTION_MAX_DAYS } from '@/lib/forms/retention'
+import { msg } from '@/lib/admin-i18n'
 
 /** "Behold innsendinger" on a form: the site's default, a number of days, or keep. Read by the nightly job. */
 export function formRetentionFields(siteDefault: number | null): Field[] {
@@ -29,7 +30,7 @@ export function formRetentionFields(siteDefault: number | null): Field[] {
       validate: (value: unknown, { siblingData }: { siblingData: unknown }) =>
         (siblingData as { retention?: string } | undefined)?.retention !== 'days' ||
         (Number.isInteger(value) && (value as number) >= 1 && (value as number) <= RETENTION_MAX_DAYS) ||
-        `Et helt antall dager fra 1 til ${RETENTION_MAX_DAYS}`,
+        msg('Et helt antall dager fra 1 til {max}', { max: RETENTION_MAX_DAYS }),
     },
   ]
 }

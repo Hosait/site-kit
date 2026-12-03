@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
-import { newBlock, withNewIds } from '@/lib/visual-editor/presets'
+import { newBlock, sampleFor, withNewIds } from '@/lib/visual-editor/presets'
 import { defaultsFor, newId, type EdField, type EditorConfig } from '@/lib/visual-editor/schema'
 import { moveItem } from '@/lib/visual-editor/leaves'
 
@@ -110,7 +110,7 @@ function FieldInput({ field: f, value, onChange, ctx }: { field: EdField; value:
           onChange={onChange}
           canAdd
           choices={f.blocks.map((slug) => ({ value: slug, label: ctx.config.blocks[slug]?.label ?? slug }))}
-          add={(slug) => [newBlock(slug ?? f.blocks[0], ctx.config)]}
+          add={(slug) => [newBlock(slug ?? f.blocks[0], ctx.config, sampleFor(ctx.locale))]}
           title={(row) => ctx.config.blocks[String(row.blockType)]?.label ?? String(row.blockType)}
           render={(row, set) => {
             const def = ctx.config.blocks[String(row.blockType)]

@@ -6,6 +6,7 @@ import { richTextEditor } from '@/fields/richText'
 import { background, heading, validateHttpsUrl } from './fields'
 import { ICON_OPTIONS } from './iconNames'
 import { align, lookField } from './variants'
+import { msg } from '@/lib/admin-i18n'
 
 /**
  * Blocks added after the first 19: tabs, pricing, logo wall, testimonials, carousel, table,
@@ -295,7 +296,7 @@ export const Newsletter: Block = {
       label: 'Skjema',
       admin: { condition: (_, s) => s?.mode !== 'embed', description: 'Et skjema med et e-postfelt (se Skjemaer).' },
       validate: (value: unknown, { siblingData }: { siblingData: unknown }) =>
-        (siblingData as { mode?: string })?.mode !== 'embed' && !value ? 'Velg skjemaet.' : true,
+        (siblingData as { mode?: string })?.mode !== 'embed' && !value ? msg('Velg skjemaet.') : true,
     },
     {
       name: 'embedUrl',
@@ -303,7 +304,7 @@ export const Newsletter: Block = {
       label: 'Innbyggingsadresse (src)',
       admin: { condition: (_, s) => s?.mode === 'embed', description: 'Fra Mailchimp, Brevo e.l. Lastes først når besøkende klikker.' },
       validate: (value: unknown, { siblingData }: { siblingData: unknown }) =>
-        (siblingData as { mode?: string })?.mode === 'embed' && !value ? 'Skriv inn adressen til skjemaet.' : validateHttpsUrl(value),
+        (siblingData as { mode?: string })?.mode === 'embed' && !value ? msg('Skriv inn adressen til skjemaet.') : validateHttpsUrl(value),
     },
     {
       type: 'row',

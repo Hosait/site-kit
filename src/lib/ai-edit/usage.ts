@@ -1,3 +1,4 @@
+import { msg } from '@/lib/admin-i18n'
 /**
  * Whether «Beskriv endringen» is on, which model serves it, and what it may cost. Pure (no SDK, no
  * Payload), so the admin view and the tests can use it.
@@ -46,7 +47,7 @@ export const monthStart = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(),
 
 /** Why a request must wait, or null. The cap is checked before each call, so one call may pass it by its own small cost. */
 export function limitProblem(s: AiSettings, used: { lastHourByUser: number; spentThisMonthUsd: number }): string | null {
-  if (used.lastHourByUser >= s.perUserPerHour) return `Du har bedt om ${s.perUserPerHour} forslag den siste timen. Prøv igjen litt senere.`
-  if (used.spentThisMonthUsd >= s.monthlyBudgetUsd) return 'Nettstedet har brukt opp AI-budsjettet for denne måneden.'
+  if (used.lastHourByUser >= s.perUserPerHour) return msg('Du har bedt om {n} forslag den siste timen. Prøv igjen litt senere.', { n: s.perUserPerHour })
+  if (used.spentThisMonthUsd >= s.monthlyBudgetUsd) return msg('Nettstedet har brukt opp AI-budsjettet for denne måneden.')
   return null
 }

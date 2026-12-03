@@ -7,6 +7,7 @@ import { BUTTON_SHAPES } from '@/lib/visual-editor/style'
 
 import { AI_SKIP_FIELDS, isLinkField } from './apply'
 import type { Scalar } from './ops'
+import { type AdminLanguage } from '@/lib/admin-i18n'
 
 /**
  * What the model is told. The system prompt is the same for every request on a site (the rules and
@@ -49,7 +50,7 @@ function catalogue(cfg: EditorConfig, addable: readonly string[]): string {
 const RULES = `You edit one page of a website for its editor. The site is built from sections of fixed types with fixed fields, listed at the end. Answer with JSON only, in the given schema: "summary" and "ops".
 
 How to answer
-- "summary": one or two short sentences in Norwegian (bokmål) for the editor: what you changed, or why you changed nothing.
+- "summary": one or two short sentences in {SUMMARY_LANGUAGE} for the editor: what you changed, or why you changed nothing.
 - "ops": the smallest set of changes that does what the editor asked. Change nothing else.
 - If the request cannot be done with these ops, or is unclear, return no ops and say so in "summary".
 
@@ -73,18 +74,19 @@ Text
 - Links only as https://, http:// or mailto:.
 - Pictures, links to other pages, forms and saved sections are chosen by a person; you cannot set them. Say so in "summary" if the request needs one.`
 
-const memo = new WeakMap<EditorConfig, string>()
+const memo = new WeakMap<EditorConfig, Partial<Record<AdminLanguage, string>>>()
 
-export function systemPrompt(cfg: EditorConfig, addable: readonly string[]): string {
-  const cached = memo.get(cfg)
+export function systemPrompt(cfg: EditorConfig, addable: readonly string[], language: AdminLanguage = 'nb'): string {
+  const cached = memo.get(cfg)?.[language]
   if (cached) return cached
   const style = [
     `Colour tokens: ${Object.entries(COLOR_LABELS).filter(([k]) => k !== 'white').map(([k, l]) => `${k} «${l}»`).join(', ')}.`,
     `Button shapes: ${BUTTON_SHAPES.map((s) => `${s.value} «${s.label}»`).join(', ')}.`,
     `Header layouts: ${Object.entries(HEADER_LABELS).map(([k, l]) => `${k} «${l}»`).join(', ')}.`,
   ].join('\n')
-  const text = `${RULES}\n\nSection types\n${catalogue(cfg, addable)}\n\nStyle\n${style}`
-  memo.set(cfg, text)
+  const rules = RULES.replace('{SUMMARY_LANGUAGE}', language === 'en' ? 'English' : 'Norwegian (bokmål)')
+  const text = `${rules}\n\nSection types\n${catalogue(cfg, addable)}\n\nStyle\n${style}`
+  memo.set(cfg, { ...memo.get(cfg), [language]: text })
   return text
 }
 

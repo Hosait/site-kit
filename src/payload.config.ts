@@ -60,9 +60,9 @@ export const kitConfig: Config = {
     meta: { titleSuffix: SITE_CONFIG.admin.titleSuffix },
     livePreview: {
       breakpoints: [
-        { label: 'Mobil', name: 'mobile', width: 375, height: 812 },
-        { label: 'Nettbrett', name: 'tablet', width: 768, height: 1024 },
-        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+        { label: '375 × 812', name: 'mobile', width: 375, height: 812 },
+        { label: '768 × 1024', name: 'tablet', width: 768, height: 1024 },
+        { label: '1440 × 900', name: 'desktop', width: 1440, height: 900 },
       ],
     },
   },

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
 import { applyText, historyOf, moveItem, pushHistory, redo, undo, type History, type TextLeaf } from '@/lib/visual-editor/leaves'
-import { newBlock, withNewIds } from '@/lib/visual-editor/presets'
+import { newBlock, sampleFor, withNewIds } from '@/lib/visual-editor/presets'
 import { normalizeLayout, setAt, type EditorConfig, type Path } from '@/lib/visual-editor/schema'
 
 import type { Theme } from '@/lib/theme'
@@ -206,7 +206,7 @@ export function VisualEditor(props: Props) {
     change([...cur.slice(0, index), block, ...cur.slice(index)])
     setSelected(index)
   }
-  const addAt = (slug: string, index: number) => insertAt(newBlock(slug, config) as Block, index)
+  const addAt = (slug: string, index: number) => insertAt(newBlock(slug, config, sampleFor(locale)) as Block, index)
   const moveTo = (from: number, to: number) => {
     const next = moveItem(histRef.current.present, from, to)
     if (next === histRef.current.present) return
@@ -356,7 +356,7 @@ export function VisualEditor(props: Props) {
           </button>
         </div>
         <p className={s.status} role="status" data-status={status}>
-          {status === 'error' ? `${t(STATUS_TEXT.error)}: ${error}` : STATUS_TEXT[status] && t(STATUS_TEXT[status])}
+          {status === 'error' ? `${t(STATUS_TEXT.error)}: ${t(error)}` : STATUS_TEXT[status] && t(STATUS_TEXT[status])}
           {status === 'idle' && (isPublished ? t('Publisert') : t('Utkast – ikke publisert'))}
           {workflow !== 'draft' && ` · ${t(WORKFLOW_LABELS[workflow])}`}
         </p>
@@ -395,6 +395,7 @@ export function VisualEditor(props: Props) {
         {ready && !canEdit && <p className={s.hint}>{t('Du kan se siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.')}</p>}
         {ready && canEdit && <Sidebar
           config={config}
+          locale={locale}
           layout={layout}
           selected={sel}
           onAdd={(slug) => addAt(slug, sel === null ? layout.length : sel + 1)}

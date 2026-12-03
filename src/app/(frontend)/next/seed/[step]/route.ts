@@ -13,6 +13,7 @@ import { reindexAll } from '@/lib/search/indexer'
 import { loadSeedPlan, runPlanSeed, seedSource, type PlanSeedProgress } from '@/lib/site-plan/seed-plan'
 import { planOutcome, seedAnswer, settlesWithin, WAIT_MS } from '@/lib/site-plan/seed-response'
 import { isProduction } from '@/lib/sites'
+import { msg } from '@/lib/admin-i18n'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 900
@@ -65,7 +66,7 @@ const flushCache = () => flushAllCaches()
 
 async function seedDb() {
   const file = path.join(SEED_DIR, 'content.sql.gz')
-  if (!fs.existsSync(file)) return { ok: false, missing: true, error: 'seed/content.sql.gz finnes ikke i imaget' }
+  if (!fs.existsSync(file)) return { ok: false, missing: true, error: msg('seed/content.sql.gz finnes ikke i imaget') }
   const sql = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8')
   const payload = await getPayload({ config: configPromise })
   // Egen tilkobling: dumpen endrer søkesti og replikeringsrolle, og tilkoblingen kastes etterpå.
@@ -94,7 +95,7 @@ async function seedDb() {
 
 async function seedMedia(only: string | null) {
   const file = path.join(SEED_DIR, 'sources.json')
-  if (!fs.existsSync(file)) return { ok: false, error: 'seed/sources.json finnes ikke i imaget' }
+  if (!fs.existsSync(file)) return { ok: false, error: msg('seed/sources.json finnes ikke i imaget') }
   if (g.__seedMedia?.running) return { ok: true, alreadyRunning: true, progress: g.__seedMedia }
   const sources = JSON.parse(fs.readFileSync(file, 'utf8')) as { media: Record<string, string>; documents: Record<string, string> }
   const jobs = [
@@ -191,12 +192,12 @@ async function waitForPlan(progress: PlanSeedProgress, run: Promise<void>) {
 async function handle(req: Request, step: string) {
   if (!(await authorized(req))) return new Response('Forbidden', { status: 403 })
   if (isProduction()) {
-    return seedAnswer(409, { ok: false, error: 'Seed er sperret i produksjon' })
+    return seedAnswer(409, { ok: false, error: msg('Seed er sperret i produksjon') })
   }
   if (step === 'status') {
     return Response.json({ media: g.__seedMedia ?? null, plan: g.__seedPlan ?? null, sources: fs.existsSync(path.join(SEED_DIR, 'sources.json')) })
   }
-  if (req.method !== 'POST') return Response.json({ ok: false, error: 'Bruk POST' }, { status: 405 })
+  if (req.method !== 'POST') return Response.json({ ok: false, error: msg('Bruk POST') }, { status: 405 })
   if (step === 'db') {
     const wait = new URL(req.url).searchParams.get('wait') === '1'
     // A retry (Hosait's seed.run, or the panel clicked twice) must not start a second import.
@@ -229,11 +230,11 @@ async function handle(req: Request, step: string) {
       // The older SQL dump can only replace everything, which is not what «Oppdater innhold» promises.
       if (sync && source !== 'plan') {
         release()
-        return seedAnswer(409, { ok: false, error: 'Oppdater innhold krever seed/site-plan.json. Bruk «Erstatt alt».' })
+        return seedAnswer(409, { ok: false, error: msg('Oppdater innhold krever seed/site-plan.json. Bruk «Erstatt alt».') })
       }
       if (decision === 'refuse_existing') {
         release()
-        return seedAnswer(409, { ok: false, error: 'Nettstedet har allerede sider. Bruk ?replace=1 for å erstatte alt innhold.' })
+        return seedAnswer(409, { ok: false, error: msg('Nettstedet har allerede sider. Bruk ?replace=1 for å erstatte alt innhold.') })
       }
       if (source === 'plan') {
         const started = await seedPlan(claim, release, !sync && planReset({ replace, users }), sync)
@@ -252,7 +253,7 @@ async function handle(req: Request, step: string) {
     const media = await seedMedia(new URL(req.url).searchParams.get('only'))
     return seedAnswer(media.ok ? 200 : 404, media)
   }
-  return seedAnswer(404, { ok: false, error: 'Ukjent steg (db, media, status)' })
+  return seedAnswer(404, { ok: false, error: msg('Ukjent steg (db, media, status)') })
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ step: string }> }) {

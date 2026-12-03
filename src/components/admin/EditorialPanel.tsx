@@ -106,7 +106,7 @@ export function EditorialPanel() {
       const res = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) {
-        toast.error(json.error || json.errors?.[0]?.message || t('Feil {status}', { status: res.status }))
+        toast.error((json.error && t(json.error)) || json.errors?.[0]?.message || t('Feil {status}', { status: res.status }))
         return null
       }
       return json

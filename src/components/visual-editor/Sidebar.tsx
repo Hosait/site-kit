@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
 import { galleryGroups, thumbSrc, variantsOf } from '@/lib/visual-editor/gallery'
+import { sampleFor } from '@/lib/visual-editor/presets'
 import type { EditorConfig } from '@/lib/visual-editor/schema'
 
 import type { Block, Preset } from './api'
@@ -13,6 +14,8 @@ import p from './panels.module.css'
 
 type Props = {
   config: EditorConfig
+  /** The page's language, for the starting text of the layouts and looks offered. */
+  locale: string
   layout: Block[]
   selected: number | null
   onAdd: (slug: string) => void
@@ -34,7 +37,7 @@ function summary(block: Block): string {
   return ''
 }
 
-export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd }: Props) {
+export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd }: Props) {
   const [over, setOver] = useState<number | null>(null)
   const { t } = useAdminText()
   return (
@@ -52,7 +55,7 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
                 <li key={preset.id}>
                   <GalleryItem
                     thumb={thumbSrc(preset.block.blockType)}
-                    label={preset.name}
+                    label={preset.name || t('Seksjon {id}', { id: preset.id })}
                     description={config.blocks[preset.block.blockType]?.label ?? ''}
                     data={{ 'data-preset': preset.id }}
                     dragText={`preset:${preset.id}`}
@@ -71,7 +74,7 @@ export function Sidebar({ config, layout, selected, onAdd, presets, onAddPreset,
             <summary>{t(group.label)}</summary>
             <ul className={p.gallery}>
               {group.blocks.map((b) => {
-                const variants = variantsOf(config, b.slug)
+                const variants = variantsOf(config, b.slug, sampleFor(locale))
                 return (
                   <li key={b.slug}>
                     <GalleryItem
