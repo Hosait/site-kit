@@ -9,14 +9,17 @@ import type { Media } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 
 type Article = Awaited<ReturnType<typeof getArticles>>['docs'][number]
-type Props = { docs: Article[]; look: Look<'articleFeed'>; site: SiteKey; locale: Locale }
+type Props = { docs: Article[]; look: Look<'articleFeed'>; site: SiteKey; locale: Locale; head?: boolean }
 
 /** The articles of an article feed, in the block's look. The title link covers the whole item. */
-export function ArticleItems({ docs, look, site, locale }: Props) {
+export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
   const s = t(locale)
-  const title = (a: Article) => {
+  const hrefOf = (a: Article) => {
     const path = docPath('articles', a, locale)
-    const href = path ? siteHref(a.site as SiteKey, site, path) : null
+    return path ? siteHref(a.site as SiteKey, site, path) : null
+  }
+  const title = (a: Article) => {
+    const href = hrefOf(a)
     return href ? (
       <a href={href} className="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand">
         {a.title}
@@ -43,6 +46,96 @@ export function ArticleItems({ docs, look, site, locale }: Props) {
           </li>
         ))}
       </ul>
+    )
+  }
+
+  if (look === 'table') {
+    // `head` is false when the table continues one above it (the rows behind «Vis flere»).
+    return (
+      <table className="t-small w-full border-collapse text-left">
+        {head && (
+          <thead>
+            <tr className="border-b border-ink/40">
+              <th scope="col" className="py-2 pr-6 font-normal md:w-56">
+                {s.date}
+              </th>
+              <th scope="col" className="py-2 font-normal">
+                {s.headline}
+              </th>
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {docs.map((a) => {
+            const href = hrefOf(a)
+            return (
+              <tr key={a.id} className="border-b border-ink/15">
+                <td className="whitespace-nowrap py-1 pr-6 align-top uppercase md:w-56">{formatDate(a.publishedAt, locale)}</td>
+                <td className="py-1">
+                  {href ? (
+                    <a href={href} className="flex min-h-11 items-center text-ink md:min-h-8">
+                      {a.title}
+                    </a>
+                  ) : (
+                    a.title
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    )
+  }
+
+  if (look === 'row') {
+    return (
+      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {docs.map((a) => (
+          <li key={a.id} className="group relative flex flex-col">
+            {a.heroImage && <Img media={a.heroImage as Media} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 100vw" className="w-full" />}
+            {date(a, 'mt-4', false)}
+            <h3 className="t-h4 mt-2">{title(a)}</h3>
+            <span className="mt-3 underline underline-offset-4" aria-hidden>
+              {s.readMore}
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  if (look === 'featured') {
+    const [first, ...rest] = docs
+    return (
+      <div className="grid gap-x-12 gap-y-12 md:grid-cols-2">
+        <article className="group relative flex flex-col">
+          {first.heroImage && (
+            <div className="bg-tint p-6 md:p-10">
+              <Img media={first.heroImage as Media} sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
+            </div>
+          )}
+          {date(first, 'mt-5', false)}
+          <h3 className="t-h4 mt-2">{title(first)}</h3>
+          <span className="mt-3 underline underline-offset-4" aria-hidden>
+            {s.readMore}
+          </span>
+        </article>
+        {rest.length > 0 && (
+          <ul className="grid content-start gap-y-12">
+            {rest.map((a) => (
+              <li key={a.id} className="group relative flex flex-col">
+                {a.heroImage && <Img media={a.heroImage as Media} sizes="(min-width: 48rem) 25vw, 60vw" className="w-3/5" />}
+                {date(a, 'mt-4', false)}
+                <h3 className="t-h4 mt-2">{title(a)}</h3>
+                <span className="mt-3 underline underline-offset-4" aria-hidden>
+                  {s.readMore}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     )
   }
 

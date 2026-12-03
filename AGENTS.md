@@ -125,7 +125,7 @@ look-alike's @fontsource package and load it from `node_modules`. Ask the user w
 or is over 1 MB.
 **Block looks.** Some blocks can be drawn more than one way; `blocks` in `site/theme.json` sets the
 site's look for each: `stats` (`ruled`, `boxed`, `plain`), `articleFeed` (`cards`, `list`,
-`editorial`), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`). A block left at «Nettstedets
+`editorial`, `featured` one large beside a list, `row` four in a row, `table` dates and headlines), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`). A block left at «Nettstedets
 standard» takes it; an editor can pick another per block. Logos go in a `logoWall` or in `cards`
 with the `logo` look, never cropped. A hero whose old page has a big name and no photo on top is
 `variant: "wordmark"`, with the heading taken from the old page, never written new.
@@ -134,7 +134,17 @@ with the `logo` look, never cropped. A hero whose old page has a big name and no
 `centered` (logo in the middle, the menu in a row under it). `motion: "fade"` fades sections in
 as they scroll into view; it is CSS only and off for visitors who ask for reduced motion. `style`
 measures both on the old site and puts them in the draft when they differ from the default.
-**After launch.** The customer changes colours, corners, type, header layout, motion and block looks
+**Page frame.** `pageTitle: "band"` puts the name of the page's top-level section in a grey band,
+centred, instead of breadcrumbs (`plain` is the default). `footer.tone` is `dark` (the default)
+or `light` (ink on the tint colour). `article.layout` is `stacked` (the default) or `aside` (image
+and share links on the left, title and text on the right); `article.related: "hide"` drops the
+three other articles under each one. A hero with the photo on the left and the text in a tinted
+box beside it is `variant: "panel"`; a team page listed as names with a «+» for the bio is a
+`people` block with `layout: "accordion"`; `logoWall` takes `columns` (3–7) when the old page has
+a set number of logos per row. `stats` takes a `note` (a footnote under the figures) and `links`
+(e.g. a fact sheet button). An `articleFeed` with `paginate` shows `limit` articles and the rest
+behind «Vis flere».
+**After launch.** The customer changes colours, corners, type, header layout, page title, footer, articles, motion and block looks
 in the admin under «Utseende for nettstedet», without a deploy; the main choices (fonts per role,
 colours, button corners, header) are also in the visual editor's «Stil» panel. `site/theme.json` stays the
 default: an empty field there keeps its value. A save is a draft the preview shows; publishing is
@@ -186,7 +196,9 @@ submissions are kept, with the same periods. A section that appears on several p
 section, a newsletter band, a shared call to action) goes once under `globalSections`
 (`{ "ref", "title", "layout" }`, with `layout` per language like a page's), and each page that shows
 it has a `globalSection` block with `{ "$globalSection": "<ref>" }`; the editor then changes it in
-one place. A global section cannot contain another. Add `redirects` for every old URL that moves, and
+one place. One that ends every page (a «follow us» or newsletter band above the footer) is
+`settings.footerSection: "<ref>"` instead, with no block on the pages; `settings.footerText` (HTML
+per language) is the short text under the logo in the footer. A global section cannot contain another. Add `redirects` for every old URL that moves, and
 `gaps` for anything no block matches (a form that must send e-mail or take payment is still a
 gap). Check it until it passes, then try it locally:
 

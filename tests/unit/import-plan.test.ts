@@ -387,3 +387,17 @@ test('a failed import removes the global sections it created, and reset deletes 
   p.pages[0].layout[L1].push({ blockType: 'globalSection', globalSection: { $globalSection: 'nope' } })
   await assert.rejects(importPlan(fakePayload(), p, { baseDir: 'tests/fixtures', toLexical }), /globalSection "nope"/)
 })
+
+test('site settings get the footer text as rich text and the footer section by its ref', async () => {
+  const p = plan()
+  p.globalSections = [{ ref: 'follow', title: 'Follow us', layout: {} }]
+  p.settings.footerSection = 'follow'
+  p.settings.footerText = { no: '<p>Om oss</p>' }
+  const payload = fakePayload()
+  await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
+  const section = payload.calls.find((c) => c.op === 'create' && c.collection === 'globalSections')!
+  const settings = payload.calls.find((c) => c.op === 'create' && c.collection === 'site-settings')!
+  const data = settings.data as { footerSection?: number; footerText?: unknown }
+  assert.equal(data.footerSection, section.id)
+  assert.ok(data.footerText, 'footer text converted')
+})

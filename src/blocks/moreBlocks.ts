@@ -99,6 +99,13 @@ export const LogoWall: Block = {
       ],
     },
     lookField('logoWall'),
+    {
+      name: 'columns',
+      type: 'select',
+      label: 'Logoer per rad (store skjermer)',
+      defaultValue: 'auto',
+      options: [{ label: 'Automatisk', value: 'auto' }, ...['3', '4', '5', '6', '7'].map((v) => ({ label: v, value: v }))],
+    },
     background,
     align,
   ],

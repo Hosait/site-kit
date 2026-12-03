@@ -1,7 +1,8 @@
 /**
  * Optional design tokens in site/theme.json, so a rebuilt site can match the old site's look:
  * typography, containers, section spacing, buttons, cards, links, site style classes, the
- * default look of blocks that have looks (src/lib/looks.ts), the header layout and motion.
+ * default look of blocks that have looks (src/lib/looks.ts), the header and footer, the page title,
+ * the article layout and motion.
  * Every group is optional; without it the kit's own CSS (globals.css) applies unchanged.
  * The values end up in a <style> tag, so each one is checked against a narrow pattern here.
  */
@@ -19,6 +20,20 @@ export type Family = (typeof FAMILIES)[number]
  * menu on every screen size. centered: logo in the middle, the menu centred under it. */
 export const HEADER_LAYOUTS = ['bar', 'menu', 'centered'] as const
 export type HeaderLayout = (typeof HEADER_LAYOUTS)[number]
+/** dark: white text on the ink colour. light: ink text on the tint colour. */
+export const FOOTER_TONES = ['dark', 'light'] as const
+export type FooterTone = (typeof FOOTER_TONES)[number]
+/** plain: breadcrumbs and the page's title over the content. band: a grey band with the name of
+ * the page's top-level section, centred, in place of the breadcrumbs. */
+export const PAGE_TITLES = ['plain', 'band'] as const
+export type PageTitle = (typeof PAGE_TITLES)[number]
+/** stacked: title, image and text in one column. aside: the image and share links on the left,
+ * the title and text on the right. */
+export const ARTICLE_LAYOUTS = ['stacked', 'aside'] as const
+export type ArticleLayout = (typeof ARTICLE_LAYOUTS)[number]
+/** Whether an article ends with links to three other articles. */
+export const ARTICLE_RELATED = ['show', 'hide'] as const
+export type ArticleRelated = (typeof ARTICLE_RELATED)[number]
 /** fade: sections fade in as they scroll into view (never with reduced motion). */
 export const MOTIONS = ['none', 'fade'] as const
 export type Motion = (typeof MOTIONS)[number]
@@ -57,6 +72,9 @@ export type ThemeTokens = {
   /** The site's look for each block that has looks, e.g. { "stats": "boxed" }. */
   blocks?: LookDefaults
   header?: { layout?: HeaderLayout }
+  footer?: { tone?: FooterTone }
+  pageTitle?: PageTitle
+  article?: { layout?: ArticleLayout; related?: ArticleRelated }
   motion?: Motion
 }
 
@@ -113,6 +131,14 @@ export function tokenProblems(input: unknown): string[] {
   }
   const layout = t.header?.layout
   if (layout !== undefined && !(HEADER_LAYOUTS as readonly unknown[]).includes(layout)) problems.push(`header.layout must be ${HEADER_LAYOUTS.join(', ')}`)
+  const tone = t.footer?.tone
+  if (tone !== undefined && !(FOOTER_TONES as readonly unknown[]).includes(tone)) problems.push(`footer.tone must be ${FOOTER_TONES.join(', ')}`)
+  const pageTitle = t.pageTitle as unknown
+  if (pageTitle !== undefined && !(PAGE_TITLES as readonly unknown[]).includes(pageTitle)) problems.push(`pageTitle must be ${PAGE_TITLES.join(', ')}`)
+  const al = t.article?.layout
+  if (al !== undefined && !(ARTICLE_LAYOUTS as readonly unknown[]).includes(al)) problems.push(`article.layout must be ${ARTICLE_LAYOUTS.join(', ')}`)
+  const ar = t.article?.related
+  if (ar !== undefined && !(ARTICLE_RELATED as readonly unknown[]).includes(ar)) problems.push(`article.related must be ${ARTICLE_RELATED.join(', ')}`)
   const motion = t.motion as unknown
   if (motion !== undefined && !(MOTIONS as readonly unknown[]).includes(motion)) problems.push(`motion must be ${MOTIONS.join(', ')}`)
   const classes = t.styleClasses as unknown

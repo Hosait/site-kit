@@ -4,7 +4,7 @@
  * theme.json's value. The merged theme goes through the same checks as theme.json before use.
  */
 import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from './theme'
-import type { Family, HeaderLayout, TypeKey, TypeStyle } from './theme-tokens'
+import type { ArticleLayout, ArticleRelated, Family, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 import type { UploadedFonts } from './site-fonts'
 
@@ -16,6 +16,9 @@ export type AppearanceData = {
   radius?: Maybe<{ button?: Maybe<string>; card?: Maybe<string> }>
   typography?: Maybe<Partial<Record<TypeKey, Maybe<{ [K in keyof TypeStyle]?: Maybe<TypeStyle[K]> }>>>>
   header?: Maybe<{ layout?: Maybe<string> }>
+  footer?: Maybe<{ tone?: Maybe<string> }>
+  pageTitle?: Maybe<string>
+  article?: Maybe<{ layout?: Maybe<string>; related?: Maybe<string> }>
   motion?: Maybe<string>
   blocks?: Maybe<Partial<Record<LookBlock, Maybe<string>>>>
   /** Uploaded font files per slot (src/lib/site-fonts.ts); not part of the theme tokens. */
@@ -43,6 +46,26 @@ export const HEADER_LABELS: Record<HeaderLayout, string> = {
   centered: 'Logo i midten, meny under',
 }
 
+export const FOOTER_LABELS: Record<FooterTone, string> = {
+  dark: 'Mørk, med hvit tekst',
+  light: 'Lys (tonefargen), med mørk tekst',
+}
+
+export const PAGE_TITLE_LABELS: Record<PageTitle, string> = {
+  plain: 'Brødsmuler og sidetittel over innholdet',
+  band: 'Grått bånd med navnet på seksjonen, midtstilt',
+}
+
+export const ARTICLE_LAYOUT_LABELS: Record<ArticleLayout, string> = {
+  stacked: 'Tittel, bilde og tekst i én spalte',
+  aside: 'Bilde og deling til venstre, tittel og tekst til høyre',
+}
+
+export const ARTICLE_RELATED_LABELS: Record<ArticleRelated, string> = {
+  show: 'Vis tre andre artikler nederst',
+  hide: 'Ingen andre artikler nederst',
+}
+
 const filled = (v: unknown) => v !== null && v !== undefined && v !== ''
 
 /** The filled fields of a group, or nothing. */
@@ -61,6 +84,10 @@ export function mergeAppearance(base: Theme, a: Maybe<AppearanceData>): Theme {
   }
   if (Object.keys(typography).length) out.typography = typography
   if (filled(a.header?.layout)) out.header = { ...base.header, layout: a.header!.layout as never }
+  if (filled(a.footer?.tone)) out.footer = { ...base.footer, tone: a.footer!.tone as never }
+  if (filled(a.pageTitle)) out.pageTitle = a.pageTitle as never
+  const article = { ...base.article, ...setFields<NonNullable<Theme['article']>>(a.article) }
+  if (Object.keys(article).length) out.article = article
   if (filled(a.motion)) out.motion = a.motion as never
   const blocks = { ...base.blocks, ...setFields<LookDefaults>(a.blocks) }
   if (Object.keys(blocks).length) out.blocks = blocks

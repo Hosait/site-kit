@@ -3,17 +3,17 @@ import { revalidateTag } from 'next/cache'
 
 import themeJson from '@site/theme.json'
 import { canPublish, isAdmin } from '@/access/siteAccess'
-import { appearanceProblems, COLOR_LABELS, FAMILY_LABELS, HEADER_LABELS, mergeAppearance, type AppearanceData } from '@/lib/appearance'
+import { appearanceProblems, ARTICLE_LAYOUT_LABELS, ARTICLE_RELATED_LABELS, COLOR_LABELS, FAMILY_LABELS, FOOTER_LABELS, HEADER_LABELS, mergeAppearance, PAGE_TITLE_LABELS, type AppearanceData } from '@/lib/appearance'
 import { changedFieldNames } from '@/lib/editorial/audit'
 import { LOOK_LABELS, LOOKS, type LookBlock } from '@/lib/looks'
 import { SINGLE_SITE } from '@/lib/sites'
 import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib/theme'
-import { FAMILIES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
+import { ARTICLE_LAYOUTS, ARTICLE_RELATED, FAMILIES, FOOTER_TONES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, PAGE_TITLES, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
 import type { User } from '@/payload-types'
 import { FONT_WEIGHT } from '@/lib/site-fonts'
 
 /**
- * «Utseende for nettstedet»: colours, corners, type, header, motion and block looks, changed in the
+ * «Utseende for nettstedet»: colours, corners, type, header, footer, page title, motion and block looks, changed in the
  * admin without a deploy. site/theme.json stays the default and shows as each field's placeholder;
  * an empty field keeps it. Saves are drafts (previewed on the site); publishing is refused while
  * text would be hard to read. Uploaded font files («Skriftfiler», src/collections/SiteFonts.ts)
@@ -201,7 +201,7 @@ export const Appearance: GlobalConfig = {
           fields: [{ name: 'fonts', type: 'group', label: 'Skriftfiler', fields: FAMILIES.map(fontSlot) }],
         },
         {
-          label: 'Topp og bevegelse',
+          label: 'Oppsett og bevegelse',
           fields: [
             {
               name: 'header',
@@ -214,6 +214,48 @@ export const Appearance: GlobalConfig = {
                   label: 'Oppsett',
                   options: HEADER_LAYOUTS.map((v) => ({ value: v, label: HEADER_LABELS[v] })),
                   admin: { description: from(BASE.header?.layout && HEADER_LABELS[BASE.header.layout]) },
+                },
+              ],
+            },
+            {
+              name: 'pageTitle',
+              type: 'select',
+              label: 'Sidetittel',
+              options: PAGE_TITLES.map((v) => ({ value: v, label: PAGE_TITLE_LABELS[v] })),
+              admin: { description: `${from(BASE.pageTitle && PAGE_TITLE_LABELS[BASE.pageTitle])} Gjelder sider; forsiden får aldri båndet.` },
+            },
+            {
+              name: 'article',
+              type: 'group',
+              label: 'Artikler',
+              fields: [
+                {
+                  name: 'layout',
+                  type: 'select',
+                  label: 'Oppsett',
+                  options: ARTICLE_LAYOUTS.map((v) => ({ value: v, label: ARTICLE_LAYOUT_LABELS[v] })),
+                  admin: { description: from(BASE.article?.layout && ARTICLE_LAYOUT_LABELS[BASE.article.layout]) },
+                },
+                {
+                  name: 'related',
+                  type: 'select',
+                  label: 'Andre artikler',
+                  options: ARTICLE_RELATED.map((v) => ({ value: v, label: ARTICLE_RELATED_LABELS[v] })),
+                  admin: { description: from(BASE.article?.related && ARTICLE_RELATED_LABELS[BASE.article.related]) },
+                },
+              ],
+            },
+            {
+              name: 'footer',
+              type: 'group',
+              label: 'Bunnen av siden',
+              fields: [
+                {
+                  name: 'tone',
+                  type: 'select',
+                  label: 'Farge',
+                  options: FOOTER_TONES.map((v) => ({ value: v, label: FOOTER_LABELS[v] })),
+                  admin: { description: from(BASE.footer?.tone && FOOTER_LABELS[BASE.footer.tone]) },
                 },
               ],
             },

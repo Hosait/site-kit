@@ -54,6 +54,22 @@ export const SiteSettings: CollectionConfig = {
           label: 'Bunntekst',
           fields: [
             {
+              name: 'footerSection',
+              type: 'relationship',
+              relationTo: 'globalSections',
+              label: 'Seksjon over bunnteksten',
+              // Only the settings' own site: a site never shows another site's section.
+              filterOptions: ({ data }) => (data?.site ? { site: { equals: data.site } } : true),
+              admin: { description: 'En felles seksjon som vises nederst på alle sider og artikler, rett over bunnteksten (for eksempel nyhetsbrev).' },
+            },
+            {
+              name: 'footerText',
+              type: 'richText',
+              label: 'Tekst under logoen',
+              localized: true,
+              admin: { description: 'Kort om virksomheten, kontorer og lignende. Vises i bunnteksten under logoen.' },
+            },
+            {
               name: 'footerColumns',
               type: 'array',
               label: 'Kolonner',

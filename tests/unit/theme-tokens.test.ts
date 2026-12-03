@@ -117,3 +117,17 @@ test('a font slot must be text, display or accent, never a font name', () => {
   const problems = tokenProblems({ typography: { h2: { family: 'Comic Sans", serif; }' } } })
   assert.ok(problems.some((p) => p.startsWith('typography.h2.family must be text, display, accent')), problems.join(' | '))
 })
+
+test('the footer tone and the page title are one of their choices', () => {
+  assert.deepEqual(tokenProblems({ footer: { tone: 'light' }, pageTitle: 'band' }), [])
+  const problems = tokenProblems({ footer: { tone: 'pink' }, pageTitle: 'huge' } as never)
+  assert.ok(problems.includes('footer.tone must be dark, light'), problems.join(' | '))
+  assert.ok(problems.includes('pageTitle must be plain, band'), problems.join(' | '))
+})
+
+test('the article layout and related list are one of their choices', () => {
+  assert.deepEqual(tokenProblems({ article: { layout: 'aside', related: 'hide' } }), [])
+  const problems = tokenProblems({ article: { layout: 'wide', related: 'no' } } as never)
+  assert.ok(problems.includes('article.layout must be stacked, aside'), problems.join(' | '))
+  assert.ok(problems.includes('article.related must be show, hide'), problems.join(' | '))
+})

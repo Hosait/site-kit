@@ -82,3 +82,19 @@ test('a draft may be saved with any colours; publishing is refused while text wo
   const fine = { colors: { brand: '#34495a' }, _status: 'published' }
   assert.deepEqual(await guard({ data: fine } as never), fine)
 })
+
+test('the footer tone and the page title from the global win; empty keeps theme.json', () => {
+  const withBase: Theme = { ...base, footer: { tone: 'dark' }, pageTitle: 'plain' }
+  const t = mergeAppearance(withBase, { footer: { tone: 'light' }, pageTitle: 'band' })
+  assert.deepEqual(t.footer, { tone: 'light' })
+  assert.equal(t.pageTitle, 'band')
+  const kept = mergeAppearance(withBase, { footer: { tone: null }, pageTitle: '' })
+  assert.deepEqual(kept.footer, { tone: 'dark' })
+  assert.equal(kept.pageTitle, 'plain')
+})
+
+test('article settings from the global win field by field', () => {
+  const withBase: Theme = { ...base, article: { layout: 'stacked', related: 'show' } }
+  const t = mergeAppearance(withBase, { article: { layout: 'aside', related: null } })
+  assert.deepEqual(t.article, { layout: 'aside', related: 'show' })
+})

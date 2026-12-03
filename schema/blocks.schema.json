@@ -1102,6 +1102,64 @@
           },
           "required": []
         },
+        "pageTitle": {
+          "description": "Tom: kitets standard. Gjelder sider; forsiden får aldri båndet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "plain",
+            "band"
+          ]
+        },
+        "article": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layout": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "stacked",
+                "aside"
+              ]
+            },
+            "related": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "show",
+                "hide"
+              ]
+            }
+          },
+          "required": []
+        },
+        "footer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tone": {
+              "description": "Tom: kitets standard.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "dark",
+                "light"
+              ]
+            }
+          },
+          "required": []
+        },
         "motion": {
           "description": "Tom: kitets standard. Besøkende som har bedt om mindre bevegelse, ser aldri toningen.",
           "type": [
@@ -1138,7 +1196,10 @@
               "enum": [
                 "cards",
                 "list",
-                "editorial"
+                "editorial",
+                "featured",
+                "row",
+                "table"
               ]
             },
             "logoWall": {
@@ -1671,6 +1732,44 @@
               "additionalProperties": false,
               "properties": {
                 "layout": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "pageTitle": {
+          "type": "boolean"
+        },
+        "article": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "layout": {
+                  "type": "boolean"
+                },
+                "related": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "footer": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tone": {
                   "type": "boolean"
                 }
               }
@@ -5788,6 +5887,100 @@
           },
           "required": []
         },
+        "footerSection": {
+          "description": "En felles seksjon som vises nederst på alle sider og artikler, rett over bunnteksten (for eksempel nyhetsbrev).",
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/globalSections"
+            }
+          ]
+        },
+        "footerText": {
+          "description": "Kort om virksomheten, kontorer og lignende. Vises i bunnteksten under logoen.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "root": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "tsType": "any"
+                      },
+                      "version": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "version"
+                    ]
+                  }
+                },
+                "direction": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "ltr",
+                        "rtl"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "start",
+                    "center",
+                    "right",
+                    "end",
+                    "justify",
+                    ""
+                  ]
+                },
+                "indent": {
+                  "type": "integer"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "children",
+                "direction",
+                "format",
+                "indent",
+                "type",
+                "version"
+              ]
+            }
+          },
+          "required": [
+            "root"
+          ]
+        },
         "footerColumns": {
           "type": [
             "array",
@@ -6269,6 +6462,12 @@
               }
             }
           ]
+        },
+        "footerSection": {
+          "type": "boolean"
+        },
+        "footerText": {
+          "type": "boolean"
         },
         "footerColumns": {
           "oneOf": [
@@ -10689,6 +10888,7 @@
             "text",
             "image",
             "split",
+            "panel",
             "wordmark"
           ]
         },
@@ -12067,6 +12267,133 @@
             ]
           }
         },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "links": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "link": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "reference",
+                      "custom"
+                    ]
+                  },
+                  "newTab": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "reference": {
+                    "oneOf": [
+                      {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "relationTo": {
+                            "const": "pages"
+                          },
+                          "value": {
+                            "oneOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "$ref": "#/definitions/pages"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "relationTo"
+                        ]
+                      },
+                      {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "relationTo": {
+                            "const": "articles"
+                          },
+                          "value": {
+                            "oneOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "$ref": "#/definitions/articles"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "relationTo"
+                        ]
+                      }
+                    ]
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "appearance": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "primary",
+                      "secondary",
+                      "text"
+                    ]
+                  }
+                },
+                "required": []
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": []
+          }
+        },
         "bars": {
           "description": "Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.",
           "type": [
@@ -12298,7 +12625,10 @@
             "auto",
             "cards",
             "list",
-            "editorial"
+            "editorial",
+            "featured",
+            "row",
+            "table"
           ]
         },
         "section": {
@@ -12357,7 +12687,8 @@
           ],
           "enum": [
             "grid",
-            "list"
+            "list",
+            "accordion"
           ]
         },
         "background": {
@@ -13364,6 +13695,20 @@
               "name"
             ]
           }
+        },
+        "columns": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ]
         },
         "background": {
           "type": [
@@ -15953,6 +16298,56 @@
             }
           ]
         },
+        "note": {
+          "type": "boolean"
+        },
+        "links": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "type": {
+                          "type": "boolean"
+                        },
+                        "newTab": {
+                          "type": "boolean"
+                        },
+                        "reference": {
+                          "type": "boolean"
+                        },
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "appearance": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "id": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
         "bars": {
           "oneOf": [
             {
@@ -16564,6 +16959,9 @@
               }
             }
           ]
+        },
+        "columns": {
+          "type": "boolean"
         },
         "background": {
           "type": "boolean"

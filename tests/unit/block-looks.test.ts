@@ -98,3 +98,40 @@ test('article feed: cards as before, a list without images, editorial in two sta
   assert.match(editorial, /md:mt-24/) // the second column starts lower
   assert.ok(editorial.includes(t(DEFAULT_LOCALE).readMore))
 })
+
+test('article feed featured: the first article large on a tinted panel, the rest listed beside it', () => {
+  const docs = [article(1), article(2), article(3)] as never
+  const featured = html(createElement(ArticleItems, { ...props, docs, look: 'featured' }))
+  assert.match(featured, /md:grid-cols-2/)
+  assert.match(featured, /bg-tint/)
+  assert.ok(featured.indexOf('Sak 1') < featured.indexOf('<ul'))
+  assert.equal((featured.match(/<li /g) ?? []).length, 2)
+})
+
+test('stats: an optional note and buttons under the figures', () => {
+  const items = [{ value: '13', label: 'board seats held*' }]
+  const block = { blockType: 'stats', items, note: '*Not including MIV board seats', links: [{ link: { type: 'custom', url: '/en/fact-sheet', label: 'Download Fact Sheet' } }] }
+  const h = html(createElement(StatsComponent, { ...props, block: block as never }))
+  assert.ok(h.indexOf('</dl>') < h.indexOf('*Not including MIV board seats'))
+  assert.match(h, /href="\/en\/fact-sheet"/)
+})
+
+test('article feed row: four in a row with picture, date, title and «Les mer»', () => {
+  const docs = [article(1), article(2), article(3), article(4)] as never
+  const row = html(createElement(ArticleItems, { ...props, docs, look: 'row' }))
+  assert.match(row, /lg:grid-cols-4/)
+  assert.equal((row.match(/<img/g) ?? []).length, 4)
+  assert.ok(row.includes(t(DEFAULT_LOCALE).readMore))
+})
+
+test('article feed table: a date and headline table, the header left out when it continues another table', () => {
+  const docs = [article(1), article(2)] as never
+  const table = html(createElement(ArticleItems, { ...props, docs, look: 'table' }))
+  assert.match(table, /<table/)
+  assert.doesNotMatch(table, /<img/)
+  assert.ok(table.includes(`>${t(DEFAULT_LOCALE).headline}</th>`))
+  assert.equal((table.match(/<tr /g) ?? []).length, 3)
+  assert.match(table, /min-h-11/) // tap targets on phones
+  const rest = html(createElement(ArticleItems, { ...props, docs, look: 'table', head: false }))
+  assert.doesNotMatch(rest, /<thead/)
+})

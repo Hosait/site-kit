@@ -27,43 +27,14 @@ import type {
   TimelineBlock,
 } from '@/payload-types'
 import { cn } from '@/utilities/ui'
+import { Eyebrow } from './Eyebrow'
+import { HeroPanel } from './HeroPanel'
+import { PeopleAccordion } from './PeopleAccordion'
 import { Section } from './Section'
 import { ArticleItems } from './ArticleItems'
 import { alignClass, siteLook } from './variants'
 
 export type BlockProps<T> = { block: T; site: SiteKey; locale: Locale; isFirst?: boolean }
-
-function Eyebrow({
-  text,
-  highlight,
-  className,
-  as: Tag = 'p',
-}: {
-  text?: string | null
-  highlight?: string | null
-  className?: string
-  as?: 'p' | 'span'
-}) {
-  if (!text && !highlight) return null
-  // «TODAY WE BUILD A BRIGHTER FUTURE» med «WE BUILD A BRIGHTER» i blått.
-  const full = text ?? ''
-  const idx = highlight ? full.toLowerCase().indexOf(highlight.toLowerCase()) : -1
-  return (
-    <Tag className={cn('t-eyebrow', Tag === 'span' && 'block', className)}>
-      {idx >= 0 ? (
-        <>
-          {full.slice(0, idx)}
-          <span className="text-brand-text">{full.slice(idx, idx + highlight!.length)}</span>
-          {full.slice(idx + highlight!.length)}
-        </>
-      ) : (
-        <>
-          {full} {highlight && <span className="text-brand-text">{highlight}</span>}
-        </>
-      )}
-    </Tag>
-  )
-}
 
 /* ---------- Hero ---------- */
 
@@ -103,6 +74,8 @@ export function HeroComponent({ block, site, locale, isFirst }: BlockProps<HeroB
       </section>
     )
   }
+
+  if (block.variant === 'panel' && media) return <HeroPanel block={block} media={media} H={H} site={site} locale={locale} isFirst={isFirst} />
 
   if (block.variant === 'split' && media) {
     return (
@@ -295,7 +268,7 @@ export function QuoteComponent({ block }: BlockProps<QuoteBlock>) {
 
 const STAT_ITEM = { ruled: 'border-t-2 border-brand pt-4', boxed: 'flex min-h-48 flex-col border border-current/20 p-6', plain: '' } as const
 
-export function StatsComponent({ block }: BlockProps<StatsBlock>) {
+export function StatsComponent({ block, site, locale }: BlockProps<StatsBlock>) {
   const look = siteLook('stats', block.look)
   const items = block.items ?? []
   const grid = look !== 'boxed' ? 'grid gap-8 sm:grid-cols-2 lg:grid-cols-3' : cn('grid gap-4 sm:grid-cols-2', items.length % 4 === 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')
@@ -315,6 +288,8 @@ export function StatsComponent({ block }: BlockProps<StatsBlock>) {
             </div>
           ))}
         </dl>
+        {block.note && <p className="t-small mt-6 max-w-3xl">{block.note}</p>}
+        <LinkRow links={block.links} site={site} locale={locale} className="mt-6" />
         {block.bars && block.bars.length > 0 && (
           <ul className="mt-10 space-y-5">
             {block.bars.map((bar, i) => (
@@ -345,11 +320,25 @@ export async function ArticleFeedComponent({ block, site, locale }: BlockProps<A
     limit: block.paginate ? 48 : (block.limit ?? 3),
   })
   if (!res.docs.length) return null
+  const look = siteLook('articleFeed', block.look)
+  // With «Vis flere» the first `limit` show; the rest open in place, without JavaScript.
+  const shown = block.paginate ? res.docs.slice(0, block.limit ?? 3) : res.docs
+  const more = res.docs.slice(shown.length)
   return (
     <Section background={block.background}>
       <div className="wrap-wide">
         {block.heading && <h2 className="t-h2 mb-8 md:mb-12">{block.heading}</h2>}
-        <ArticleItems docs={res.docs} look={siteLook('articleFeed', block.look)} site={site} locale={locale} />
+        <ArticleItems docs={shown} look={look} site={site} locale={locale} />
+        {more.length > 0 && (
+          <details className="group/more">
+            <summary className="mt-6 flex min-h-11 cursor-pointer list-none items-center underline underline-offset-4 group-open/more:hidden">
+              {t(locale).showMore}
+            </summary>
+            <div className={look === 'table' ? undefined : 'mt-12'}>
+              <ArticleItems docs={more} look={look} site={site} locale={locale} head={false} />
+            </div>
+          </details>
+        )}
       </div>
     </Section>
   )
@@ -359,6 +348,7 @@ export async function ArticleFeedComponent({ block, site, locale }: BlockProps<A
 
 export function PeopleComponent({ block, locale }: BlockProps<PeopleBlock>) {
   const s = t(locale)
+  if (block.layout === 'accordion') return <PeopleAccordion block={block} />
   const people = (block.people ?? []).filter((p): p is Person => typeof p === 'object')
   const list = block.layout === 'list'
   return (

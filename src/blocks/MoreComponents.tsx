@@ -69,6 +69,14 @@ export function PricingComponent({ block, site, locale }: BlockProps<PricingBloc
 /* ---------- Logoer ---------- */
 
 const TILE = 'group flex aspect-[3/2] items-center justify-center bg-muted p-4'
+/** «Logoer per rad»: the grid on large screens (and never more on medium ones). Static names, so Tailwind sees them. */
+const COLS: Record<string, string> = {
+  '3': 'md:grid-cols-3 lg:grid-cols-3',
+  '4': 'md:grid-cols-4 lg:grid-cols-4',
+  '5': 'md:grid-cols-4 lg:grid-cols-5',
+  '6': 'md:grid-cols-4 lg:grid-cols-6',
+  '7': 'md:grid-cols-4 lg:grid-cols-7',
+}
 const GREY = 'grayscale opacity-70 transition group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0 motion-reduce:transition-none'
 
 export function LogoWallComponent({ block, site, locale }: BlockProps<LogoWallBlock>) {
@@ -79,7 +87,7 @@ export function LogoWallComponent({ block, site, locale }: BlockProps<LogoWallBl
       <Section background={block.background}>
         <div className="wrap-wide">
           {block.heading && <h2 className={cn('t-h3 mb-8', alignClass(block.align))}>{block.heading}</h2>}
-          <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          <ul role="list" className={cn('grid grid-cols-2 gap-2 sm:grid-cols-3', COLS[block.columns ?? ''] ?? 'md:grid-cols-4 lg:grid-cols-6')}>
             {logos.map((logo, i) => {
               const img = <Img media={logo.image as Media} alt={logo.name} sizes="160px" className={cn('max-h-14 w-auto max-w-[80%] object-contain', GREY)} />
               const linked = logo.link?.type === 'custom' ? logo.link.url : logo.link?.reference
@@ -104,9 +112,17 @@ export function LogoWallComponent({ block, site, locale }: BlockProps<LogoWallBl
     <Section background={block.background}>
       <div className="wrap-wide">
         {block.heading && <h2 className={cn('t-h3 mb-8', alignClass(block.align))}>{block.heading}</h2>}
-        <ul role="list" className={cn('flex flex-wrap items-center gap-x-10 gap-y-6', block.align === 'center' ? 'justify-center' : 'justify-start')}>
+        <ul
+          role="list"
+          className={cn(
+            // With «Logoer per rad» the row becomes an even grid of larger logos.
+            COLS[block.columns ?? ''] ? cn('grid grid-cols-2 items-center gap-6 sm:grid-cols-3', COLS[block.columns!]) : 'flex flex-wrap items-center gap-x-10 gap-y-6',
+            block.align === 'center' ? 'justify-center justify-items-center' : 'justify-start',
+          )}
+        >
           {logos.map((logo, i) => {
-            const img = <Img media={logo.image as Media} alt={logo.name} sizes="160px" className="h-12 w-auto max-w-40 object-contain md:h-14" />
+            const size = COLS[block.columns ?? ''] ? 'h-14 max-w-[80%] md:h-20' : 'h-12 max-w-40 md:h-14'
+            const img = <Img media={logo.image as Media} alt={logo.name} sizes="200px" className={cn('w-auto object-contain', size)} />
             const linked = logo.link?.type === 'custom' ? logo.link.url : logo.link?.reference
             return (
               <li key={logo.id ?? i}>

@@ -631,6 +631,14 @@
         "copyright": {
           "$ref": "#/definitions/text"
         },
+        "footerText": {
+          "description": "HTML under the logo in the footer, converted like contentHtml.",
+          "$ref": "#/definitions/text"
+        },
+        "footerSection": {
+          "description": "Ref of a global section drawn above the footer on every page.",
+          "type": "string"
+        },
         "phone": {
           "type": "string"
         },
