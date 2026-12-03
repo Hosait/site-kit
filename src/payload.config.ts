@@ -11,6 +11,7 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { Articles } from './collections/Articles'
 import { Comments } from './collections/Comments'
 import { AiRequests } from './collections/AiRequests'
+import { PlanRecords } from './collections/PlanRecords'
 import { ContentAuditLog } from './collections/ContentAuditLog'
 import { withAudit } from './collections/editorial/audit'
 import { AnalyticsDaily, AnalyticsEvents, AnalyticsSalts, AnalyticsSettings, AuditLog, ConsentLog } from './collections/Analytics'
@@ -81,6 +82,7 @@ export default buildConfig({
     Comments,
     ContentAuditLog,
     AiRequests,
+    PlanRecords,
     SearchIndex,
     AnalyticsEvents,
     AnalyticsDaily,

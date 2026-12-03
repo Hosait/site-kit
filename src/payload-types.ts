@@ -81,6 +81,7 @@ export interface Config {
     comments: Comment;
     'content-audit-log': ContentAuditLog;
     'ai-requests': AiRequest;
+    'plan-records': PlanRecord;
     'search-index': SearchIndex;
     'analytics-events': AnalyticsEvent;
     'analytics-daily': AnalyticsDaily;
@@ -117,6 +118,7 @@ export interface Config {
     comments: CommentsSelect<false> | CommentsSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
     'ai-requests': AiRequestsSelect<false> | AiRequestsSelect<true>;
+    'plan-records': PlanRecordsSelect<false> | PlanRecordsSelect<true>;
     'search-index': SearchIndexSelect<false> | SearchIndexSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'analytics-daily': AnalyticsDailySelect<false> | AnalyticsDailySelect<true>;
@@ -2203,6 +2205,21 @@ export interface AiRequest {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-records".
+ */
+export interface PlanRecord {
+  id: number;
+  target: string;
+  ref: string;
+  doc: number;
+  hash: string;
+  fileHash?: string | null;
+  docUpdatedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "search-index".
  */
 export interface SearchIndex {
@@ -2559,6 +2576,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-requests';
         value: number | AiRequest;
+      } | null)
+    | ({
+        relationTo: 'plan-records';
+        value: number | PlanRecord;
       } | null)
     | ({
         relationTo: 'search-index';
@@ -4022,6 +4043,20 @@ export interface AiRequestsSelect<T extends boolean = true> {
   inputTokens?: T;
   outputTokens?: T;
   costUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-records_select".
+ */
+export interface PlanRecordsSelect<T extends boolean = true> {
+  target?: T;
+  ref?: T;
+  doc?: T;
+  hash?: T;
+  fileHash?: T;
+  docUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

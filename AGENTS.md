@@ -210,6 +210,8 @@ gap). Check it until it passes, then try it locally:
     pnpm kit:import seed/site-plan.json --reset
     pnpm dev
 
+After a change to the plan, `pnpm kit:import seed/site-plan.json --sync` writes only what changed.
+
 Then run qc (step 6) and fix the worst sections first (`qc.html` shows old, new and the
 difference). Run map again only if you have not edited the plan; otherwise fix the plan itself.
 
@@ -263,8 +265,10 @@ generates), and that opens `/admin` for an hour. Without it `/admin` refuses the
 the step opens plain `/admin`, the user copies `ADMIN_CLAIM_SECRET` from the project's Variables
 and opens `<address>/next/admin-claim?code=<value>`. Never ask for the value. Once a user exists, an
 import cut off part-way (the web service restarted during it) leaves pages that make "Run seed
-again" refuse; the admin then replaces the content with "Legg inn innhold" in the Testinnhold
-panel on the admin dashboard.
+again" refuse; the admin then replaces the content with «Erstatt alt» in the Testinnhold panel on
+the admin dashboard. After the plan changes, «Oppdater innhold» there writes only what changed
+(unchanged images are not uploaded again) and keeps form submissions; the plan still wins over
+edits made in the admin.
 
 The admin adds the site's other users under Brukere, each with a role (and, on a kit with several
 sites, the sites they work on). **Utgiver** edits and publishes. **Redaktør** edits and saves

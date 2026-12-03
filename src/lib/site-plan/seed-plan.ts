@@ -46,13 +46,14 @@ export async function runPlanSeed(
   plan: SitePlan,
   seedDir: string,
   progress: PlanSeedProgress,
-  opts: { reset: boolean; importer?: typeof importPlan; after?: () => Promise<void> } & Pick<ImportOptions, 'fetchMedia' | 'toLexical'>,
+  opts: { reset: boolean; sync?: boolean; importer?: typeof importPlan; after?: () => Promise<void> } & Pick<ImportOptions, 'fetchMedia' | 'toLexical'>,
 ): Promise<void> {
   const importer = opts.importer ?? importPlan
   try {
     progress.result = await importer(payload, plan, {
       baseDir: seedDir,
       reset: opts.reset,
+      sync: opts.sync,
       fetchMedia: opts.fetchMedia,
       toLexical: opts.toLexical,
       onProgress: (done, total) => {

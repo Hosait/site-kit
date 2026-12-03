@@ -30,7 +30,8 @@ export const maxDuration = 900
  *    Hosaits seed.run bruker den, så en mislykket import gir feilkode i stedet for «ferdig».)
  *
  * - db:    tømmer innholdstabellene og legger inn seed/content.sql.gz (brukere berøres ikke).
- *          Bare på en tom installasjon, eller med ?replace=1 (panelet sender det).
+ *          Bare på en tom installasjon, med ?replace=1 (erstatter alt), eller med ?sync=1 (skriver bare
+ *          det som er endret siden forrige import, og beholder innsendingene).
  *          seed/site-plan.json wins when present: it is imported in the background (see status).
  * - media: henter originalbildene/-dokumentene fra kildene i seed/sources.json
  *          og laster dem opp via Payload, som lager størrelser og lagrer i S3. Går i bakgrunnen.
@@ -158,7 +159,7 @@ async function seedMedia(only: string | null) {
  * Imports seed/site-plan.json in the background: media come one by one, which can take minutes.
  * `progress` is the slot the db step already claimed; `release` gives it back on failure.
  */
-async function seedPlan(progress: PlanSeedProgress, release: () => void, reset: boolean) {
+async function seedPlan(progress: PlanSeedProgress, release: () => void, reset: boolean, sync: boolean) {
   const loaded = loadSeedPlan(SEED_DIR)
   if (!loaded.ok) {
     release()
@@ -169,6 +170,7 @@ async function seedPlan(progress: PlanSeedProgress, release: () => void, reset: 
     // planReset: on replace, or while nobody has signed up (a first deploy), so it also clears what
     // a run stopped before it could clean up (a restart, a killed container) left behind.
     reset,
+    sync,
     after: async () => {
       flushCache()
       await reindexAll(payload)
@@ -212,6 +214,8 @@ async function handle(req: Request, step: string) {
     try {
       const payload = await getPayload({ config: configPromise })
       const replace = new URL(req.url).searchParams.get('replace') === '1'
+      // ?sync=1 («Oppdater innhold»): writes only what changed since the last import, keeps submissions.
+      const sync = !replace && new URL(req.url).searchParams.get('sync') === '1'
       const users = (await payload.count({ collection: 'users' })).totalDocs
       const source = seedSource(SEED_DIR) === 'plan' ? 'plan' : 'sql'
       const decision = seedDbDecision({
@@ -219,15 +223,20 @@ async function handle(req: Request, step: string) {
         pages: (await payload.count({ collection: 'pages' })).totalDocs,
         users,
         submissions: (await payload.count({ collection: 'form-submissions' })).totalDocs,
-        replace,
+        replace: replace || sync,
         production: isProduction(),
       })
+      // The older SQL dump can only replace everything, which is not what «Oppdater innhold» promises.
+      if (sync && source !== 'plan') {
+        release()
+        return seedAnswer(409, { ok: false, error: 'Oppdater innhold krever seed/site-plan.json. Bruk «Erstatt alt».' })
+      }
       if (decision === 'refuse_existing') {
         release()
         return seedAnswer(409, { ok: false, error: 'Nettstedet har allerede sider. Bruk ?replace=1 for å erstatte alt innhold.' })
       }
       if (source === 'plan') {
-        const started = await seedPlan(claim, release, planReset({ replace, users }))
+        const started = await seedPlan(claim, release, !sync && planReset({ replace, users }), sync)
         if (wait && started.run) return waitForPlan(claim, started.run)
         return seedAnswer(started.status, started.body)
       }

@@ -7335,6 +7335,85 @@
         }
       }
     },
+    "plan-records": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "PlanRecord",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "target": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "doc": {
+          "type": "number"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "fileHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "docUpdatedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "target",
+        "ref",
+        "doc",
+        "hash",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "plan-records_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "boolean"
+        },
+        "ref": {
+          "type": "boolean"
+        },
+        "doc": {
+          "type": "boolean"
+        },
+        "hash": {
+          "type": "boolean"
+        },
+        "fileHash": {
+          "type": "boolean"
+        },
+        "docUpdatedAt": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
     "search-index": {
       "type": "object",
       "additionalProperties": false,
@@ -10283,6 +10362,32 @@
                     },
                     {
                       "$ref": "#/definitions/ai-requests"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "plan-records"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/plan-records"
                     }
                   ]
                 }
