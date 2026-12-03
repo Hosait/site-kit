@@ -598,12 +598,12 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "heading",
-                "links"
-              ],
               "properties": {
                 "heading": {
+                  "type": "string"
+                },
+                "text": {
+                  "description": "HTML over the links, converted like contentHtml.",
                   "type": "string"
                 },
                 "links": {
@@ -627,6 +627,38 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        },
+        "legalLinks": {
+          "description": "Links on the footer's bottom line, next to the cookie settings (privacy, cookies, complaints).",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "no",
+              "en"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "page": {
+                  "$ref": "#/definitions/ref"
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^(https?://|mailto:|tel:)"
                 }
               }
             }
