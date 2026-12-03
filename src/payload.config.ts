@@ -47,6 +47,8 @@ export const kitConfig: Config = {
     components: {
       // Leaves a hint so the live site shows signed-in users a pencil on each section (EditOnPage).
       providers: ['/components/visual-editor/EditHint#EditHint'],
+      // The admin language in one click; Payload's content-language menu goes when there is only one.
+      actions: [{ path: '/components/admin/AdminLanguage#AdminLanguage', clientProps: { oneContentLanguage: LOCALES.length === 1 } }],
       beforeDashboard: ['/components/admin/SeedPanel#SeedPanel', ...(FEATURES.search ? ['/components/admin/SearchPanel#SearchPanel'] : [])],
       afterNavLinks: FEATURES.analytics === 'builtin' ? ['/components/analytics/admin/AnalyticsNav#AnalyticsNav'] : [],
       views: {
@@ -66,7 +68,12 @@ export const kitConfig: Config = {
       ],
     },
   },
-  i18n: { supportedLanguages: { nb, en }, fallbackLanguage: SITE_CONFIG.admin.language },
+  i18n: {
+    supportedLanguages: { nb, en },
+    fallbackLanguage: SITE_CONFIG.admin.language,
+    // Payload calls the content language «Språk», the same word as the admin language.
+    translations: { nb: { general: { locale: 'Innholdsspråk' } }, en: { general: { locale: 'Content language' } } } as NonNullable<Config['i18n']>['translations'],
+  },
   localization: {
     locales: LOCALES.map((code) => ({ code, label: LOCALE_CONFIG[code].label })),
     defaultLocale: DEFAULT_LOCALE,

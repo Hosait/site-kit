@@ -41,7 +41,31 @@ for (const language of ['nb', 'en'] as const) {
     // A server-rendered view: the analytics page's heading, tabs and the filter's options.
     await page.goto('/admin/analytics')
     await expect(page.getByRole('heading', { level: 1, name: t('Besøksanalyse') })).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByRole('link', { name: t('Sider og brukeratferd') })).toBeVisible()
+    await expect(page.getByRole('link', { name: t('Sider og brukeratferd') }).first()).toBeVisible()
     await expect(page.getByRole('combobox', { name: t('Periode') })).toContainText(t('Siste 30 dager'))
   })
 }
+
+// The admin language in one click from the top bar, and Payload's content-language menu named
+// apart from it («Innholdsspråk»; Payload's own word is «Språk», like the admin language).
+test('the top bar switches the admin language both ways; the content language has its own name', async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one device is enough')
+  await context.addCookies([{ name: 'payload-lng', value: 'nb', url: baseURL! }])
+  await signIn(page)
+  await page.goto('/admin')
+  const toEnglish = page.getByRole('button', { name: 'Bytt språket i administrasjonen til English' })
+  const toNorwegian = page.getByRole('button', { name: 'Switch the admin language to Norsk' })
+  const contentLanguage = page.locator('.app-header__localizer')
+
+  await expect(contentLanguage).toContainText('Innholdsspråk:')
+  expect((await toEnglish.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+
+  await toEnglish.click()
+  await expect(toNorwegian).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('link', { name: 'Pages', exact: true }).first()).toBeVisible()
+  await expect(contentLanguage).toContainText('Content language:')
+
+  await toNorwegian.click()
+  await expect(toEnglish).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('link', { name: 'Sider', exact: true }).first()).toBeVisible()
+})
