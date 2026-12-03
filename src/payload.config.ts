@@ -45,6 +45,8 @@ export const kitConfig: Config = {
     user: Users.slug,
     // Feature switches in site/config.ts decide which admin panels exist.
     components: {
+      // Leaves a hint so the live site shows signed-in users a pencil on each section (EditOnPage).
+      providers: ['/components/visual-editor/EditHint#EditHint'],
       beforeDashboard: ['/components/admin/SeedPanel#SeedPanel', ...(FEATURES.search ? ['/components/admin/SearchPanel#SearchPanel'] : [])],
       afterNavLinks: FEATURES.analytics === 'builtin' ? ['/components/analytics/admin/AnalyticsNav#AnalyticsNav'] : [],
       views: {

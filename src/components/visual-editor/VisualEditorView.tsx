@@ -12,6 +12,7 @@ import type { Theme } from '@/lib/theme'
 import type { Family } from '@/lib/theme-tokens'
 import { buildEditorConfig, translateEditorConfig } from '@/lib/visual-editor/schema'
 import { tr } from '@/lib/admin-i18n'
+import { sectionFromQuery } from '@/lib/visual-editor/edit-on-page'
 import type { User } from '@/payload-types'
 import * as siteFonts from '@site/fonts'
 
@@ -33,7 +34,7 @@ function swatches(c: Partial<Theme['colors']>, t: (nb: string) => string): Swatc
  * «Visuell redigering» (/admin/visual/pages/:id): the page's real frontend in a frame, with
  * sections, text and images edited on top of it. It saves to the same `layout` as the form.
  */
-export async function VisualEditorView({ initPageResult, params }: AdminViewServerProps) {
+export async function VisualEditorView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, locale } = initPageResult
   const segments = (params?.segments as string[] | undefined) ?? []
   const id = segments[2]
@@ -75,6 +76,7 @@ export async function VisualEditorView({ initPageResult, params }: AdminViewServ
       fontSlots={fontSlots}
       appearanceHref={`${adminRoute}/globals/appearance`}
       ai={ai && { provider: ai.label }}
+      initialSection={sectionFromQuery(searchParams?.section)}
     />
   )
 }

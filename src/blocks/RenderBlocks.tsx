@@ -78,9 +78,10 @@ export function RenderBlocks({
     <>
       {blocks.map((block, index) => {
         const section = renderFramed(block, { site, locale, isFirst: first && index === 0 }, ctx, index)
-        // Draft preview: each of the page's own sections is marked for the visual editor
-        // (`display: contents`, so the layout is unchanged). A global section's content is not.
-        return draft && !nested ? (
+        // Each of the page's own sections is marked (`display: contents`, so the layout is unchanged):
+        // for the visual editor, and for the pencils an editor sees on the live page (EditOnPage).
+        // A global section's content is not.
+        return !nested ? (
           <div key={block.id ?? index} data-vb-block={index} style={{ display: 'contents' }}>
             {section}
           </div>

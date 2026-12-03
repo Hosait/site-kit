@@ -1093,5 +1093,10 @@
   "Viktig beskjed": "Important message",
   "Skriv beskjeden her.": "Write the message here.",
   "Dra elementene dit du vil ha dem, og endre størrelsen i hjørnet.": "Drag the elements where you want them, and resize in the corner.",
-  "Ny tekst": "New text"
+  "Ny tekst": "New text",
+  "Rediger seksjon {n}": "Edit section {n}",
+  "Rediger siden": "Edit page",
+  "Redigering": "Editing",
+  "Vis redigeringsknappene": "Show edit buttons",
+  "Skjul redigeringsknappene": "Hide edit buttons"
 }

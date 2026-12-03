@@ -45,6 +45,8 @@ type Props = {
   appearanceHref: string
   /** «Beskriv endringen» (AI), when the site has it on: who gets the page text. */
   ai: { provider: string } | null
+  /** `?section=` (a pencil on the live page): the section selected when the editor opens. */
+  initialSection?: number | null
 }
 
 type Status = 'loading' | 'idle' | 'dirty' | 'saving' | 'saved' | 'uploading' | 'publishing' | 'published' | 'submitting' | 'submitted' | 'error'
@@ -71,7 +73,7 @@ export function VisualEditor(props: Props) {
   const histRef = useRef(hist)
   const [title, setTitle] = useState('')
   const titleRef = useRef('')
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(props.initialSection ?? null)
   const [mobile, setMobile] = useState(false)
   const [status, setStatus] = useState<Status>('loading')
   const [error, setError] = useState('')
