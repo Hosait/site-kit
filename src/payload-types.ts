@@ -487,6 +487,10 @@ export interface Article {
   kind: 'news' | 'blog';
   publishedAt?: string | null;
   /**
+   * Shown before the others in article feeds, whatever its date.
+   */
+  pinned?: boolean | null;
+  /**
    * Generated from the title if empty.
    */
   slug?: string | null;
@@ -3760,6 +3764,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   site?: T;
   kind?: T;
   publishedAt?: T;
+  pinned?: T;
   slug?: T;
   workflow?: T;
   submittedBy?: T;

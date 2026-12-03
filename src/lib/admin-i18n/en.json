@@ -1100,5 +1100,7 @@
   "Vis redigeringsknappene": "Show edit buttons",
   "Skjul redigeringsknappene": "Hide edit buttons",
   "Bytt språket i administrasjonen til {language}": "Switch the admin language to {language}",
-  "Artikkeltittel": "Article title"
+  "Artikkeltittel": "Article title",
+  "Øverst i lister": "Top of lists",
+  "Vises før de andre i artikkelstrømmer, uansett dato.": "Shown before the others in article feeds, whatever its date."
 }

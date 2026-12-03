@@ -127,7 +127,7 @@ export function TextImageComponent({ block, site, locale }: BlockProps<TextImage
         <div className={cn('overflow-hidden', feature || panel ? 'rounded-sm' : 'rounded-2xl', imageRight && 'md:order-2')}>
           <Img media={block.image as Media} sizes={feature ? '(min-width: 48rem) 55vw, 100vw' : '(min-width: 48rem) 36rem, 100vw'} className="w-full" />
         </div>
-        <div className={cn(imageRight && 'md:order-1', panel && 'self-stretch bg-muted p-8 md:p-10')}>
+        <div className={cn(imageRight && 'md:order-1', panel && 'self-stretch bg-muted p-[var(--panel-pad-mobile,2rem)] md:p-[var(--panel-pad,2.5rem)]')}>
           {block.eyebrow && <p className="t-eyebrow mb-3 text-brand-text">{block.eyebrow}</p>}
           {block.heading && <h2 className={cn(feature ? 't-display' : 't-h2', 'mb-6')}>{block.heading}</h2>}
           <RichText data={block.richText} site={site} locale={locale} className={cn(feature && 'prose-lg [&_p]:t-lead')} />

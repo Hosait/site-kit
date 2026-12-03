@@ -149,7 +149,7 @@ test('article feed gallery: three in a row, each picture whole at its own shape,
 test('text and image: the panel layout puts the text in a tinted box beside the image', () => {
   const block = { blockType: 'textImage', heading: 'Rapport', image: logo(1).image, imagePosition: 'right', layout: 'panel' } as never
   const panel = html(createElement(TextImageComponent, { ...props, block }))
-  assert.match(panel, /bg-muted[^"]*p-8[\s\S]*Rapport/)
+  assert.match(panel, /bg-muted[^"]*p-\[var\(--panel-pad-mobile,2rem\)\][\s\S]*Rapport/)
   const split = html(createElement(TextImageComponent, { ...props, block: { ...(block as object), layout: 'split' } as never }))
   assert.doesNotMatch(split, /bg-muted/)
 })

@@ -176,6 +176,18 @@ test('links can take the text colour', () => {
   assert.doesNotMatch(tokensToCss({ link: { underline: true } }), /color:inherit/)
 })
 
+test('share buttons, the title lift beside the picture and text panels take their sizes from the theme, with the kit\'s as fallbacks', () => {
+  const t = { article: { titleLift: '2.8125rem', shareSize: '3.125rem', shareSizeMobile: '2.8125rem', shareGap: '0.5625rem' }, panel: { padding: '1.6875rem', paddingMobile: '1rem' } }
+  assert.deepEqual(tokenProblems(t), [])
+  assert.deepEqual(tokenProblems({ article: { shareSize: '3em' }, panel: { padding: '5%' } } as never), ['article.shareSize must be a px or rem length', 'panel.padding must be a px or rem length'])
+  assert.match(tokensToCss(t), /--article-title-lift:2\.8125rem;--share-size:3\.125rem;--share-size-mobile:2\.8125rem;--share-gap:0\.5625rem;--panel-pad:1\.6875rem;--panel-pad-mobile:1rem;/)
+  const aside = readFileSync('src/components/ArticleAside.tsx', 'utf8')
+  // A share button never gets smaller than a 44 px tap target, whatever the theme says.
+  assert.match(aside, /size-\[max\(2\.75rem,var\(--share-size-mobile,2\.75rem\)\)\].*md:size-\[max\(2\.75rem,var\(--share-size,2\.75rem\)\)\]/)
+  assert.match(aside, /md:mb-\[calc\(2\*var\(--article-title-lift,0rem\)\)\]/)
+  assert.match(readFileSync('src/blocks/components.tsx', 'utf8'), /p-\[var\(--panel-pad-mobile,2rem\)\] md:p-\[var\(--panel-pad,2\.5rem\)\]/)
+})
+
 test('the page-title band takes its padding from the theme, with the kit\'s 2.5rem and 3.5rem as fallbacks', () => {
   assert.deepEqual(tokenProblems({ titleBand: { padding: '4.5rem', paddingMobile: '4.0625rem' } }), [])
   assert.deepEqual(tokenProblems({ titleBand: { padding: '10%' } } as never), ['titleBand.padding must be a px or rem length'])

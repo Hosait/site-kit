@@ -147,7 +147,11 @@ title or hero heading follows as h2. `footer.tone` is `dark` (the default)
 or `light` (ink on the tint colour). `article.layout` is `stacked` (the default) or `aside` (image
 and share links on the left, title and text on the right); `article.related: "hide"` drops the
 three other articles under each one; `article.top`/`topMobile` is the space between the header and
-the article. `titleBand.padding`/`paddingMobile` is the band's space above and below the title.
+the article; in the aside layout `article.titleLift` raises the title block above the picture's middle,
+and `article.shareSize`/`shareSizeMobile`/`shareGap` size the round share buttons (never under 2.75rem).
+`panel.padding`/`paddingMobile` is the inner space of a tinted text box beside an image. Articles
+ticked «Øverst i lister» come first in article feeds; articles with the same date keep the order they
+were added in. `titleBand.padding`/`paddingMobile` is the band's space above and below the title.
 `link.color: "text"` gives links in running text the text's colour. `style` measures these, the
 article `title` style (a second h1 style on the old site) and the `lead` (a larger paragraph under a heading). A hero with the photo on the left and the text in a tinted
 box beside it is `variant: "panel"`; a team page listed as names with a «+» for the bio is a
