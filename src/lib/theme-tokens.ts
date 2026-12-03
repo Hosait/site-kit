@@ -133,12 +133,14 @@ export function tokenProblems(input: unknown): string[] {
   return problems
 }
 
+// Rich text from the CMS (.prose-site) sets its own sizes in the kit, so body and heading
+// tokens name it too.
 const SELECTOR: Record<TypeKey, string> = {
-  body: 'body',
+  body: 'body,.prose-site',
   display: '.t-display',
-  h2: '.t-h2',
-  h3: '.t-h3',
-  h4: '.t-h4',
+  h2: '.t-h2,.prose-site h2',
+  h3: '.t-h3,.prose-site h3',
+  h4: '.t-h4,.prose-site h4',
   lead: '.t-lead',
   eyebrow: '.t-eyebrow',
   small: '.t-small',

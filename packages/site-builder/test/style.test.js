@@ -132,6 +132,19 @@ test('font roles: body is text, other heading families fill display then accent'
   assert.deepEqual(r.keys, { h3: 'display', h4: 'accent' })
   assert.deepEqual(fontRoles({ body: 'Inter', display: 'Inter' }), { roles: { text: 'Inter' }, keys: {} })
   assert.deepEqual(fontRoles({}), { roles: {}, keys: {} })
+  // Figures come last: a heading family takes display first, a third family for the numbers is accent.
+  const abler = fontRoles({ body: 'Untitled Serif', display: 'Trade Gothic LT W04 Roman', figure: 'FranklinGothicDemiCompressed' })
+  assert.deepEqual(abler.keys, { display: 'display', figure: 'accent' })
+})
+
+test('the big numbers become the figure style, in their own font slot', () => {
+  const p = probe()
+  p.type = { ...p.type, body: { ...p.type.body, family: 'Untitled Serif', generic: 'serif' }, figure: { size: 123, lineHeight: 98.4, weight: 400, letterSpacing: 0, transform: 'none', family: 'FranklinGothicDemiCompressed', generic: 'sans-serif' } }
+  const { tokens, fonts } = tokensFrom([{ desktop: p, mobile: mobile() }])
+  assert.equal(tokens.typography.figure.size, '7.6875rem')
+  assert.equal(tokens.typography.figure.family, 'display') // the only family besides the text font
+  assert.equal(fonts.display.name, 'FranklinGothicDemiCompressed')
+  assert.equal(fonts.display.lookAlike.family, 'Barlow Condensed')
 })
 
 test('a free look-alike by kind: condensed, mono, serif, gothic/grotesque, else a neutral sans', () => {
@@ -166,6 +179,8 @@ test('motion fade when at least half the pages hide content below the first scre
   assert.equal(motionFrom([{ desktop: { reveal: 12 } }, { desktop: { reveal: 0 } }]), 'fade')
   assert.equal(motionFrom([{ desktop: { reveal: 2 } }, { desktop: { reveal: 0 } }]), null)
   assert.equal(motionFrom([]), null)
+  // Site Kit's own fade is CSS on a scroll timeline: nothing is hidden on a short page, so it counts by itself.
+  assert.equal(motionFrom([{ desktop: { reveal: 0, scrollFade: true } }, { desktop: { reveal: 0, scrollFade: true } }]), 'fade')
 })
 
 test('tokens carry the header layout and motion only when they differ from the kit default', () => {
@@ -189,5 +204,9 @@ test('design differences name the token that sets them; a free look-alike in the
     'header: menu on the old site, bar on the new (header.layout)',
     'motion: fade on the old site, none on the new (motion)',
     'buttons: uppercase on the old site, none on the new (button.transform)',
+  ])
+  const figures = { typography: { figure: { size: '7.7rem', family: 'accent' } } }
+  assert.deepEqual(designDiff(figures, { typography: { figure: { size: '7.7rem' } } }), [
+    'figure: the accent font on the old site, the text font on the new (typography.figure.family and site/fonts.ts)',
   ])
 })

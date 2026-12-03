@@ -116,7 +116,7 @@ and `link` (`underline`). Lengths are px or rem. Leave a token out and the kit's
 **Fonts.** A site has up to three: `text` (`siteFont` in `site/fonts.ts`), and optional `display`
 and `accent` (`displayFont`, `accentFont`, see the comment there). A type style picks one with
 `"family": "display"` or `"accent"`; without `family` it uses the text font. `style` measures the
-old site's families, sets `family` where a heading differs from the body text, and lists the fonts
+old site's families, sets `family` where a heading or the big numbers (`figure`) differ from the body text, and lists the fonts
 under `fonts` in the draft with a free look-alike for each. A commercial font may only be
 self-hosted when the customer has a web licence: then put its woff2 (or woff) in
 `public/brand/fonts/` and load it with `localFont` from there. Without a licence, install the

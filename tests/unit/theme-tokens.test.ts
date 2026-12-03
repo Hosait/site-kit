@@ -26,9 +26,9 @@ test('valid tokens pass and become CSS', () => {
   assert.deepEqual(tokenProblems(tokens), [])
   const css = tokensToCss(tokens as never)
   assert.match(css, /:root\{--container-content:70rem;--space-m:4rem;\}/)
-  assert.match(css, /\.t-h2\{font-size:2rem;line-height:1\.2;font-weight:600;letter-spacing:-0\.02em;text-transform:none;\}/)
-  assert.match(css, /body\{font-size:17px;line-height:1\.6;\}/)
-  assert.match(css, /@media \(min-width:48rem\)\{\.t-h2\{font-size:3rem;\}\}$/)
+  assert.match(css, /\.t-h2,\.prose-site h2\{font-size:2rem;line-height:1\.2;font-weight:600;letter-spacing:-0\.02em;text-transform:none;\}/)
+  assert.match(css, /body,\.prose-site\{font-size:17px;line-height:1\.6;\}/)
+  assert.match(css, /@media \(min-width:48rem\)\{\.t-h2,\.prose-site h2\{font-size:3rem;\}\}$/)
   assert.match(css, /\.btn\{padding:0\.625rem 2rem;font-weight:700;text-transform:uppercase;\}/)
   assert.match(css, /\.kit-card\{border-radius:0px;box-shadow:0 4px/)
   assert.match(css, /main a:not\(\.btn\):not\(\.link-arrow\)\{text-decoration:underline;\}/)
@@ -36,7 +36,16 @@ test('valid tokens pass and become CSS', () => {
 
 test('a size without sizeMobile applies at every width', () => {
   const css = tokensToCss({ typography: { h3: { size: '2rem' } } })
-  assert.equal(css, '.t-h3{font-size:2rem;}')
+  assert.equal(css, '.t-h3,.prose-site h3{font-size:2rem;}')
+})
+
+// Rich text from the CMS (.prose-site) has its own sizes in the kit; a measured token wins there too.
+test('body and heading tokens reach rich text too', () => {
+  const css = tokensToCss({ typography: { body: { size: '1.7rem', lineHeight: '1.35' }, h2: { size: '3.2rem' }, h4: { size: '1.5rem' } } })
+  assert.match(css, /body,\.prose-site\{font-size:1\.7rem;line-height:1\.35;\}/)
+  assert.match(css, /\.t-h2,\.prose-site h2\{font-size:3\.2rem;\}/)
+  assert.match(css, /\.t-h4,\.prose-site h4\{font-size:1\.5rem;\}/)
+  assert.doesNotMatch(tokensToCss({ typography: { display: { size: '4rem' } } }), /prose-site/)
 })
 
 test('tokens refuse anything that could leave the style tag or is not a known value', () => {
@@ -98,7 +107,7 @@ test('a type style can name one of three font slots, and figures have their own 
   }
   assert.deepEqual(tokenProblems(tokens), [])
   const css = tokensToCss(tokens as never)
-  assert.match(css, /body\{font-family:var\(--font-sans\);\}/)
+  assert.match(css, /body,\.prose-site\{font-family:var\(--font-sans\);\}/)
   assert.match(css, /\.t-display\{font-family:var\(--font-display\);\}/)
   assert.match(css, /\.t-eyebrow\{font-family:var\(--font-accent\);text-transform:uppercase;\}/)
   assert.match(css, /\.t-figure\{font-family:var\(--font-accent\);font-size:4rem;font-weight:400;\}/)
