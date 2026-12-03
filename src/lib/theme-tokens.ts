@@ -5,12 +5,18 @@
  * The values end up in a <style> tag, so each one is checked against a narrow pattern here.
  */
 
-export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small'] as const
+export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small', 'figure'] as const
 export type TypeKey = (typeof TYPE_KEYS)[number]
 const TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const
 type Transform = (typeof TRANSFORMS)[number]
+/** The site's font slots (site/fonts.ts): text is siteFont, display and accent are optional. */
+export const FAMILIES = ['text', 'display', 'accent'] as const
+export type Family = (typeof FAMILIES)[number]
+const FONT_VAR: Record<Family, string> = { text: 'var(--font-sans)', display: 'var(--font-display)', accent: 'var(--font-accent)' }
 
 export type TypeStyle = {
+  /** Which of the site's fonts this style uses; without it, the text font. */
+  family?: Family
   /** Font size from the md breakpoint up (or everywhere without sizeMobile). */
   size?: string
   sizeMobile?: string
@@ -72,6 +78,7 @@ export function tokenProblems(input: unknown): string[] {
     checkLengths(s, ['lineHeight'], LINE_HEIGHT, `typography.${key}`, problems)
     if (s?.weight !== undefined && !isWeight(s.weight)) problems.push(`typography.${key}.weight must be 100–900 in steps of 100`)
     if (s?.transform !== undefined && !(TRANSFORMS as readonly string[]).includes(s.transform as string)) problems.push(`typography.${key}.transform must be ${TRANSFORMS.join(', ')}`)
+    if (s?.family !== undefined && !(FAMILIES as readonly string[]).includes(s.family as string)) problems.push(`typography.${key}.family must be ${FAMILIES.join(', ')}`)
   }
   checkLengths(t.containers, ['text', 'content', 'wide'], LENGTH, 'containers', problems)
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
@@ -108,6 +115,7 @@ const SELECTOR: Record<TypeKey, string> = {
   lead: '.t-lead',
   eyebrow: '.t-eyebrow',
   small: '.t-small',
+  figure: '.t-figure',
 }
 
 const decl = (prop: string, v: string | number | undefined) => (v === undefined ? '' : `${prop}:${v};`)
@@ -124,7 +132,7 @@ export function tokensToCss(t: ThemeTokens): string {
     const s = t.typography?.[key]
     if (!s) continue
     const mobileSize = s.sizeMobile ?? s.size
-    const rule = decl('font-size', mobileSize) + decl('line-height', s.lineHeight) + decl('font-weight', s.weight) + decl('letter-spacing', s.letterSpacing) + decl('text-transform', s.transform)
+    const rule = decl('font-family', s.family && FONT_VAR[s.family]) + decl('font-size', mobileSize) + decl('line-height', s.lineHeight) + decl('font-weight', s.weight) + decl('letter-spacing', s.letterSpacing) + decl('text-transform', s.transform)
     if (rule) base.push(`${SELECTOR[key]}{${rule}}`)
     if (s.sizeMobile && s.size) desktop.push(`${SELECTOR[key]}{font-size:${s.size};}`)
   }

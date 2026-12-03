@@ -10,10 +10,13 @@ import { DEFAULT_LOCALE, DEFAULT_SITE, FEATURES, HREFLANG, isLocale, isProductio
 import configPromise from '@payload-config'
 import themeJson from '@site/theme.json'
 import { getPayload } from 'payload'
-import { siteFont } from '@site/fonts'
+import * as siteFonts from '@site/fonts'
 import { siteIcon, themeToCss, validateTheme } from '@/lib/theme'
 
 import '../../globals.css'
+
+// siteFont (text) is required; displayFont and accentFont are optional exports of site/fonts.ts.
+const FONT_CLASSES = Object.values(siteFonts as Record<string, { variable?: string }>).map((f) => f?.variable).filter(Boolean).join(' ')
 // The site's own CSS, after the kit's (checked by kit:theme-check: nothing loads from elsewhere).
 import '@site/styles.css'
 
@@ -47,7 +50,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const stats = await analyticsSettings(await getPayload({ config: configPromise }))
 
   return (
-    <html lang={HREFLANG[loc]} className={siteFont.variable} data-site={key}>
+    <html lang={HREFLANG[loc]} className={FONT_CLASSES} data-site={key}>
       <head>
         {/* Colours, radius and design tokens from site/theme.json (each value validated in src/lib/theme). */}
         <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />

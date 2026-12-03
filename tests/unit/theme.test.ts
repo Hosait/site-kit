@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import theme from '../../site/theme.json'
-import { checkIconFile, checkTheme, contrastRatio, siteIcon, themeToCss, validateTheme } from '../../src/lib/theme'
+import { checkFontFile, checkIconFile, checkTheme, contrastRatio, siteIcon, themeToCss, validateTheme } from '../../src/lib/theme'
 
 test('contrastRatio matches the WCAG formula', () => {
   assert.equal(Math.round(contrastRatio('#000000', '#ffffff') * 10) / 10, 21)
@@ -148,3 +148,12 @@ test('kit:theme-check checks the icon file that theme.json names', () => {
   assert.match(script, /checkIconFile/)
 })
 
+
+test('checkFontFile: a woff2 or woff whose bytes match passes; anything else, or over 1 MB, is refused', () => {
+  const woff2 = Buffer.concat([Buffer.from('wOF2'), Buffer.alloc(64)])
+  const woff = Buffer.concat([Buffer.from('wOFF'), Buffer.alloc(64)])
+  assert.deepEqual([checkFontFile(woff2, 'woff2'), checkFontFile(woff, 'woff')], [[], []])
+  assert.match(checkFontFile(woff, 'woff2').join(), /not a woff2/)
+  assert.match(checkFontFile(Buffer.from('<svg/>'), 'svg').join(), /only woff2 or woff/)
+  assert.match(checkFontFile(Buffer.concat([woff2, Buffer.alloc(1024 * 1024)]), 'woff2').join(), /larger than 1 MB/)
+})

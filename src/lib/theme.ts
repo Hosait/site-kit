@@ -112,6 +112,22 @@ export function checkIconFile(bytes: Buffer, ext: string): string[] {
   return problems
 }
 
+const MAX_FONT_BYTES = 1024 * 1024
+const FONT_MAGIC: Record<string, string> = { woff2: 'wOF2', woff: 'wOFF' }
+
+/**
+ * A licensed font file in public/brand/fonts/ (loaded by site/fonts.ts): only woff2 or woff,
+ * its first bytes matching, at most 1 MB. kit:theme-check runs it on every file there.
+ */
+export function checkFontFile(bytes: Buffer, ext: string): string[] {
+  const magic = FONT_MAGIC[ext]
+  if (!magic) return [`only woff2 or woff files belong in public/brand/fonts (not .${ext})`]
+  const problems: string[] = []
+  if (bytes.length > MAX_FONT_BYTES) problems.push('the font is larger than 1 MB')
+  if (bytes.subarray(0, 4).toString('latin1') !== magic) problems.push(`the file is not a ${ext} (its first bytes do not match)`)
+  return problems
+}
+
 /** The address of the site's icon: theme.json's, else the kit's own. */
 export const siteIcon = (theme: Theme): string => theme.icon?.src ?? '/favicon.ico'
 
