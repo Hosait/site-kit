@@ -26,6 +26,8 @@ export const vector = (locale: Locale) => {
 export type SearchHit = {
   id: number
   kind: SearchKind
+  /** Dokumentets ID i samlingen (sider, artikler, dokumenter, personer). */
+  docId: number
   site: SiteKey
   sites: SiteKey[]
   title: string
@@ -152,7 +154,7 @@ export async function search(payload: Payload, params: SearchParams): Promise<Se
   const options = `StartSel=${HL_START}, StopSel=${HL_END}, MaxWords=30, MinWords=12, MaxFragments=2, FragmentDelimiter=" … "`
   const rows = (
     await db(payload).execute(sql`
-      select id, kind, site, sites, title, summary, path, image_id, date, extra,
+      select id, kind, doc_id, site, sites, title, summary, path, image_id, date, extra,
         ts_headline(${cfg}, coalesce(summary, '') || ' ' || left(coalesce(body, ''), 30000), to_tsquery(${cfg}, ${tsq}), ${options}) as snippet
       from search_index
       where id in (${ids})`)
@@ -166,6 +168,7 @@ export async function search(payload: Payload, params: SearchParams): Promise<Se
       {
         id: s.id,
         kind: s.kind,
+        docId: Number(r.doc_id),
         site: isSiteKey(r.site) ? r.site : DEFAULT_SITE,
         sites: s.sites,
         title: String(r.title),
