@@ -75,7 +75,8 @@ type Shadow = keyof typeof SHADOWS
 
 export type ThemeTokens = {
   typography?: Partial<Record<TypeKey, TypeStyle>>
-  containers?: { text?: string; content?: string; wide?: string }
+  /** Page frame widths, and the side margin inside them: gutterMobile below 48rem, gutter from there up (kit: 1rem, 2rem). */
+  containers?: { text?: string; content?: string; wide?: string; gutter?: string; gutterMobile?: string }
   /** Section spacing for the S/M/L/XL choices in a block's «Seksjonsoppsett». */
   spacing?: { s?: string; m?: string; l?: string; xl?: string }
   button?: { paddingX?: string; paddingY?: string; weight?: number; transform?: Transform; borderWidth?: string }
@@ -126,7 +127,7 @@ export function tokenProblems(input: unknown): string[] {
     if (s?.transform !== undefined && !(TRANSFORMS as readonly string[]).includes(s.transform as string)) problems.push(`typography.${key}.transform must be ${TRANSFORMS.join(', ')}`)
     if (s?.family !== undefined && !(FAMILIES as readonly string[]).includes(s.family as string)) problems.push(`typography.${key}.family must be ${FAMILIES.join(', ')}`)
   }
-  checkLengths(t.containers, ['text', 'content', 'wide'], LENGTH, 'containers', problems)
+  checkLengths(t.containers, ['text', 'content', 'wide', 'gutter', 'gutterMobile'], LENGTH, 'containers', problems)
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
   checkLengths(t.button, ['paddingX', 'paddingY', 'borderWidth'], LENGTH, 'button', problems)
   if (t.button?.weight !== undefined && !isWeight(t.button.weight)) problems.push('button.weight must be 100–900 in steps of 100')
@@ -219,6 +220,8 @@ export function tokensToCss(t: ThemeTokens): string {
   if (t.containers?.text) vars.push(`--container-text:${t.containers.text};`)
   if (t.containers?.content) vars.push(`--container-content:${t.containers.content};`)
   if (t.containers?.wide) vars.push(`--container-wide:${t.containers.wide};`)
+  if (t.containers?.gutter) vars.push(`--gutter:${t.containers.gutter};`)
+  if (t.containers?.gutterMobile) vars.push(`--gutter-mobile:${t.containers.gutterMobile};`)
   for (const k of ['s', 'm', 'l', 'xl'] as const) if (t.spacing?.[k]) vars.push(`--space-${k}:${t.spacing[k]};`)
   const b = t.button
   if (b) {

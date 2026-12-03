@@ -129,33 +129,33 @@
     font-weight: 700;
   }
 
-  /* Rammer */
+  /* Rammer. The side margin is the theme's containers.gutterMobile / gutter (--gutter-mobile, --gutter). */
   .wrap {
     width: 100%;
     max-width: var(--container-content);
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: var(--gutter-mobile, 1rem);
   }
   .wrap-wide {
     width: 100%;
     max-width: var(--container-wide);
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: var(--gutter-mobile, 1rem);
   }
   .wrap-text {
     width: 100%;
-    max-width: calc(var(--container-text) + 2rem);
+    max-width: calc(var(--container-text) + 2 * var(--gutter-mobile, 1rem));
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: var(--gutter-mobile, 1rem);
   }
   @media (min-width: 48rem) {
     .wrap,
-    .wrap-wide,
-    .wrap-text {
-      padding-inline: 2rem;
+    .wrap-wide {
+      padding-inline: var(--gutter, 2rem);
     }
     .wrap-text {
-      max-width: calc(var(--container-text) + 4rem);
+      padding-inline: var(--gutter, 2rem);
+      max-width: calc(var(--container-text) + 2 * var(--gutter, 2rem));
     }
   }
 
@@ -292,7 +292,7 @@
 .sec-frame[data-pb='m'] > :not(.sec-media) { padding-bottom: var(--space-m); }
 .sec-frame[data-pb='l'] > :not(.sec-media) { padding-bottom: var(--space-l); }
 .sec-frame[data-pb='xl'] > :not(.sec-media) { padding-bottom: var(--space-xl); }
-.sec-frame[data-width='text'] :is(.wrap, .wrap-wide, .wrap-text) { max-width: calc(var(--container-text) + 4rem); }
+.sec-frame[data-width='text'] :is(.wrap, .wrap-wide, .wrap-text) { max-width: calc(var(--container-text) + 2 * var(--gutter, 2rem)); }
 .sec-frame[data-width='content'] :is(.wrap, .wrap-wide, .wrap-text) { max-width: var(--container-content); }
 .sec-frame[data-width='wide'] :is(.wrap, .wrap-wide, .wrap-text) { max-width: var(--container-wide); }
 .sec-frame[data-width='full'] :is(.wrap, .wrap-wide, .wrap-text) { max-width: none; }

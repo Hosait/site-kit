@@ -113,7 +113,7 @@ downloaded or does not pass, leave `icon` out: the kit's own icon is used.
 
 To get closer to the old site's look, `site/theme.json` also takes optional tokens: `typography`
 (`body`, `display`, `h2`, `h3`, `h4`, `lead`, `eyebrow`, `small`, `figure` (the numbers in
-stats): `family`, `size`, `sizeMobile`, `lineHeight`, `weight`, `letterSpacing`, `transform`), `containers` (`text`, `content`, `wide`),
+stats): `family`, `size`, `sizeMobile`, `lineHeight`, `weight`, `letterSpacing`, `transform`), `containers` (`text`, `content`, `wide`, and the side margin `gutterMobile` below 48rem and `gutter` from there up; kit default 1rem and 2rem),
 `spacing` (`s`, `m`, `l`, `xl` for the section spacing choices), `button` (`paddingX`, `paddingY`,
 `weight`, `transform`, `borderWidth`), `card` (`radius`, `shadow`: `none|sm|md|lg`, `borderWidth`)
 and `link` (`underline`). Lengths are px or rem. Leave a token out and the kit's own value applies.

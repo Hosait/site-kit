@@ -48,10 +48,16 @@ export const PROBE = () => {
     if (centred.length > 600) break
     const r = el.getBoundingClientRect()
     if (r.width < 320 || r.width > W - 24 || r.height < 40) continue
-    if (Math.abs(r.left - (W - r.right)) <= 2 && getComputedStyle(el).maxWidth !== 'none') centred.push(Math.round(r.width))
+    const cs = getComputedStyle(el)
+    // The width inside its padding: Site Kit's frame adds its own side margin (the gutter).
+    if (Math.abs(r.left - (W - r.right)) <= 2 && cs.maxWidth !== 'none') centred.push(Math.round(r.width - px(cs.paddingLeft) - px(cs.paddingRight)))
   }
   const containers = [...centred.reduce((m, w) => m.set(w, (m.get(w) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 6)
   const textWidth = paras.length ? mode(paras.map((p) => Math.round(p.getBoundingClientRect().width)), String) : null
+  // Side margin: how close the page's own text and pictures come to the window's left edge.
+  const lefts = [...root.querySelectorAll('p, h1, h2, h3, img')].slice(0, 2000).filter((el) => !el.closest('header, footer, nav') && visible(el) && !inFixed(el))
+    .map((el) => el.getBoundingClientRect()).filter((r) => r.width >= 20 && r.left >= 4).map((r) => Math.round(r.left))
+  const gutter = lefts.length ? Math.min(...lefts) : null
 
   // A section's repeated items (figures, cards, logos, articles): the largest group of siblings that
   // share a first class (most of them: a tile may be an <a> or a <div>), with how many columns they
@@ -145,6 +151,7 @@ export const PROBE = () => {
     type,
     containers,
     textWidth,
+    gutter,
     sections,
     button,
     card,
@@ -199,7 +206,8 @@ export function typeToken(desktop, mobile) {
   if (mobile && Math.abs(mobile.size - desktop.size) >= 1) t.sizeMobile = rem(mobile.size)
   if (desktop.lineHeight) t.lineHeight = String(round(desktop.lineHeight / desktop.size, 3))
   t.weight = weight(desktop.weight)
-  if (desktop.letterSpacing) t.letterSpacing = `${round(desktop.letterSpacing / desktop.size, 3)}em`
+  // Normal spacing too: the kit's own heading styles are set tighter, and would stay without it.
+  if (typeof desktop.letterSpacing === 'number') t.letterSpacing = desktop.letterSpacing ? `${round(desktop.letterSpacing / desktop.size, 3)}em` : '0em'
   if (['uppercase', 'lowercase', 'capitalize'].includes(desktop.transform)) t.transform = desktop.transform
   return t
 }
@@ -284,10 +292,19 @@ export function tokensFrom(measured) {
   const tokens = { typography }
   const { content, wide } = containerWidths(measured.flatMap((m) => m.desktop?.containers ?? []))
   const textWidth = pick('desktop', (p) => p.textWidth)
+  // A side margin shows only where the content reaches it: within 6rem of the edge on a wide
+  // window, 3rem on a phone. Further in, the page is a narrow centred one and the kit keeps its own.
+  const gutter = pick('desktop', (p) => p.gutter)
+  const gutterMobile = pick('mobile', (p) => p.gutter)
+  const side = gutter && gutter <= 96 ? gutter : null
+  const pad = side ?? 32
   tokens.containers = {}
-  if (content) tokens.containers.content = rem(content)
-  if (wide && wide !== content) tokens.containers.wide = rem(wide)
+  if (content) tokens.containers.content = rem(content + 2 * pad)
+  // Always with content: one width on the old site means the kit's wider default must not stay.
+  if (wide) tokens.containers.wide = rem(wide + 2 * pad)
   if (textWidth && (!content || textWidth < content - 64)) tokens.containers.text = rem(textWidth)
+  if (side) tokens.containers.gutter = rem(side)
+  if (gutterMobile && gutterMobile <= 48) tokens.containers.gutterMobile = rem(gutterMobile)
   // Section spacing from full-width or <section> blocks only: inner elements' padding is not it.
   const spacing = spacingScale(measured.flatMap((m) => (m.desktop?.sections ?? []).filter((s) => s.fullWidth || s.tag === 'section').flatMap((s) => [s.paddingTop, s.paddingBottom])))
   if (Object.keys(spacing).length) tokens.spacing = spacing

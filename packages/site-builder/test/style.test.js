@@ -57,7 +57,8 @@ test('the spacing scale is the most common paddings, smallest first', () => {
 test('tokens from measured pages pass the kit patterns', () => {
   const { tokens, buttonRadius } = tokensFrom([{ desktop: probe(), mobile: mobile() }, { desktop: probe(), mobile: mobile() }])
   assert.equal(buttonRadius, '0.3125rem')
-  assert.deepEqual(tokens.containers, { content: '72rem', wide: '88rem', text: '40rem' })
+  // The measured widths are the content inside; the kit's frame adds its side margin (2rem by default).
+  assert.deepEqual(tokens.containers, { content: '76rem', wide: '92rem', text: '40rem' })
   assert.deepEqual(tokens.spacing, { m: '4rem', l: '6rem' }) // the inner div's 8/20 px is not section spacing
   assert.deepEqual(tokens.button, { paddingX: '1.5rem', paddingY: '0.625rem', weight: 500, transform: 'uppercase', borderWidth: '1px' })
   assert.deepEqual(tokens.card, { radius: '0.5rem', shadow: 'md' })
@@ -209,4 +210,17 @@ test('design differences name the token that sets them; a free look-alike in the
   assert.deepEqual(designDiff(figures, { typography: { figure: { size: '7.7rem' } } }), [
     'figure: the accent font on the old site, the text font on the new (typography.figure.family and site/fonts.ts)',
   ])
+})
+
+test('the side margin is how close the page text and pictures come to the edge; containers add it back', () => {
+  const { tokens } = tokensFrom([{ desktop: probe({ gutter: 27, containers: [[1386, 6]] }), mobile: { ...mobile(), gutter: 24 } }])
+  assert.deepEqual(tokens.containers, { content: '90rem', wide: '90rem', text: '40rem', gutter: '1.6875rem', gutterMobile: '1.5rem' })
+  // Text further in than 6rem is a narrow centred page, not a margin: the kit keeps its own (2rem).
+  const narrow = tokensFrom([{ desktop: probe({ gutter: 144, containers: [[1152, 6]] }), mobile: mobile() }]).tokens.containers
+  assert.deepEqual(narrow, { content: '76rem', wide: '76rem', text: '40rem' })
+})
+
+test('normal letter-spacing is written as 0em, so the kit headings keep none of their own', () => {
+  assert.equal(typeToken(probe().type.h2).letterSpacing, '0em')
+  assert.equal(typeToken(probe().type.display).letterSpacing, '-0.04em')
 })
