@@ -4523,6 +4523,13 @@
             "null"
           ]
         },
+        "pinned": {
+          "description": "Shown before the others in article feeds, whatever its date.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "slug": {
           "description": "Generated from the title if empty.",
           "type": [
@@ -4629,6 +4636,9 @@
           "type": "boolean"
         },
         "publishedAt": {
+          "type": "boolean"
+        },
+        "pinned": {
           "type": "boolean"
         },
         "slug": {

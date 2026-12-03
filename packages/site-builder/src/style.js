@@ -151,6 +151,27 @@ export const PROBE = () => {
   const bandRect = h1 && bandBox && bandBox !== document.body && headerBottom !== null ? bandBox.getBoundingClientRect() : null
   const band = bandRect && Math.abs(bandRect.top - headerBottom) <= 2 && bandRect.width >= W * 0.95 && /center/.test(getComputedStyle(h1).textAlign) ? Math.round(h1.getBoundingClientRect().top - bandRect.top) : null
   const tops = headerBottom === null ? [] : [...root.querySelectorAll('p, h1, h2, img')].slice(0, 500).filter((el) => !el.closest('header, footer, nav') && visible(el)).map((el) => el.getBoundingClientRect()).filter((r) => r.width >= 20 && r.top >= headerBottom).map((r) => r.top - headerBottom)
+  // Round share buttons with a mark, outside header and footer (and often outside main): their size and the space between them.
+  const shares = [...document.querySelectorAll('a[href]')].filter((a) => /linkedin\.com|facebook\.com|twitter\.com|\/\/x\.com|^mailto:/i.test(a.getAttribute('href') ?? '') && !a.closest('header, footer, nav') && a.querySelector('svg, img') && visible(a)).map((a) => a.getBoundingClientRect()).filter((r) => r.width >= 24 && Math.abs(r.width - r.height) <= 2)
+  const share = shares.length >= 2 && Math.abs(shares[1].top - shares[0].top) <= 2 ? { size: Math.round(shares[0].width), gap: Math.round(shares[1].left - shares[0].right) } : null
+  // A title beside a picture (an article's aside layout): how far above the picture's middle the
+  // middle of the title block (the h1 and what stands with it) sits.
+  let titleLift = null
+  if (h1) {
+    const parts = [...h1.parentElement.children].map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0)
+    const top = Math.min(...parts.map((r) => r.top)), bottom = Math.max(...parts.map((r) => r.bottom))
+    const hr = h1.getBoundingClientRect()
+    const pic = [...root.querySelectorAll('img')].map((i) => i.getBoundingClientRect()).find((r) => r.height > bottom - top && (r.right <= hr.left || r.left >= hr.right) && r.top < top && r.bottom > bottom)
+    if (pic) titleLift = Math.round((pic.top + pic.bottom) / 2 - (top + bottom) / 2)
+  }
+  // A tinted text box beside or above a picture: its inner space.
+  const tinted = (el) => !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(el).backgroundColor)
+  const panelBox = [...root.querySelectorAll('h2, h3')].slice(0, 200).map((hd) => { let b = hd.parentElement; while (b && b !== document.body && !tinted(b)) b = b.parentElement; return b }).find((b) => {
+    if (!b || b === document.body || b.closest('header, footer, nav') || !b.querySelector('p')) return false
+    const r = b.getBoundingClientRect()
+    return r.width > 200 && r.width < W * 0.95 && parseFloat(getComputedStyle(b).paddingLeft) > 0 && [...(b.parentElement?.children ?? [])].some((sib) => sib !== b && sib.querySelector('img'))
+  })
+  const panel = panelBox ? Math.round(parseFloat(getComputedStyle(panelBox).paddingLeft)) : null
   // Scroll-in animations: content below the first screen that is still invisible, or marked for one.
   const below = [...root.querySelectorAll('section, article, figure, div, h2, p')].slice(0, 3000).filter((el) => {
     const r = el.getBoundingClientRect()
@@ -170,6 +191,9 @@ export const PROBE = () => {
     linkUnderline: link ? getComputedStyle(link).textDecorationLine.includes('underline') : null,
     band,
     linkInText: link ? getComputedStyle(link).color === getComputedStyle(link.parentElement).color : null,
+    share,
+    titleLift,
+    panel,
     header: header ? {
       height: Math.round(header.getBoundingClientRect().height),
       sticky: hcs.position === 'sticky' || hcs.position === 'fixed',
@@ -371,6 +395,18 @@ export function tokensFrom(measured) {
     tokens.titleBand = { padding: rem(bandPad('desktop')) }
     if (bandPad('mobile') !== null) tokens.titleBand.paddingMobile = rem(bandPad('mobile'))
   }
+  // Share buttons and the title's lift beside the picture (article pages), and text panels.
+  const article = {}
+  const inRange = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi
+  const share = pick('desktop', (p) => p.share), shareMobile = pick('mobile', (p) => p.share)
+  if (inRange(share?.size, 24, 96)) article.shareSize = rem(share.size)
+  if (inRange(shareMobile?.size, 24, 96)) article.shareSizeMobile = rem(shareMobile.size)
+  if (inRange(share?.gap, 0, 48)) article.shareGap = rem(share.gap)
+  const lift = pick('desktop', (p) => p.titleLift)
+  if (inRange(lift, 4, 240)) article.titleLift = rem(lift)
+  if (Object.keys(article).length) tokens.article = { ...tokens.article, ...article }
+  const panel = pick('desktop', (p) => p.panel), panelMobile = pick('mobile', (p) => p.panel)
+  if (inRange(panel, 4, 96)) tokens.panel = { padding: rem(panel), ...(inRange(panelMobile, 4, 64) ? { paddingMobile: rem(panelMobile) } : {}) }
   if (motionFrom(measured)) tokens.motion = 'fade'
   const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
   if (titleStyle?.family) families.title = titleStyle.family

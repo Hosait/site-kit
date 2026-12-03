@@ -270,3 +270,22 @@ test('a page-title band on two pages or more gives its padding above and below t
   assert.deepEqual(tokensFrom([page(72, 65), page(72, 65), page(null, null)]).tokens.titleBand, { padding: '4.5rem', paddingMobile: '4.0625rem' })
   assert.equal(tokensFrom([page(72, 65), page(null, null)]).tokens.titleBand, undefined)
 })
+
+test('share buttons, the title lift beside the picture and text panels become article and panel tokens', () => {
+  const page = (d, m) => ({ desktop: probe(d), mobile: probe({ ...m, width: 390 }) })
+  const { tokens } = tokensFrom([
+    page({ share: { size: 50, gap: 9 }, titleLift: 45 }, { share: { size: 45, gap: 8 } }),
+    page({ share: { size: 50, gap: 9 }, titleLift: 45 }, { share: { size: 45, gap: 8 } }),
+    page({ panel: 27 }, { panel: 16 }),
+  ])
+  assert.deepEqual(
+    { shareSize: tokens.article.shareSize, shareSizeMobile: tokens.article.shareSizeMobile, shareGap: tokens.article.shareGap, titleLift: tokens.article.titleLift },
+    { shareSize: '3.125rem', shareSizeMobile: '2.8125rem', shareGap: '0.5625rem', titleLift: '2.8125rem' },
+  )
+  assert.deepEqual(tokens.panel, { padding: '1.6875rem', paddingMobile: '1rem' })
+  for (const v of [...Object.values(tokens.article), ...Object.values(tokens.panel)]) if (typeof v === 'string' && /rem$/.test(v)) assert.match(v, LENGTH)
+  // A title in the picture's middle (lift 0) and no buttons or panels add nothing.
+  const none = tokensFrom([page({ titleLift: 0 }, {}), page({ titleLift: 0 }, {})]).tokens
+  assert.equal(none.article?.titleLift, undefined)
+  assert.equal(none.panel, undefined)
+})

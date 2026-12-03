@@ -1,3 +1,4 @@
+import { ICONS, MAIL_MARK, Mark } from '@/blocks/extras'
 import { Img } from '@/components/Img'
 import { Logo } from '@/components/Logo'
 import { RichText } from '@/components/RichText'
@@ -12,10 +13,10 @@ function shareLinks(url: string, title: string, locale: Locale) {
   const s = t(locale)
   const u = encodeURIComponent(url)
   return [
-    { label: `${s.shareOn} LinkedIn`, short: 'in', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
-    { label: `${s.shareOn} Facebook`, short: 'f', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
-    { label: `${s.shareOn} X`, short: 'X', href: `https://twitter.com/intent/tweet?url=${u}&text=${encodeURIComponent(title)}` },
-    { label: s.shareByEmail, short: '@', href: `mailto:?subject=${encodeURIComponent(title)}&body=${u}` },
+    { label: `${s.shareOn} LinkedIn`, key: 'linkedin', icon: ICONS.linkedin, href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+    { label: `${s.shareOn} Facebook`, key: 'facebook', icon: ICONS.facebook, href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+    { label: `${s.shareOn} X`, key: 'x', icon: ICONS.x, href: `https://twitter.com/intent/tweet?url=${u}&text=${encodeURIComponent(title)}` },
+    { label: s.shareByEmail, key: 'email', icon: <Mark d={MAIL_MARK} />, href: `mailto:?subject=${encodeURIComponent(title)}&body=${u}` },
   ]
 }
 
@@ -53,7 +54,8 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
           </div>
         )}
       </div>
-      <header className="self-center">
+      {/* article.titleLift raises the block above the picture's middle: a bottom margin twice the lift. */}
+      <header className="self-center md:mb-[calc(2*var(--article-title-lift,0rem))]">
         <p className="t-eyebrow">
           {kind && (
             <>
@@ -68,17 +70,17 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
       </header>
       <div>
         <p className="t-eyebrow">{s.share}</p>
-        <ul className="mt-2 flex gap-1">
+        <ul className="mt-2 flex gap-[var(--share-gap,0.25rem)]">
           {shareLinks(url, article.title, locale).map((l) => (
-            <li key={l.short}>
+            <li key={l.key}>
               <a
                 href={l.href}
                 aria-label={l.label}
                 rel="noopener noreferrer"
                 target={l.href.startsWith('mailto:') ? undefined : '_blank'}
-                className="flex size-11 items-center justify-center rounded-full bg-ink text-sm font-bold text-white no-underline hover:bg-brand-dark"
+                className="flex size-[max(2.75rem,var(--share-size-mobile,2.75rem))] items-center justify-center rounded-full bg-ink text-white no-underline hover:bg-brand-dark md:size-[max(2.75rem,var(--share-size,2.75rem))]"
               >
-                <span aria-hidden>{l.short}</span>
+                {l.icon}
               </a>
             </li>
           ))}

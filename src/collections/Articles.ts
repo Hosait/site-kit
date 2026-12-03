@@ -104,6 +104,13 @@ export const Articles: CollectionConfig<'articles'> = {
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'd. MMM yyyy' } },
     },
     {
+      name: 'pinned',
+      type: 'checkbox',
+      label: 'Øverst i lister',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: 'Vises før de andre i artikkelstrømmer, uansett dato.' },
+    },
+    {
       name: 'slug',
       type: 'text',
       label: 'Slug',

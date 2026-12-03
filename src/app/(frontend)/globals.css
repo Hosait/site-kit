@@ -262,6 +262,10 @@
     font-size: 1.375rem;
     letter-spacing: -0.02em;
   }
+  /* As the prose plugin means it: no space above the first element (a box that starts with a heading). */
+  .prose-site > :first-child {
+    margin-top: 0;
+  }
   .on-dark .prose-site,
   .prose-site.on-dark {
     --tw-prose-body: #fff;

@@ -94,8 +94,12 @@ export type ThemeTokens = {
   pageTitle?: PageTitle
   /** The page-title band's space above and below the title (kit: 2.5rem, 3.5rem from 48rem). */
   titleBand?: { padding?: string; paddingMobile?: string }
-  /** top / topMobile: the space between the header and an article's first content (kit: 3rem/2rem aside, 5rem/2.5rem stacked). */
-  article?: { layout?: ArticleLayout; related?: ArticleRelated; image?: ArticleImage; top?: string; topMobile?: string }
+  /** top / topMobile: the space between the header and an article's first content (kit: 3rem/2rem aside, 5rem/2.5rem stacked).
+   * titleLift: in the aside layout, how far above the picture's middle the title block's middle sits (kit: 0, centred).
+   * shareSize / shareSizeMobile / shareGap: the round share buttons and the space between them (kit: 2.75rem, 0.25rem; never under 2.75rem). */
+  article?: { layout?: ArticleLayout; related?: ArticleRelated; image?: ArticleImage; top?: string; topMobile?: string; titleLift?: string; shareSize?: string; shareSizeMobile?: string; shareGap?: string }
+  /** A tinted text box beside an image (image-and-text «panel»): its inner space (kit: 2rem, 2.5rem from 48rem). */
+  panel?: { padding?: string; paddingMobile?: string }
   motion?: Motion
 }
 
@@ -135,7 +139,8 @@ export function tokenProblems(input: unknown): string[] {
   }
   checkLengths(t.containers, ['text', 'content', 'wide', 'gutter', 'gutterMobile'], LENGTH, 'containers', problems)
   checkLengths(t.header, ['height', 'heightMobile', 'gutter', 'gutterMobile', 'logoHeight', 'logoHeightMobile'], LENGTH, 'header', problems)
-  checkLengths(t.article, ['top', 'topMobile'], LENGTH, 'article', problems)
+  checkLengths(t.article, ['top', 'topMobile', 'titleLift', 'shareSize', 'shareSizeMobile', 'shareGap'], LENGTH, 'article', problems)
+  checkLengths(t.panel, ['padding', 'paddingMobile'], LENGTH, 'panel', problems)
   checkLengths(t.titleBand, ['padding', 'paddingMobile'], LENGTH, 'titleBand', problems)
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
   checkLengths(t.button, ['paddingX', 'paddingY', 'borderWidth'], LENGTH, 'button', problems)
@@ -238,6 +243,12 @@ export function tokensToCss(t: ThemeTokens): string {
   for (const [k, v] of Object.entries(HEADER_VARS) as [keyof typeof HEADER_VARS, string][]) if (t.header?.[k]) vars.push(`${v}:${t.header[k]};`)
   if (t.article?.top) vars.push(`--article-top:${t.article.top};`)
   if (t.article?.topMobile) vars.push(`--article-top-mobile:${t.article.topMobile};`)
+  if (t.article?.titleLift) vars.push(`--article-title-lift:${t.article.titleLift};`)
+  if (t.article?.shareSize) vars.push(`--share-size:${t.article.shareSize};`)
+  if (t.article?.shareSizeMobile) vars.push(`--share-size-mobile:${t.article.shareSizeMobile};`)
+  if (t.article?.shareGap) vars.push(`--share-gap:${t.article.shareGap};`)
+  if (t.panel?.padding) vars.push(`--panel-pad:${t.panel.padding};`)
+  if (t.panel?.paddingMobile) vars.push(`--panel-pad-mobile:${t.panel.paddingMobile};`)
   if (t.titleBand?.padding) vars.push(`--title-band-pad:${t.titleBand.padding};`)
   if (t.titleBand?.paddingMobile) vars.push(`--title-band-pad-mobile:${t.titleBand.paddingMobile};`)
   for (const k of ['s', 'm', 'l', 'xl'] as const) if (t.spacing?.[k]) vars.push(`--space-${k}:${t.spacing[k]};`)
