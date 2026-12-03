@@ -102,3 +102,14 @@ export const saveAppearance = (data: AppearanceData, publish = false) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(publish ? { ...data, _status: 'published' } : data),
   }).then((r) => r.result)
+
+export type AiChange = { kind: 'text' | 'setting' | 'added' | 'removed' | 'moved' | 'style'; where: string; before?: string; after?: string }
+export type AiResult = { ok: true; summary: string; changes: AiChange[]; pageChanged: boolean; styleBefore: AppearanceDoc | null }
+
+/** «Beskriv endringen»: the server asks the model, checks the patch and saves it as a draft (src/collections/editorial/aiEdit.ts). */
+export const proposeAiEdit = (id: number, locale: string, request: string) =>
+  call<AiResult>(`/api/pages/${id}/ai-edit`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ request, locale }),
+  })

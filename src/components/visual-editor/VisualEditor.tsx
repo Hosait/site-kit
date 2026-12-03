@@ -1,5 +1,5 @@
 'use client'
-import { ChevronLeft, Monitor, Palette, Redo2, Smartphone, Undo2 } from 'lucide-react'
+import { ChevronLeft, Monitor, Palette, Redo2, Smartphone, Sparkles, Undo2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { applyText, historyOf, moveItem, pushHistory, redo, undo, type History, type TextLeaf } from '@/lib/visual-editor/leaves'
@@ -16,6 +16,7 @@ import { Frame, type Drag } from './Frame'
 import { Inspector, type Swatch } from './Inspector'
 import { Sidebar } from './Sidebar'
 import { StylePanel } from './StylePanel'
+import { AiPanel } from './AiPanel'
 import s from './editor.module.css'
 import p from './panels.module.css'
 
@@ -41,6 +42,8 @@ type Props = {
   baseTheme: Theme
   fontSlots: Family[]
   appearanceHref: string
+  /** «Beskriv endringen» (AI), when the site has it on: who gets the page text. */
+  ai: { provider: string } | null
 }
 
 type Status = 'loading' | 'idle' | 'dirty' | 'saving' | 'saved' | 'uploading' | 'publishing' | 'published' | 'submitting' | 'submitted' | 'error'
@@ -80,6 +83,9 @@ export function VisualEditor(props: Props) {
   const [simple, setSimple] = useState(props.simpleMode)
   const [styleOpen, setStyleOpen] = useState(false)
   const [styleSeen, setStyleSeen] = useState(false)
+  // «Beskriv endringen»: null until first opened, then shown or hidden (it keeps its suggestion).
+  const [aiOpen, setAiOpen] = useState<boolean | null>(null)
+  const [styleKey, setStyleKey] = useState(0)
   const canEdit = rolesThatEdit(role)
   const canPublish = rolesThatPublish(role)
   const canSubmit = canEdit && availableActions(workflow, { edit: canEdit, review: false }).includes('submit')
@@ -234,11 +240,22 @@ export function VisualEditor(props: Props) {
     })
   }
 
+  const settle = async () => {
+    if (timer.current) flush()
+    while (inflight.current) await inflight.current
+  }
+
+  /** After «Beskriv endringen» saved a draft: the saved layout is one undo step; preview and «Stil» reload. */
+  const afterAi = async ({ page, style }: { page: boolean; style: boolean }) => {
+    if (page) change((await loadPage(id, locale)).layout ?? [])
+    if (style) setStyleKey((k) => k + 1)
+    if (style && !page) setRefreshToken((t) => t + 1)
+  }
+
   /** Saves what is pending first, so the approval is for the text on the screen. */
   const doSubmit = async () => {
     if (!loaded.current) return
-    if (timer.current) flush()
-    while (inflight.current) await inflight.current
+    await settle()
     setStatus('submitting')
     try {
       const res = await submitForReview(id)
@@ -347,9 +364,15 @@ export function VisualEditor(props: Props) {
             onClick={() => {
               setStyleOpen(!styleOpen)
               setStyleSeen(true)
+              setAiOpen((o) => o && false)
             }}
           >
             <Palette size={18} aria-hidden /> Stil
+          </button>
+        )}
+        {props.ai && canEdit && (
+          <button type="button" className={s.btn} aria-pressed={Boolean(aiOpen)} onClick={() => (setAiOpen(!aiOpen), setStyleOpen(false))}>
+            <Sparkles size={18} aria-hidden /> Beskriv endringen
           </button>
         )}
         <a href={formHref} className={s.btn}>
@@ -399,6 +422,7 @@ export function VisualEditor(props: Props) {
             setSelected(i)
             setFocusImage(null)
             setStyleOpen(false)
+            setAiOpen((o) => o && false)
           }}
           onText={onText}
           onImage={(_, path) => setFocusImage(path)}
@@ -423,13 +447,16 @@ export function VisualEditor(props: Props) {
         />
       </main>
 
-      <aside className={s.right} aria-label={styleOpen ? 'Stil' : 'Innstillinger'}>
+      <aside className={s.right} aria-label={styleOpen ? 'Stil' : aiOpen ? 'Beskriv endringen' : 'Innstillinger'}>
+        {aiOpen !== null && props.ai && (
+          <AiPanel hidden={!aiOpen} pageId={id} locale={locale} provider={props.ai.provider} settle={settle} current={() => histRef.current.present} onSaved={afterAi} onRestore={(before) => change(before)} />
+        )}
         {styleSeen && (
           <div hidden={!styleOpen}>
-            <StylePanel base={props.baseTheme} fontSlots={props.fontSlots} appearanceHref={props.appearanceHref} onSaved={() => setRefreshToken((t) => t + 1)} />
+            <StylePanel key={styleKey} base={props.baseTheme} fontSlots={props.fontSlots} appearanceHref={props.appearanceHref} onSaved={() => setRefreshToken((t) => t + 1)} />
           </div>
         )}
-        {styleOpen ? null : block && def ? (
+        {styleOpen || aiOpen ? null : block && def ? (
           <Inspector
             key={block.id ?? sel}
             block={block}

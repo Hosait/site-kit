@@ -16,7 +16,8 @@ async function write(req: Parameters<CollectionAfterChangeHook>[0]['req'], row: 
   // Same request and transaction as the change: a change is saved together with its row or not at all.
   await req.payload.create({
     collection: 'content-audit-log',
-    data: { ...row, user: req.user?.id ?? null, actor: req.user?.email ?? 'system' },
+    // `via: 'ai'`: saved by «Beskriv endringen» (src/collections/editorial/aiEdit.ts) for this user.
+    data: { ...row, user: req.user?.id ?? null, actor: req.user?.email ?? 'system', ...(req.context.via === 'ai' ? { via: 'ai' as const } : {}) },
     overrideAccess: true,
     req,
   })

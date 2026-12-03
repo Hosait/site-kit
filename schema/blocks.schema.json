@@ -6897,6 +6897,16 @@
             "null"
           ]
         },
+        "via": {
+          "description": "Tomt når en person gjorde endringen selv.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ai"
+          ]
+        },
         "updatedAt": {
           "type": "string"
         },
@@ -6940,6 +6950,182 @@
           "type": "boolean"
         },
         "changedFields": {
+          "type": "boolean"
+        },
+        "via": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ai-requests": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "AiRequest",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "user": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "site": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/pages"
+            }
+          ]
+        },
+        "locale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "nothing",
+            "refused",
+            "failed"
+          ]
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "changes": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inputTokens": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "outputTokens": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "outcome",
+        "updatedAt",
+        "createdAt"
+      ],
+      "description": "Forslag fra «Beskriv endringen» i den visuelle redigeringen: hvem som ba om hva, hva som ble lagret som utkast, og hva det kostet."
+    },
+    "ai-requests_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user": {
+          "type": "boolean"
+        },
+        "actor": {
+          "type": "boolean"
+        },
+        "site": {
+          "type": "boolean"
+        },
+        "page": {
+          "type": "boolean"
+        },
+        "locale": {
+          "type": "boolean"
+        },
+        "request": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "boolean"
+        },
+        "changes": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "boolean"
+        },
+        "inputTokens": {
+          "type": "boolean"
+        },
+        "outputTokens": {
+          "type": "boolean"
+        },
+        "costUsd": {
           "type": "boolean"
         },
         "updatedAt": {
@@ -9872,6 +10058,32 @@
                     },
                     {
                       "$ref": "#/definitions/content-audit-log"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "ai-requests"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/ai-requests"
                     }
                   ]
                 }

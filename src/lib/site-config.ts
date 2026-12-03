@@ -37,6 +37,8 @@ export type SiteConfigInput = {
   features: { analytics: 'builtin' | 'none'; search: boolean }
   /** Form submissions are deleted after this many days unless a form sets its own; null keeps them. */
   forms: { retentionDays: number | null }
+  /** «Beskriv endringen» in the visual editor (src/lib/ai-edit/). Off unless enabled; the model and key are set in env. */
+  ai?: { enabled: boolean; monthlyBudgetUsd: number; perUserPerHour: number }
 }
 
 const KEY = /^[a-z][a-z0-9]*$/
@@ -75,5 +77,12 @@ export function checkSiteConfig(c: SiteConfigInput, stringLocales: readonly stri
   const days = c.forms?.retentionDays
   if (days !== null && !(Number.isInteger(days) && (days as number) >= 1 && (days as number) <= 3650))
     problems.push('forms.retentionDays must be a whole number of days from 1 to 3650, or null to keep submissions')
+  if (c.ai) {
+    if (typeof c.ai.enabled !== 'boolean') problems.push('ai.enabled must be true or false')
+    if (!(typeof c.ai.monthlyBudgetUsd === 'number' && c.ai.monthlyBudgetUsd >= 0 && c.ai.monthlyBudgetUsd <= 1000))
+      problems.push('ai.monthlyBudgetUsd must be a number of US dollars from 0 to 1000')
+    if (!(Number.isInteger(c.ai.perUserPerHour) && c.ai.perUserPerHour >= 1 && c.ai.perUserPerHour <= 200))
+      problems.push('ai.perUserPerHour must be a whole number from 1 to 200')
+  }
   return problems
 }

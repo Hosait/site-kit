@@ -492,3 +492,47 @@
 .problems ul {
   padding-left: 1.25rem;
 }
+
+/* «Beskriv endringen»: each change of a suggestion, before (struck) and after. */
+.aiChanges {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.aiChanges li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.aiChanges del {
+  color: var(--theme-elevation-650);
+}
+
+.aiChanges ins {
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.aiTag {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--theme-elevation-650);
+}
+
+.aiActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.aiError {
+  color: var(--theme-error-650, #b91c1c);
+}

@@ -276,6 +276,19 @@ wants them on a 12-column grid; on mobile they stack in the order set in the pan
 also the order screen readers follow. Saved sections («Lagrede seksjoner») are in the library,
 and an editor sends the page with «Send til godkjenning» there.
 
+«Beskriv endringen» (AI) is off. Turn it on only when the site owner asks, and tell them it costs
+money: in `site/config.ts` set `ai: { enabled: true, monthlyBudgetUsd, perUserPerHour }`, and in
+Hosait set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` (their key; `AI_MODEL` defaults to
+`claude-haiku-5-5`, about $0.001 per suggestion). An editor describes a change; the model returns
+typed changes to sections, looks, section settings and (for those who may change «Utseende») the
+site's colours, button corners and header. The kit checks them against the block schema (no HTML,
+links only https, http and mailto, pictures and page links stay a person's choice) and saves them
+as a draft, never published. The editor sees each change before and after and keeps it or presses
+«Angre». The page text goes to Anthropic: say so in the hand-off. «Endringslogg» marks these saves
+«via AI», and «AI-forslag» lists every request with its cost; the site stops asking for the month
+when `monthlyBudgetUsd` is spent. Locally, `AI_PROVIDER=ollama` with `AI_MODEL` uses a free local
+model.
+
 Before the domain switch, run `pnpm site-builder compare` again with `--new` set to the site's
 hosait.com address.
 

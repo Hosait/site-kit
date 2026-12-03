@@ -47,4 +47,7 @@ export const siteConfig = {
   // How long form submissions are kept, in days; a form can set its own period or "keep".
   // null keeps them. Hosait Sites sets it from the intake answer.
   forms: { retentionDays: 90 },
+  // «Beskriv endringen» (AI) in the visual editor: off until the site owner wants it. Needs AI_PROVIDER
+  // (and ANTHROPIC_API_KEY for Claude) on the server; each call costs money with Claude (see AGENTS.md).
+  ai: { enabled: false, monthlyBudgetUsd: 5, perUserPerHour: 20 },
 } as const satisfies SiteConfigInput

@@ -12,6 +12,7 @@ import * as migration_20261115_134735_freeform_section from './20261115_134735_f
 import * as migration_20261203_111907_block_looks from './20261203_111907_block_looks';
 import * as migration_20261203_121928_appearance_global from './20261203_121928_appearance_global';
 import * as migration_20261203_123240_site_fonts from './20261203_123240_site_fonts';
+import * as migration_20261203_132225_ai_requests from './20261203_132225_ai_requests';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261203_123240_site_fonts.up,
     down: migration_20261203_123240_site_fonts.down,
-    name: '20261203_123240_site_fonts'
+    name: '20261203_123240_site_fonts',
+  },
+  {
+    up: migration_20261203_132225_ai_requests.up,
+    down: migration_20261203_132225_ai_requests.down,
+    name: '20261203_132225_ai_requests'
   },
 ];

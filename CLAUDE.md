@@ -22,6 +22,8 @@ Each customer site is generated from it.
   with default settings it adds nothing. Theme tokens: `src/lib/theme-tokens.ts`; the admin's «Utseende for nettstedet»
   (`src/collections/Appearance.ts`) overrides `site/theme.json` at runtime, read via `getTheme()` in `src/lib/site-theme.ts`.
 - Site plans: schema in `schema/`, validator and refs in `src/lib/site-plan/`, importer `scripts/kit/import-plan.ts`.
+- «Beskriv endringen» (AI): typed ops, checks and prompt in `src/lib/ai-edit/` (pure; fake models in tests, never a paid call),
+  endpoint `src/collections/editorial/aiEdit.ts`, request log `ai-requests`. Off unless `site/config.ts` `ai.enabled` and `AI_PROVIDER` are set.
 - After changing collections or blocks: `pnpm generate:types`, `pnpm generate:importmap`, `pnpm kit:schema`,
   and a migration (`pnpm payload migrate:create <name>`).
 
