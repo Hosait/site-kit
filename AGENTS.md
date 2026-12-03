@@ -203,7 +203,9 @@ documents, PDFs and the like) and `compare.html` in that folder. Then run the pa
     pnpm site-builder qc --out .site-builder/<host> --new <preview address>
 
 It scores every old page on the new site (text, headings, images, links, title and meta), the
-menu, footer and counts, and old and new screenshots pixel by pixel, desktop and mobile. Fix the
+menu, footer and counts, old and new screenshots pixel by pixel, desktop and mobile, and, since
+`style` ran on the old site, the design measured the same way on both: each difference (a heading's
+size, case or font, the header layout, motion) names the theme token that fixes it. Fix the
 worst pages first (`qc.html` shows old, new and the difference), and run it again until it
 passes. A difference the customer agrees to keep goes in `.site-builder/<host>/qc.accept.json`
 with the reason; never accept one on the customer's behalf. Then run the launch checks; fix every

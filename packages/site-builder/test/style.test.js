@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { containerWidths, fontRoles, headerLayout, lookAlike, motionFrom, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
+import { containerWidths, designDiff, fontRoles, headerLayout, lookAlike, motionFrom, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
 
 // Lengths and values as Site Kit's theme check accepts them (src/lib/theme-tokens.ts).
 const LENGTH = /^\d+(\.\d+)?(px|rem)$/
@@ -176,4 +176,18 @@ test('tokens carry the header layout and motion only when they differ from the k
   const plain = tokensFrom([{ desktop: probe(), mobile: mobile() }]).tokens
   assert.equal(plain.header, undefined)
   assert.equal(plain.motion, undefined)
+})
+
+test('design differences name the token that sets them; a free look-alike in the same role is no difference', () => {
+  const old = { typography: { h3: { size: '2.5rem', transform: 'uppercase', family: 'display' }, body: { size: '1rem' } }, header: { layout: 'menu' }, motion: 'fade', button: { transform: 'uppercase' } }
+  assert.deepEqual(designDiff(old, old), [])
+  assert.deepEqual(designDiff(old, { ...old, typography: { ...old.typography, h3: { ...old.typography.h3, size: '2.375rem' } } }), []) // 38 px: within 12 %
+  assert.deepEqual(designDiff(old, { typography: { h3: { size: '1.5rem' }, body: { size: '1rem' } } }), [
+    'h3: 40 px on the old site, 24 px on the new (typography.h3.size)',
+    'h3: uppercase on the old site, none on the new (typography.h3.transform)',
+    'h3: the display font on the old site, the text font on the new (typography.h3.family and site/fonts.ts)',
+    'header: menu on the old site, bar on the new (header.layout)',
+    'motion: fade on the old site, none on the new (motion)',
+    'buttons: uppercase on the old site, none on the new (button.transform)',
+  ])
 })

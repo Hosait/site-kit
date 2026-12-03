@@ -149,6 +149,10 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   with animations off, lazy images loaded, and cookie and consent banners hidden on both sites.
   The screenshots are compared pixel by pixel (`pixelmatch`), cut at the headings both pages share,
   so a section pushed down by a taller header only counts where it differs.
+  With `style.json` in the crawl folder (run `style` first), the same probe then measures the new
+  versions of the pages `style` measured, and each design difference is a site problem of kind
+  `design` that names the token setting it: a heading's size (more than 12 % off), case or font
+  role (a free look-alike in the same role is fine), the header layout, motion and button case.
 
   Default thresholds: text 98 %, headings, images, links, menu and footer 100 %, look 95 %. Change
   them, or hide regions that change by themselves (a news ticker, a slider), in `qc.config.json`
@@ -156,7 +160,7 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   `{ "thresholds": { "visual": 0.93 }, "masks": { "old": [".ticker"], "new": [] } }`.
 
   Differences agreed with the customer go in `qc.accept.json`:
-  `[{ "page": "/about" or "*", "kind": "text|headings|images|links|meta|visual-desktop|visual-mobile|missing|nav|footer|count-pages|count-documents", "reason": "…" }]`.
+  `[{ "page": "/about" or "*", "kind": "text|headings|images|links|meta|visual-desktop|visual-mobile|missing|nav|footer|count-pages|count-documents|design", "reason": "…" }]`.
   They pass, and the report lists them as accepted.
 
   It writes `qc.json`, `qc.md` (for the customer), `qc.html` (old | new | difference, worst first,

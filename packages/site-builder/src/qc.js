@@ -1,6 +1,7 @@
 // qc: the parity gate before a rebuilt site moves to its domain. Every old page is read on the new
 // site and scored for content (text, headings, images, links, title and meta), the menu and footer
-// once, the page and document counts, and old/new screenshots pixel by pixel. Writes qc.json,
+// once, the page and document counts, old/new screenshots pixel by pixel, and with style.json the
+// design (type, header layout, motion, buttons) measured the same way on both. Writes qc.json,
 // qc.md and qc.html; passes only when every score meets its threshold or the difference is listed
 // in qc.accept.json (agreed with the customer).
 import fs from 'node:fs'
@@ -12,9 +13,10 @@ import { decode } from './html.js'
 import { get as netGet } from './net.js'
 import { headingScore, linkListScore, matchImages, matchLinks, metaProblems, textSimilarity, visualScore } from './qc-score.js'
 import { qcHtml, qcMarkdown } from './qc-report.js'
+import { designDiff, measurePage, tokensFrom } from './style.js'
 
 export const DEFAULT_THRESHOLDS = Object.freeze({ text: 0.98, headings: 1, images: 1, links: 1, nav: 1, footer: 1, visual: 0.95 })
-export const KINDS = ['missing', 'text', 'headings', 'images', 'links', 'meta', 'visual-desktop', 'visual-mobile', 'nav', 'footer', 'count-pages', 'count-documents']
+export const KINDS = ['missing', 'text', 'headings', 'images', 'links', 'meta', 'visual-desktop', 'visual-mobile', 'nav', 'footer', 'count-pages', 'count-documents', 'design']
 const VIEWPORTS = [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]
 const MAX_HEIGHT = 8000
 const PAGE_TIMEOUT_MS = 45_000
@@ -224,6 +226,9 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   site.problems = applyAccepted(site.problems, '*', accepted)
 
   // 4. Screenshots, old and new, scored pixel by pixel.
+  const styleFile = path.join(out, 'style.json')
+  const design = fs.existsSync(styleFile) ? readJson(styleFile) : null
+  if (!design) notes.push('The design was not compared: run style on the old site first, then qc again.')
   const byPath = new Map(pages.map((p) => [p.path, p]))
   const homePath = new URL(inventory.source).pathname
   const wanted = shotPaths(extracted, homePath, { allPages, maxShots }).map((p) => byPath.get(p)).filter((p) => p?.fresh)
@@ -256,6 +261,19 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
             }
           }
           shotsDone++
+        }
+        // 4b. The design: the probe `style` ran on the old site, now on the same pages of the new one.
+        if (design && !over()) {
+          const fresh = []
+          for (const m of design.pages ?? []) {
+            const p = pathOf(m.url).replace(/\/+$/, '') || '/'
+            const got = await measurePage(opened, new URL(moved.get(p) ?? p, newOrigin).href, { deadline, notes, log })
+            if (got.desktop) fresh.push(got)
+          }
+          if (fresh.length) {
+            site.design = designDiff(design.tokens ?? {}, tokensFrom(fresh).tokens)
+            site.problems.push(...applyAccepted(site.design.map((detail) => ({ kind: 'design', detail })), '*', accepted))
+          } else notes.push('The design could not be measured on the new site.')
         }
       } finally { await opened.close() }
     }

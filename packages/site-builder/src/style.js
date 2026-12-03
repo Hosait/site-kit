@@ -14,7 +14,7 @@ const PAGE_TIMEOUT_MS = 30_000
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 
 // Runs in the page. Plain numbers (px) and strings only; the node side turns them into tokens.
-const PROBE = () => {
+export const PROBE = () => {
   const px = (v) => parseFloat(v) || 0
   const W = innerWidth
   const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
@@ -302,6 +302,50 @@ export function tokensFrom(measured) {
   return { tokens, buttonRadius: b ? (b.radius >= 999 ? '9999px' : rem(b.radius)) : null, fonts }
 }
 
+const toPx = (v) => (v ? parseFloat(v) * (String(v).endsWith('rem') ? 16 : 1) : 0)
+
+/**
+ * How the new site's design differs from the old one's, both as tokens from this probe: one line per
+ * difference, naming what sets it. Fonts are compared by role (a free look-alike is fine), sizes
+ * within 12 %.
+ */
+export function designDiff(old, fresh) {
+  const out = []
+  for (const key of ['display', 'h2', 'h3', 'h4', 'body']) {
+    const a = old.typography?.[key]
+    const b = fresh.typography?.[key]
+    if (!a || !b) continue
+    const [as, bs] = [toPx(a.size), toPx(b.size)]
+    if (as && bs && Math.abs(as - bs) / as > 0.12) out.push(`${key}: ${Math.round(as)} px on the old site, ${Math.round(bs)} px on the new (typography.${key}.size)`)
+    if ((a.transform ?? 'none') !== (b.transform ?? 'none')) out.push(`${key}: ${a.transform ?? 'none'} on the old site, ${b.transform ?? 'none'} on the new (typography.${key}.transform)`)
+    if ((a.family ?? 'text') !== (b.family ?? 'text')) out.push(`${key}: the ${a.family ?? 'text'} font on the old site, the ${b.family ?? 'text'} font on the new (typography.${key}.family and site/fonts.ts)`)
+  }
+  const layout = [old.header?.layout ?? 'bar', fresh.header?.layout ?? 'bar']
+  if (layout[0] !== layout[1]) out.push(`header: ${layout[0]} on the old site, ${layout[1]} on the new (header.layout)`)
+  const motion = [old.motion ?? 'none', fresh.motion ?? 'none']
+  if (motion[0] !== motion[1]) out.push(`motion: ${motion[0]} on the old site, ${motion[1]} on the new (motion)`)
+  if ((old.button?.transform ?? 'none') !== (fresh.button?.transform ?? 'none')) out.push(`buttons: ${old.button?.transform ?? 'none'} on the old site, ${fresh.button?.transform ?? 'none'} on the new (button.transform)`)
+  return out
+}
+
+/** Probes one page at desktop and mobile width: { desktop, mobile }, a width that failed left out with a note. */
+export async function measurePage(opened, url, { deadline, notes, log = () => {} }) {
+  const m = {}
+  for (const [vp, viewport] of VIEWPORTS) {
+    if (Date.now() >= deadline) break
+    log(`style ${pathOf(url)} (${vp})`)
+    try {
+      m[vp] = await withGuardedPage(opened.browser, viewport, { guard: opened.guard, timeoutMs: Math.min(PAGE_TIMEOUT_MS, deadline - Date.now()) }, async (page) => {
+        await page.goto(url, { waitUntil: 'load' })
+        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
+        await page.evaluate(() => document.fonts?.ready)
+        return page.evaluate(PROBE)
+      })
+    } catch (e) { notes.push(`${url} (${vp}): ${String(e.message).split('\n')[0]}`) }
+  }
+  return m
+}
+
 /** The home page and the first page of each template, at most 8. */
 function stylePages(out, inventory) {
   const urls = [inventory.source]
@@ -328,21 +372,9 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   const measured = []
   try {
     for (const url of stylePages(out, inventory)) {
-      const m = { url, template: templateOf.get(pathOf(url)) ?? null }
-      for (const [vp, viewport] of VIEWPORTS) {
-        if (Date.now() >= deadline) { notes.push(`Stopped at the time budget after ${measured.length} pages.`); break }
-        log(`style ${pathOf(url)} (${vp})`)
-        try {
-          m[vp] = await withGuardedPage(opened.browser, viewport, { guard: opened.guard, timeoutMs: Math.min(PAGE_TIMEOUT_MS, deadline - Date.now()) }, async (page) => {
-            await page.goto(url, { waitUntil: 'load' })
-            await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
-            await page.evaluate(() => document.fonts?.ready)
-            return page.evaluate(PROBE)
-          })
-        } catch (e) { notes.push(`${url} (${vp}): ${String(e.message).split('\n')[0]}`) }
-      }
+      if (Date.now() >= deadline) { notes.push(`Stopped at the time budget after ${measured.length} pages.`); break }
+      const m = { url, template: templateOf.get(pathOf(url)) ?? null, ...(await measurePage(opened, url, { deadline, notes, log })) }
       if (m.desktop) measured.push(m)
-      if (Date.now() >= deadline) break
     }
   } finally { await opened.close() }
   if (!measured.length) throw new Error(`No page could be measured: ${notes.join('; ')}`)
