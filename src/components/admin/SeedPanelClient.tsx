@@ -3,6 +3,8 @@
 import { Button } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
+
 import { dbResultMessage, planStatusMessage, type PlanProgress } from './seed-panel-text'
 
 type Progress = { running: boolean; total: number; done: number; failed: string[]; finishedAt?: string }
@@ -16,6 +18,7 @@ const call = async (step: string, method: 'GET' | 'POST') => {
 }
 
 export function SeedPanelClient() {
+  const { t } = useAdminText()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [media, setMedia] = useState<Progress | null>(null)
@@ -46,14 +49,14 @@ export function SeedPanelClient() {
   const seedDb = async (mode: 'replace' | 'sync') => {
     const ok =
       mode === 'replace'
-        ? window.confirm('Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke. Fortsette?')
-        : window.confirm('Dette gjør sidene, artiklene, bildene og skjemaene like testinnholdet. Det som ikke er endret siden forrige import, blir stående. Endringer gjort i admin blir erstattet, og innhold som er laget i admin, blir slettet. Innsendinger og brukere berøres ikke. Fortsette?')
+        ? window.confirm(t('Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke. Fortsette?'))
+        : window.confirm(t('Dette gjør sidene, artiklene, bildene og skjemaene like testinnholdet. Det som ikke er endret siden forrige import, blir stående. Endringer gjort i admin blir erstattet, og innhold som er laget i admin, blir slettet. Innsendinger og brukere berøres ikke. Fortsette?'))
     if (!ok) return
     setBusy(true)
-    setMessage(mode === 'replace' ? 'Legger inn innhold …' : 'Oppdaterer innhold …')
+    setMessage(mode === 'replace' ? t('Legger inn innhold …') : t('Oppdaterer innhold …'))
     const body = await call(`db?${mode}=1`, 'POST')
     setBusy(false)
-    setMessage(dbResultMessage(body))
+    setMessage(dbResultMessage(body, t))
     await refresh()
   }
 
@@ -61,33 +64,34 @@ export function SeedPanelClient() {
     setBusy(true)
     const body = await call('media', 'POST')
     setBusy(false)
-    if (!body.ok) setMessage(`Feil: ${body.error}`)
+    if (!body.ok) setMessage(t('Feil: {error}', { error: body.error }))
     else setMessage(null)
     await refresh()
   }
 
   const pct = media && media.total ? Math.round((media.done / media.total) * 100) : 0
-  const planText = planStatusMessage(plan)
+  const planText = planStatusMessage(plan, t)
 
   return (
     <div style={{ border: '1px solid var(--theme-elevation-150)', borderRadius: 4, padding: 'var(--base)', marginBottom: 'calc(var(--base) * 2)' }}>
-      <h3 style={{ marginTop: 0 }}>Testinnhold</h3>
+      <h3 style={{ marginTop: 0 }}>{t('Testinnhold')}</h3>
       <p>
-        Fyller denne installasjonen med innholdet i seed/. «Oppdater innhold» skriver bare det som er endret siden forrige gang og beholder
-        innsendingene. «Erstatt alt» erstatter alt innhold, også skjemaer og innsendinger. Brukere berøres ikke.
+        {t(
+          'Fyller denne installasjonen med innholdet i seed/. «Oppdater innhold» skriver bare det som er endret siden forrige gang og beholder innsendingene. «Erstatt alt» erstatter alt innhold, også skjemaer og innsendinger. Brukere berøres ikke.',
+        )}
       </p>
       <div style={{ display: 'flex', gap: 'var(--base)', flexWrap: 'wrap' }}>
         {!sources && (
           <Button buttonStyle="primary" disabled={busy || running} onClick={() => seedDb('sync')}>
-            Oppdater innhold
+            {t('Oppdater innhold')}
           </Button>
         )}
         <Button buttonStyle="secondary" disabled={busy || running} onClick={() => seedDb('replace')}>
-          {sources ? '1. Legg inn innhold' : 'Erstatt alt'}
+          {sources ? t('1. Legg inn innhold') : t('Erstatt alt')}
         </Button>
         {sources && (
           <Button buttonStyle="secondary" disabled={busy || running} onClick={seedMedia}>
-            2. Hent bilder og dokumenter
+            {t('2. Hent bilder og dokumenter')}
           </Button>
         )}
       </div>
@@ -101,13 +105,13 @@ export function SeedPanelClient() {
       {media && (
         <div role="status">
           <p>
-            Bilder og dokumenter: {media.done} av {media.total} ({pct} %)
-            {media.running ? ' – pågår, tar ca. 15 minutter. Du kan lukke siden.' : media.finishedAt ? ' – ferdig.' : ''}
+            {t('Bilder og dokumenter: {done} av {total} ({pct} %)', { done: media.done, total: media.total, pct })}
+            {media.running ? t(' – pågår, tar ca. 15 minutter. Du kan lukke siden.') : media.finishedAt ? t(' – ferdig.') : ''}
           </p>
           <progress max={media.total || 1} value={media.done} style={{ width: '100%' }} />
           {media.failed.length > 0 && (
             <details>
-              <summary>{media.failed.length} feilet</summary>
+              <summary>{t('{n} feilet', { n: media.failed.length })}</summary>
               <ul>
                 {media.failed.map((f) => (
                   <li key={f}>{f}</li>

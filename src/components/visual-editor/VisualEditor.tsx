@@ -2,6 +2,7 @@
 import { ChevronLeft, Monitor, Palette, Redo2, Smartphone, Sparkles, Undo2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { applyText, historyOf, moveItem, pushHistory, redo, undo, type History, type TextLeaf } from '@/lib/visual-editor/leaves'
 import { newBlock, withNewIds } from '@/lib/visual-editor/presets'
 import { normalizeLayout, setAt, type EditorConfig, type Path } from '@/lib/visual-editor/schema'
@@ -64,6 +65,7 @@ const STATUS_TEXT: Record<Status, string> = {
 const MOBILE_WIDTH = 390
 
 export function VisualEditor(props: Props) {
+  const { t } = useAdminText()
   const { id, site, role, locale, config, previewSrc, formHref, listHref, swatches, titles } = props
   const [hist, setHistState] = useState<History<Block[]>>(historyOf([]))
   const histRef = useRef(hist)
@@ -321,40 +323,40 @@ export function VisualEditor(props: Props) {
     <div className={s.root}>
       <header className={s.top}>
         <a href={listHref} className={s.back}>
-          <ChevronLeft size={18} aria-hidden /> Sider
+          <ChevronLeft size={18} aria-hidden /> {t('Sider')}
         </a>
         <h1 className={s.title}>
-          <span className={s.titleKicker}>Visuell redigering</span>
-          {title || 'Uten tittel'}
+          <span className={s.titleKicker}>{t('Visuell redigering')}</span>
+          {title || t('Uten tittel')}
         </h1>
-        <div className={s.tools} role="group" aria-label="Angre og gjør om">
-          <button type="button" className={s.iconBtn} aria-label="Angre" title="Angre (Ctrl/Cmd+Z)" disabled={!hist.past.length} onClick={doUndo}>
+        <div className={s.tools} role="group" aria-label={t('Angre og gjør om')}>
+          <button type="button" className={s.iconBtn} aria-label={t('Angre')} title={t('Angre (Ctrl/Cmd+Z)')} disabled={!hist.past.length} onClick={doUndo}>
             <Undo2 size={18} aria-hidden />
           </button>
-          <button type="button" className={s.iconBtn} aria-label="Gjør om" title="Gjør om (Shift+Ctrl/Cmd+Z)" disabled={!hist.future.length} onClick={doRedo}>
+          <button type="button" className={s.iconBtn} aria-label={t('Gjør om')} title={t('Gjør om (Shift+Ctrl/Cmd+Z)')} disabled={!hist.future.length} onClick={doRedo}>
             <Redo2 size={18} aria-hidden />
           </button>
         </div>
-        <div className={`${p.segments} ${s.modes}`} role="group" aria-label="Redigeringsmodus">
-          <button type="button" aria-pressed={simple} title="Færre valg: utseende, bakgrunn og bilder. Sider åpnes her." onClick={() => setMode(true)}>
-            Enkel
+        <div className={`${p.segments} ${s.modes}`} role="group" aria-label={t('Redigeringsmodus')}>
+          <button type="button" aria-pressed={simple} title={t('Færre valg: utseende, bakgrunn og bilder. Sider åpnes her.')} onClick={() => setMode(true)}>
+            {t('Enkel')}
           </button>
-          <button type="button" aria-pressed={!simple} title="Alle innstillinger. Sider åpnes i skjemaet." onClick={() => setMode(false)}>
-            Avansert
+          <button type="button" aria-pressed={!simple} title={t('Alle innstillinger. Sider åpnes i skjemaet.')} onClick={() => setMode(false)}>
+            {t('Avansert')}
           </button>
         </div>
-        <div className={s.tools} role="group" aria-label="Forhåndsvis som">
-          <button type="button" className={s.iconBtn} aria-pressed={!mobile} aria-label="Stor skjerm" title="Stor skjerm" onClick={() => setMobile(false)}>
+        <div className={s.tools} role="group" aria-label={t('Forhåndsvis som')}>
+          <button type="button" className={s.iconBtn} aria-pressed={!mobile} aria-label={t('Stor skjerm')} title={t('Stor skjerm')} onClick={() => setMobile(false)}>
             <Monitor size={18} aria-hidden />
           </button>
-          <button type="button" className={s.iconBtn} aria-pressed={mobile} aria-label="Mobil" title="Mobil" onClick={() => setMobile(true)}>
+          <button type="button" className={s.iconBtn} aria-pressed={mobile} aria-label={t('Mobil')} title={t('Mobil')} onClick={() => setMobile(true)}>
             <Smartphone size={18} aria-hidden />
           </button>
         </div>
         <p className={s.status} role="status" data-status={status}>
-          {status === 'error' ? `${STATUS_TEXT.error}: ${error}` : STATUS_TEXT[status]}
-          {status === 'idle' && (isPublished ? 'Publisert' : 'Utkast – ikke publisert')}
-          {workflow !== 'draft' && ` · ${WORKFLOW_LABELS[workflow]}`}
+          {status === 'error' ? `${t(STATUS_TEXT.error)}: ${error}` : STATUS_TEXT[status] && t(STATUS_TEXT[status])}
+          {status === 'idle' && (isPublished ? t('Publisert') : t('Utkast – ikke publisert'))}
+          {workflow !== 'draft' && ` · ${t(WORKFLOW_LABELS[workflow])}`}
         </p>
         {props.canStyle && (
           <button
@@ -367,32 +369,28 @@ export function VisualEditor(props: Props) {
               setAiOpen((o) => o && false)
             }}
           >
-            <Palette size={18} aria-hidden /> Stil
+            <Palette size={18} aria-hidden /> {t('Stil')}
           </button>
         )}
         {props.ai && canEdit && (
           <button type="button" className={s.btn} aria-pressed={Boolean(aiOpen)} onClick={() => (setAiOpen(!aiOpen), setStyleOpen(false))}>
-            <Sparkles size={18} aria-hidden /> Beskriv endringen
+            <Sparkles size={18} aria-hidden /> {t('Beskriv endringen')}
           </button>
         )}
-        <a href={formHref} className={s.btn}>
-          Åpne skjema
-        </a>
+        <a href={formHref} className={s.btn}>{t('Åpne skjema')}</a>
         {canSubmit && (
           <button type="button" className={canPublish ? s.btn : s.primary} onClick={doSubmit} disabled={!ready || status === 'submitting'}>
-            Send til godkjenning
+            {t('Send til godkjenning')}
           </button>
         )}
         {canPublish && (
-          <button type="button" className={s.primary} onClick={doPublish} disabled={!ready || status === 'publishing'}>
-            Publiser
-          </button>
+          <button type="button" className={s.primary} onClick={doPublish} disabled={!ready || status === 'publishing'}>{t('Publiser')}</button>
         )}
       </header>
 
-      <aside className={s.left} aria-label="Seksjoner">
-        {!ready && <p className={s.hint}>Henter siden …</p>}
-        {ready && !canEdit && <p className={s.hint}>Du kan se siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.</p>}
+      <aside className={s.left} aria-label={t('Seksjoner')}>
+        {!ready && <p className={s.hint}>{t('Henter siden …')}</p>}
+        {ready && !canEdit && <p className={s.hint}>{t('Du kan se siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.')}</p>}
         {ready && canEdit && <Sidebar
           config={config}
           layout={layout}
@@ -407,7 +405,7 @@ export function VisualEditor(props: Props) {
         />}
       </aside>
 
-      <main className={s.stage} aria-label="Forhåndsvisning">
+      <main className={s.stage} aria-label={t('Forhåndsvisning')}>
         <Frame
           src={previewSrc}
           layout={layout}
@@ -447,7 +445,7 @@ export function VisualEditor(props: Props) {
         />
       </main>
 
-      <aside className={s.right} aria-label={styleOpen ? 'Stil' : aiOpen ? 'Beskriv endringen' : 'Innstillinger'}>
+      <aside className={s.right} aria-label={styleOpen ? t('Stil') : aiOpen ? t('Beskriv endringen') : t('Innstillinger')}>
         {aiOpen !== null && props.ai && (
           <AiPanel hidden={!aiOpen} pageId={id} locale={locale} provider={props.ai.provider} settle={settle} current={() => histRef.current.present} onSaved={afterAi} onRestore={(before) => change(before)} />
         )}
@@ -471,9 +469,9 @@ export function VisualEditor(props: Props) {
           />
         ) : (
           <div className={p.inspector}>
-            <h2 className={s.panelTitle}>Siden</h2>
+            <h2 className={s.panelTitle}>{t('Siden')}</h2>
             <div className={s.field}>
-              <label htmlFor={titleId}>Sidetittel</label>
+              <label htmlFor={titleId}>{t('Sidetittel')}</label>
               <input
                 id={titleId}
                 type="text"
@@ -486,10 +484,10 @@ export function VisualEditor(props: Props) {
               />
             </div>
             <ul className={p.tips}>
-              <li>Klikk på en seksjon for å velge den, og på en tekst for å skrive rett på siden.</li>
-              <li>Dra seksjoner fra biblioteket inn på siden, og flytt dem med håndtaket eller pilene.</li>
-              <li>Slipp en bildefil oppå et bilde for å bytte det.</li>
-              <li>Endringer lagres som utkast. Besøkende ser dem først når du publiserer.</li>
+              <li>{t('Klikk på en seksjon for å velge den, og på en tekst for å skrive rett på siden.')}</li>
+              <li>{t('Dra seksjoner fra biblioteket inn på siden, og flytt dem med håndtaket eller pilene.')}</li>
+              <li>{t('Slipp en bildefil oppå et bilde for å bytte det.')}</li>
+              <li>{t('Endringer lagres som utkast. Besøkende ser dem først når du publiserer.')}</li>
             </ul>
           </div>
         )}

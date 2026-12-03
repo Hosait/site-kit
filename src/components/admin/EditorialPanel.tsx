@@ -3,6 +3,7 @@
 import { toast, useAuth, useConfig, useDocumentInfo, useFormFields, useFormModified } from '@payloadcms/ui'
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { rolesThatEdit, rolesThatReview } from '@/lib/editorial/roles'
 import { ACTION_LABELS, availableActions, stateOf, WORKFLOW_LABELS, type WorkflowAction } from '@/lib/editorial/workflow'
 
@@ -34,10 +35,8 @@ const button = (primary = false): CSSProperties => ({
 const small: CSSProperties = { fontSize: 13, color: 'var(--theme-elevation-600)' }
 
 type FieldLike = { name?: string; fields?: FieldLike[]; tabs?: FieldLike[]; blocks?: { slug: string; labels?: { singular?: unknown } }[] }
-const text = (label: unknown): string | undefined => (typeof label === 'string' ? label : label && typeof label === 'object' ? (Object.values(label)[0] as string | undefined) : undefined)
-
 /** Block slug → the label the editor sees, read from the collection's `layout` field. */
-function blockLabels(entity: unknown): Record<string, string> {
+function blockLabels(entity: unknown, label: (value: unknown, fallback: string) => string): Record<string, string> {
   const find = (fields: FieldLike[] | undefined): FieldLike | undefined => {
     for (const f of fields ?? []) {
       if (f.name === 'layout' && f.blocks) return f
@@ -47,17 +46,18 @@ function blockLabels(entity: unknown): Record<string, string> {
     return undefined
   }
   const layout = find((entity as { fields?: FieldLike[] } | null)?.fields)
-  return Object.fromEntries((layout?.blocks ?? []).map((b) => [b.slug, text(b.labels?.singular) ?? b.slug]))
+  return Object.fromEntries((layout?.blocks ?? []).map((b) => [b.slug, label(b.labels?.singular, b.slug)]))
 }
 
 const idOf = (v: { id: number } | number | null | undefined) => (typeof v === 'object' && v ? v.id : v)
-const nameOf = (a: Comment['author']) => (typeof a === 'object' && a ? a.name || a.email || 'Ukjent' : 'Ukjent')
+const nameOf = (a: Comment['author']) => (typeof a === 'object' && a ? a.name || a.email || null : null)
 
 export function EditorialPanel() {
   const { id, collectionSlug } = useDocumentInfo()
   const { user } = useAuth()
   const modified = useFormModified()
   const { config, getEntityConfig } = useConfig()
+  const { label, language, t } = useAdminText()
   const api = config.routes.api
   const role = (user as { role?: string } | null)?.role
 
@@ -75,14 +75,14 @@ export function EditorialPanel() {
     const rows = (fields.layout as { rows?: { id: string }[] } | undefined)?.rows ?? []
     return rows.map((r, i) => `${r.id}:${String(fields[`layout.${i}.blockType`]?.value ?? '')}`).join('|')
   })
-  const blockNames = useMemo(() => blockLabels(collectionSlug ? getEntityConfig({ collectionSlug }) : null), [collectionSlug, getEntityConfig])
+  const blockNames = useMemo(() => blockLabels(collectionSlug ? getEntityConfig({ collectionSlug }) : null, label), [collectionSlug, getEntityConfig, label])
   const sections = useMemo(() => {
     if (!sectionKey) return []
     return sectionKey.split('|').map((s, i) => {
       const [rowId, type] = s.split(':')
-      return { id: rowId, label: `Seksjon ${i + 1}: ${blockNames[type] ?? type}` }
+      return { id: rowId, label: t('Seksjon {n}: {block}', { n: i + 1, block: blockNames[type] ?? type }) }
     })
-  }, [sectionKey, blockNames])
+  }, [sectionKey, blockNames, t])
 
   const load = useCallback(async () => {
     if (!id || !collectionSlug) return
@@ -106,7 +106,7 @@ export function EditorialPanel() {
       const res = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) {
-        toast.error(json.error || json.errors?.[0]?.message || `Feil ${res.status}`)
+        toast.error(json.error || json.errors?.[0]?.message || t('Feil {status}', { status: res.status }))
         return null
       }
       return json
@@ -119,7 +119,7 @@ export function EditorialPanel() {
     const res = await send(`${api}/${collectionSlug}/${id}/workflow`, 'POST', { action, message: note })
     if (!res) return
     setNote('')
-    toast.success(action === 'submit' ? (res.notified ? `Sendt til godkjenning (${res.notified} varslet på e-post).` : 'Sendt til godkjenning. Ingen godkjenner er satt opp for dette nettstedet.') : `${ACTION_LABELS[action]}: ferdig.`)
+    toast.success(action === 'submit' ? (res.notified ? t('Sendt til godkjenning ({n} varslet på e-post).', { n: res.notified }) : t('Sendt til godkjenning. Ingen godkjenner er satt opp for dette nettstedet.')) : t('{action}: ferdig.', { action: t(ACTION_LABELS[action]) }))
     await load()
   }
 
@@ -133,36 +133,36 @@ export function EditorialPanel() {
     await load()
   }
 
-  if (!id || !collectionSlug) return <p style={small}>Lagre først for å bruke godkjenning og kommentarer.</p>
+  if (!id || !collectionSlug) return <p style={small}>{t('Lagre først for å bruke godkjenning og kommentarer.')}</p>
 
   const state = stateOf(workflow)
   const actions = availableActions(state, { edit: rolesThatEdit(role), review: rolesThatReview(role) })
   const top = comments.filter((c) => !idOf(c.parent))
   const open = top.filter((c) => !c.resolved)
   const resolved = top.filter((c) => c.resolved)
-  const sectionLabel = (b?: string | null) => (b ? (sections.find((s) => s.id === b)?.label ?? 'Seksjon som er fjernet') : null)
+  const sectionLabel = (b?: string | null) => (b ? (sections.find((s) => s.id === b)?.label ?? t('Seksjon som er fjernet')) : null)
 
   const renderComment = (c: Comment, reply = false) => (
     <li key={c.id} style={{ marginLeft: reply ? 16 : 0, marginTop: 12, listStyle: 'none', opacity: c.resolved ? 0.7 : 1 }}>
       <div style={small}>
-        <strong>{nameOf(c.author)}</strong> · {new Date(c.createdAt).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}
+        <strong>{nameOf(c.author) ?? t('Ukjent')}</strong> · {new Date(c.createdAt).toLocaleString(language === 'en' ? 'en-GB' : 'nb-NO', { dateStyle: 'short', timeStyle: 'short' })}
         {sectionLabel(c.blockId) && <> · {sectionLabel(c.blockId)}</>}
       </div>
       <p style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>{c.text}</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
         {!reply && (
           <button type="button" style={button()} onClick={() => setReplyTo(c.id)}>
-            Svar
+            {t('Svar')}
           </button>
         )}
         {!reply && (
           <button type="button" style={button()} disabled={busy} onClick={async () => { if (await send(`${api}/comments/${c.id}`, 'PATCH', { resolved: !c.resolved })) await load() }}>
-            {c.resolved ? 'Åpne igjen' : 'Løst'}
+            {c.resolved ? t('Åpne igjen') : t('Løst')}
           </button>
         )}
         {(typeof c.author === 'object' && c.author ? c.author.id : c.author) === user?.id && (
-          <button type="button" style={button()} disabled={busy} onClick={async () => { if (window.confirm('Slette kommentaren?') && (await send(`${api}/comments/${c.id}`, 'DELETE'))) await load() }}>
-            Slett
+          <button type="button" style={button()} disabled={busy} onClick={async () => { if (window.confirm(t('Slette kommentaren?')) && (await send(`${api}/comments/${c.id}`, 'DELETE'))) await load() }}>
+            {t('Slett')}
           </button>
         )}
       </div>
@@ -171,50 +171,50 @@ export function EditorialPanel() {
   )
 
   return (
-    <section aria-label="Godkjenning og kommentarer">
+    <section aria-label={t('Godkjenning og kommentarer')}>
       <div style={box}>
-        <h4 style={{ margin: '0 0 8px' }}>Godkjenning</h4>
+        <h4 style={{ margin: '0 0 8px' }}>{t('Godkjenning')}</h4>
         <p role="status" style={{ margin: '0 0 8px' }}>
-          Status: <strong>{WORKFLOW_LABELS[state]}</strong>
+          {t('Status:')} <strong>{t(WORKFLOW_LABELS[state])}</strong>
         </p>
         {actions.length > 0 && (
           <>
-            <label htmlFor="workflow-note" style={small}>Melding (valgfritt)</label>
+            <label htmlFor="workflow-note" style={small}>{t('Melding (valgfritt)')}</label>
             <textarea id="workflow-note" style={{ ...field, minHeight: 64 }} value={note} onChange={(e) => setNote(e.target.value)} />
-            {modified && <p style={small}>Lagre utkastet først, så sendes det som er lagret.</p>}
+            {modified && <p style={small}>{t('Lagre utkastet først, så sendes det som er lagret.')}</p>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               {actions.map((a, i) => (
                 <button key={a} type="button" style={button(i === 0)} disabled={busy || modified} onClick={() => act(a)}>
-                  {ACTION_LABELS[a]}
+                  {t(ACTION_LABELS[a])}
                 </button>
               ))}
             </div>
           </>
         )}
-        {state === 'approved' && <p style={small}>En utgiver kan nå publisere siden.</p>}
+        {state === 'approved' && <p style={small}>{t('En utgiver kan nå publisere siden.')}</p>}
       </div>
 
       <div style={box}>
-        <h4 style={{ margin: '0 0 8px' }}>Kommentarer ({open.length} åpne)</h4>
+        <h4 style={{ margin: '0 0 8px' }}>{t('Kommentarer ({n} åpne)', { n: open.length })}</h4>
         <ul style={{ padding: 0, margin: 0 }}>{open.map((c) => renderComment(c))}</ul>
-        {open.length === 0 && <p style={small}>Ingen åpne kommentarer.</p>}
+        {open.length === 0 && <p style={small}>{t('Ingen åpne kommentarer.')}</p>}
         {resolved.length > 0 && (
           <>
             <button type="button" style={{ ...button(), marginTop: 8 }} aria-expanded={showResolved} onClick={() => setShowResolved(!showResolved)}>
-              {showResolved ? 'Skjul løste' : `Vis løste (${resolved.length})`}
+              {showResolved ? t('Skjul løste') : t('Vis løste ({n})', { n: resolved.length })}
             </button>
             {showResolved && <ul style={{ padding: 0, margin: 0 }}>{resolved.map((c) => renderComment(c))}</ul>}
           </>
         )}
 
         <div style={{ marginTop: 16 }}>
-          <label htmlFor="comment-text" style={small}>{replyTo ? 'Svar på kommentar' : 'Ny kommentar'}</label>
+          <label htmlFor="comment-text" style={small}>{replyTo ? t('Svar på kommentar') : t('Ny kommentar')}</label>
           <textarea id="comment-text" style={{ ...field, minHeight: 88 }} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
           {!replyTo && sections.length > 0 && (
             <>
-              <label htmlFor="comment-section" style={small}>Gjelder (valgfritt)</label>
+              <label htmlFor="comment-section" style={small}>{t('Gjelder (valgfritt)')}</label>
               <select id="comment-section" style={field} value={blockId} onChange={(e) => setBlockId(e.target.value)}>
-                <option value="">Hele siden</option>
+                <option value="">{t('Hele siden')}</option>
                 {sections.map((s) => (
                   <option key={s.id} value={s.id}>{s.label}</option>
                 ))}
@@ -222,8 +222,8 @@ export function EditorialPanel() {
             </>
           )}
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button type="button" style={button(true)} disabled={busy || !text.trim()} onClick={addComment}>Legg til kommentar</button>
-            {replyTo && <button type="button" style={button()} onClick={() => setReplyTo(null)}>Avbryt svar</button>}
+            <button type="button" style={button(true)} disabled={busy || !text.trim()} onClick={addComment}>{t('Legg til kommentar')}</button>
+            {replyTo && <button type="button" style={button()} onClick={() => setReplyTo(null)}>{t('Avbryt svar')}</button>}
           </div>
         </div>
       </div>

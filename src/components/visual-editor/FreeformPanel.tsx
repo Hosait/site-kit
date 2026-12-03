@@ -1,6 +1,7 @@
 'use client'
 import { ArrowDown, ArrowUp, Image, MousePointerClick, Square, Trash2, Type } from 'lucide-react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { domOrder, nextRow, withMobileOrder, type FreeformItem } from '@/blocks/freeform'
 import { freeformItem } from '@/lib/visual-editor/presets'
 import type { EdBlock, EdField } from '@/lib/visual-editor/schema'
@@ -29,6 +30,7 @@ const ROWS = [
 
 /** «Fri plassering» in the settings panel: add elements, their mobile order, and each element's settings. */
 export function FreeformPanel({ block, def, ctx, onChange }: { block: Block; def: EdBlock; ctx: FieldsCtx; onChange: (next: Block, opts?: { typing?: boolean }) => void }) {
+  const { t } = useAdminText()
   const items = (block.items as Item[] | undefined) ?? []
   const itemFields = (def.fields.find((x) => x.name === 'items') as Extract<EdField, { kind: 'array' }> | undefined)?.fields ?? []
   const set = (next: Item[], opts?: { typing?: boolean }) => onChange({ ...block, items: next }, opts)
@@ -43,40 +45,40 @@ export function FreeformPanel({ block, def, ctx, onChange }: { block: Block; def
 
   return (
     <fieldset className={p.pickGroup}>
-      <legend>Elementer</legend>
+      <legend>{t('Elementer')}</legend>
       <div className={f.adds}>
         {ADD.map(({ kind, label, Icon, size }) => (
           <button key={kind} type="button" className={s.btn} onClick={() => set([...items, freeformItem(kind, { x: 1, y: nextRow(items), ...size }) as Item])}>
-            <Icon size={16} aria-hidden /> {label}
+            <Icon size={16} aria-hidden /> {t(label)}
           </button>
         ))}
       </div>
       <p className={s.hint}>
-        Flytt et element med håndtaket øverst til venstre og endre størrelsen i hjørnet nede til høyre. Piltastene virker også (med Shift endrer de størrelsen).
+        {t('Flytt et element med håndtaket øverst til venstre og endre størrelsen i hjørnet nede til høyre. Piltastene virker også (med Shift endrer de størrelsen).')}
       </p>
 
       <p className={s.hint} id="ff-order">
-        Rekkefølgen under gjelder på mobil og for skjermlesere.
+        {t('Rekkefølgen under gjelder på mobil og for skjermlesere.')}
       </p>
       <ol className={f.list} aria-labelledby="ff-order">
         {order.map((i, n) => {
-          const label = itemLabel(items[i], i)
+          const label = itemLabel(items[i], i, t)
           return (
             <li key={String(items[i].id ?? i)}>
               <div className={f.itemHead}>
                 <span className={f.itemLabel}>{label}</span>
-                <button type="button" className={s.iconBtn} aria-label={`Flytt ${label} opp på mobil`} disabled={n === 0} onClick={() => swap(n, -1)}>
+                <button type="button" className={s.iconBtn} aria-label={t('Flytt {label} opp på mobil', { label })} disabled={n === 0} onClick={() => swap(n, -1)}>
                   <ArrowUp size={16} aria-hidden />
                 </button>
-                <button type="button" className={s.iconBtn} aria-label={`Flytt ${label} ned på mobil`} disabled={n === order.length - 1} onClick={() => swap(n, 1)}>
+                <button type="button" className={s.iconBtn} aria-label={t('Flytt {label} ned på mobil', { label })} disabled={n === order.length - 1} onClick={() => swap(n, 1)}>
                   <ArrowDown size={16} aria-hidden />
                 </button>
-                <button type="button" className={s.iconBtn} aria-label={`Fjern ${label}`} onClick={() => set(items.filter((_, k) => k !== i))}>
+                <button type="button" className={s.iconBtn} aria-label={t('Fjern {label}', { label })} onClick={() => set(items.filter((_, k) => k !== i))}>
                   <Trash2 size={16} aria-hidden />
                 </button>
               </div>
               <details className={p.row}>
-                <summary>Innstillinger</summary>
+                <summary>{t('Innstillinger')}</summary>
                 <FieldsForm fields={itemFields} value={items[i]} onChange={(next) => set(items.map((it, k) => (k === i ? (next as Item) : it)), { typing: true })} ctx={ctx} />
               </details>
             </li>
@@ -85,16 +87,16 @@ export function FreeformPanel({ block, def, ctx, onChange }: { block: Block; def
       </ol>
       {custom && (
         <button type="button" className={s.btn} onClick={() => set(items.map((it) => ({ ...it, mobileOrder: null })))}>
-          Bruk lesrekkefølgen på mobil
+          {t('Bruk lesrekkefølgen på mobil')}
         </button>
       )}
 
       <fieldset className={p.pickGroup}>
-        <legend>Radhøyde</legend>
+        <legend>{t('Radhøyde')}</legend>
         <div className={p.segments}>
           {ROWS.map((o) => (
             <button key={o.value} type="button" aria-pressed={String(block.rowHeight ?? 'm') === o.value} onClick={() => onChange({ ...block, rowHeight: o.value })}>
-              {o.label}
+              {t(o.label)}
             </button>
           ))}
         </div>

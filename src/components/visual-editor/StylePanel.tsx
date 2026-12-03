@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { appearanceProblems, COLOR_LABELS, HEADER_LABELS, mergeAppearance } from '@/lib/appearance'
 import { COLOR_VARS, type ColorKey, type Theme } from '@/lib/theme'
 import { HEADER_LAYOUTS, type Family } from '@/lib/theme-tokens'
@@ -45,6 +46,7 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
   const [status, setStatus] = useState<Status>('loading')
   const [error, setError] = useState('')
   const idBase = useId()
+  const { t } = useAdminText()
   // Refs are for the save queue only (effects and event handlers), never for drawing.
   const draftRef = useRef<AppearanceDoc | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -112,52 +114,53 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
     queue(true)
   }
 
-  const statusLine = <p className={s.hint} role="status">{status === 'error' ? `${STATUS_TEXT.error}: ${error}` : STATUS_TEXT[status] || (unpublished ? 'Utkast – ikke publisert' : 'Publisert')}</p>
+  const statusLine = <p className={s.hint} role="status">{status === 'error' ? `${t(STATUS_TEXT.error)}: ${error}` : (STATUS_TEXT[status] && t(STATUS_TEXT[status])) || (unpublished ? t('Utkast – ikke publisert') : t('Publisert'))}</p>
 
   if (!draft) {
     return (
       <div className={p.inspector}>
-        <h2 className={s.panelTitle}>Stil</h2>
+        <h2 className={s.panelTitle}>{t('Stil')}</h2>
         {statusLine}
       </div>
     )
   }
 
   const theme = mergeAppearance(base, draft)
-  const problems = appearanceProblems(theme)
+  const problems = appearanceProblems(theme, t)
   const slots = slotsWithFont(fontSlots, draft.fonts)
   const set = (path: string[], value: unknown) => change((d) => setAt(d, path, value))
   const pickFont = (role: FontRole, f: Family) => change((d) => withFamily(d, role, f))
 
   return (
     <div className={p.inspector}>
-      <h2 className={s.panelTitle}>Stil for hele nettstedet</h2>
-      <p className={s.hint}>Gjelder alle sider. Du ser endringene her med en gang; besøkende ser dem når du publiserer stilen.</p>
+      <h2 className={s.panelTitle}>{t('Stil for hele nettstedet')}</h2>
+      <p className={s.hint}>{t('Gjelder alle sider. Du ser endringene her med en gang; besøkende ser dem når du publiserer stilen.')}</p>
 
       <fieldset className={p.pickGroup}>
-        <legend>Skrift</legend>
+        <legend>{t('Skrift')}</legend>
         {slots.length < 2 ? (
           <p className={s.hint}>
-            Nettstedet har én skrift. Last opp flere under «Skriftfiler» i <a href={appearanceHref}>Utseende for nettstedet</a>, så kan du velge dem her.
+            {t('Nettstedet har én skrift. Last opp flere under «Skriftfiler» i')} <a href={appearanceHref}>{t('Utseende for nettstedet')}</a>
+            {t(', så kan du velge dem her.')}
           </p>
         ) : (
           (Object.keys(FONT_ROLES) as FontRole[]).map((fontRole) => (
-            <SlotPicker key={fontRole} label={FONT_ROLES[fontRole].label} slots={slots} current={familyOf(theme, fontRole)} onPick={(f) => pickFont(fontRole, f)} />
+            <SlotPicker key={fontRole} label={t(FONT_ROLES[fontRole].label)} slots={slots} current={familyOf(theme, fontRole)} onPick={(f) => pickFont(fontRole, f)} />
           ))
         )}
       </fieldset>
 
       <fieldset className={p.pickGroup}>
-        <legend>Farger</legend>
+        <legend>{t('Farger')}</legend>
         {(Object.keys(COLOR_VARS) as ColorKey[]).map((key) => {
           const id = `${idBase}-color-${key}`
           return (
             <div key={key} className={p.colorRow}>
               <input id={id} type="color" value={theme.colors[key]} onChange={(e) => set(['colors', key], e.target.value)} />
-              <label htmlFor={id}>{COLOR_LABELS[key]}</label>
+              <label htmlFor={id}>{t(COLOR_LABELS[key])}</label>
               {draft.colors?.[key] && (
                 <button type="button" className={p.inlineLink} onClick={() => set(['colors', key], null)}>
-                  Tilbakestill
+                  {t('Tilbakestill')}
                 </button>
               )}
             </div>
@@ -166,28 +169,28 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
       </fieldset>
 
       <fieldset className={p.pickGroup}>
-        <legend>Knapper</legend>
+        <legend>{t('Knapper')}</legend>
         <div className={p.choices}>
           <button type="button" aria-pressed={!draft.radius?.button} onClick={() => set(['radius', 'button'], null)}>
-            <span className={p.shape} style={{ borderRadius: base.radius.button }} aria-hidden /> Standard
+            <span className={p.shape} style={{ borderRadius: base.radius.button }} aria-hidden /> {t('Standard')}
           </button>
           {BUTTON_SHAPES.map((o) => (
             <button key={o.value} type="button" aria-pressed={draft.radius?.button === o.value} onClick={() => set(['radius', 'button'], o.value)}>
-              <span className={p.shape} style={{ borderRadius: o.value }} aria-hidden /> {o.label}
+              <span className={p.shape} style={{ borderRadius: o.value }} aria-hidden /> {t(o.label)}
             </button>
           ))}
         </div>
       </fieldset>
 
       <fieldset className={p.pickGroup}>
-        <legend>Toppen av siden</legend>
+        <legend>{t('Toppen av siden')}</legend>
         <div className={p.choices} data-single>
           <button type="button" aria-pressed={!draft.header?.layout} onClick={() => set(['header', 'layout'], null)}>
-            Standard{base.header?.layout ? `: ${HEADER_LABELS[base.header.layout]}` : ''}
+            {t('Standard')}{base.header?.layout ? `: ${t(HEADER_LABELS[base.header.layout])}` : ''}
           </button>
           {HEADER_LAYOUTS.map((v) => (
             <button key={v} type="button" aria-pressed={draft.header?.layout === v} onClick={() => set(['header', 'layout'], v)}>
-              {HEADER_LABELS[v]}
+              {t(HEADER_LABELS[v])}
             </button>
           ))}
         </div>
@@ -196,10 +199,10 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
       <div className={p.publishBox}>
         {problems.length > 0 && (
           <div className={p.problems}>
-            <p>Kan ikke publiseres ennå:</p>
+            <p>{t('Kan ikke publiseres ennå:')}</p>
             <ul>
-              {problems.map((t) => (
-                <li key={t}>{t}</li>
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
               ))}
             </ul>
           </div>
@@ -211,10 +214,10 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
           disabled={!(unpublished || status === 'dirty') || problems.length > 0 || status === 'publishing'}
           onClick={publish}
         >
-          Publiser stilen
+          {t('Publiser stilen')}
         </button>
         <a href={appearanceHref} className={s.btn}>
-          Alle valg for utseendet
+          {t('Alle valg for utseendet')}
         </a>
       </div>
     </div>
@@ -224,13 +227,14 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
 /** One role's font: a choice among the slots that have a typeface. */
 function SlotPicker({ label, slots, current, onPick }: { label: string; slots: Family[]; current: Family; onPick: (f: Family) => void }) {
   const id = useId()
+  const { t } = useAdminText()
   return (
     <div className={p.styleRow}>
       <span id={id}>{label}</span>
       <div className={p.segments} role="group" aria-labelledby={id}>
         {slots.map((f) => (
           <button key={f} type="button" aria-pressed={current === f} onClick={() => onPick(f)}>
-            {SLOT_SHORT[f]}
+            {t(SLOT_SHORT[f])}
           </button>
         ))}
       </div>

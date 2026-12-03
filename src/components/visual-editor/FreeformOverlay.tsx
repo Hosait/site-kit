@@ -2,6 +2,8 @@
 import { Move, MoveDiagonal2 } from 'lucide-react'
 import { useId, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
+import { norwegian, type Translate } from '@/lib/admin-i18n'
 import { clampPlace, GRID_COLUMNS, moveBy, resizeBy, type FreeformItem, type Place } from '@/blocks/freeform'
 
 import s from './freeform.module.css'
@@ -40,9 +42,10 @@ const boxOf = (m: GridMetrics, p: Place) => ({
 const KIND: Record<string, string> = { text: 'Tekst', image: 'Bilde', button: 'Knapp', shape: 'Form' }
 
 /** «Tekst 2: Fri plassering» – how an element is named in the editor. */
-export function itemLabel(item: FreeformItem & { text?: string | null }, i: number): string {
+export function itemLabel(item: FreeformItem & { text?: string | null }, i: number, t: Translate = norwegian): string {
   const text = item.kind === 'text' && item.text ? `: ${item.text.length > 30 ? `${item.text.slice(0, 30)}…` : item.text}` : ''
-  return `${KIND[item.kind ?? ''] ?? 'Element'} ${i + 1}${text}`
+  const kind = KIND[item.kind ?? '']
+  return `${kind ? t(kind) : t('Element')} ${i + 1}${text}`
 }
 
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -59,14 +62,15 @@ export function FreeformOverlay({ metrics, items, onChange }: { metrics: GridMet
   const [drag, setDrag] = useState<Drag | null>(null)
   const [said, setSaid] = useState('')
   const hintId = useId()
+  const { t } = useAdminText()
   if (!metrics) {
-    return <p className={s.notice}>På mobil stables elementene. Flytt og endre størrelse i stor skjerm; rekkefølgen på mobil endrer du i panelet.</p>
+    return <p className={s.notice}>{t('På mobil stables elementene. Flytt og endre størrelse i stor skjerm; rekkefølgen på mobil endrer du i panelet.')}</p>
   }
   const m = metrics
 
   const commit = (i: number, place: Place) => {
     onChange(i, place)
-    setSaid(`Kolonne ${place.x}, rad ${place.y}, bredde ${place.w}, høyde ${place.h}.`)
+    setSaid(t('Kolonne {x}, rad {y}, bredde {w}, høyde {h}.', place))
   }
   const onKey = (e: React.KeyboardEvent, i: number, resize: boolean) => {
     const d = ARROWS[e.key]
@@ -111,20 +115,20 @@ export function FreeformOverlay({ metrics, items, onChange }: { metrics: GridMet
       )}
       {items.map((item, i) => {
         const place = drag?.i === i ? drag.place : clampPlace(item)
-        const label = itemLabel(item as FreeformItem & { text?: string | null }, i)
+        const label = itemLabel(item as FreeformItem & { text?: string | null }, i, t)
         return (
           <div key={item.id ?? i} className={s.box} data-dragging={drag?.i === i || undefined} data-kind={item.kind ?? undefined} style={boxOf(m, place)}>
-            <button type="button" className={s.grip} aria-label={`Flytt ${label}`} aria-describedby={hintId} title="Dra for å flytte" {...handlers(i, 'move')} onKeyDown={(e) => onKey(e, i, false)}>
+            <button type="button" className={s.grip} aria-label={t('Flytt {label}', { label })} aria-describedby={hintId} title={t('Dra for å flytte')} {...handlers(i, 'move')} onKeyDown={(e) => onKey(e, i, false)}>
               <Move size={16} aria-hidden />
             </button>
-            <button type="button" className={s.resize} aria-label={`Endre størrelse på ${label}`} aria-describedby={hintId} title="Dra for å endre størrelse" {...handlers(i, 'resize')} onKeyDown={(e) => onKey(e, i, true)}>
+            <button type="button" className={s.resize} aria-label={t('Endre størrelse på {label}', { label })} aria-describedby={hintId} title={t('Dra for å endre størrelse')} {...handlers(i, 'resize')} onKeyDown={(e) => onKey(e, i, true)}>
               <MoveDiagonal2 size={16} aria-hidden />
             </button>
           </div>
         )
       })}
       <p id={hintId} hidden>
-        Piltastene flytter elementet én rute. Med Shift, eller på håndtaket for størrelse, endrer de størrelsen.
+        {t('Piltastene flytter elementet én rute. Med Shift, eller på håndtaket for størrelse, endrer de størrelsen.')}
       </p>
       <p className={s.live} role="status">
         {said}

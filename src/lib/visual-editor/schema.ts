@@ -161,6 +161,18 @@ export function buildEditorConfig(pageBlocks: Block[]): EditorConfig {
   return { blocks, library: pageBlocks.map((b) => b.slug) }
 }
 
+/** The config with its block, field and option labels passed through t (the admin's language). */
+export function translateEditorConfig(config: EditorConfig, t: (nb: string) => string): EditorConfig {
+  const field = (f: EdField): EdField => {
+    const out = { ...f, label: t(f.label) }
+    if (out.kind === 'select') out.options = out.options.map((o) => ({ ...o, label: t(o.label) }))
+    if (out.kind === 'array' || out.kind === 'group') out.fields = out.fields.map(field)
+    return out
+  }
+  const blocks = Object.fromEntries(Object.entries(config.blocks).map(([slug, b]) => [slug, { ...b, label: t(b.label), fields: b.fields.map(field) }]))
+  return { ...config, blocks }
+}
+
 /** Default values from the schema, for a new block or array row. */
 export function defaultsFor(fields: EdField[]): Record<string, unknown> {
   const out: Record<string, unknown> = {}

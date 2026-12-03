@@ -3,6 +3,8 @@ import { Button, useAuth, useDocumentInfo } from '@payloadcms/ui'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
+
 /**
  * In the page form: a button to the visual editor. Users with «Enkel modus» are sent there when they
  * open a page, unless they came from the editor's «Avansert redigering» link (`?form=1`).
@@ -10,6 +12,7 @@ import { useEffect, useRef } from 'react'
 export function OpenVisualEditor() {
   const { id } = useDocumentInfo()
   const { user } = useAuth()
+  const { t } = useAdminText()
   const router = useRouter()
   const pathname = usePathname()
   const search = useSearchParams()
@@ -29,7 +32,7 @@ export function OpenVisualEditor() {
   if (!href) return null
   return (
     <Button el="link" url={href} buttonStyle="secondary" size="medium" margin={false}>
-      Visuell redigering
+      {t('Visuell redigering')}
     </Button>
   )
 }

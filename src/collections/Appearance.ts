@@ -11,6 +11,7 @@ import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib
 import { ARTICLE_LAYOUTS, ARTICLE_RELATED, FAMILIES, FOOTER_BOTTOMS, FOOTER_CONTACTS, FOOTER_LAYOUTS, FOOTER_TONES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, PAGE_TITLES, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
 import type { User } from '@/payload-types'
 import { FONT_WEIGHT } from '@/lib/site-fonts'
+import { tr, type AdminLanguage, type Translate } from '@/lib/admin-i18n'
 
 /**
  * «Utseende for nettstedet»: colours, corners, type, header, footer, page title, motion and block looks, changed in the
@@ -27,10 +28,11 @@ export const canChangeAppearance = (user: User | null, singleSite: boolean): boo
 /** Refuses to publish a theme that fails the checks theme.json passes (format, contrast). */
 export const appearanceGuard =
   (base: Theme): GlobalBeforeChangeHook =>
-  async ({ data }) => {
+  async ({ data, req }) => {
     if (data?._status !== 'published') return data
-    const problems = appearanceProblems(mergeAppearance(base, data as AppearanceData))
-    if (problems.length) throw new APIError(`Utseendet kan ikke publiseres: ${problems.join('; ')}.`, 400, null, true)
+    const t: Translate = (nb, vars) => tr(nb, req?.i18n?.language, vars)
+    const problems = appearanceProblems(mergeAppearance(base, data as AppearanceData), t)
+    if (problems.length) throw new APIError(t('Utseendet kan ikke publiseres: {problems}.', { problems: problems.join('; ') }), 400, null, true)
     return data
   }
 
@@ -38,7 +40,14 @@ const BASE = validateTheme(themeJson)
 
 const optional = (re: RegExp, message: string) => (v: unknown) => (v === null || v === undefined || v === '' || (typeof v === 'string' && re.test(v)) ? true : message)
 const LENGTH_HINT = 'Skriv en lengde i px eller rem, for eksempel 1.25rem.'
-const from = (v: unknown) => (v === undefined || v === null || v === '' ? 'Tom: kitets standard.' : `Tom: ${v} (site/theme.json).`)
+/** «Tom: …» for a field whose default comes from site/theme.json, in both admin languages; `tail` is a dictionary text. */
+const from = (v: unknown, tail?: string): Record<AdminLanguage, string> => {
+  const text = (lang: AdminLanguage) => {
+    const head = v === undefined || v === null || v === '' ? tr('Tom: kitets standard.', lang) : tr('Tom: {value} (site/theme.json).', lang, { value: tr(String(v), lang) })
+    return tail ? `${head} ${tr(tail, lang)}` : head
+  }
+  return { nb: text('nb'), en: text('en') }
+}
 
 const colorFields: Field[] = (Object.keys(COLOR_VARS) as ColorKey[]).map((key) => ({
   name: key,
@@ -222,7 +231,7 @@ export const Appearance: GlobalConfig = {
               type: 'select',
               label: 'Sidetittel',
               options: PAGE_TITLES.map((v) => ({ value: v, label: PAGE_TITLE_LABELS[v] })),
-              admin: { description: `${from(BASE.pageTitle && PAGE_TITLE_LABELS[BASE.pageTitle])} Gjelder sider; forsiden får aldri båndet.` },
+              admin: { description: from(BASE.pageTitle && PAGE_TITLE_LABELS[BASE.pageTitle], 'Gjelder sider; forsiden får aldri båndet.') },
             },
             {
               name: 'article',
@@ -285,7 +294,7 @@ export const Appearance: GlobalConfig = {
               type: 'select',
               label: 'Bevegelse',
               options: MOTIONS.map((v) => ({ value: v, label: MOTION_LABELS[v] })),
-              admin: { description: `${from(BASE.motion && MOTION_LABELS[BASE.motion])} Besøkende som har bedt om mindre bevegelse, ser aldri toningen.` },
+              admin: { description: from(BASE.motion && MOTION_LABELS[BASE.motion], 'Besøkende som har bedt om mindre bevegelse, ser aldri toningen.') },
             },
           ],
         },

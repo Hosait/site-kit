@@ -136,6 +136,7 @@ export const Pages: CollectionConfig<'pages'> = {
               name: 'layout',
               type: 'blocks',
               label: 'Seksjoner',
+              labels: { singular: 'Seksjon', plural: 'Seksjoner' },
               blocks: pageLayoutBlocks,
               localized: true,
               admin: { initCollapsed: true },

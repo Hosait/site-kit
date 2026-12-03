@@ -4,11 +4,10 @@ import type { SelectFieldClientProps } from 'payload'
 import { useField } from '@payloadcms/ui'
 import { useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { thumbSrc } from '@/lib/visual-editor/gallery'
 
 type Props = SelectFieldClientProps & { block: string }
-
-const text = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback)
 
 /**
  * «Utseende» as pictures, one per look, photographed in the site's own theme (pnpm kit:editor-thumbnails),
@@ -16,15 +15,16 @@ const text = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fall
  */
 export function LookPicker({ field, path, readOnly, block }: Props) {
   const { value, setValue } = useField<string>({ path })
+  const { label, t } = useAdminText()
   // The field's default is «Nettstedets standard» (src/blocks/variants.ts lookField).
   const current = value ?? 'auto'
   const options = field.options.map((o) => (typeof o === 'string' ? { label: o, value: o } : o))
-  const description = field.admin?.description
+  const description = label(field.admin?.description)
 
   return (
     <fieldset className="field-type" style={{ border: 0, padding: 0, margin: '0 0 var(--base)', minWidth: 0 }}>
       <legend className="field-label" style={{ padding: 0, marginBottom: 'calc(var(--base) / 2)' }}>
-        {text(field.label, 'Utseende')}
+        {label(field.label, t('Utseende'))}
       </legend>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(11rem, 1fr))', gap: 'calc(var(--base) / 2)' }}>
         {options.map((o) => {
@@ -45,13 +45,13 @@ export function LookPicker({ field, path, readOnly, block }: Props) {
               <Picture src={thumbSrc(block, 'look', o.value)} />
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <input type="radio" name={path} value={o.value} checked={checked} disabled={readOnly} onChange={() => setValue(o.value)} />
-                {text(o.label, o.value)}
+                {label(o.label, o.value)}
               </span>
             </label>
           )
         })}
       </div>
-      {typeof description === 'string' && (
+      {description && (
         <div className="field-description" style={{ marginTop: 'calc(var(--base) / 2)' }}>
           {description}
         </div>

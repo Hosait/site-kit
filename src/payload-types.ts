@@ -242,32 +242,32 @@ export interface Page {
   };
   site: 'main';
   /**
-   * Bare for en side uten seksjoner: siden får en kopi av malens seksjoner. Etterpå er den uavhengig av malen.
+   * Only for a page without sections: the page gets a copy of the template's sections. Afterwards, it is independent of the template.
    */
   template?: (number | null) | PageTemplate;
   isHome?: boolean | null;
   parent?: (number | null) | Page;
   /**
-   * Siste del av adressen. Lages fra tittelen hvis tom.
+   * Last part of the address. Generated from the title if empty.
    */
   slug?: string | null;
   path?: string | null;
   /**
-   * Overstyrer adressen, f.eks. for å beholde en adresse fra det gamle nettstedet. Uten / foran.
+   * Overrides the address, e.g. to keep an address from the old site. Without a leading /.
    */
   pathOverride?: string | null;
   /**
-   * Lavest først. Tomt = alfabetisk.
+   * Lowest first. Empty = alphabetical.
    */
   order?: number | null;
   /**
-   * Brukes når siden vises som kort. Tomt = første bilde på siden.
+   * Used when the page is displayed as a card. Empty = first image on the page.
    */
   cardImage?: (number | null) | Media;
   summary?: string | null;
   hideFromNav?: boolean | null;
   /**
-   * Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.
+   * When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.
    */
   bandTitle?: string | null;
   backLink?: boolean | null;
@@ -285,7 +285,7 @@ export interface HeroBlock {
   variant?: ('text' | 'image' | 'split' | 'panel' | 'wordmark') | null;
   eyebrow?: string | null;
   /**
-   * Vises i blått, f.eks. «WE BUILD A BRIGHTER».
+   * Shown in blue, e.g. «WE BUILD A BRIGHTER».
    */
   eyebrowHighlight?: string | null;
   heading?: string | null;
@@ -325,7 +325,7 @@ export interface HeroBlock {
 export interface Media {
   id: number;
   /**
-   * Beskriv hva bildet viser for dem som ikke ser det (universell utforming). Tomt bare for rent dekorative bilder.
+   * Describe what the image shows for people who cannot see it (accessibility). Leave empty only for purely decorative images.
    */
   alt?: string | null;
   credit?: string | null;
@@ -487,7 +487,7 @@ export interface Article {
   kind: 'news' | 'blog';
   publishedAt?: string | null;
   /**
-   * Lages fra tittelen hvis tom.
+   * Generated from the title if empty.
    */
   slug?: string | null;
   workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
@@ -504,16 +504,16 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Utgivere publiserer; redaktører lagrer utkast som en utgiver eller godkjenner publiserer; godkjennere godkjenner eller ber om endringer.
+   * Publishers publish; editors save drafts that a publisher or reviewer publishes; reviewers approve or request changes.
    */
   role: 'admin' | 'publisher' | 'editor' | 'reviewer';
   sites?: 'main'[] | null;
   /**
-   * Administratorer har alltid tilgang.
+   * Administrators always have access.
    */
   analyticsAccess?: boolean | null;
   /**
-   * Åpner sider i den visuelle editoren, med færre valg (utseende, bakgrunn og bilder). Kan også byttes øverst i den visuelle editoren («Enkel» / «Avansert»). Skjemaet er alltid ett klikk unna («Åpne skjema»).
+   * Opens pages in the visual editor, with fewer options (appearance, background and images). Can also be toggled at the top of the visual editor («Simple» / «Advanced»). The form is always one click away («Open form»).
    */
   simpleMode?: boolean | null;
   updatedAt: string;
@@ -537,7 +537,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Luft, bredde, bakgrunnsbilde, anker og visning. «Automatisk» er blokkens eget oppsett.
+ * Spacing, width, background image, anchor and visibility. «Automatic» is the block's own setting.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "SectionSettings".
@@ -549,7 +549,7 @@ export interface SectionSettings {
   backgroundMedia?: (number | null) | Media;
   overlay?: ('none' | 'light' | 'dark') | null;
   /**
-   * Lenk hit med #anker, f.eks. «kontakt-oss».
+   * Link here with #anchor, e.g. «contact-us».
    */
   anchor?: string | null;
   hide?: ('none' | 'mobile' | 'desktop') | null;
@@ -643,7 +643,7 @@ export interface ColumnsBlock {
   layout?: ('1-1' | '2-1' | '1-2' | '1-1-1' | '1-1-1-1') | null;
   verticalAlign?: ('top' | 'center' | 'bottom') | null;
   /**
-   * Like mange kolonner som oppsettet sier. På mobil ligger de under hverandre.
+   * Same number of columns as the layout. On mobile, they stack vertically.
    */
   columns?:
     | {
@@ -750,7 +750,7 @@ export interface CardsBlock {
           label?: string | null;
         };
         /**
-         * Skill med komma, f.eks. «Kvinner, India»
+         * Separate with commas, e.g. «Women, India»
          */
         tags?: string | null;
         id?: string | null;
@@ -759,7 +759,7 @@ export interface CardsBlock {
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   align?: ('left' | 'center') | null;
   /**
-   * «Nettstedets standard» følger valget for hele nettstedet.
+   * «Site default» follows the choice for the whole site.
    */
   look?: ('auto' | 'photo' | 'logo') | null;
   section?: SectionSettings;
@@ -775,7 +775,7 @@ export interface ChildPagesBlock {
   heading?: string | null;
   intro?: string | null;
   /**
-   * Tomt = denne siden. Nye undersider dukker opp automatisk.
+   * Empty = this page. New subpages appear automatically.
    */
   parent?: (number | null) | Page;
   depth?: ('1' | '2') | null;
@@ -815,7 +815,7 @@ export interface CallToActionBlock {
       }[]
     | null;
   /**
-   * Runde ikoner under teksten.
+   * Round icons below the text.
    */
   social?:
     | {
@@ -825,7 +825,7 @@ export interface CallToActionBlock {
       }[]
     | null;
   /**
-   * For eksempel påmelding til nyhetsbrev. Skjemaet åpner seg når besøkende trykker på knappen.
+   * For example, newsletter sign-up. The form opens when visitors click the button.
    */
   form?: (number | null) | Form;
   formLabel?: string | null;
@@ -990,7 +990,7 @@ export interface Form {
       }[]
     | null;
   /**
-   * Innsendinger som er eldre, slettes hver natt.
+   * Older submissions are deleted nightly.
    */
   retention: 'default' | 'days' | 'keep';
   retentionDays?: number | null;
@@ -1050,7 +1050,7 @@ export interface StatsBlock {
       }[]
     | null;
   /**
-   * Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.
+   * Optional. E.g. Fixade 50 % vs traditional 100 %.
    */
   bars?:
     | {
@@ -1062,7 +1062,7 @@ export interface StatsBlock {
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   align?: ('left' | 'center') | null;
   /**
-   * «Nettstedets standard» følger valget for hele nettstedet.
+   * «Site default» follows the choice for the whole site.
    */
   look?: ('auto' | 'ruled' | 'boxed' | 'plain') | null;
   section?: SectionSettings;
@@ -1096,7 +1096,7 @@ export interface FactsBlock {
 export interface ArticleFeedBlock {
   heading?: string | null;
   /**
-   * Tomt = alle nettsteder (felles nyhetsstrøm).
+   * Empty = all sites (shared news stream).
    */
   sites?: 'main'[] | null;
   kind?: ('all' | 'news' | 'blog') | null;
@@ -1104,7 +1104,7 @@ export interface ArticleFeedBlock {
   paginate?: boolean | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   /**
-   * «Nettstedets standard» følger valget for hele nettstedet.
+   * «Site default» follows the choice for the whole site.
    */
   look?: ('auto' | 'cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table' | 'gallery') | null;
   section?: SectionSettings;
@@ -1140,7 +1140,7 @@ export interface Person {
   bio?: string | null;
   site: 'main';
   /**
-   * Vises ikke i søket på nettstedene.
+   * Does not appear in site search.
    */
   hasLeft?: boolean | null;
   updatedAt: string;
@@ -1220,7 +1220,7 @@ export interface AccordionBlock {
 export interface VideoBlock {
   heading?: string | null;
   /**
-   * Lastes først når besøkende klikker (ingen sporing før det).
+   * Loads only when visitors click (no tracking before that).
    */
   url?: string | null;
   file?: (number | null) | Media;
@@ -1241,11 +1241,11 @@ export interface VideoBlock {
     [k: string]: unknown;
   } | null;
   /**
-   * Skill med komma, f.eks. «Kvinner, India»
+   * Separate with commas, e.g. «Women, India»
    */
   tags?: string | null;
   /**
-   * Står videoen øverst på siden med tekst ved siden av, blir overskriften sidens tittel.
+   * If the video is at the top of the page with text beside it, the heading becomes the page title.
    */
   layout?: ('wide' | 'beside') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
@@ -1315,11 +1315,11 @@ export interface PricingBlock {
         highlighted?: boolean | null;
         badge?: string | null;
         /**
-         * Som tekst, f.eks. «299 kr» eller «Etter avtale».
+         * As text, e.g. «299 kr» or «By arrangement».
          */
         price: string;
         /**
-         * F.eks. «per måned».
+         * E.g. «per month».
          */
         period?: string | null;
         description?: string | null;
@@ -1387,7 +1387,7 @@ export interface LogoWallBlock {
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   align?: ('left' | 'center') | null;
   /**
-   * «Nettstedets standard» følger valget for hele nettstedet.
+   * «Site default» follows the choice for the whole site.
    */
   look?: ('auto' | 'row' | 'tiles') | null;
   section?: SectionSettings;
@@ -1448,7 +1448,7 @@ export interface CarouselBlock {
       }[]
     | null;
   /**
-   * Av som standard. Besøkende som ber om mindre bevegelse, får aldri automatisk bytte.
+   * Off by default. Visitors who request reduced motion will never get automatic switching.
    */
   autoplay?: boolean | null;
   interval?: number | null;
@@ -1464,7 +1464,7 @@ export interface CarouselBlock {
  */
 export interface TableBlock {
   /**
-   * Vises over tabellen og leses opp av skjermlesere.
+   * Displayed above the table and read by screen readers.
    */
   caption: string;
   header?:
@@ -1499,7 +1499,7 @@ export interface ContactCardBlock {
   heading?: string | null;
   name?: string | null;
   /**
-   * Én linje per adresselinje.
+   * One line per address line.
    */
   address?: string | null;
   phone?: string | null;
@@ -1512,7 +1512,7 @@ export interface ContactCardBlock {
       }[]
     | null;
   /**
-   * Valgfritt. Kartet lastes først når besøkende klikker.
+   * Optional. The map loads only when visitors click.
    */
   mapUrl?: string | null;
   mapTitle?: string | null;
@@ -1701,11 +1701,11 @@ export interface NewsletterBlock {
   text?: string | null;
   mode?: ('form' | 'embed') | null;
   /**
-   * Et skjema med et e-postfelt (se Skjemaer).
+   * A form with an email field (see Forms).
    */
   form?: (number | null) | Form;
   /**
-   * Fra Mailchimp, Brevo e.l. Lastes først når besøkende klikker.
+   * From Mailchimp, Brevo etc. Loads only when visitors click.
    */
   embedUrl?: string | null;
   embedTitle?: string | null;
@@ -1723,7 +1723,7 @@ export interface NewsletterBlock {
  */
 export interface GlobalSectionBlock {
   /**
-   * Endres den felles seksjonen, endres alle sidene som bruker den.
+   * Changes to the shared section apply to all pages using it.
    */
   globalSection: number | GlobalSection;
   section?: SectionSettings;
@@ -1732,7 +1732,7 @@ export interface GlobalSectionBlock {
   blockType: 'globalSection';
 }
 /**
- * Seksjoner som vises på flere sider, for eksempel en kontaktseksjon. Endre dem her, så endres alle sidene som bruker dem.
+ * Sections that appear on multiple pages, for example a contact section. Edit them here, and all pages using them will be updated.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "globalSections".
@@ -1740,7 +1740,7 @@ export interface GlobalSectionBlock {
 export interface GlobalSection {
   id: number;
   /**
-   * Bare synlig i administrasjonen.
+   * Only visible in the admin.
    */
   title: string;
   layout?:
@@ -1792,7 +1792,7 @@ export interface GlobalSection {
 export interface FreeformBlock {
   rowHeight?: ('s' | 'm' | 'l') | null;
   /**
-   * Plasseres på et rutenett med 12 kolonner. Enklest å ordne i «Visuell redigering».
+   * Placed on a 12-column grid. Easiest to arrange in «Visual editing».
    */
   items?:
     | {
@@ -1826,7 +1826,7 @@ export interface FreeformBlock {
         align?: ('left' | 'center' | 'right') | null;
         valign?: ('top' | 'center' | 'bottom') | null;
         /**
-         * Også rekkefølgen for skjermlesere. Tomt = ovenfra og ned, venstre mot høyre.
+         * Also the order for screen readers. Empty = top to bottom, left to right.
          */
         mobileOrder?: number | null;
         hideOnMobile?: boolean | null;
@@ -1845,7 +1845,7 @@ export interface FreeformBlock {
  */
 export interface PresetBlock {
   /**
-   * Når siden lagres, byttes denne ut med en kopi av seksjonen. Kopien kan du redigere fritt.
+   * When the page is saved, this is replaced with a copy of the section. You can edit the copy freely.
    */
   preset: number | SectionPreset;
   id?: string | null;
@@ -1853,7 +1853,7 @@ export interface PresetBlock {
   blockType: 'preset';
 }
 /**
- * En seksjon du bruker ofte. Sett den inn på en side med «Sett inn lagret seksjon».
+ * A section you use often. Insert it on a page with «Insert saved section».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sectionPresets".
@@ -1862,7 +1862,7 @@ export interface SectionPreset {
   id: number;
   name: string;
   /**
-   * Hva seksjonen er til for. Bare synlig i administrasjonen.
+   * What the section is for. Only visible in the admin.
    */
   description?: string | null;
   block?:
@@ -1908,7 +1908,7 @@ export interface SectionPreset {
   createdAt: string;
 }
 /**
- * Ferdige sideoppsett. Velg en mal når du lager en ny side, så får siden en kopi av seksjonene.
+ * Ready-made page layouts. Choose a template when creating a new page, and the page will get a copy of the sections.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pageTemplates".
@@ -1959,7 +1959,7 @@ export interface PageTemplate {
   createdAt: string;
 }
 /**
- * Skrifter for «Utseende for nettstedet». Last opp woff2 (eller woff), høyst 1 MB per fil, og velg dem under «Skriftfiler» der.
+ * Fonts for «Site appearance». Upload woff2 (or woff), max 1 MB per file, and select them under «Font files» there.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-fonts".
@@ -1967,11 +1967,11 @@ export interface PageTemplate {
 export interface SiteFont {
   id: number;
   /**
-   * For eksempel «Untitled Serif, vanlig».
+   * For example «Untitled Serif, regular».
    */
   name?: string | null;
   /**
-   * En skrift kjøpt for trykk eller Office gjelder ofte ikke på nett. Sjekk lisensen (nettlisens, domene).
+   * A font bought for print or Office often does not apply online. Check the license (web license, domain).
    */
   licensed?: boolean | null;
   updatedAt: string;
@@ -2049,11 +2049,11 @@ export interface SiteSetting {
     label?: string | null;
   };
   /**
-   * En felles seksjon som vises nederst på alle sider og artikler, rett over bunnteksten (for eksempel nyhetsbrev).
+   * A shared section displayed at the bottom of all pages and articles, just above the footer (for example newsletter).
    */
   footerSection?: (number | null) | GlobalSection;
   /**
-   * Kort om virksomheten, kontorer og lignende. Vises i bunnteksten under logoen.
+   * Briefly about the business, offices and the like. Shown in the footer below the logo.
    */
   footerText?: {
     root: {
@@ -2074,7 +2074,7 @@ export interface SiteSetting {
     | {
         heading?: string | null;
         /**
-         * Kort tekst over lenkene, for eksempel om nyhetsbrevet.
+         * Short text above the links, for example about the newsletter.
          */
         text?: {
           root: {
@@ -2181,7 +2181,7 @@ export interface Comment {
   createdAt: string;
 }
 /**
- * Hvem som endret hva og når (bare navn på felt, ikke innholdet). Loggen kan ikke endres; rader eldre enn 730 dager slettes hver natt.
+ * Who changed what and when (field names only, not the content). The log cannot be edited; rows older than 730 days are deleted every night.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-audit-log".
@@ -2190,7 +2190,7 @@ export interface ContentAuditLog {
   id: number;
   user?: (number | null) | User;
   /**
-   * E-post på tidspunktet, eller «system» for import og jobber.
+   * Email at the time, or «system» for imports and jobs.
    */
   actor?: string | null;
   operation: 'create' | 'update' | 'publish' | 'unpublish' | 'delete';
@@ -2199,7 +2199,7 @@ export interface ContentAuditLog {
   docTitle?: string | null;
   site?: string | null;
   /**
-   * Navn på feltene som ble endret.
+   * Names of the fields that were changed.
    */
   changedFields?:
     | {
@@ -2211,14 +2211,14 @@ export interface ContentAuditLog {
     | boolean
     | null;
   /**
-   * Tomt når en person gjorde endringen selv.
+   * Empty when a person made the change themselves.
    */
   via?: 'ai' | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Forslag fra «Beskriv endringen» i den visuelle redigeringen: hvem som ba om hva, hva som ble lagret som utkast, og hva det kostet.
+ * Suggestions from «Describe the change» in the visual editor: who requested what, what was saved as a draft, and what it cost.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ai-requests".
@@ -2353,7 +2353,7 @@ export interface AnalyticsSalt {
   createdAt: string;
 }
 /**
- * Dokumentasjon av samtykker fra cookie-banneret. Inneholder ingen IP-adresser.
+ * Documentation of consents from the cookie banner. Contains no IP addresses.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "consent-log".
@@ -2370,7 +2370,7 @@ export interface ConsentLog {
   createdAt: string;
 }
 /**
- * Administrative handlinger i besøksanalysen (innstillinger, tilganger, eksport).
+ * Administrative actions in visit analytics (settings, permissions, export).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log".
@@ -2398,11 +2398,11 @@ export interface AuditLog {
 export interface Redirect {
   id: number;
   /**
-   * Tomt = gjelder alle nettsteder.
+   * Empty = applies to all sites.
    */
   site?: 'main' | null;
   /**
-   * Gammel sti, f.eks. /en/career/test
+   * Old path, e.g. /en/career/test
    */
   from: string;
   to?: {
@@ -4466,26 +4466,26 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface AnalyticsSetting {
   id: number;
   /**
-   * Teller besøk uten informasjonskapsler og uten å lagre noe på enheten (døgnbasert, anonym). Av: bare besøkende som har godtatt statistikk telles. ⚖️ Krever juridisk vurdering før lansering.
+   * Counts visits without cookies and without storing anything on the device (daily, anonymous). Off: only visitors who have consented to statistics are counted. ⚖️ Requires legal assessment before launch.
    */
   basicWithoutConsent?: boolean | null;
   /**
-   * Eldre hendelser slettes automatisk. 395 dager = 13 måneder (sammenligning med i fjor).
+   * Older events are deleted automatically. 395 days = 13 months (comparison with last year).
    */
   retentionDays?: number | null;
   /**
-   * Bare tall per dag (ingen besøks-ID-er). 760 dager = 25 måneder langtidsutvikling.
+   * Daily numbers only (no visit IDs). 760 days = 25 months of long-term trend.
    */
   aggregateDays?: number | null;
   /**
-   * ⚖️ Hvor lenge dokumentasjon av samtykke bør oppbevares, bør avklares juridisk.
+   * ⚖️ How long consent documentation should be kept should be clarified legally.
    */
   consentLogDays?: number | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).
+ * Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json). Saving creates a draft you can preview; publishing requires all text to be easy to read (contrast 4.5:1).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "appearance".
@@ -4509,197 +4509,197 @@ export interface Appearance {
   typography?: {
     body?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     display?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     h2?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     h3?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     h4?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     lead?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     eyebrow?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     small?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
     figure?: {
       /**
-       * Fra nettbrett og opp.
+       * From tablet and up.
        */
       size?: string | null;
       sizeMobile?: string | null;
       lineHeight?: string | null;
       letterSpacing?: string | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       weight?: number | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
       /**
-       * Tom: kitets standard.
+       * Empty: the kit default.
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
   };
   fonts?: {
     /**
-     * Tom: skriften i site/fonts.ts.
+     * Empty: the font in site/fonts.ts.
      */
     text?:
       | {
@@ -4710,7 +4710,7 @@ export interface Appearance {
         }[]
       | null;
     /**
-     * Tom: skriften i site/fonts.ts, ellers brødtekstskriften.
+     * Empty: the font in site/fonts.ts, otherwise the body text font.
      */
     display?:
       | {
@@ -4721,7 +4721,7 @@ export interface Appearance {
         }[]
       | null;
     /**
-     * Tom: skriften i site/fonts.ts, ellers brødtekstskriften.
+     * Empty: the font in site/fonts.ts, otherwise the body text font.
      */
     accent?:
       | {
@@ -4734,61 +4734,61 @@ export interface Appearance {
   };
   header?: {
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     layout?: ('bar' | 'menu' | 'centered') | null;
   };
   /**
-   * Tom: kitets standard. Gjelder sider; forsiden får aldri båndet.
+   * Empty: the kit default. Applies to pages; the home page never gets the band.
    */
   pageTitle?: ('plain' | 'band') | null;
   article?: {
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     layout?: ('stacked' | 'aside') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     related?: ('show' | 'hide') | null;
   };
   footer?: {
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     tone?: ('dark' | 'light') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     layout?: ('side' | 'above') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     bottom?: ('bar' | 'line') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     contact?: ('show' | 'hide') | null;
   };
   /**
-   * Tom: kitets standard. Besøkende som har bedt om mindre bevegelse, ser aldri toningen.
+   * Empty: the kit default. Visitors who have asked for reduced motion never see the fade.
    */
   motion?: ('none' | 'fade') | null;
   blocks?: {
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     stats?: ('ruled' | 'boxed' | 'plain') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     articleFeed?: ('cards' | 'list' | 'editorial' | 'featured' | 'row' | 'table' | 'gallery') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     logoWall?: ('row' | 'tiles') | null;
     /**
-     * Tom: kitets standard.
+     * Empty: the kit default.
      */
     cards?: ('photo' | 'logo') | null;
   };

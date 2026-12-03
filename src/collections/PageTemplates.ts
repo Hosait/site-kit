@@ -31,6 +31,7 @@ export const PageTemplates: CollectionConfig<'pageTemplates'> = {
       name: 'layout',
       type: 'blocks',
       label: 'Seksjoner',
+      labels: { singular: 'Seksjon', plural: 'Seksjoner' },
       blocks: pageBlocks,
       localized: true,
       admin: { initCollapsed: true },

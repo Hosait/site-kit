@@ -208,28 +208,28 @@
           "type": "number"
         },
         "basicWithoutConsent": {
-          "description": "Teller besøk uten informasjonskapsler og uten å lagre noe på enheten (døgnbasert, anonym). Av: bare besøkende som har godtatt statistikk telles. ⚖️ Krever juridisk vurdering før lansering.",
+          "description": "Counts visits without cookies and without storing anything on the device (daily, anonymous). Off: only visitors who have consented to statistics are counted. ⚖️ Requires legal assessment before launch.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "retentionDays": {
-          "description": "Eldre hendelser slettes automatisk. 395 dager = 13 måneder (sammenligning med i fjor).",
+          "description": "Older events are deleted automatically. 395 days = 13 months (comparison with last year).",
           "type": [
             "number",
             "null"
           ]
         },
         "aggregateDays": {
-          "description": "Bare tall per dag (ingen besøks-ID-er). 760 dager = 25 måneder langtidsutvikling.",
+          "description": "Daily numbers only (no visit IDs). 760 days = 25 months of long-term trend.",
           "type": [
             "number",
             "null"
           ]
         },
         "consentLogDays": {
-          "description": "⚖️ Hvor lenge dokumentasjon av samtykke bør oppbevares, bør avklares juridisk.",
+          "description": "⚖️ How long consent documentation should be kept should be clarified legally.",
           "type": [
             "number",
             "null"
@@ -370,7 +370,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -395,14 +395,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -415,7 +415,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -434,7 +434,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -459,14 +459,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -479,7 +479,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -498,7 +498,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -523,14 +523,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -543,7 +543,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -562,7 +562,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -587,14 +587,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -607,7 +607,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -626,7 +626,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -651,14 +651,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -671,7 +671,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -690,7 +690,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -715,14 +715,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -735,7 +735,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -754,7 +754,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -779,14 +779,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -799,7 +799,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -818,7 +818,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -843,14 +843,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -863,7 +863,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -882,7 +882,7 @@
               "additionalProperties": false,
               "properties": {
                 "size": {
-                  "description": "Fra nettbrett og opp.",
+                  "description": "From tablet and up.",
                   "type": [
                     "string",
                     "null"
@@ -907,14 +907,14 @@
                   ]
                 },
                 "weight": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "number",
                     "null"
                   ]
                 },
                 "transform": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -927,7 +927,7 @@
                   ]
                 },
                 "family": {
-                  "description": "Tom: kitets standard.",
+                  "description": "Empty: the kit default.",
                   "type": [
                     "string",
                     "null"
@@ -949,7 +949,7 @@
           "additionalProperties": false,
           "properties": {
             "text": {
-              "description": "Tom: skriften i site/fonts.ts.",
+              "description": "Empty: the font in site/fonts.ts.",
               "type": [
                 "array",
                 "null"
@@ -993,7 +993,7 @@
               }
             },
             "display": {
-              "description": "Tom: skriften i site/fonts.ts, ellers brødtekstskriften.",
+              "description": "Empty: the font in site/fonts.ts, otherwise the body text font.",
               "type": [
                 "array",
                 "null"
@@ -1037,7 +1037,7 @@
               }
             },
             "accent": {
-              "description": "Tom: skriften i site/fonts.ts, ellers brødtekstskriften.",
+              "description": "Empty: the font in site/fonts.ts, otherwise the body text font.",
               "type": [
                 "array",
                 "null"
@@ -1088,7 +1088,7 @@
           "additionalProperties": false,
           "properties": {
             "layout": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1103,7 +1103,7 @@
           "required": []
         },
         "pageTitle": {
-          "description": "Tom: kitets standard. Gjelder sider; forsiden får aldri båndet.",
+          "description": "Empty: the kit default. Applies to pages; the home page never gets the band.",
           "type": [
             "string",
             "null"
@@ -1118,7 +1118,7 @@
           "additionalProperties": false,
           "properties": {
             "layout": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1129,7 +1129,7 @@
               ]
             },
             "related": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1147,7 +1147,7 @@
           "additionalProperties": false,
           "properties": {
             "tone": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1158,7 +1158,7 @@
               ]
             },
             "layout": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1169,7 +1169,7 @@
               ]
             },
             "bottom": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1180,7 +1180,7 @@
               ]
             },
             "contact": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1194,7 +1194,7 @@
           "required": []
         },
         "motion": {
-          "description": "Tom: kitets standard. Besøkende som har bedt om mindre bevegelse, ser aldri toningen.",
+          "description": "Empty: the kit default. Visitors who have asked for reduced motion never see the fade.",
           "type": [
             "string",
             "null"
@@ -1209,7 +1209,7 @@
           "additionalProperties": false,
           "properties": {
             "stats": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1221,7 +1221,7 @@
               ]
             },
             "articleFeed": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1237,7 +1237,7 @@
               ]
             },
             "logoWall": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1248,7 +1248,7 @@
               ]
             },
             "cards": {
-              "description": "Tom: kitets standard.",
+              "description": "Empty: the kit default.",
               "type": [
                 "string",
                 "null"
@@ -1287,7 +1287,7 @@
       "required": [
         "id"
       ],
-      "description": "Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1)."
+      "description": "Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json). Saving creates a draft you can preview; publishing requires all text to be easy to read (contrast 4.5:1)."
     },
     "appearance_select": {
       "type": "object",
@@ -2086,7 +2086,7 @@
           ]
         },
         "template": {
-          "description": "Bare for en side uten seksjoner: siden får en kopi av malens seksjoner. Etterpå er den uavhengig av malen.",
+          "description": "Only for a page without sections: the page gets a copy of the template's sections. Afterwards, it is independent of the template.",
           "oneOf": [
             {
               "type": [
@@ -2119,7 +2119,7 @@
           ]
         },
         "slug": {
-          "description": "Siste del av adressen. Lages fra tittelen hvis tom.",
+          "description": "Last part of the address. Generated from the title if empty.",
           "type": [
             "string",
             "null"
@@ -2132,21 +2132,21 @@
           ]
         },
         "pathOverride": {
-          "description": "Overstyrer adressen, f.eks. for å beholde en adresse fra det gamle nettstedet. Uten / foran.",
+          "description": "Overrides the address, e.g. to keep an address from the old site. Without a leading /.",
           "type": [
             "string",
             "null"
           ]
         },
         "order": {
-          "description": "Lavest først. Tomt = alfabetisk.",
+          "description": "Lowest first. Empty = alphabetical.",
           "type": [
             "number",
             "null"
           ]
         },
         "cardImage": {
-          "description": "Brukes når siden vises som kort. Tomt = første bilde på siden.",
+          "description": "Used when the page is displayed as a card. Empty = first image on the page.",
           "oneOf": [
             {
               "type": [
@@ -2172,7 +2172,7 @@
           ]
         },
         "bandTitle": {
-          "description": "Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.",
+          "description": "When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.",
           "type": [
             "string",
             "null"
@@ -2694,7 +2694,7 @@
           "type": "number"
         },
         "title": {
-          "description": "Bare synlig i administrasjonen.",
+          "description": "Only visible in the admin.",
           "type": "string"
         },
         "layout": {
@@ -2836,7 +2836,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Seksjoner som vises på flere sider, for eksempel en kontaktseksjon. Endre dem her, så endres alle sidene som bruker dem."
+      "description": "Sections that appear on multiple pages, for example a contact section. Edit them here, and all pages using them will be updated."
     },
     "globalSections_select": {
       "type": "object",
@@ -3345,7 +3345,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Ferdige sideoppsett. Velg en mal når du lager en ny side, så får siden en kopi av seksjonene."
+      "description": "Ready-made page layouts. Choose a template when creating a new page, and the page will get a copy of the sections."
     },
     "pageTemplates_select": {
       "type": "object",
@@ -3730,7 +3730,7 @@
           "type": "string"
         },
         "description": {
-          "description": "Hva seksjonen er til for. Bare synlig i administrasjonen.",
+          "description": "What the section is for. Only visible in the admin.",
           "type": [
             "string",
             "null"
@@ -3868,7 +3868,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "En seksjon du bruker ofte. Sett den inn på en side med «Sett inn lagret seksjon»."
+      "description": "A section you use often. Insert it on a page with «Insert saved section»."
     },
     "sectionPresets_select": {
       "type": "object",
@@ -4412,7 +4412,7 @@
           ]
         },
         "slug": {
-          "description": "Lages fra tittelen hvis tom.",
+          "description": "Generated from the title if empty.",
           "type": [
             "string",
             "null"
@@ -4594,7 +4594,7 @@
           ]
         },
         "hasLeft": {
-          "description": "Vises ikke i søket på nettstedene.",
+          "description": "Does not appear in site search.",
           "type": [
             "boolean",
             "null"
@@ -4867,7 +4867,7 @@
           "type": "number"
         },
         "alt": {
-          "description": "Beskriv hva bildet viser for dem som ikke ser det (universell utforming). Tomt bare for rent dekorative bilder.",
+          "description": "Describe what the image shows for people who cannot see it (accessibility). Leave empty only for purely decorative images.",
           "type": [
             "string",
             "null"
@@ -5498,14 +5498,14 @@
           "type": "number"
         },
         "name": {
-          "description": "For eksempel «Untitled Serif, vanlig».",
+          "description": "For example «Untitled Serif, regular».",
           "type": [
             "string",
             "null"
           ]
         },
         "licensed": {
-          "description": "En skrift kjøpt for trykk eller Office gjelder ofte ikke på nett. Sjekk lisensen (nettlisens, domene).",
+          "description": "A font bought for print or Office often does not apply online. Check the license (web license, domain).",
           "type": [
             "boolean",
             "null"
@@ -5577,7 +5577,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Skrifter for «Utseende for nettstedet». Last opp woff2 (eller woff), høyst 1 MB per fil, og velg dem under «Skriftfiler» der."
+      "description": "Fonts for «Site appearance». Upload woff2 (or woff), max 1 MB per file, and select them under «Font files» there."
     },
     "site-fonts_select": {
       "type": "object",
@@ -5950,7 +5950,7 @@
           "required": []
         },
         "footerSection": {
-          "description": "En felles seksjon som vises nederst på alle sider og artikler, rett over bunnteksten (for eksempel nyhetsbrev).",
+          "description": "A shared section displayed at the bottom of all pages and articles, just above the footer (for example newsletter).",
           "oneOf": [
             {
               "type": [
@@ -5964,7 +5964,7 @@
           ]
         },
         "footerText": {
-          "description": "Kort om virksomheten, kontorer og lignende. Vises i bunnteksten under logoen.",
+          "description": "Briefly about the business, offices and the like. Shown in the footer below the logo.",
           "type": [
             "object",
             "null"
@@ -6059,7 +6059,7 @@
                 ]
               },
               "text": {
-                "description": "Kort tekst over lenkene, for eksempel om nyhetsbrevet.",
+                "description": "Short text above the links, for example about the newsletter.",
                 "type": [
                   "object",
                   "null"
@@ -6810,7 +6810,7 @@
           ]
         },
         "role": {
-          "description": "Utgivere publiserer; redaktører lagrer utkast som en utgiver eller godkjenner publiserer; godkjennere godkjenner eller ber om endringer.",
+          "description": "Publishers publish; editors save drafts that a publisher or reviewer publishes; reviewers approve or request changes.",
           "type": "string",
           "enum": [
             "admin",
@@ -6832,14 +6832,14 @@
           }
         },
         "analyticsAccess": {
-          "description": "Administratorer har alltid tilgang.",
+          "description": "Administrators always have access.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "simpleMode": {
-          "description": "Åpner sider i den visuelle editoren, med færre valg (utseende, bakgrunn og bilder). Kan også byttes øverst i den visuelle editoren («Enkel» / «Avansert»). Skjemaet er alltid ett klikk unna («Åpne skjema»).",
+          "description": "Opens pages in the visual editor, with fewer options (appearance, background and images). Can also be toggled at the top of the visual editor («Simple» / «Advanced»). The form is always one click away («Open form»).",
           "type": [
             "boolean",
             "null"
@@ -7197,7 +7197,7 @@
           ]
         },
         "actor": {
-          "description": "E-post på tidspunktet, eller «system» for import og jobber.",
+          "description": "Email at the time, or «system» for imports and jobs.",
           "type": [
             "string",
             "null"
@@ -7232,7 +7232,7 @@
           ]
         },
         "changedFields": {
-          "description": "Navn på feltene som ble endret.",
+          "description": "Names of the fields that were changed.",
           "type": [
             "object",
             "array",
@@ -7243,7 +7243,7 @@
           ]
         },
         "via": {
-          "description": "Tomt når en person gjorde endringen selv.",
+          "description": "Empty when a person made the change themselves.",
           "type": [
             "string",
             "null"
@@ -7267,7 +7267,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Hvem som endret hva og når (bare navn på felt, ikke innholdet). Loggen kan ikke endres; rader eldre enn 730 dager slettes hver natt."
+      "description": "Who changed what and when (field names only, not the content). The log cannot be edited; rows older than 730 days are deleted every night."
     },
     "content-audit-log_select": {
       "type": "object",
@@ -7428,7 +7428,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Forslag fra «Beskriv endringen» i den visuelle redigeringen: hvem som ba om hva, hva som ble lagret som utkast, og hva det kostet."
+      "description": "Suggestions from «Describe the change» in the visual editor: who requested what, what was saved as a draft, and what it cost."
     },
     "ai-requests_select": {
       "type": "object",
@@ -8117,7 +8117,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Dokumentasjon av samtykker fra cookie-banneret. Inneholder ingen IP-adresser."
+      "description": "Documentation of consents from the cookie banner. Contains no IP addresses."
     },
     "consent-log_select": {
       "type": "object",
@@ -8196,7 +8196,7 @@
         "updatedAt",
         "createdAt"
       ],
-      "description": "Administrative handlinger i besøksanalysen (innstillinger, tilganger, eksport)."
+      "description": "Administrative actions in visit analytics (settings, permissions, export)."
     },
     "audit-log_select": {
       "type": "object",
@@ -8228,7 +8228,7 @@
           "type": "number"
         },
         "site": {
-          "description": "Tomt = gjelder alle nettsteder.",
+          "description": "Empty = applies to all sites.",
           "type": [
             "string",
             "null"
@@ -8238,7 +8238,7 @@
           ]
         },
         "from": {
-          "description": "Gammel sti, f.eks. /en/career/test",
+          "description": "Old path, e.g. /en/career/test",
           "type": "string"
         },
         "to": {
@@ -9134,7 +9134,7 @@
           }
         },
         "retention": {
-          "description": "Innsendinger som er eldre, slettes hver natt.",
+          "description": "Older submissions are deleted nightly.",
           "type": "string",
           "enum": [
             "default",
@@ -11030,7 +11030,7 @@
       ]
     },
     "SectionSettings": {
-      "description": "Luft, bredde, bakgrunnsbilde, anker og visning. «Automatisk» er blokkens eget oppsett.",
+      "description": "Spacing, width, background image, anchor and visibility. «Automatic» is the block's own setting.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -11100,7 +11100,7 @@
           ]
         },
         "anchor": {
-          "description": "Lenk hit med #anker, f.eks. «kontakt-oss».",
+          "description": "Link here with #anchor, e.g. «contact-us».",
           "type": [
             "string",
             "null"
@@ -11150,7 +11150,7 @@
           ]
         },
         "eyebrowHighlight": {
-          "description": "Vises i blått, f.eks. «WE BUILD A BRIGHTER».",
+          "description": "Shown in blue, e.g. «WE BUILD A BRIGHTER».",
           "type": [
             "string",
             "null"
@@ -12057,7 +12057,7 @@
                 "required": []
               },
               "tags": {
-                "description": "Skill med komma, f.eks. «Kvinner, India»",
+                "description": "Separate with commas, e.g. «Women, India»",
                 "type": [
                   "string",
                   "null"
@@ -12099,7 +12099,7 @@
           ]
         },
         "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "description": "«Site default» follows the choice for the whole site.",
           "type": [
             "string",
             "null"
@@ -12150,7 +12150,7 @@
           ]
         },
         "parent": {
-          "description": "Tomt = denne siden. Nye undersider dukker opp automatisk.",
+          "description": "Empty = this page. New subpages appear automatically.",
           "oneOf": [
             {
               "type": [
@@ -12358,7 +12358,7 @@
           }
         },
         "social": {
-          "description": "Runde ikoner under teksten.",
+          "description": "Round icons below the text.",
           "type": [
             "array",
             "null"
@@ -12394,7 +12394,7 @@
           }
         },
         "form": {
-          "description": "For eksempel påmelding til nyhetsbrev. Skjemaet åpner seg når besøkende trykker på knappen.",
+          "description": "For example, newsletter sign-up. The form opens when visitors click the button.",
           "oneOf": [
             {
               "type": [
@@ -12710,7 +12710,7 @@
           }
         },
         "bars": {
-          "description": "Valgfritt. F.eks. Fixade 50 % mot tradisjonell 100 %.",
+          "description": "Optional. E.g. Fixade 50 % vs traditional 100 %.",
           "type": [
             "array",
             "null"
@@ -12762,7 +12762,7 @@
           ]
         },
         "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "description": "«Site default» follows the choice for the whole site.",
           "type": [
             "string",
             "null"
@@ -12882,7 +12882,7 @@
           ]
         },
         "sites": {
-          "description": "Tomt = alle nettsteder (felles nyhetsstrøm).",
+          "description": "Empty = all sites (shared news stream).",
           "type": [
             "array",
             "null"
@@ -12931,7 +12931,7 @@
           ]
         },
         "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "description": "«Site default» follows the choice for the whole site.",
           "type": [
             "string",
             "null"
@@ -13360,7 +13360,7 @@
           ]
         },
         "url": {
-          "description": "Lastes først når besøkende klikker (ingen sporing før det).",
+          "description": "Loads only when visitors click (no tracking before that).",
           "type": [
             "string",
             "null"
@@ -13472,14 +13472,14 @@
           ]
         },
         "tags": {
-          "description": "Skill med komma, f.eks. «Kvinner, India»",
+          "description": "Separate with commas, e.g. «Women, India»",
           "type": [
             "string",
             "null"
           ]
         },
         "layout": {
-          "description": "Står videoen øverst på siden med tekst ved siden av, blir overskriften sidens tittel.",
+          "description": "If the video is at the top of the page with text beside it, the heading becomes the page title.",
           "type": [
             "string",
             "null"
@@ -13772,11 +13772,11 @@
                 ]
               },
               "price": {
-                "description": "Som tekst, f.eks. «299 kr» eller «Etter avtale».",
+                "description": "As text, e.g. «299 kr» or «By arrangement».",
                 "type": "string"
               },
               "period": {
-                "description": "F.eks. «per måned».",
+                "description": "E.g. «per month».",
                 "type": [
                   "string",
                   "null"
@@ -14147,7 +14147,7 @@
           ]
         },
         "look": {
-          "description": "«Nettstedets standard» følger valget for hele nettstedet.",
+          "description": "«Site default» follows the choice for the whole site.",
           "type": [
             "string",
             "null"
@@ -14442,7 +14442,7 @@
           }
         },
         "autoplay": {
-          "description": "Av som standard. Besøkende som ber om mindre bevegelse, får aldri automatisk bytte.",
+          "description": "Off by default. Visitors who request reduced motion will never get automatic switching.",
           "type": [
             "boolean",
             "null"
@@ -14495,7 +14495,7 @@
       "additionalProperties": false,
       "properties": {
         "caption": {
-          "description": "Vises over tabellen og leses opp av skjermlesere.",
+          "description": "Displayed above the table and read by screen readers.",
           "type": "string"
         },
         "header": {
@@ -14626,7 +14626,7 @@
           ]
         },
         "address": {
-          "description": "Én linje per adresselinje.",
+          "description": "One line per address line.",
           "type": [
             "string",
             "null"
@@ -14673,7 +14673,7 @@
           }
         },
         "mapUrl": {
-          "description": "Valgfritt. Kartet lastes først når besøkende klikker.",
+          "description": "Optional. The map loads only when visitors click.",
           "type": [
             "string",
             "null"
@@ -15346,7 +15346,7 @@
           ]
         },
         "columns": {
-          "description": "Like mange kolonner som oppsettet sier. På mobil ligger de under hverandre.",
+          "description": "Same number of columns as the layout. On mobile, they stack vertically.",
           "type": [
             "array",
             "null"
@@ -15645,7 +15645,7 @@
           ]
         },
         "form": {
-          "description": "Et skjema med et e-postfelt (se Skjemaer).",
+          "description": "A form with an email field (see Forms).",
           "oneOf": [
             {
               "type": [
@@ -15659,7 +15659,7 @@
           ]
         },
         "embedUrl": {
-          "description": "Fra Mailchimp, Brevo e.l. Lastes først når besøkende klikker.",
+          "description": "From Mailchimp, Brevo etc. Loads only when visitors click.",
           "type": [
             "string",
             "null"
@@ -15728,7 +15728,7 @@
       "additionalProperties": false,
       "properties": {
         "globalSection": {
-          "description": "Endres den felles seksjonen, endres alle sidene som bruker den.",
+          "description": "Changes to the shared section apply to all pages using it.",
           "oneOf": [
             {
               "type": "number"
@@ -15778,7 +15778,7 @@
           ]
         },
         "items": {
-          "description": "Plasseres på et rutenett med 12 kolonner. Enklest å ordne i «Visuell redigering».",
+          "description": "Placed on a 12-column grid. Easiest to arrange in «Visual editing».",
           "type": [
             "array",
             "null"
@@ -15997,7 +15997,7 @@
                 ]
               },
               "mobileOrder": {
-                "description": "Også rekkefølgen for skjermlesere. Tomt = ovenfra og ned, venstre mot høyre.",
+                "description": "Also the order for screen readers. Empty = top to bottom, left to right.",
                 "type": [
                   "number",
                   "null"
@@ -16066,7 +16066,7 @@
       "additionalProperties": false,
       "properties": {
         "preset": {
-          "description": "Når siden lagres, byttes denne ut med en kopi av seksjonen. Kopien kan du redigere fritt.",
+          "description": "When the page is saved, this is replaced with a copy of the section. You can edit the copy freely.",
           "oneOf": [
             {
               "type": "number"

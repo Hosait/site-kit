@@ -34,7 +34,7 @@ test('the panel uses these helpers and only offers step 2 when the SQL seed has 
 // admin must be told before they confirm, since submissions are personal data and cannot be restored.
 test('the seed panel says that replacing deletes forms and their submissions', () => {
   const panel = readFileSync('src/components/admin/SeedPanelClient.tsx', 'utf8')
-  const [replace, sync] = [...panel.matchAll(/window\.confirm\('([^']+)'\)/g)].map((m) => m[1])
+  const [replace, sync] = [...panel.matchAll(/window\.confirm\(t\('([^']+)'\)\)/g)].map((m) => m[1])
   assert.match(replace, /skjemaer/)
   assert.match(replace, /innsendinger/)
   assert.match(panel, /erstatter alt innhold, også skjemaer og innsendinger/)

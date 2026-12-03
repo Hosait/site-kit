@@ -2,6 +2,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 
+import { useAdminText } from '@/lib/admin-i18n/client'
 import { newBlock, withNewIds } from '@/lib/visual-editor/presets'
 import { defaultsFor, newId, type EdField, type EditorConfig } from '@/lib/visual-editor/schema'
 import { moveItem } from '@/lib/visual-editor/leaves'
@@ -26,6 +27,7 @@ export function FieldsForm({ fields, value, onChange, ctx }: { fields: EdField[]
 
 function FieldInput({ field: f, value, onChange, ctx }: { field: EdField; value: unknown; onChange: (v: unknown) => void; ctx: FieldsCtx }) {
   const id = useId()
+  const { t } = useAdminText()
   switch (f.kind) {
     case 'text':
       return (
@@ -76,11 +78,11 @@ function FieldInput({ field: f, value, onChange, ctx }: { field: EdField; value:
     case 'upload':
       return (
         <p className={s.hint}>
-          {f.label}: {value ? 'valgt' : 'ikke valgt'} – bytt under «Bilder».
+          {f.label}: {value ? t('valgt') : t('ikke valgt')} {t('– bytt under «Bilder».')}
         </p>
       )
     case 'richText':
-      return <p className={s.hint}>{f.label}: klikk i teksten på siden for å endre den. Lenker og formatering endres i skjemaet.</p>
+      return <p className={s.hint}>{f.label}: {t('klikk i teksten på siden for å endre den. Lenker og formatering endres i skjemaet.')}</p>
     case 'group':
       return (
         <fieldset className={p.group}>
@@ -133,6 +135,7 @@ function Rows(props: {
   const { rows, onChange } = props
   const [choice, setChoice] = useState(props.choices?.[0]?.value)
   const id = useId()
+  const { t } = useAdminText()
   return (
     <fieldset className={p.group}>
       <legend>{props.label}</legend>
@@ -140,16 +143,16 @@ function Rows(props: {
         <details key={String(row.id ?? i)} className={p.row}>
           <summary>{props.title(row, i)}</summary>
           <div className={p.rowActions}>
-            <button type="button" className={s.iconBtn} aria-label={`Flytt ${props.title(row, i)} opp`} disabled={i === 0} onClick={() => onChange(moveItem(rows, i, i - 1))}>
+            <button type="button" className={s.iconBtn} aria-label={t('Flytt {name} opp', { name: props.title(row, i) })} disabled={i === 0} onClick={() => onChange(moveItem(rows, i, i - 1))}>
               <ArrowUp size={16} aria-hidden />
             </button>
-            <button type="button" className={s.iconBtn} aria-label={`Flytt ${props.title(row, i)} ned`} disabled={i === rows.length - 1} onClick={() => onChange(moveItem(rows, i, i + 2))}>
+            <button type="button" className={s.iconBtn} aria-label={t('Flytt {name} ned', { name: props.title(row, i) })} disabled={i === rows.length - 1} onClick={() => onChange(moveItem(rows, i, i + 2))}>
               <ArrowDown size={16} aria-hidden />
             </button>
-            <button type="button" className={s.iconBtn} aria-label={`Kopier ${props.title(row, i)}`} onClick={() => onChange([...rows.slice(0, i + 1), withNewIds(row), ...rows.slice(i + 1)])}>
+            <button type="button" className={s.iconBtn} aria-label={t('Kopier {name}', { name: props.title(row, i) })} onClick={() => onChange([...rows.slice(0, i + 1), withNewIds(row), ...rows.slice(i + 1)])}>
               <Plus size={16} aria-hidden />
             </button>
-            <button type="button" className={s.iconBtn} aria-label={`Fjern ${props.title(row, i)}`} onClick={() => onChange(rows.filter((_, n) => n !== i))}>
+            <button type="button" className={s.iconBtn} aria-label={t('Fjern {name}', { name: props.title(row, i) })} onClick={() => onChange(rows.filter((_, n) => n !== i))}>
               <Trash2 size={16} aria-hidden />
             </button>
           </div>
@@ -161,7 +164,7 @@ function Rows(props: {
           {props.choices && props.choices.length > 1 && (
             <>
               <label htmlFor={id} className={s.srOnly}>
-                Type
+                {t('Type')}
               </label>
               <select id={id} value={choice} onChange={(e) => setChoice(e.target.value)}>
                 {props.choices.map((c) => (
@@ -173,7 +176,7 @@ function Rows(props: {
             </>
           )}
           <button type="button" className={s.btn} onClick={() => onChange([...rows, ...props.add(choice)])}>
-            <Plus size={16} aria-hidden /> Legg til
+            <Plus size={16} aria-hidden /> {t('Legg til')}
           </button>
         </div>
       )}
@@ -192,6 +195,7 @@ const refKey = (v: Ref, poly: boolean): string => {
 }
 
 function RelationshipInput({ field: f, value, onChange, ctx }: { field: Extract<EdField, { kind: 'relationship' }>; value: unknown; onChange: (v: unknown) => void; ctx: FieldsCtx }) {
+  const { t } = useAdminText()
   const id = useId()
   const poly = Array.isArray(f.relationTo)
   const collections = poly ? (f.relationTo as string[]) : [f.relationTo as string]
@@ -221,7 +225,7 @@ function RelationshipInput({ field: f, value, onChange, ctx }: { field: Extract<
         {!f.many && <option value="">–</option>}
         {options.map((o) => (
           <option key={keyOf(o)} value={keyOf(o)}>
-            {poly ? `${o.title} (${o.collection === 'pages' ? 'side' : o.collection === 'articles' ? 'artikkel' : o.collection})` : o.title}
+            {poly ? `${o.title} (${o.collection === 'pages' ? t('side') : o.collection === 'articles' ? t('artikkel') : o.collection})` : o.title}
           </option>
         ))}
       </select>

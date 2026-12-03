@@ -108,7 +108,7 @@ test('the create-first-user page says where the link is, unless the claim cookie
     delete process.env.ADMIN_CLAIM_SECRET
   }
   assert.equal((await page()).headers.get('x-middleware-next'), '1', 'no secret: the page is open as before')
-  assert.ok(proxyConfig.matcher.includes('/admin/create-first-user'))
+  assert.ok(proxyConfig.matcher.includes('/admin/:path*'), 'the proxy runs for every admin page, this one included')
 })
 
 // Bjørn's review: once the site has users, the page still said "create it from Hosait" with a 403.

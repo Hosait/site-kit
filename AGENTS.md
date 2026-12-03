@@ -95,6 +95,10 @@ the first deploy). If you change sites, locales, document types or article kinds
 `site/config.ts`, run `pnpm payload migrate:create <name>` and `pnpm generate:types`, then
 `pnpm kit:schema`.
 
+The admin is in Norwegian (`nb`) and English (`en`). `admin.language` in `site/config.ts` is the
+language each user sees until they pick their own on their account page. Give the labels,
+descriptions and options of the site's own blocks (`site/blocks/custom/`) as `{ nb: '…', en: '…' }`.
+
 ## 4. Theme
 
 Run `pnpm site-builder style --out .site-builder/<host>` after `theme`: it measures the old site's
