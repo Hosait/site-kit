@@ -283,7 +283,7 @@ export function StatsComponent({ block }: BlockProps<StatsBlock>) {
             <div key={it.id ?? i} className="border-t-2 border-brand pt-4">
               <dt className="sr-only">{it.label}</dt>
               <dd>
-                <span className="block text-5xl font-bold tracking-tight text-brand-text md:text-6xl">{it.value}</span>
+                <span className="t-figure block text-5xl font-bold tracking-tight text-brand-text md:text-6xl">{it.value}</span>
                 <span className="mt-2 block text-lg">{it.label}</span>
               </dd>
             </div>

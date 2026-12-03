@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { containerWidths, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
+import { containerWidths, fontRoles, lookAlike, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
 
 // Lengths and values as Site Kit's theme check accepts them (src/lib/theme-tokens.ts).
 const LENGTH = /^\d+(\.\d+)?(px|rem)$/
@@ -122,4 +122,33 @@ test('style measures home and one page per template, and merges tokens into the 
 test('style without a browser says so', async () => {
   const noBrowser = async () => { throw Object.assign(new Error('none'), { code: 'NO_PLAYWRIGHT' }) }
   await assert.rejects(style(folder(), { allowPrivate: true, launchBrowser: noBrowser }), /style needs a browser/)
+})
+
+// The old site's typefaces: the body text's is the text font; heading families that differ fill
+// the display and then the accent slot. Commercial fonts get a free look-alike to suggest.
+test('font roles: body is text, other heading families fill display then accent', () => {
+  const r = fontRoles({ body: 'Untitled Serif', h2: 'Untitled Serif', h3: 'Trade Gothic LT W04 Roman', h4: 'FranklinGothicDemiCompressed' })
+  assert.deepEqual(r.roles, { text: 'Untitled Serif', display: 'Trade Gothic LT W04 Roman', accent: 'FranklinGothicDemiCompressed' })
+  assert.deepEqual(r.keys, { h3: 'display', h4: 'accent' })
+  assert.deepEqual(fontRoles({ body: 'Inter', display: 'Inter' }), { roles: { text: 'Inter' }, keys: {} })
+  assert.deepEqual(fontRoles({}), { roles: {}, keys: {} })
+})
+
+test('a free look-alike by kind: condensed, mono, serif, gothic/grotesque, else a neutral sans', () => {
+  assert.equal(lookAlike('FranklinGothicDemiCompressed').family, 'Barlow Condensed')
+  assert.equal(lookAlike('Untitled Serif').family, 'Source Serif 4')
+  assert.equal(lookAlike('Tiempos', 'serif').family, 'Source Serif 4')
+  assert.equal(lookAlike('Trade Gothic LT W04 Roman').family, 'Work Sans')
+  assert.equal(lookAlike('Graphik').family, 'Inter')
+  assert.match(lookAlike('Untitled Serif').package, /^@fontsource(-variable)?\/[a-z0-9-]+$/)
+})
+
+test('tokens name the font slot of a heading whose family differs from the body text', () => {
+  const withFamilies = (p) => ({ ...p, type: { ...p.type, h2: { ...p.type.h2, family: 'Trade Gothic LT W04 Roman', generic: 'sans-serif' }, body: { ...p.type.body, family: 'Untitled Serif', generic: 'serif' }, display: { ...p.type.display, family: 'Untitled Serif', generic: 'serif' } } })
+  const { tokens, fonts } = tokensFrom([{ desktop: withFamilies(probe()), mobile: mobile() }])
+  assert.equal(tokens.typography.h2.family, 'display')
+  assert.equal(tokens.typography.body.family, undefined) // the text font is the default
+  assert.equal(fonts.text.name, 'Untitled Serif')
+  assert.equal(fonts.text.lookAlike.family, 'Source Serif 4')
+  assert.equal(fonts.display.name, 'Trade Gothic LT W04 Roman')
 })

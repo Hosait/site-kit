@@ -7,6 +7,9 @@
  */
 @theme {
   --font-sans: var(--font-site), -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+  /* Optional display and accent fonts (site/fonts.ts); without them, the text font. */
+  --font-display: var(--font-site-display, var(--font-site)), -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+  --font-accent: var(--font-site-accent, var(--font-site)), -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
 
   --color-ink: #14213d;
   --color-brand: #2a6fdb;

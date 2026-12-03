@@ -26,7 +26,8 @@ const PROBE = () => {
   }
   const text = (el) => {
     const cs = getComputedStyle(el)
-    return { size: px(cs.fontSize), lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight), weight: Number(cs.fontWeight) || 400, letterSpacing: cs.letterSpacing === 'normal' ? 0 : px(cs.letterSpacing), transform: cs.textTransform }
+    const stack = cs.fontFamily.split(',').map((f) => f.trim().replace(/^["']|["']$/g, ''))
+    return { size: px(cs.fontSize), lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight), weight: Number(cs.fontWeight) || 400, letterSpacing: cs.letterSpacing === 'normal' ? 0 : px(cs.letterSpacing), transform: cs.textTransform, family: stack[0] || null, generic: stack.find((f) => /^(ui-)?(serif|sans-serif|monospace)$/.test(f)) ?? null }
   }
   const type = {}
   for (const [key, sel] of [['display', 'h1'], ['h2', 'h2'], ['h3', 'h3'], ['h4', 'h4']]) {
@@ -129,6 +130,50 @@ export function typeToken(desktop, mobile) {
 }
 
 /**
+ * The old site's typefaces as Site Kit's font slots: the body text's family is text; heading
+ * families that differ fill display, then accent (a fourth is left to the text font).
+ * keys says which type style uses which slot.
+ */
+export function fontRoles(families) {
+  const text = families.body ?? null
+  if (!text) return { roles: {}, keys: {} }
+  const roles = { text }
+  const keys = {}
+  for (const key of ['display', 'h2', 'h3', 'h4']) {
+    const f = families[key]
+    if (!f || f === text) continue
+    let role = Object.keys(roles).find((r) => roles[r] === f)
+    if (!role) {
+      role = !roles.display ? 'display' : !roles.accent ? 'accent' : null
+      if (!role) continue
+      roles[role] = f
+    }
+    keys[key] = role
+  }
+  return { roles, keys }
+}
+
+// Free families (self-hosted from @fontsource) by kind, for a font the customer has no web licence for.
+const FREE = {
+  condensed: { family: 'Barlow Condensed', package: '@fontsource/barlow-condensed' },
+  mono: { family: 'IBM Plex Mono', package: '@fontsource/ibm-plex-mono' },
+  serif: { family: 'Source Serif 4', package: '@fontsource-variable/source-serif-4' },
+  gothic: { family: 'Work Sans', package: '@fontsource-variable/work-sans' },
+  sans: { family: 'Inter', package: '@fontsource-variable/inter' },
+}
+
+/** A free look-alike for a font, by kind (from its name and the stack's generic family). */
+export function lookAlike(name, generic = null) {
+  const n = String(name ?? '')
+  const g = String(generic ?? '')
+  if (/condensed|compressed|narrow|\bcond\b/i.test(n)) return { ...FREE.condensed }
+  if (/mono/i.test(n) || /monospace$/.test(g)) return { ...FREE.mono }
+  if ((/serif/i.test(n) && !/sans/i.test(n)) || /^(ui-)?serif$/.test(g)) return { ...FREE.serif }
+  if (/gothic|grotesk|grotesque/i.test(n)) return { ...FREE.gothic }
+  return { ...FREE.sans }
+}
+
+/**
  * Container widths from [width, count] pairs: wide is the widest common one, content the most
  * common one at least 60 % of it (narrower ones are text columns). One width gives both.
  */
@@ -181,7 +226,12 @@ export function tokensFrom(measured) {
   if (c) tokens.card = { radius: rem(c.radius), shadow: !c.shadow ? 'none' : c.blur <= 3 ? 'sm' : c.blur <= 8 ? 'md' : 'lg', ...(c.borderWidth ? { borderWidth: `${round(c.borderWidth, 2)}px` } : {}) }
   const underline = pick('desktop', (p) => p.linkUnderline)
   if (underline !== null) tokens.link = { underline }
-  return { tokens, buttonRadius: b ? (b.radius >= 999 ? '9999px' : rem(b.radius)) : null }
+  const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
+  const { roles, keys } = fontRoles(families)
+  for (const [key, role] of Object.entries(keys)) if (typography[key]) typography[key].family = role
+  const genericOf = (name) => mostCommon(measured.flatMap((m) => Object.values(m.desktop?.type ?? {})).filter((t) => t?.family === name).map((t) => t.generic))
+  const fonts = Object.fromEntries(Object.entries(roles).map(([role, name]) => [role, { name, lookAlike: lookAlike(name, genericOf(name)) }]))
+  return { tokens, buttonRadius: b ? (b.radius >= 999 ? '9999px' : rem(b.radius)) : null, fonts }
 }
 
 /** The home page and the first page of each template, at most 8. */
@@ -229,12 +279,15 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   } finally { await opened.close() }
   if (!measured.length) throw new Error(`No page could be measured: ${notes.join('; ')}`)
 
-  const { tokens, buttonRadius } = tokensFrom(measured)
+  const { tokens, buttonRadius, fonts } = tokensFrom(measured)
+  for (const [role, f] of Object.entries(fonts)) {
+    notes.push(`Font (${role}): «${f.name}». With a web licence, put its woff2 in public/brand/fonts/; otherwise use the free look-alike «${f.lookAlike.family}» (${f.lookAlike.package}). It is ${role === 'text' ? 'siteFont' : `${role}Font`} in site/fonts.ts.`)
+  }
   const header = mostCommon(measured.map((m) => m.desktop.header))
   if (header) notes.push(`Header: ${header.height}px high${header.sticky ? ', stays at the top when scrolling' : ''}. Site Kit's header layout is set in site/styles.css when it must differ.`)
   const templates = {}
   for (const m of measured) if (m.template && !templates[m.template]) templates[m.template] = { url: m.url, sections: m.desktop.sections }
-  const result = { version: 1, source: inventory.source, measuredAt: new Date().toISOString(), tokens, buttonRadius, templates, pages: measured, notes }
+  const result = { version: 1, source: inventory.source, measuredAt: new Date().toISOString(), tokens, buttonRadius, fonts, templates, pages: measured, notes }
   fs.writeFileSync(path.join(out, 'style.json'), JSON.stringify(result, null, 2))
 
   // Merge into theme.draft.json (written by `theme`), or start one with the tokens alone.
@@ -242,6 +295,8 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   const draft = fs.existsSync(draftFile) ? readJson(draftFile) : { theme: {}, notes: ['theme.draft.json had no colours yet: run theme for colours, fonts and the logo.'] }
   draft.theme = { ...draft.theme, ...tokens }
   if (buttonRadius) draft.theme.radius = { ...(draft.theme.radius ?? { card: '1rem' }), button: buttonRadius }
+  // Outside "theme": site/theme.json names slots, site/fonts.ts loads the files.
+  if (Object.keys(fonts).length) draft.fonts = fonts
   draft.notes = [...(draft.notes ?? []).filter((n) => !n.startsWith('style:')), ...notes.map((n) => `style: ${n}`)]
   fs.writeFileSync(draftFile, JSON.stringify(draft, null, 2))
   return result

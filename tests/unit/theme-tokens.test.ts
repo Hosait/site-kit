@@ -84,3 +84,27 @@ test('site/styles.css may not load anything from elsewhere', () => {
   for (const [css, re] of cases) assert.ok(checkSiteStyles(css).some((p) => re.test(p)), `${css} → ${checkSiteStyles(css).join(' | ')}`)
   assert.match(checkSiteStyles('a{}'.repeat(20_000)).join(' '), /larger than 50 KB/)
 })
+
+// A rebuilt site keeps the old site's typefaces: up to three (text, display, accent), each
+// type style naming which one it uses. The figure style is the big number in stats.
+test('a type style can name one of three font slots, and figures have their own style', () => {
+  const tokens = {
+    typography: {
+      body: { family: 'text' },
+      display: { family: 'display' },
+      eyebrow: { family: 'accent', transform: 'uppercase' },
+      figure: { family: 'accent', size: '4rem', weight: 400 },
+    },
+  }
+  assert.deepEqual(tokenProblems(tokens), [])
+  const css = tokensToCss(tokens as never)
+  assert.match(css, /body\{font-family:var\(--font-sans\);\}/)
+  assert.match(css, /\.t-display\{font-family:var\(--font-display\);\}/)
+  assert.match(css, /\.t-eyebrow\{font-family:var\(--font-accent\);text-transform:uppercase;\}/)
+  assert.match(css, /\.t-figure\{font-family:var\(--font-accent\);font-size:4rem;font-weight:400;\}/)
+})
+
+test('a font slot must be text, display or accent, never a font name', () => {
+  const problems = tokenProblems({ typography: { h2: { family: 'Comic Sans", serif; }' } } })
+  assert.ok(problems.some((p) => p.startsWith('typography.h2.family must be text, display, accent')), problems.join(' | '))
+})
