@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { flushAllCaches } from '../../src/lib/revalidate'
@@ -23,4 +24,19 @@ test('flushing the caches expires every content tag and site tag at once, and th
   }
   for (const s of SITE_KEYS) assert.ok(names.includes(`site:${s}`), `site:${s}`)
   assert.deepEqual(paths, [['/', 'layout']])
+})
+
+// revalidateTag only queues tags on the request, and a route handler sends them to the cache when it
+// returns. The seed's background jobs (the plan import, the media upload) flush minutes after the
+// response, so the tags were dropped and a re-import left visitors on the old pages. Next sends tags
+// queued while an after() callback runs, so each background job must be awaited inside after().
+test('the seed route hands both background jobs to after(), so their cache flush reaches the cache', () => {
+  const route = readFileSync('src/app/(frontend)/next/seed/[step]/route.ts', 'utf8')
+  assert.match(route, /import \{ after \} from 'next\/server'/)
+  assert.doesNotMatch(route, /void \(async/, 'a background job that is not awaited in after()')
+  const plan = route.slice(route.indexOf('async function seedPlan'), route.indexOf('async function waitForPlan'))
+  assert.match(plan, /after: async \(\) => \{\s*flushCache\(\)/)
+  assert.match(plan, /const run = runPlanSeed\([\s\S]*after\(\(\) => run\)/)
+  const media = route.slice(route.indexOf('async function seedMedia'), route.indexOf('async function seedPlan'))
+  assert.match(media, /const run = \(async \(\) => \{[\s\S]*flushCache\(\)[\s\S]*\}\)\(\)\s*\/\/ See flushCache\.\s*after\(\(\) => run\)/)
 })

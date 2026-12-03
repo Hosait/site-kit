@@ -3,6 +3,7 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 
 import configPromise from '@payload-config'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { flushAllCaches } from '@/lib/revalidate'
@@ -54,6 +55,11 @@ async function authorized(req: Request) {
   return (user as { role?: string } | null)?.role === 'admin'
 }
 
+// revalidateTag and revalidatePath only queue tags on the current request, and a route handler
+// sends the queue to the cache once, when it returns. A job that goes on after the response and
+// flushes when it is done is therefore handed to after(): Next sends what was queued while an
+// after() callback ran once that callback settles. Without it the tags are dropped and visitors
+// keep the cached pages until something else is published.
 const flushCache = () => flushAllCaches()
 
 async function seedDb() {
@@ -100,7 +106,7 @@ async function seedMedia(only: string | null) {
   g.__seedMedia = progress
 
   // Bakgrunnsjobb: ett og ett bilde (sharp på 1 CPU og 1 GB minne).
-  void (async () => {
+  const run = (async () => {
     const payload = await getPayload({ config: configPromise })
     for (const job of jobs) {
       try {
@@ -142,6 +148,8 @@ async function seedMedia(only: string | null) {
     // PDF-teksten kommer med når dokumentfilene finnes.
     await reindexAll(payload).catch(() => {})
   })()
+  // See flushCache.
+  after(() => run)
 
   return { ok: true, started: true, total: jobs.length }
 }
@@ -167,6 +175,8 @@ async function seedPlan(progress: PlanSeedProgress, release: () => void, reset: 
     },
   })
   g.__seedPlanRun = run
+  // The flush in `after` above comes minutes after this response; see flushCache.
+  after(() => run)
   return { status: 200, body: { ok: true, started: true, mode: 'plan' }, run }
 }
 
