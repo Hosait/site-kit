@@ -1,5 +1,7 @@
 import type { Field } from 'payload'
 
+import { richTextEditor } from '@/fields/richText'
+
 /** Fields several block configs share (configs.ts and moreBlocks.ts both import them). */
 
 /** Bakgrunnsfarge for en seksjon; fargene kommer fra site/theme.json. */
@@ -63,5 +65,22 @@ export const ctaExtras: Field[] = [
     type: 'text',
     label: 'Tekst på knappen',
     admin: { condition: (_, s) => Boolean(s?.form) },
+  },
+]
+
+/** A video's optional text and tags, and where they go: under the video, or beside it with the heading. */
+export const videoExtras: Field[] = [
+  { name: 'richText', type: 'richText', editor: richTextEditor, label: 'Tekst' },
+  { name: 'tags', type: 'text', label: 'Stikkord', admin: { description: 'Skill med komma, f.eks. «Kvinner, India»' } },
+  {
+    name: 'layout',
+    type: 'select',
+    label: 'Oppsett',
+    defaultValue: 'wide',
+    options: [
+      { label: 'Video i full bredde, tekst under', value: 'wide' },
+      { label: 'Video til venstre, overskrift og tekst ved siden av', value: 'beside' },
+    ],
+    admin: { description: 'Står videoen øverst på siden med tekst ved siden av, blir overskriften sidens tittel.' },
   },
 ]

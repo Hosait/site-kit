@@ -1,65 +1,52 @@
-'use client'
-
-import { useState } from 'react'
-
-import { Img } from '@/components/Img'
-import type { Strings } from '@/lib/i18n'
-import type { Media, VideoBlock } from '@/payload-types'
+import { RichText } from '@/components/RichText'
+import { t } from '@/lib/i18n'
+import type { VideoBlock } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 
+import type { BlockProps } from './components'
+import { Tags } from './extras'
 import { hasSectionBg, sectionBg } from './variants'
+import { VideoPlayer } from './VideoPlayer'
 
-/** youtube.com/watch?v=…, youtu.be/…, vimeo.com/… → innebygd adresse uten sporing der det går. */
-function embedUrl(url: string): string | null {
-  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)
-  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0`
-  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1&dnt=1`
-  return null
+type TitleBlock = { blockType?: string; layout?: string | null; heading?: string | null } | null | undefined
+
+/** A first block that shows the page's title itself: a hero, or a video with its heading beside it. */
+export function carriesPageTitle(block: TitleBlock): boolean {
+  return block?.blockType === 'hero' || (block?.blockType === 'video' && block.layout === 'beside' && Boolean(block.heading))
 }
 
-/** Video lastes først ved klikk: ingen tredjepartskall (eller cookies) før brukeren ber om det. */
-export function VideoComponent({ block, strings }: { block: VideoBlock; strings: Strings }) {
-  const [playing, setPlaying] = useState(false)
-  const file = block.file as Media | null
-  const poster = block.poster as Media | null
-  const src = block.url ? embedUrl(block.url) : null
+/**
+ * A video that loads on click, with optional text and tags: under the video, or («beside») to its
+ * right with the heading. At the top of a page the heading beside it is the page's title (h1).
+ */
+export function VideoComponent({ block, site, locale, isFirst }: BlockProps<VideoBlock>) {
+  const strings = t(locale)
+  const beside = block.layout === 'beside'
+  const H = beside && isFirst ? 'h1' : 'h2'
+  const text = (block.richText || block.tags) && (
+    <>
+      {block.richText && <RichText data={block.richText} site={site} locale={locale} />}
+      <Tags tags={block.tags} />
+    </>
+  )
 
   return (
     <section className={cn(hasSectionBg(block.background) ? 'py-16 md:py-24' : 'py-10 md:py-16', sectionBg(block.background))}>
-      <div className="wrap">
-        {block.heading && <h2 className="t-h3 mb-6">{block.heading}</h2>}
-        <div className="relative aspect-video overflow-hidden rounded-sm bg-ink">
-          {file?.url ? (
-            <video controls preload="none" poster={poster?.sizes?.lg?.url ?? poster?.url ?? undefined} className="size-full">
-              <source src={file.url} type={file.mimeType ?? 'video/mp4'} />
-            </video>
-          ) : playing && src ? (
-            <iframe
-              src={src}
-              title={block.heading ?? 'Video'}
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 size-full"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setPlaying(true)}
-              className="group absolute inset-0 flex size-full items-center justify-center"
-              aria-label={`${strings.playVideo}${block.heading ? `: ${block.heading}` : ''}`}
-            >
-              {poster && <Img media={poster} cover sizes="(min-width: 72rem) 72rem, 100vw" className="absolute inset-0 opacity-80" />}
-              <span className="relative flex size-20 items-center justify-center rounded-full bg-brand text-white shadow-lg transition-transform group-hover:scale-110">
-                <svg aria-hidden viewBox="0 0 24 24" className="ml-1 size-8" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
-              <span className="t-small absolute bottom-3 left-3 right-3 text-white/80">{strings.videoConsent}</span>
-            </button>
-          )}
+      {beside ? (
+        <div className="wrap-wide grid items-start gap-8 md:grid-cols-2 md:gap-12">
+          <VideoPlayer block={block} strings={strings} noteBelow />
+          <div className="kit-video-text space-y-6">
+            {block.heading && <H className="t-h3">{block.heading}</H>}
+            {text}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="wrap">
+          {block.heading && <h2 className="t-h3 mb-6">{block.heading}</h2>}
+          <VideoPlayer block={block} strings={strings} />
+          {text && <div className="mt-6 space-y-6">{text}</div>}
+        </div>
+      )}
     </section>
   )
 }

@@ -216,3 +216,15 @@ test('a form with submissions is never deleted; one titled like a plan form beco
   assert.equal(forms.length, 2, 'no second newsletter form')
   assert.equal(docsOf(payload, RECORDS).find((r) => r.target === 'forms')?.doc, newsletter.id)
 })
+
+test('a page\'s link back to its parent comes from the plan, and changing it is a change', async () => {
+  const payload = fakePayload()
+  const plan = twoPages() as any
+  plan.pages[1].backLink = true
+  await importPlan(payload, plan, opts())
+  assert.equal(docsOf(payload, 'pages').find((d) => d.slug === 'about')!.backLink, true)
+  plan.pages[1].backLink = false
+  const r = await importPlan(payload, plan, opts({ sync: true }))
+  assert.equal(docsOf(payload, 'pages').find((d) => d.slug === 'about')!.backLink, false)
+  assert.equal(r.changes?.written, 1)
+})

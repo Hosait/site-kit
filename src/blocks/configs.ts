@@ -12,7 +12,7 @@ import themeJson from '@site/theme.json'
 import { COLUMN_EXCLUDED } from './columnLayouts'
 import { columnsBlock } from './columnsConfig'
 import { Freeform } from './freeformConfig'
-import { background, ctaExtras, heading } from './fields'
+import { background, ctaExtras, heading, videoExtras } from './fields'
 import { moreBlocks } from './moreBlocks'
 import { GlobalSection } from './reusable'
 import { align, assertUniqueSlugs, lookField, withSection } from './variants'
@@ -417,6 +417,7 @@ export const Video: Block = {
     },
     { name: 'file', type: 'upload', relationTo: 'media', label: 'Eller videofil' },
     { name: 'poster', type: 'upload', relationTo: 'media', label: 'Forhåndsbilde' },
+    ...videoExtras,
     background,
   ],
 }

@@ -439,6 +439,10 @@
           "hideFromNav": {
             "type": "boolean"
           },
+          "backLink": {
+            "type": "boolean",
+            "description": "A link back to the parent page above the page's content."
+          },
           "cardImage": {
             "$ref": "#/definitions/ref"
           },

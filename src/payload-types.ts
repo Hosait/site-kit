@@ -266,6 +266,7 @@ export interface Page {
   cardImage?: (number | null) | Media;
   summary?: string | null;
   hideFromNav?: boolean | null;
+  backLink?: boolean | null;
   workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
   submittedBy?: (number | null) | User;
   updatedAt: string;
@@ -1220,6 +1221,29 @@ export interface VideoBlock {
   url?: string | null;
   file?: (number | null) | Media;
   poster?: (number | null) | Media;
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Skill med komma, f.eks. «Kvinner, India»
+   */
+  tags?: string | null;
+  /**
+   * Står videoen øverst på siden med tekst ved siden av, blir overskriften sidens tittel.
+   */
+  layout?: ('wide' | 'beside') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
   section?: SectionSettings;
   id?: string | null;
@@ -2727,6 +2751,7 @@ export interface PagesSelect<T extends boolean = true> {
   cardImage?: T;
   summary?: T;
   hideFromNav?: T;
+  backLink?: T;
   workflow?: T;
   submittedBy?: T;
   updatedAt?: T;
@@ -3152,6 +3177,9 @@ export interface VideoBlockSelect<T extends boolean = true> {
   url?: T;
   file?: T;
   poster?: T;
+  richText?: T;
+  tags?: T;
+  layout?: T;
   background?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;

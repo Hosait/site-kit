@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
+import Link from 'next/link'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
 import { ArticleView } from '@/components/ArticleView'
@@ -7,7 +8,9 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Shell } from '@/components/Shell'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { carriesPageTitle } from '@/blocks/VideoComponent'
 import { getAllRoutes, getAlternatePaths, getArticle, getPage, getRedirects } from '@/lib/data'
+import { t } from '@/lib/i18n'
 import { getTheme } from '@/lib/site-theme'
 import { docPath, resolveLink } from '@/lib/links'
 import { buildMetadata, jsonLdFor } from '@/lib/seo'
@@ -109,9 +112,10 @@ export default async function Page({ params }: { params: Params }) {
       if (ancestor) crumbs.push({ title: ancestor.title, href: localePath(loc, prefix) })
     }
   }
+  // «Lenke tilbake til siden over»: a link to the parent above the page's content.
+  const back = found.kind === 'page' && found.doc.backLink ? crumbs.at(-1) : undefined
   // Sider uten toppseksjon får tittelen som h1 (dagens nettsted mangler h1 på flere sider).
-  const firstBlock = found.kind === 'page' ? found.doc.layout?.[0]?.blockType : null
-  const needsTitle = found.kind === 'page' && firstBlock !== 'hero'
+  const needsTitle = found.kind === 'page' && !carriesPageTitle(found.doc.layout?.[0] as never)
   const theme = await getTheme(draft)
   // «band»: the top-level section's name in a grey band instead of breadcrumbs (never on the home page).
   // The band is the page's h1, as on the sites this look comes from; the page's own title and a hero's
@@ -130,6 +134,14 @@ export default async function Page({ params }: { params: Params }) {
         </div>
       ) : (
         crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} locale={loc} home={localePath(loc, '')} />
+      )}
+      {back && (
+        <div className="wrap-wide pt-8 md:pt-12">
+          <Link href={back.href} className="kit-back-link inline-flex min-h-11 items-center gap-2">
+            <span aria-hidden="true">←</span>
+            {t(loc).backTo} {back.title}
+          </Link>
+        </div>
       )}
       {needsTitle && !bandIsTitle && (
         <div className="wrap-wide pb-2 pt-10 md:pt-16">
