@@ -6,6 +6,7 @@ import { canChangeAppearance } from '@/collections/Appearance'
 import { fontUploadProblems } from '@/lib/site-fonts'
 import { SINGLE_SITE } from '@/lib/sites'
 import type { User } from '@/payload-types'
+import { msg, tr } from '@/lib/admin-i18n'
 
 /**
  * «Skriftfiler»: woff2/woff files for «Utseende for nettstedet». Served from the site itself
@@ -21,7 +22,7 @@ const checkFile: CollectionBeforeOperationHook = async ({ args, req }) => {
   if (!file) return args
   const bytes = file.data?.length ? file.data : file.tempFilePath ? await readFile(file.tempFilePath) : Buffer.alloc(0)
   const problems = fontUploadProblems(bytes, file.name ?? '')
-  if (problems.length) throw new APIError(problems.join(' '), 400, null, true)
+  if (problems.length) throw new APIError(problems.map((p) => tr(p, req.i18n?.language)).join(' '), 400, null, true)
   file.mimetype = file.name?.toLowerCase().endsWith('.woff2') ? 'font/woff2' : 'font/woff'
   return args
 }
@@ -43,7 +44,7 @@ export const SiteFonts: CollectionConfig = {
       type: 'checkbox',
       label: 'Vi har lisens til å bruke skriften på nettsider',
       defaultValue: false,
-      validate: (v: unknown) => v === true || 'Bekreft at dere har lisens til å bruke skriften på nettsider.',
+      validate: (v: unknown) => v === true || msg('Bekreft at dere har lisens til å bruke skriften på nettsider.'),
       admin: { description: 'En skrift kjøpt for trykk eller Office gjelder ofte ikke på nett. Sjekk lisensen (nettlisens, domene).' },
     },
   ],

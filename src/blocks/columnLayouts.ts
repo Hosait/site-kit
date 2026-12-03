@@ -1,3 +1,4 @@
+import { msg } from '@/lib/admin-i18n'
 /**
  * Ratio presets for the «Kolonner» block. Plain data and functions (no Payload, no React), so
  * the config, the renderer and the tests share them. The class names are written out in full
@@ -33,7 +34,7 @@ export function columnGrid(layout: unknown, count: number): string {
 export function validateColumnCount(rows: unknown, layout: unknown): true | string {
   const n = Array.isArray(rows) ? rows.length : 0
   const want = columnCount(layout)
-  return n === want ? true : `Oppsettet har ${want} kolonner, men det er ${n}. Legg til eller fjern kolonner.`
+  return n === want ? true : msg('Oppsettet har {want} kolonner, men det er {n}. Legg til eller fjern kolonner.', { want, n })
 }
 
 /**

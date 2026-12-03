@@ -4,6 +4,7 @@ import type { CollectionBeforeChangeHook } from 'payload'
 import { APIError } from 'payload'
 
 import { DEFAULT_LOCALE, type Locale } from '@/lib/sites'
+import { msg } from '@/lib/admin-i18n'
 
 /** A block as stored in a `layout`: its own id and the block type, plus the block's fields. */
 type Row = { id?: string; blockType?: string; [field: string]: unknown }
@@ -58,7 +59,7 @@ export const startFromTemplate: CollectionBeforeChangeHook = async ({ data, orig
     req,
   })
   const site = data.site ?? originalDoc?.site
-  if (site && template.site !== site) throw new APIError('Sidemalen hører til et annet nettsted.', 400)
+  if (site && template.site !== site) throw new APIError(msg('Sidemalen hører til et annet nettsted.'), 400)
   data.layout = withFreshIds(template.layout ?? [])
   return data
 }
@@ -89,9 +90,9 @@ export const expandPresets: CollectionBeforeChangeHook = async ({ data, original
       req,
     })
     const site = data.site ?? originalDoc?.site
-    if (site && preset.site !== site) throw new APIError('Den lagrede seksjonen hører til et annet nettsted.', 400)
+    if (site && preset.site !== site) throw new APIError(msg('Den lagrede seksjonen hører til et annet nettsted.'), 400)
     const block = preset.block?.[0]
-    if (!block) throw new APIError(`Den lagrede seksjonen «${preset.name}» har ikke innhold på dette språket.`, 400)
+    if (!block) throw new APIError(msg('Den lagrede seksjonen «{name}» har ikke innhold på dette språket.', { name: preset.name }), 400)
     out.push(withFreshIds(block) as Row)
   }
   data.layout = out

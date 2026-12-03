@@ -5,6 +5,7 @@
  */
 import { checkFontFile } from './theme'
 import { FAMILIES, type Family } from './theme-tokens'
+import { msg } from '@/lib/admin-i18n'
 
 type Maybe<T> = T | null | undefined
 
@@ -12,11 +13,11 @@ type Maybe<T> = T | null | undefined
 export type FontFileEntry = { file?: Maybe<number | { filename?: Maybe<string> }>; weight?: Maybe<string>; style?: Maybe<string> }
 export type UploadedFonts = Maybe<Partial<Record<Family, Maybe<FontFileEntry[]>>>>
 
-/** Why an upload is refused, in Norwegian for the admin. Same rules as public/brand/fonts/. */
+/** Why an upload is refused, as msg() texts for the admin. Same rules as public/brand/fonts/. */
 export function fontUploadProblems(bytes: Buffer, filename: string): string[] {
   const ext = (filename.split('.').pop() ?? '').toLowerCase()
-  if (ext !== 'woff2' && ext !== 'woff') return [`Bare woff2- eller woff-filer kan lastes opp (ikke .${ext}).`]
-  return checkFontFile(bytes, ext).map((p) => (/larger/.test(p) ? 'Filen er større enn 1 MB.' : `Filen er ikke en ekte ${ext}-fil.`))
+  if (ext !== 'woff2' && ext !== 'woff') return [msg('Bare woff2- eller woff-filer kan lastes opp (ikke .{ext}).', { ext })]
+  return checkFontFile(bytes, ext).map((p) => (/larger/.test(p) ? msg('Filen er større enn 1 MB.') : msg('Filen er ikke en ekte {ext}-fil.', { ext })))
 }
 
 // Payload's own names after upload; anything else stays out of the CSS.

@@ -22,7 +22,7 @@ export type PlanProgress = {
 }
 
 export function dbResultMessage(body: DbBody, t: Translate = norwegian): string {
-  if (!body.ok) return t('Feil: {error}', { error: body.error ?? t('ukjent feil') })
+  if (!body.ok) return t('Feil: {error}', { error: body.error ? t(body.error) : t('ukjent feil') })
   if (body.alreadyRunning) return t('Innholdet legges allerede inn …')
   if (body.mode === 'plan') return t('Legger inn innholdet fra seed/site-plan.json …')
   if (body.counts) return t('Ferdig: {pages} sider, {articles} artikler, {media} bilder registrert. Hent bildene i steg 2.', body.counts)
@@ -32,7 +32,7 @@ export function dbResultMessage(body: DbBody, t: Translate = norwegian): string 
 export function planStatusMessage(plan: PlanProgress | null | undefined, t: Translate = norwegian): string | null {
   if (!plan) return null
   if (plan.running) return t('Legger inn innhold: {done} av {total}', { done: plan.done, total: plan.total || '…' })
-  if (plan.error) return t('Feil: {error}', { error: plan.error })
+  if (plan.error) return t('Feil: {error}', { error: t(plan.error) })
   if (plan.result) {
     const c = plan.result.changes
     const changes = c ? t(' ({written} nye eller endret, {unchanged} uendret, {deleted} slettet)', c) : ''

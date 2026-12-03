@@ -93,7 +93,7 @@ export function AiPanel(props: Props) {
       <p className={s.hint}>{t('Teksten på siden og beskrivelsen din sendes til {provider}. Bilder og lenker til andre sider velger du selv.', { provider: props.provider })}</p>
 
       <div role="status" aria-live="polite">
-        {error && <p className={p.aiError}>{error}</p>}
+        {error && <p className={p.aiError}>{t(error)}</p>}
         {result && (
           <section aria-label={t('Forslaget')}>
             <p>{result.res.summary}</p>

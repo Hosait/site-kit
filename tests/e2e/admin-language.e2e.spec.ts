@@ -37,5 +37,11 @@ for (const language of ['nb', 'en'] as const) {
     await expect(page.getByRole('textbox', { name: new RegExp(`^${t('Tittel')}`) })).toBeVisible({ timeout: 30_000 })
     await page.getByRole('button', { name: new RegExp(`${t('Seksjon')}$`, 'i') }).first().click()
     await expect(page.getByText(t('Topp og tekst'), { exact: true }).first()).toBeVisible()
+
+    // A server-rendered view: the analytics page's heading, tabs and the filter's options.
+    await page.goto('/admin/analytics')
+    await expect(page.getByRole('heading', { level: 1, name: t('Besøksanalyse') })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('link', { name: t('Sider og brukeratferd') })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: t('Periode') })).toContainText(t('Siste 30 dager'))
   })
 }

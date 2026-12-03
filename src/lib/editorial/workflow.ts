@@ -1,3 +1,4 @@
+import { msg } from '@/lib/admin-i18n'
 /**
  * Approval workflow of a page or article: draft → in review → approved or changes requested.
  * Pure rules, no Payload; the endpoint (src/collections/editorial/endpoint.ts) applies them.
@@ -44,9 +45,9 @@ export const stateOf = (value: unknown): WorkflowState => (isWorkflowState(value
 
 export function transition(state: WorkflowState, action: WorkflowAction, can: Permissions): Transition {
   const rule = ACTIONS[action]
-  if (!can[rule.by]) return { ok: false, reason: 'not-allowed', message: `Du har ikke tilgang til «${ACTION_LABELS[action]}».` }
+  if (!can[rule.by]) return { ok: false, reason: 'not-allowed', message: msg('Du har ikke tilgang til «{action}».', { action: ACTION_LABELS[action] }) }
   if (!rule.from.includes(state)) {
-    return { ok: false, reason: 'wrong-state', message: `«${ACTION_LABELS[action]}» passer ikke når status er «${WORKFLOW_LABELS[state]}».` }
+    return { ok: false, reason: 'wrong-state', message: msg('«{action}» passer ikke når status er «{state}».', { action: ACTION_LABELS[action], state: WORKFLOW_LABELS[state] }) }
   }
   return { ok: true, to: rule.to }
 }

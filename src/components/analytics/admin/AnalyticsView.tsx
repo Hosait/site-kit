@@ -3,7 +3,7 @@ import { Gutter } from '@payloadcms/ui'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
-import type { ReactNode } from 'react'
+import { cache, type ReactNode } from 'react'
 
 import { hasAnalyticsAccess } from '@/collections/Analytics'
 import {
@@ -21,7 +21,8 @@ import {
 } from '@/lib/analytics/reports'
 import { monthlyHistory } from '@/lib/analytics/aggregate'
 import { analyticsSettings } from '@/lib/analytics/ingest'
-import { DEFAULT_LOCALE, LOCALE_CONFIG, SITE_CONFIG, SITE_KEYS, SITES } from '@/lib/sites'
+import { tr, type AdminLanguage, type Translate } from '@/lib/admin-i18n'
+import { LOCALE_CONFIG, SITE_CONFIG, SITE_KEYS, SITES } from '@/lib/sites'
 import { Donut, MonthlyChart, PrintButton, TrendChart } from './Charts'
 import styles from './analytics.module.css'
 
@@ -62,17 +63,24 @@ const CONSENT_ACTION: Record<string, string> = {
 }
 const PERIOD_LABEL: Record<number, string> = { 1: 'I dag', 7: 'Siste 7 dager', 30: 'Siste 30 dager', 90: 'Siste 90 dager', 365: 'Siste 365 dager' }
 
-const localeLabel = (l: string) => (l in LOCALE_CONFIG ? LOCALE_CONFIG[l as keyof typeof LOCALE_CONFIG].label : l)
-const nf = new Intl.NumberFormat(LOCALE_CONFIG[DEFAULT_LOCALE].intl)
-const fmt = (v: number) => nf.format(v)
-const pct = (v: number) => `${nf.format(Math.round(v * 1000) / 10)} %`
+// The admin language of the request being rendered (React's cache lasts one request); AnalyticsView sets it.
+const request = cache((): { language: AdminLanguage } => ({ language: 'nb' }))
+const t: Translate = (nb, vars) => tr(nb, request().language, vars)
+const INTL: Record<AdminLanguage, string> = { nb: 'nb-NO', en: 'en-GB' }
+const NUMBER = { nb: new Intl.NumberFormat(INTL.nb), en: new Intl.NumberFormat(INTL.en) }
+const PERCENT = { nb: new Intl.NumberFormat(INTL.nb, { style: 'percent', maximumFractionDigits: 1 }), en: new Intl.NumberFormat(INTL.en, { style: 'percent', maximumFractionDigits: 1 }) }
+
+const localeLabel = (l: string) => t(l in LOCALE_CONFIG ? LOCALE_CONFIG[l as keyof typeof LOCALE_CONFIG].label : l)
+const fmt = (v: number) => NUMBER[request().language].format(v)
+const pct = (v: number) => PERCENT[request().language].format(v)
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`)
-let regionNames: Intl.DisplayNames | null = null
+const regionNames: Partial<Record<AdminLanguage, Intl.DisplayNames>> = {}
 const countryName = (code: string) => {
-  if (!/^[A-Z]{2}$/.test(code)) return code === '–' ? 'Ukjent' : code
+  if (!/^[A-Z]{2}$/.test(code)) return code === '–' ? t('Ukjent') : code
+  const language = request().language
   try {
-    regionNames ??= new Intl.DisplayNames(['nb'], { type: 'region' })
-    return regionNames.of(code) ?? code
+    regionNames[language] ??= new Intl.DisplayNames([language], { type: 'region' })
+    return regionNames[language].of(code) ?? code
   } catch {
     return code
   }
@@ -81,10 +89,11 @@ const siteName = (k: string) => (k in SITES ? SITES[k as keyof typeof SITES].nam
 
 export async function AnalyticsView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
+  request().language = req.i18n.language === 'en' ? 'en' : 'nb'
   if (!req.user) redirect('/admin/login?redirect=%2Fadmin%2Fanalytics')
   const sp = (searchParams ?? {}) as Record<string, string | string[] | undefined>
   const tabParam = Array.isArray(sp.tab) ? sp.tab[0] : sp.tab
-  const tab: TabKey = TABS.some((t) => t.key === tabParam) ? (tabParam as TabKey) : 'overview'
+  const tab: TabKey = TABS.some((x) => x.key === tabParam) ? (tabParam as TabKey) : 'overview'
   const filters = parseFilters(sp)
 
   const template = (children: ReactNode) => (
@@ -105,8 +114,8 @@ export async function AnalyticsView({ initPageResult, params, searchParams }: Ad
   if (!hasAnalyticsAccess(req.user)) {
     return template(
       <>
-        <h1>Besøksanalyse</h1>
-        <p>Du har ikke tilgang. En administrator kan gi tilgang under Brukere.</p>
+        <h1>{t('Besøksanalyse')}</h1>
+        <p>{t('Du har ikke tilgang. En administrator kan gi tilgang under Brukere.')}</p>
       </>,
     )
   }
@@ -122,18 +131,18 @@ export async function AnalyticsView({ initPageResult, params, searchParams }: Ad
     <>
       <div className={styles.header}>
         <div>
-          <h1>Besøksanalyse</h1>
+          <h1>{t('Besøksanalyse')}</h1>
           <p className={styles.muted}>
-            {tab === 'reports' ? 'Rapporter' : PERIOD_LABEL[filters.days]} · {filters.site ? SITES[filters.site].name : 'Alle nettsteder'}
+            {tab === 'reports' ? t('Rapporter') : t(PERIOD_LABEL[filters.days])} · {filters.site ? SITES[filters.site].name : t('Alle nettsteder')}
             {filters.locale ? ` · ${localeLabel(filters.locale)}` : ''}
           </p>
         </div>
       </div>
 
-      <nav aria-label="Besøksanalyse" className={styles.tabs}>
-        {TABS.map((t) => (
-          <a key={t.key} href={qs({ tab: t.key })} className={styles.tab} aria-current={t.key === tab ? 'page' : undefined}>
-            {t.label}
+      <nav aria-label={t('Besøksanalyse')} className={styles.tabs}>
+        {TABS.map((x) => (
+          <a key={x.key} href={qs({ tab: x.key })} className={styles.tab} aria-current={x.key === tab ? 'page' : undefined}>
+            {t(x.label)}
           </a>
         ))}
       </nav>
@@ -157,19 +166,19 @@ function FilterForm({ tab, filters }: { tab: TabKey; filters: Filters }) {
     <form method="get" action="/admin/analytics" className={styles.filters}>
       <input type="hidden" name="tab" value={tab} />
       <label>
-        Periode
+        {t('Periode')}
         <select name="days" defaultValue={String(filters.days)}>
           {PERIODS.map((d) => (
             <option key={d} value={d}>
-              {PERIOD_LABEL[d]}
+              {t(PERIOD_LABEL[d])}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Nettsted
+        {t('Nettsted')}
         <select name="site" defaultValue={filters.site ?? ''}>
-          <option value="">Alle nettsteder</option>
+          <option value="">{t('Alle nettsteder')}</option>
           {SITE_KEYS.map((k) => (
             <option key={k} value={k}>
               {SITES[k].name}
@@ -178,15 +187,15 @@ function FilterForm({ tab, filters }: { tab: TabKey; filters: Filters }) {
         </select>
       </label>
       <label>
-        Språk
+        {t('Språk')}
         <select name="locale" defaultValue={filters.locale ?? ''}>
-          <option value="">Alle språk</option>
-          <option value="no">Norsk</option>
-          <option value="en">Engelsk</option>
+          <option value="">{t('Alle språk')}</option>
+          <option value="no">{t('Norsk')}</option>
+          <option value="en">{t('Engelsk')}</option>
         </select>
       </label>
       <button type="submit" className="btn btn--style-secondary btn--size-medium" style={{ margin: 0 }}>
-        Vis
+        {t('Vis')}
       </button>
     </form>
   )
@@ -199,7 +208,7 @@ function Kpi({ label, value, current, previous, invert }: { label: string; value
     const good = invert ? change < 0 : change > 0
     delta = (
       <div className={`${styles.delta} ${change === 0 ? styles.muted : good ? styles.up : styles.down}`}>
-        {change > 0 ? '▲' : change < 0 ? '▼' : '–'} {pct(Math.abs(change))} mot forrige periode
+        {change > 0 ? '▲' : change < 0 ? '▼' : '–'} {t('{change} mot forrige periode', { change: pct(Math.abs(change)) })}
       </div>
     )
   }
@@ -217,7 +226,7 @@ function Table({
   head,
   rows,
   barCol,
-  empty = 'Ingen data i perioden.',
+  empty = t('Ingen data i perioden.'),
 }: {
   head: { label: string; num?: boolean }[]
   rows: ReactNode[][]
@@ -277,48 +286,48 @@ async function Overview({ filters, req }: TabProps) {
   return (
     <>
       <div className={styles.kpis}>
-        <Kpi label="Akkurat nå (5 min)" value={fmt(o.liveVisitors)} />
-        <Kpi label="Besøkende i dag" value={fmt(o.todayVisitors)} />
-        <Kpi label="Besøkende" value={fmt(c.visitors)} current={c.visitors} previous={p.visitors} />
-        <Kpi label="Besøk (økter)" value={fmt(c.sessions)} current={c.sessions} previous={p.sessions} />
-        <Kpi label="Sidevisninger" value={fmt(c.pageviews)} current={c.pageviews} previous={p.pageviews} />
-        <Kpi label="Gj.snittlig besøkstid" value={dur(c.avgSessionSeconds)} current={c.avgSessionSeconds} previous={p.avgSessionSeconds} />
-        <Kpi label="Fluktfrekvens" value={pct(c.bounceRate)} current={c.bounceRate} previous={p.bounceRate} invert />
-        <Kpi label="Konverteringer" value={fmt(c.conversions)} current={c.conversions} previous={p.conversions} />
+        <Kpi label={t('Akkurat nå (5 min)')} value={fmt(o.liveVisitors)} />
+        <Kpi label={t('Besøkende i dag')} value={fmt(o.todayVisitors)} />
+        <Kpi label={t('Besøkende')} value={fmt(c.visitors)} current={c.visitors} previous={p.visitors} />
+        <Kpi label={t('Besøk (økter)')} value={fmt(c.sessions)} current={c.sessions} previous={p.sessions} />
+        <Kpi label={t('Sidevisninger')} value={fmt(c.pageviews)} current={c.pageviews} previous={p.pageviews} />
+        <Kpi label={t('Gj.snittlig besøkstid')} value={dur(c.avgSessionSeconds)} current={c.avgSessionSeconds} previous={p.avgSessionSeconds} />
+        <Kpi label={t('Fluktfrekvens')} value={pct(c.bounceRate)} current={c.bounceRate} previous={p.bounceRate} invert />
+        <Kpi label={t('Konverteringer')} value={fmt(c.conversions)} current={c.conversions} previous={p.conversions} />
       </div>
-      <Card title="Trafikkutvikling">
+      <Card title={t('Trafikkutvikling')}>
         <TrendChart data={o.trend} />
       </Card>
       {history.length > 1 && (
-        <Card title="Utvikling per måned" note="Fra daglige summer, som beholdes i 25 måneder. Inneværende dag er ikke med.">
+        <Card title={t('Utvikling per måned')} note={t('Fra daglige summer, som beholdes i 25 måneder. Inneværende dag er ikke med.')}>
           <MonthlyChart data={history} />
         </Card>
       )}
       <div className={styles.grid2}>
-        <Card title="Enheter (besøk)">
-          <Donut label="Besøk per enhetstype" data={o.devices.map((d) => ({ key: d.key, label: DEVICE[d.key] ?? d.key, value: d.value }))} />
+        <Card title={t('Enheter (besøk)')}>
+          <Donut label={t('Besøk per enhetstype')} data={o.devices.map((d) => ({ key: d.key, label: t(DEVICE[d.key] ?? d.key), value: d.value }))} />
         </Card>
         <Card
-          title="Nye og tilbakevendende"
-          note="Kan bare måles for besøkende som har godtatt statistikk-informasjonskapselen. Uten samtykke kjennes ingen igjen fra dag til dag."
+          title={t('Nye og tilbakevendende')}
+          note={t('Kan bare måles for besøkende som har godtatt statistikk-informasjonskapselen. Uten samtykke kjennes ingen igjen fra dag til dag.')}
         >
           <Table
-            head={[{ label: 'Blant dem som har samtykket' }, { label: 'Besøkende', num: true }]}
-            rows={c.consentedVisitors ? [['Nye', fmt(c.newVisitors)], ['Tilbakevendende', fmt(returning)]] : []}
-            empty="Ingen besøkende med samtykke i perioden."
+            head={[{ label: t('Blant dem som har samtykket') }, { label: t('Besøkende'), num: true }]}
+            rows={c.consentedVisitors ? [[t('Nye'), fmt(c.newVisitors)], [t('Tilbakevendende'), fmt(returning)]] : []}
+            empty={t('Ingen besøkende med samtykke i perioden.')}
           />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Mest besøkte sider">
+        <Card title={t('Mest besøkte sider')}>
           <Table
-            head={[{ label: 'Side' }, { label: 'Nettsted' }, { label: 'Visninger', num: true }]}
+            head={[{ label: t('Side') }, { label: t('Nettsted') }, { label: t('Visninger'), num: true }]}
             rows={o.pages.map((r) => [r.path, siteName(r.site), fmt(r.views)])}
             barCol={2}
           />
         </Card>
-        <Card title="Land (besøk)" note="Bare land registreres; IP-adresser lagres aldri.">
-          <Table head={[{ label: 'Land' }, { label: 'Besøk', num: true }]} rows={o.countries.map((r) => [countryName(r.key), fmt(r.value)])} barCol={1} />
+        <Card title={t('Land (besøk)')} note={t('Bare land registreres; IP-adresser lagres aldri.')}>
+          <Table head={[{ label: t('Land') }, { label: t('Besøk'), num: true }]} rows={o.countries.map((r) => [countryName(r.key), fmt(r.value)])} barCol={1} />
         </Card>
       </div>
     </>
@@ -332,32 +341,32 @@ async function Sources({ filters, req }: TabProps) {
   return (
     <>
       <div className={styles.grid2}>
-        <Card title="Kanaler">
-          <Donut label="Besøk per kanal" data={s.channels.map((c) => ({ key: c.key, label: CHANNEL[c.key] ?? c.key, value: c.sessions }))} />
+        <Card title={t('Kanaler')}>
+          <Donut label={t('Besøk per kanal')} data={s.channels.map((c) => ({ key: c.key, label: t(CHANNEL[c.key] ?? c.key), value: c.sessions }))} />
         </Card>
-        <Card title="Besøk og konvertering per kanal">
+        <Card title={t('Besøk og konvertering per kanal')}>
           <Table
-            head={[{ label: 'Kanal' }, { label: 'Besøk', num: true }, { label: 'Andel', num: true }, { label: 'Med konvertering', num: true }]}
-            rows={s.channels.map((c) => [CHANNEL[c.key] ?? c.key, fmt(c.sessions), pct(c.sessions / total), fmt(c.converting)])}
+            head={[{ label: t('Kanal') }, { label: t('Besøk'), num: true }, { label: t('Andel'), num: true }, { label: t('Med konvertering'), num: true }]}
+            rows={s.channels.map((c) => [t(CHANNEL[c.key] ?? c.key), fmt(c.sessions), pct(c.sessions / total), fmt(c.converting)])}
             barCol={1}
           />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Søkemotorer">
-          <Table head={[{ label: 'Søkemotor' }, { label: 'Besøk', num: true }]} rows={byChannel('search').map((r) => [r.key, fmt(r.sessions)])} barCol={1} />
+        <Card title={t('Søkemotorer')}>
+          <Table head={[{ label: t('Søkemotor') }, { label: t('Besøk'), num: true }]} rows={byChannel('search').map((r) => [r.key, fmt(r.sessions)])} barCol={1} />
         </Card>
-        <Card title="Sosiale medier">
-          <Table head={[{ label: 'Nettverk' }, { label: 'Besøk', num: true }]} rows={byChannel('social').map((r) => [r.key, fmt(r.sessions)])} barCol={1} />
+        <Card title={t('Sosiale medier')}>
+          <Table head={[{ label: t('Nettverk') }, { label: t('Besøk'), num: true }]} rows={byChannel('social').map((r) => [r.key, fmt(r.sessions)])} barCol={1} />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Henvisninger fra andre nettsteder">
-          <Table head={[{ label: 'Nettsted' }, { label: 'Besøk', num: true }]} rows={byChannel('referral').map((r) => [r.key, fmt(r.sessions)])} barCol={1} />
+        <Card title={t('Henvisninger fra andre nettsteder')}>
+          <Table head={[{ label: t('Nettsted') }, { label: t('Besøk'), num: true }]} rows={byChannel('referral').map((r) => [r.key, fmt(r.sessions)])} barCol={1} />
         </Card>
-        <Card title="Kampanjer (UTM)" note="Lenker med utm_source, utm_medium og utm_campaign. Konverteringer = nedlastinger, e-post, telefon og skjema.">
+        <Card title={t('Kampanjer (UTM)')} note={t('Lenker med utm_source, utm_medium og utm_campaign. Konverteringer = nedlastinger, e-post, telefon og skjema.')}>
           <Table
-            head={[{ label: 'Kampanje' }, { label: 'Kilde / medium' }, { label: 'Besøk', num: true }, { label: 'Konv.', num: true }]}
+            head={[{ label: t('Kampanje') }, { label: t('Kilde / medium') }, { label: t('Besøk'), num: true }, { label: t('Konv.'), num: true }]}
             rows={s.campaigns.map((r) => [r.campaign, [r.source, r.medium].filter(Boolean).join(' / '), fmt(r.sessions), fmt(r.conversions)])}
             barCol={2}
           />
@@ -371,42 +380,42 @@ async function Behaviour({ filters, req }: TabProps) {
   const b = await behaviour(req.payload, filters)
   return (
     <>
-      <Card title="Sider">
+      <Card title={t('Sider')}>
         <Table
-          head={[{ label: 'Side' }, { label: 'Nettsted' }, { label: 'Visninger', num: true }, { label: 'Besøkende', num: true }, { label: 'Tid på siden', num: true }]}
+          head={[{ label: t('Side') }, { label: t('Nettsted') }, { label: t('Visninger'), num: true }, { label: t('Besøkende'), num: true }, { label: t('Tid på siden'), num: true }]}
           rows={b.pages.map((r) => [r.path, siteName(r.site), fmt(r.views), fmt(r.visitors), dur(r.avgSeconds)])}
           barCol={2}
         />
       </Card>
       <div className={styles.grid2}>
-        <Card title="Inngangssider">
-          <Table head={[{ label: 'Første side i besøket' }, { label: 'Besøk', num: true }]} rows={b.entries.map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Inngangssider')}>
+          <Table head={[{ label: t('Første side i besøket') }, { label: t('Besøk'), num: true }]} rows={b.entries.map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
-        <Card title="Utgangssider">
-          <Table head={[{ label: 'Siste side i besøket' }, { label: 'Besøk', num: true }]} rows={b.exits.map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Utgangssider')}>
+          <Table head={[{ label: t('Siste side i besøket') }, { label: t('Besøk'), num: true }]} rows={b.exits.map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
       </div>
-      <Card title="Navigasjon mellom sider" note="Vanligste overganger fra én side til den neste i samme besøk.">
-        <Table head={[{ label: 'Fra' }, { label: 'Til' }, { label: 'Antall', num: true }]} rows={b.flows.map((r) => [r.from, r.to, fmt(r.value)])} barCol={2} />
+      <Card title={t('Navigasjon mellom sider')} note={t('Vanligste overganger fra én side til den neste i samme besøk.')}>
+        <Table head={[{ label: t('Fra') }, { label: t('Til') }, { label: t('Antall'), num: true }]} rows={b.flows.map((r) => [r.from, r.to, fmt(r.value)])} barCol={2} />
       </Card>
       <div className={styles.grid2}>
-        <Card title="Klikk på knapper">
-          <Table head={[{ label: 'Knapp' }, { label: 'Klikk', num: true }]} rows={b.ctas.map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Klikk på knapper')}>
+          <Table head={[{ label: t('Knapp') }, { label: t('Klikk'), num: true }]} rows={b.ctas.map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
-        <Card title="Utgående lenker">
-          <Table head={[{ label: 'Nettsted' }, { label: 'Klikk', num: true }]} rows={b.outbound.map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Utgående lenker')}>
+          <Table head={[{ label: t('Nettsted') }, { label: t('Klikk'), num: true }]} rows={b.outbound.map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Søk på nettstedet">
+        <Card title={t('Søk på nettstedet')}>
           <Table
-            head={[{ label: 'Søkeord' }, { label: 'Søk', num: true }, { label: 'Treff (snitt)', num: true }]}
+            head={[{ label: t('Søkeord') }, { label: t('Søk'), num: true }, { label: t('Treff (snitt)'), num: true }]}
             rows={b.searches.map((r) => [r.key, fmt(r.value), fmt(r.hits)])}
             barCol={1}
           />
         </Card>
-        <Card title="Søk uten treff" note="Det besøkende leter etter, men ikke finner: kandidater for nytt innhold.">
-          <Table head={[{ label: 'Søkeord' }, { label: 'Søk', num: true }]} rows={b.emptySearches.map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Søk uten treff')} note={t('Det besøkende leter etter, men ikke finner: kandidater for nytt innhold.')}>
+          <Table head={[{ label: t('Søkeord') }, { label: t('Søk'), num: true }]} rows={b.emptySearches.map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
       </div>
     </>
@@ -418,26 +427,26 @@ async function Conversions({ filters, req }: TabProps) {
   return (
     <>
       <div className={styles.kpis}>
-        <Kpi label="Besøk med konvertering" value={fmt(c.converting)} />
-        <Kpi label="Konverteringsrate" value={pct(c.sessions ? c.converting / c.sessions : 0)} />
-        <Kpi label="Skjema sendt (innsendinger)" value={fmt(c.formSubmissions)} />
+        <Kpi label={t('Besøk med konvertering')} value={fmt(c.converting)} />
+        <Kpi label={t('Konverteringsrate')} value={pct(c.sessions ? c.converting / c.sessions : 0)} />
+        <Kpi label={t('Skjema sendt (innsendinger)')} value={fmt(c.formSubmissions)} />
       </div>
       <div className={styles.grid2}>
-        <Card title="Konverteringer per type">
-          <Table head={[{ label: 'Type' }, { label: 'Antall', num: true }]} rows={c.byType.map((r) => [CONVERSION[r.key] ?? r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Konverteringer per type')}>
+          <Table head={[{ label: t('Type') }, { label: t('Antall'), num: true }]} rows={c.byType.map((r) => [t(CONVERSION[r.key] ?? r.key), fmt(r.value)])} barCol={1} />
         </Card>
-        <Card title="Per kanal">
-          <Table head={[{ label: 'Kanal' }, { label: 'Antall', num: true }]} rows={c.byChannel.map((r) => [CHANNEL[r.key] ?? r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Per kanal')}>
+          <Table head={[{ label: t('Kanal') }, { label: t('Antall'), num: true }]} rows={c.byChannel.map((r) => [t(CHANNEL[r.key] ?? r.key), fmt(r.value)])} barCol={1} />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Per land">
-          <Table head={[{ label: 'Land' }, { label: 'Antall', num: true }]} rows={c.byCountry.map((r) => [countryName(r.key), fmt(r.value)])} barCol={1} />
+        <Card title={t('Per land')}>
+          <Table head={[{ label: t('Land') }, { label: t('Antall'), num: true }]} rows={c.byCountry.map((r) => [countryName(r.key), fmt(r.value)])} barCol={1} />
         </Card>
       </div>
       <p className={styles.note}>
-        Innsendte skjema finnes under <Link href="/admin/collections/form-submissions">Skjema → Innsendinger</Link>, med siden og produktgruppen de ble
-        sendt fra.
+        {t('Innsendte skjema finnes under')} <Link href="/admin/collections/form-submissions">{`${t('Skjema')} → ${t('Innsendinger')}`}</Link>
+        {t(', med siden og produktgruppen de ble sendt fra.')}
       </p>
     </>
   )
@@ -457,7 +466,7 @@ const REPORTS: { key: string; label: string }[] = [
 
 const osloToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: SITE_CONFIG.timezone })
 const monthName = (ym: string) =>
-  new Date(`${ym}-15T12:00:00Z`).toLocaleDateString(LOCALE_CONFIG[DEFAULT_LOCALE].intl, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  new Date(`${ym}-15T12:00:00Z`).toLocaleDateString(INTL[request().language], { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 async function Reports({ filters, req }: TabProps) {
   const current = osloToday().slice(0, 7)
@@ -475,20 +484,20 @@ async function Reports({ filters, req }: TabProps) {
       <form method="get" action="/admin/analytics" className={styles.filters}>
         <input type="hidden" name="tab" value="reports" />
         <label>
-          Måned
+          {t('Måned')}
           <select name="month" defaultValue={month}>
             {months.map((m) => (
               <option key={m} value={m}>
                 {monthName(m)}
-                {m === current ? ' (så langt)' : ''}
+                {m === current ? ` ${t('(så langt)')}` : ''}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Nettsted
+          {t('Nettsted')}
           <select name="site" defaultValue={filters.site ?? ''}>
-            <option value="">Alle nettsteder</option>
+            <option value="">{t('Alle nettsteder')}</option>
             {SITE_KEYS.map((k) => (
               <option key={k} value={k}>
                 {SITES[k].name}
@@ -497,15 +506,15 @@ async function Reports({ filters, req }: TabProps) {
           </select>
         </label>
         <label>
-          Språk
+          {t('Språk')}
           <select name="locale" defaultValue={filters.locale ?? ''}>
-            <option value="">Alle språk</option>
-            <option value="no">Norsk</option>
-            <option value="en">Engelsk</option>
+            <option value="">{t('Alle språk')}</option>
+            <option value="no">{t('Norsk')}</option>
+            <option value="en">{t('Engelsk')}</option>
           </select>
         </label>
         <button type="submit" className="btn btn--style-secondary btn--size-medium" style={{ margin: 0 }}>
-          Vis månedsrapport
+          {t('Vis månedsrapport')}
         </button>
       </form>
 
@@ -513,13 +522,13 @@ async function Reports({ filters, req }: TabProps) {
 
       <div className={styles.noPrint}>
         <Card
-          title="Last ned som CSV"
-          note={`Gjelder ${monthName(month)} og filtrene over. Åpnes i Excel (semikolonseparert). Hver eksport logges i revisjonsloggen.`}
+          title={t('Last ned som CSV')}
+          note={t('Gjelder {month} og filtrene over. Åpnes i Excel (semikolonseparert). Hver eksport logges i revisjonsloggen.', { month: monthName(month) })}
         >
           <div className={styles.links}>
             {REPORTS.map((r) => (
               <a key={r.key} href={q(r.key)} download>
-                {r.label}
+                {t(r.label)}
               </a>
             ))}
           </div>
@@ -545,72 +554,72 @@ async function MonthlyReport({ filters, req }: TabProps) {
     conversions(p, filters),
   ])
   const rows: [string, number, number, number][] = [
-    ['Besøkende', cur.visitors, prev.visitors, lastYear.visitors],
-    ['Besøk (økter)', cur.sessions, prev.sessions, lastYear.sessions],
-    ['Sidevisninger', cur.pageviews, prev.pageviews, lastYear.pageviews],
-    ['Gj.snittlig besøkstid (sekunder)', cur.avgSessionSeconds, prev.avgSessionSeconds, lastYear.avgSessionSeconds],
-    ['Konverteringer', cur.conversions, prev.conversions, lastYear.conversions],
+    [t('Besøkende'), cur.visitors, prev.visitors, lastYear.visitors],
+    [t('Besøk (økter)'), cur.sessions, prev.sessions, lastYear.sessions],
+    [t('Sidevisninger'), cur.pageviews, prev.pageviews, lastYear.pageviews],
+    [t('Gj.snittlig besøkstid (sekunder)'), cur.avgSessionSeconds, prev.avgSessionSeconds, lastYear.avgSessionSeconds],
+    [t('Konverteringer'), cur.conversions, prev.conversions, lastYear.conversions],
   ]
   const totalSessions = src.channels.reduce((a, b) => a + b.sessions, 0) || 1
   return (
     <section>
       <div className={styles.reportHead}>
         <h2>
-          Månedsrapport {monthName(month)} – {filters.site ? SITES[filters.site].name : 'alle nettsteder'}
+          {t('Månedsrapport {month}', { month: monthName(month) })} – {filters.site ? SITES[filters.site].name : t('alle nettsteder')}
           {filters.locale ? ` (${localeLabel(filters.locale).toLowerCase()})` : ''}
         </h2>
         <div className={styles.noPrint}>
           <PrintButton />
         </div>
       </div>
-      <Card title="Nøkkeltall" note="Sammenligning med samme måned i fjor krever data så langt tilbake (rådata lagres i 13 måneder).">
+      <Card title={t('Nøkkeltall')} note={t('Sammenligning med samme måned i fjor krever data så langt tilbake (rådata lagres i 13 måneder).')}>
         <Table
           head={[
-            { label: 'Nøkkeltall' },
+            { label: t('Nøkkeltall') },
             { label: monthName(month), num: true },
-            { label: 'Forrige måned', num: true },
-            { label: 'Endring', num: true },
-            { label: 'Samme måned i fjor', num: true },
-            { label: 'Endring', num: true },
+            { label: t('Forrige måned'), num: true },
+            { label: t('Endring'), num: true },
+            { label: t('Samme måned i fjor'), num: true },
+            { label: t('Endring'), num: true },
           ]}
           rows={rows.map(([label, a, b, c]) => [label, fmt(a), fmt(b), change(a, b), fmt(c), change(a, c)])}
         />
       </Card>
       <div className={styles.grid2}>
-        <Card title="Kanaler">
+        <Card title={t('Kanaler')}>
           <Table
-            head={[{ label: 'Kanal' }, { label: 'Besøk', num: true }, { label: 'Andel', num: true }]}
-            rows={src.channels.map((c) => [CHANNEL[c.key] ?? c.key, fmt(c.sessions), pct(c.sessions / totalSessions)])}
+            head={[{ label: t('Kanal') }, { label: t('Besøk'), num: true }, { label: t('Andel'), num: true }]}
+            rows={src.channels.map((c) => [t(CHANNEL[c.key] ?? c.key), fmt(c.sessions), pct(c.sessions / totalSessions)])}
             barCol={1}
           />
         </Card>
-        <Card title="Konverteringer">
-          <Table head={[{ label: 'Type' }, { label: 'Antall', num: true }]} rows={conv.byType.map((r) => [CONVERSION[r.key] ?? r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Konverteringer')}>
+          <Table head={[{ label: t('Type') }, { label: t('Antall'), num: true }]} rows={conv.byType.map((r) => [t(CONVERSION[r.key] ?? r.key), fmt(r.value)])} barCol={1} />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Mest besøkte sider">
+        <Card title={t('Mest besøkte sider')}>
           <Table
-            head={[{ label: 'Side' }, { label: 'Nettsted' }, { label: 'Visninger', num: true }]}
+            head={[{ label: t('Side') }, { label: t('Nettsted') }, { label: t('Visninger'), num: true }]}
             rows={beh.pages.slice(0, 10).map((r) => [r.path, siteName(r.site), fmt(r.views)])}
             barCol={2}
           />
         </Card>
-        <Card title="Konverteringer per land">
+        <Card title={t('Konverteringer per land')}>
           <Table
-            head={[{ label: 'Land' }, { label: 'Antall', num: true }]}
+            head={[{ label: t('Land') }, { label: t('Antall'), num: true }]}
             rows={conv.byCountry.slice(0, 10).map((r) => [countryName(r.key), fmt(r.value)])}
             barCol={1}
-            empty="Ingen konverteringer i perioden."
+            empty={t('Ingen konverteringer i perioden.')}
           />
         </Card>
       </div>
       <div className={styles.grid2}>
-        <Card title="Mest nedlastede dokumenter">
-          <Table head={[{ label: 'Dokument' }, { label: 'Antall', num: true }]} rows={docs.slice(0, 10).map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Mest nedlastede dokumenter')}>
+          <Table head={[{ label: t('Dokument') }, { label: t('Antall'), num: true }]} rows={docs.slice(0, 10).map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
-        <Card title="Søk uten treff">
-          <Table head={[{ label: 'Søkeord' }, { label: 'Søk', num: true }]} rows={beh.emptySearches.slice(0, 10).map((r) => [r.key, fmt(r.value)])} barCol={1} />
+        <Card title={t('Søk uten treff')}>
+          <Table head={[{ label: t('Søkeord') }, { label: t('Søk'), num: true }]} rows={beh.emptySearches.slice(0, 10).map((r) => [r.key, fmt(r.value)])} barCol={1} />
         </Card>
       </div>
     </section>
@@ -623,40 +632,40 @@ async function Settings({ filters, req }: TabProps) {
   return (
     <>
       <div className={styles.grid2}>
-        <Card title="Innstillinger">
+        <Card title={t('Innstillinger')}>
           <Table
-            head={[{ label: 'Innstilling' }, { label: 'Verdi' }]}
+            head={[{ label: t('Innstilling') }, { label: t('Verdi') }]}
             rows={[
-              ['Enkel statistikk uten samtykke', settings.basicWithoutConsent ? 'På' : 'Av'],
-              ['Lagringstid for besøksdata', `${settings.retentionDays} dager`],
-              ['Lagringstid for samtykkelogg', `${settings.consentLogDays} dager`],
+              [t('Enkel statistikk uten samtykke'), settings.basicWithoutConsent ? t('På') : t('Av')],
+              [t('Lagringstid for besøksdata'), t('{n} dager', { n: settings.retentionDays })],
+              [t('Lagringstid for samtykkelogg'), t('{n} dager', { n: settings.consentLogDays })],
             ]}
           />
           <div className={styles.links} style={{ marginTop: 12 }}>
-            <Link href="/admin/globals/analytics-settings">Endre innstillinger</Link>
+            <Link href="/admin/globals/analytics-settings">{t('Endre innstillinger')}</Link>
           </div>
         </Card>
-        <Card title="Samtykker siste 30 dager" note="Fra cookie-banneret. Uten IP-adresser.">
+        <Card title={t('Samtykker siste 30 dager')} note={t('Fra cookie-banneret. Uten IP-adresser.')}>
           <Table
-            head={[{ label: 'Valg' }, { label: 'Antall', num: true }, { label: 'Andel', num: true }]}
-            rows={consent.map((r) => [CONSENT_ACTION[r.key] ?? r.key, fmt(r.value), pct(total ? r.value / total : 0)])}
+            head={[{ label: t('Valg') }, { label: t('Antall'), num: true }, { label: t('Andel'), num: true }]}
+            rows={consent.map((r) => [t(CONSENT_ACTION[r.key] ?? r.key), fmt(r.value), pct(total ? r.value / total : 0)])}
             barCol={1}
           />
         </Card>
       </div>
-      <Card title="Logger">
+      <Card title={t('Logger')}>
         <div className={styles.links}>
-          <Link href="/admin/collections/consent-log">Samtykkelogg</Link>
-          <Link href="/admin/collections/audit-log">Revisjonslogg</Link>
-          <Link href="/admin/collections/users">Tilganger (Brukere)</Link>
+          <Link href="/admin/collections/consent-log">{t('Samtykkelogg')}</Link>
+          <Link href="/admin/collections/audit-log">{t('Revisjonslogg')}</Link>
+          <Link href="/admin/collections/users">{t('Tilganger (Brukere)')}</Link>
         </div>
       </Card>
-      <Card title="Slik fungerer det">
+      <Card title={t('Slik fungerer det')}>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Uten samtykke: besøk telles anonymt per døgn (ingen informasjonskapsler, ingen IP-adresser lagres).</li>
-          <li>Med samtykke til statistikk: en anonym ID gjør det mulig å se tilbakevendende besøkende.</li>
-          <li>Innloggede redaktører og kjente roboter telles ikke.</li>
-          <li>Hendelser eldre enn lagringstiden slettes automatisk.</li>
+          <li>{t('Uten samtykke: besøk telles anonymt per døgn (ingen informasjonskapsler, ingen IP-adresser lagres).')}</li>
+          <li>{t('Med samtykke til statistikk: en anonym ID gjør det mulig å se tilbakevendende besøkende.')}</li>
+          <li>{t('Innloggede redaktører og kjente roboter telles ikke.')}</li>
+          <li>{t('Hendelser eldre enn lagringstiden slettes automatisk.')}</li>
         </ul>
       </Card>
     </>

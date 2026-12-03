@@ -4,6 +4,7 @@ import { APIError } from 'payload'
 import { belongsToSite, isAdmin, memberOfSite, siteMemberFilter } from '@/access/siteAccess'
 import { SINGLE_SITE, SITE_OPTIONS } from '@/lib/sites'
 import type { User } from '@/payload-types'
+import { msg } from '@/lib/admin-i18n'
 
 /**
  * Comments on a page or article, shown in the sidebar of its edit view
@@ -26,7 +27,7 @@ const canDelete: Access = ({ req: { user } }) => {
 /** Sets author and site from the request and the document, so neither can be forged. */
 const prepare: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
   const user = req.user as User | null
-  if (!user) throw new APIError('Logg inn for å kommentere.', 401)
+  if (!user) throw new APIError(msg('Logg inn for å kommentere.'), 401)
 
   if (operation === 'update') {
     // `data` holds the whole comment. Put back what may not change: the author may reword,
@@ -39,15 +40,15 @@ const prepare: CollectionBeforeChangeHook = async ({ data, originalDoc, operatio
 
   const target = data.doc as { relationTo?: 'pages' | 'articles'; value?: number | string | { id: number | string } } | undefined
   const value = typeof target?.value === 'object' ? target.value.id : target?.value
-  if (!target?.relationTo || value === undefined) throw new APIError('Kommentaren må høre til en side eller artikkel.', 400)
+  if (!target?.relationTo || value === undefined) throw new APIError(msg('Kommentaren må høre til en side eller artikkel.'), 400)
   const doc = await req.payload.findByID({ collection: target.relationTo, id: value, depth: 0, draft: true, overrideAccess: true, req }).catch(() => null)
-  if (!doc || !belongsToSite(user, doc.site, SINGLE_SITE)) throw new APIError('Fant ikke dokumentet.', 404)
+  if (!doc || !belongsToSite(user, doc.site, SINGLE_SITE)) throw new APIError(msg('Fant ikke dokumentet.'), 404)
 
   let parent = typeof data.parent === 'object' ? data.parent?.id : data.parent
   if (parent) {
     const answered = await req.payload.findByID({ collection: 'comments', id: parent, depth: 0, overrideAccess: true, req }).catch(() => null)
     const same = answered && answered.doc.relationTo === target.relationTo && String(typeof answered.doc.value === 'object' ? answered.doc.value.id : answered.doc.value) === String(value)
-    if (!answered || !same) throw new APIError('Svaret hører til en annen kommentar enn dokumentet.', 400)
+    if (!answered || !same) throw new APIError(msg('Svaret hører til en annen kommentar enn dokumentet.'), 400)
     // A reply to a reply goes in the same thread.
     const above = typeof answered.parent === 'object' && answered.parent ? answered.parent.id : answered.parent
     parent = above ?? parent

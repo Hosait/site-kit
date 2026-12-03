@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { hasAnalyticsAccess } from '@/collections/Analytics'
 import { audit } from '@/lib/analytics/audit'
 import { EXPORTS, parseFilters, type ExportName } from '@/lib/analytics/reports'
+import { msg } from '@/lib/admin-i18n'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +33,7 @@ export async function GET(req: Request) {
   const columns = [...new Set(rows.flatMap((r) => Object.keys(r)))]
   // Semikolon og BOM: åpnes riktig i norsk Excel.
   const csv = '﻿' + [columns.join(';'), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(';'))].join('\r\n')
-  await audit(payload, user, 'Eksporterte besøksdata', { report, ...filters, rows: rows.length })
+  await audit(payload, user, msg('Eksporterte besøksdata'), { report, ...filters, rows: rows.length })
 
   const name = `besoksanalyse-${report}-${filters.days}d${filters.site ? `-${filters.site}` : ''}.csv`
   return new Response(csv, {

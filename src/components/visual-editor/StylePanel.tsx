@@ -114,7 +114,7 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
     queue(true)
   }
 
-  const statusLine = <p className={s.hint} role="status">{status === 'error' ? `${t(STATUS_TEXT.error)}: ${error}` : (STATUS_TEXT[status] && t(STATUS_TEXT[status])) || (unpublished ? t('Utkast – ikke publisert') : t('Publisert'))}</p>
+  const statusLine = <p className={s.hint} role="status">{status === 'error' ? `${t(STATUS_TEXT.error)}: ${t(error)}` : (STATUS_TEXT[status] && t(STATUS_TEXT[status])) || (unpublished ? t('Utkast – ikke publisert') : t('Publisert'))}</p>
 
   if (!draft) {
     return (
