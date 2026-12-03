@@ -129,7 +129,7 @@ export default async function Page({ params }: { params: Params }) {
     <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }} draft={draft}>
       {draft && <LivePreviewListener />}
       {band ? (
-        <div className="site-title-band bg-muted py-10 text-center md:py-14">
+        <div className="site-title-band bg-muted py-[var(--title-band-pad-mobile,2.5rem)] text-center md:py-[var(--title-band-pad,3.5rem)]">
           <div className="wrap-wide">
             <h1 className="t-display">{bandText}</h1>
           </div>

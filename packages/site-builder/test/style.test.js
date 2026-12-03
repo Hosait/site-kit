@@ -187,11 +187,42 @@ test('motion fade when at least half the pages hide content below the first scre
 test('tokens carry the header layout and motion only when they differ from the kit default', () => {
   const abler = probe({ header: { height: 96, sticky: false, links: 2, menuButton: true, logoCenter: 90 }, reveal: 8 })
   const { tokens } = tokensFrom([{ desktop: abler, mobile: mobile() }])
-  assert.deepEqual(tokens.header, { layout: 'menu' })
+  assert.equal(tokens.header.layout, 'menu')
   assert.equal(tokens.motion, 'fade')
   const plain = tokensFrom([{ desktop: probe(), mobile: mobile() }]).tokens
-  assert.equal(plain.header, undefined)
+  assert.equal(plain.header.layout, undefined)
   assert.equal(plain.motion, undefined)
+})
+
+test('the header bar: its height, the logo\'s inset from the edge and its height; none of it for a centred header', () => {
+  const bar = (height, logoLeft, logoHeight) => ({ height, sticky: true, links: 2, menuButton: true, logoCenter: logoLeft + 32, logoLeft, logoHeight })
+  const page = { desktop: probe({ header: bar(65, 18, 29) }), mobile: probe({ header: bar(61, 16, 29), width: 390 }) }
+  const { tokens } = tokensFrom([page, page])
+  assert.deepEqual(tokens.header, { layout: 'menu', height: '4.0625rem', heightMobile: '3.8125rem', gutter: '1.125rem', gutterMobile: '1rem', logoHeight: '1.8125rem', logoHeightMobile: '1.8125rem' })
+  for (const v of Object.values(tokens.header).slice(1)) assert.match(v, LENGTH)
+  // A logo far in from the edge is no inset, and a centred header keeps the kit's bar.
+  const inset = tokensFrom([{ desktop: probe({ header: bar(65, 300, 29) }), mobile: mobile() }]).tokens
+  assert.equal(inset.header.gutter, undefined)
+  const centred = tokensFrom([{ desktop: probe({ header: { height: 140, links: 8, logoCenter: 720, logoLeft: 680, logoHeight: 40 } }), mobile: mobile() }]).tokens
+  assert.deepEqual(centred.header, { layout: 'centered' })
+})
+
+test('a second h1 style on two pages or more is the article title; where those pages start is article.top', () => {
+  const band = { size: 42.688, lineHeight: 51.2256, weight: 400, letterSpacing: 0, transform: 'uppercase', family: 'Trade Gothic LT' }
+  const title = { size: 42.688, lineHeight: 51.2256, weight: 400, letterSpacing: 0, transform: 'none', family: 'Untitled Serif' }
+  const body = { size: 27.104, lineHeight: 36.59, weight: 400, letterSpacing: 0, transform: 'none', family: 'Untitled Serif' }
+  const page = (h1, top, topMobile) => ({
+    desktop: probe({ type: { display: h1, body }, header: { height: 65, contentTop: top } }),
+    mobile: probe({ type: { display: { ...h1, size: 35.128, lineHeight: 42.15 }, body }, header: { height: 61, contentTop: topMobile }, width: 390 }),
+  })
+  const { tokens } = tokensFrom([page(band, 0, 0), page(band, 0, 0), page(band, 0, 0), page(title, 18, 16), page(title, 18, 16)])
+  assert.equal(tokens.typography.display.transform, 'uppercase')
+  assert.deepEqual(tokens.typography.title, { size: '2.668rem', sizeMobile: '2.1955rem', lineHeight: '1.2', weight: 400, letterSpacing: '0em', family: 'text' })
+  assert.deepEqual(tokens.article, { top: '1.125rem', topMobile: '1rem' })
+  // One odd page is no title style.
+  const one = tokensFrom([page(band, 0, 0), page(band, 0, 0), page(title, 18, 16)]).tokens
+  assert.equal(one.typography.title, undefined)
+  assert.equal(one.article, undefined)
 })
 
 test('design differences name the token that sets them; a free look-alike in the same role is no difference', () => {
@@ -223,4 +254,19 @@ test('the side margin is how close the page text and pictures come to the edge; 
 test('normal letter-spacing is written as 0em, so the kit headings keep none of their own', () => {
   assert.equal(typeToken(probe().type.h2).letterSpacing, '0em')
   assert.equal(typeToken(probe().type.display).letterSpacing, '-0.04em')
+})
+
+test('a larger paragraph under a heading is the lead style; links in the text colour become link.color text', () => {
+  const lead = { size: 35.52, lineHeight: 40.848, weight: 400, letterSpacing: 0, transform: 'none' }
+  const page = { desktop: probe({ linkInText: true, type: { ...probe().type, lead } }), mobile: probe({ width: 390, type: { ...mobile().type, lead: { ...lead, size: 29.22, lineHeight: 33.6 } } }) }
+  const { tokens } = tokensFrom([page, page])
+  assert.deepEqual(tokens.typography.lead, { size: '2.22rem', sizeMobile: '1.8262rem', lineHeight: '1.15', weight: 400, letterSpacing: '0em' })
+  assert.deepEqual(tokens.link, { underline: true, color: 'text' })
+  assert.equal(tokensFrom([{ desktop: probe({ linkInText: false }), mobile: mobile() }]).tokens.link.color, undefined)
+})
+
+test('a page-title band on two pages or more gives its padding above and below the title', () => {
+  const page = (band, bandMobile) => ({ desktop: probe({ band }), mobile: probe({ band: bandMobile, width: 390 }) })
+  assert.deepEqual(tokensFrom([page(72, 65), page(72, 65), page(null, null)]).tokens.titleBand, { padding: '4.5rem', paddingMobile: '4.0625rem' })
+  assert.equal(tokensFrom([page(72, 65), page(null, null)]).tokens.titleBand, undefined)
 })

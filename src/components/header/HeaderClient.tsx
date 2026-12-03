@@ -171,7 +171,7 @@ export function HeaderClient({ site, locale, nav, contact, alternateHref, string
       <header className="sticky top-0 z-40 border-b border-ink/5 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div
           className={cn(
-            'wrap-wide flex h-16 items-center justify-between gap-4 md:h-20 xl:gap-6',
+            'wrap-wide site-header-bar flex items-center justify-between gap-4 xl:gap-6',
             centered && 'lg:grid lg:grid-cols-[1fr_auto_1fr]',
           )}
         >
@@ -231,7 +231,7 @@ export function HeaderClient({ site, locale, nav, contact, alternateHref, string
         hidden={!mobileOpen}
         className={cn('fixed inset-0 z-50 overflow-y-auto bg-white', !full && 'lg:hidden')}
       >
-        <div className="wrap-wide flex h-16 items-center justify-between">
+        <div className="wrap-wide site-header-bar flex items-center justify-between">
           <Link href={home} aria-label={strings.home}>
             <Logo />
           </Link>

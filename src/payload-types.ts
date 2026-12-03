@@ -4696,6 +4696,27 @@ export interface Appearance {
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
+    title?: {
+      /**
+       * From tablet and up.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Empty: the kit default.
+       */
+      weight?: number | null;
+      /**
+       * Empty: the kit default.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Empty: the kit default.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
   };
   fonts?: {
     /**
@@ -4946,6 +4967,17 @@ export interface AppearanceSelect<T extends boolean = true> {
               family?: T;
             };
         figure?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        title?:
           | T
           | {
               size?: T;

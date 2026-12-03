@@ -37,6 +37,9 @@ export const PROBE = () => {
   }
   const paras = [...root.querySelectorAll('p')].filter((p) => visible(p) && !inFixed(p) && (p.textContent ?? '').trim().length > 80)
   if (paras.length) type.body = mode(paras.map(text))
+  // Lead: the paragraph right after a heading, set clearly larger than the body text.
+  const leads = [...root.querySelectorAll('h1 + p, h2 + p')].filter((p) => visible(p) && !inFixed(p) && type.body && px(getComputedStyle(p).fontSize) >= type.body.size * 1.15)
+  if (leads.length) type.lead = mode(leads.map(text))
   // Figures: short numbers set far larger than text (16.8M, 89%, 400M+), as in a stats band.
   const figures = [...root.querySelectorAll('span, p, div, strong, b, dt, dd, h2, h3, h4')].slice(0, 4000).filter((el) =>
     el.children.length === 0 && /^[$€£]?\d[\d.,]*\s?(%|[kmb]n?)?\+?$/i.test((el.textContent ?? '').trim()) && px(getComputedStyle(el).fontSize) >= 36 && visible(el) && !inFixed(el))
@@ -139,6 +142,15 @@ export const PROBE = () => {
   // The header's visible links and buttons, a «Menu» button, and where the logo sits.
   const hLinks = header ? [...header.querySelectorAll('a, button')].filter((a) => visible(a) && (a.textContent ?? '').trim()) : []
   const logo = header?.querySelector('img, svg')?.getBoundingClientRect()
+  // Where the page's content starts below the header (an article's picture or title).
+  const headerBottom = header ? header.getBoundingClientRect().bottom : null
+  // A page-title band: the h1 centred in a full-width box with a background of its own, right under the header.
+  const h1 = root.querySelector('h1')
+  let bandBox = h1?.parentElement
+  while (bandBox && bandBox !== document.body && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(bandBox).backgroundColor)) bandBox = bandBox.parentElement
+  const bandRect = h1 && bandBox && bandBox !== document.body && headerBottom !== null ? bandBox.getBoundingClientRect() : null
+  const band = bandRect && Math.abs(bandRect.top - headerBottom) <= 2 && bandRect.width >= W * 0.95 && /center/.test(getComputedStyle(h1).textAlign) ? Math.round(h1.getBoundingClientRect().top - bandRect.top) : null
+  const tops = headerBottom === null ? [] : [...root.querySelectorAll('p, h1, h2, img')].slice(0, 500).filter((el) => !el.closest('header, footer, nav') && visible(el)).map((el) => el.getBoundingClientRect()).filter((r) => r.width >= 20 && r.top >= headerBottom).map((r) => r.top - headerBottom)
   // Scroll-in animations: content below the first screen that is still invisible, or marked for one.
   const below = [...root.querySelectorAll('section, article, figure, div, h2, p')].slice(0, 3000).filter((el) => {
     const r = el.getBoundingClientRect()
@@ -156,12 +168,17 @@ export const PROBE = () => {
     button,
     card,
     linkUnderline: link ? getComputedStyle(link).textDecorationLine.includes('underline') : null,
+    band,
+    linkInText: link ? getComputedStyle(link).color === getComputedStyle(link.parentElement).color : null,
     header: header ? {
       height: Math.round(header.getBoundingClientRect().height),
       sticky: hcs.position === 'sticky' || hcs.position === 'fixed',
       links: hLinks.length,
       menuButton: hLinks.some((a) => /^(menu|meny|menü|menyen)$/i.test((a.textContent ?? '').trim())),
       logoCenter: logo ? Math.round(logo.left + logo.width / 2) : null,
+      logoLeft: logo ? Math.round(logo.left) : null,
+      logoHeight: logo ? Math.round(logo.height) : null,
+      contentTop: tops.length ? Math.round(Math.min(...tops)) : null,
     } : null,
     reveal: below.length + marked.length,
     scrollFade,
@@ -222,7 +239,7 @@ export function fontRoles(families) {
   if (!text) return { roles: {}, keys: {} }
   const roles = { text }
   const keys = {}
-  for (const key of ['display', 'h2', 'h3', 'h4', 'figure']) {
+  for (const key of ['display', 'h2', 'h3', 'h4', 'figure', 'title']) {
     const f = families[key]
     if (!f || f === text) continue
     let role = Object.keys(roles).find((r) => roles[r] === f)
@@ -285,11 +302,25 @@ export function spacingScale(paddings) {
 export function tokensFrom(measured) {
   const pick = (vp, f) => mostCommon(measured.map((m) => m[vp] && f(m[vp])))
   const typography = {}
-  for (const key of ['body', 'display', 'h2', 'h3', 'h4', 'figure']) {
+  for (const key of ['body', 'display', 'h2', 'h3', 'h4', 'figure', 'lead']) {
     const t = typeToken(pick('desktop', (p) => p.type[key]), pick('mobile', (p) => p.type[key]))
     if (t) typography[key] = t
   }
+  // Article titles: a second h1 style in another font or case than the most common one (display),
+  // on two pages or more. Those pages are the articles: where their content starts is article.top.
+  const display = pick('desktop', (p) => p.type.display)
+  const titlePages = measured.filter((m) => display && m.desktop?.type.display && (m.desktop.type.display.family !== display.family || m.desktop.type.display.transform !== display.transform))
+  const titleStyle = mostCommon(titlePages.map((m) => m.desktop.type.display))
+  const articles = titlePages.filter((m) => JSON.stringify(m.desktop.type.display) === JSON.stringify(titleStyle))
   const tokens = { typography }
+  if (articles.length >= 2) {
+    const t = typeToken(titleStyle, mostCommon(articles.map((m) => m.mobile?.type.display)))
+    if (t) typography.title = t
+    const top = mostCommon(articles.map((m) => m.desktop.header?.contentTop))
+    const topMobile = mostCommon(articles.map((m) => m.mobile?.header?.contentTop))
+    if (top !== null && top <= 160) (tokens.article ??= {}).top = rem(top)
+    if (topMobile !== null && topMobile <= 120) (tokens.article ??= {}).topMobile = rem(topMobile)
+  }
   const { content, wide } = containerWidths(measured.flatMap((m) => m.desktop?.containers ?? []))
   const textWidth = pick('desktop', (p) => p.textWidth)
   // A side margin shows only where the content reaches it: within 6rem of the edge on a wide
@@ -318,12 +349,35 @@ export function tokensFrom(measured) {
   if (c) tokens.card = { radius: rem(c.radius), shadow: !c.shadow ? 'none' : c.blur <= 3 ? 'sm' : c.blur <= 8 ? 'md' : 'lg', ...(c.borderWidth ? { borderWidth: `${round(c.borderWidth, 2)}px` } : {}) }
   const underline = pick('desktop', (p) => p.linkUnderline)
   if (underline !== null) tokens.link = { underline }
+  if (pick('desktop', (p) => p.linkInText) === true) tokens.link = { ...tokens.link, color: 'text' }
   const layout = mostCommon(measured.map((m) => m.desktop && headerLayout(m.desktop.header, m.desktop.width)))
-  if (layout && layout !== 'bar') tokens.header = { layout }
+  const header = layout && layout !== 'bar' ? { layout } : {}
+  // The bar's height, the logo's inset from the edge (the bar's side padding) and the logo's height.
+  // A centred header has its menu on a row of its own and its logo in the middle: neither applies.
+  if (layout !== 'centered') {
+    const h = (vp, k) => pick(vp, (p) => p.header?.[k] ?? null)
+    const within = (v, lo, hi) => v !== null && v >= lo && v <= hi
+    if (within(h('desktop', 'height'), 40, 160)) header.height = rem(h('desktop', 'height'))
+    if (within(h('mobile', 'height'), 40, 160)) header.heightMobile = rem(h('mobile', 'height'))
+    if (within(h('desktop', 'logoLeft'), 4, 96)) header.gutter = rem(h('desktop', 'logoLeft'))
+    if (within(h('mobile', 'logoLeft'), 4, 48)) header.gutterMobile = rem(h('mobile', 'logoLeft'))
+    if (within(h('desktop', 'logoHeight'), 12, 120)) header.logoHeight = rem(h('desktop', 'logoHeight'))
+    if (within(h('mobile', 'logoHeight'), 12, 120)) header.logoHeightMobile = rem(h('mobile', 'logoHeight'))
+  }
+  if (Object.keys(header).length) tokens.header = header
+  // The page-title band's padding, where two pages or more have one.
+  const bandPad = (vp) => mostCommon(measured.map((m) => m[vp]?.band ?? null))
+  if (measured.filter((m) => typeof m.desktop?.band === 'number').length >= 2) {
+    tokens.titleBand = { padding: rem(bandPad('desktop')) }
+    if (bandPad('mobile') !== null) tokens.titleBand.paddingMobile = rem(bandPad('mobile'))
+  }
   if (motionFrom(measured)) tokens.motion = 'fade'
   const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
+  if (titleStyle?.family) families.title = titleStyle.family
   const { roles, keys } = fontRoles(families)
   for (const [key, role] of Object.entries(keys)) if (typography[key]) typography[key].family = role
+  // The title sits on a heading class that may use another font: name the text font when it is that.
+  if (typography.title && families.title && families.title === roles.text) typography.title.family = 'text'
   const genericOf = (name) => mostCommon(measured.flatMap((m) => Object.values(m.desktop?.type ?? {})).filter((t) => t?.family === name).map((t) => t.generic))
   const fonts = Object.fromEntries(Object.entries(roles).map(([role, name]) => [role, { name, lookAlike: lookAlike(name, genericOf(name)) }]))
   return { tokens, buttonRadius: b ? (b.radius >= 999 ? '9999px' : rem(b.radius)) : null, fonts }
