@@ -37,6 +37,10 @@ export const PROBE = () => {
   }
   const paras = [...root.querySelectorAll('p')].filter((p) => visible(p) && !inFixed(p) && (p.textContent ?? '').trim().length > 80)
   if (paras.length) type.body = mode(paras.map(text))
+  // Figures: short numbers set far larger than text (16.8M, 89%, 400M+), as in a stats band.
+  const figures = [...root.querySelectorAll('span, p, div, strong, b, dt, dd, h2, h3, h4')].slice(0, 4000).filter((el) =>
+    el.children.length === 0 && /^[$€£]?\d[\d.,]*\s?(%|[kmb]n?)?\+?$/i.test((el.textContent ?? '').trim()) && px(getComputedStyle(el).fontSize) >= 36 && visible(el) && !inFixed(el))
+  if (figures.length >= 2) type.figure = mode(figures.map(text))
 
   // Containers: centred blocks that are narrower than the window; text: the width of long paragraphs.
   const centred = []
@@ -135,6 +139,8 @@ export const PROBE = () => {
     return r.top > innerHeight && r.width > 50 && r.height > 20 && Number(getComputedStyle(el).opacity) < 0.1
   })
   const marked = root.querySelectorAll('[data-aos], [data-sal], [data-scroll], .wow, [class*="fade-in"], [class*="reveal"]')
+  // A CSS fade on a scroll timeline (Site Kit's motion fade) hides nothing until the page scrolls.
+  const scrollFade = [...root.querySelectorAll('section')].some((el) => /view|scroll/.test(getComputedStyle(el).animationTimeline ?? ''))
   return {
     type,
     containers,
@@ -151,6 +157,7 @@ export const PROBE = () => {
       logoCenter: logo ? Math.round(logo.left + logo.width / 2) : null,
     } : null,
     reveal: below.length + marked.length,
+    scrollFade,
     width: W,
   }
 }
@@ -176,10 +183,13 @@ export function headerLayout(h, width) {
   return 'bar'
 }
 
-/** Sections fade in (theme.json motion) when at least half the pages hide content below the fold. */
+/**
+ * Sections fade in (theme.json motion) when at least half the pages hide content below the fold
+ * or fade it in on a scroll timeline.
+ */
 export function motionFrom(measured) {
   const pages = measured.filter((m) => m.desktop)
-  return pages.length && pages.filter((m) => (m.desktop.reveal ?? 0) >= 3).length * 2 >= pages.length ? 'fade' : null
+  return pages.length && pages.filter((m) => (m.desktop.reveal ?? 0) >= 3 || m.desktop.scrollFade).length * 2 >= pages.length ? 'fade' : null
 }
 
 /** One heading or body style as a Site Kit typography token. */
@@ -196,7 +206,7 @@ export function typeToken(desktop, mobile) {
 
 /**
  * The old site's typefaces as Site Kit's font slots: the body text's family is text; heading
- * families that differ fill display, then accent (a fourth is left to the text font).
+ * and figure families that differ fill display, then accent (a fourth is left to the text font).
  * keys says which type style uses which slot.
  */
 export function fontRoles(families) {
@@ -204,7 +214,7 @@ export function fontRoles(families) {
   if (!text) return { roles: {}, keys: {} }
   const roles = { text }
   const keys = {}
-  for (const key of ['display', 'h2', 'h3', 'h4']) {
+  for (const key of ['display', 'h2', 'h3', 'h4', 'figure']) {
     const f = families[key]
     if (!f || f === text) continue
     let role = Object.keys(roles).find((r) => roles[r] === f)
@@ -267,7 +277,7 @@ export function spacingScale(paddings) {
 export function tokensFrom(measured) {
   const pick = (vp, f) => mostCommon(measured.map((m) => m[vp] && f(m[vp])))
   const typography = {}
-  for (const key of ['body', 'display', 'h2', 'h3', 'h4']) {
+  for (const key of ['body', 'display', 'h2', 'h3', 'h4', 'figure']) {
     const t = typeToken(pick('desktop', (p) => p.type[key]), pick('mobile', (p) => p.type[key]))
     if (t) typography[key] = t
   }
@@ -294,7 +304,7 @@ export function tokensFrom(measured) {
   const layout = mostCommon(measured.map((m) => m.desktop && headerLayout(m.desktop.header, m.desktop.width)))
   if (layout && layout !== 'bar') tokens.header = { layout }
   if (motionFrom(measured)) tokens.motion = 'fade'
-  const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
+  const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
   const { roles, keys } = fontRoles(families)
   for (const [key, role] of Object.entries(keys)) if (typography[key]) typography[key].family = role
   const genericOf = (name) => mostCommon(measured.flatMap((m) => Object.values(m.desktop?.type ?? {})).filter((t) => t?.family === name).map((t) => t.generic))
@@ -311,7 +321,7 @@ const toPx = (v) => (v ? parseFloat(v) * (String(v).endsWith('rem') ? 16 : 1) : 
  */
 export function designDiff(old, fresh) {
   const out = []
-  for (const key of ['display', 'h2', 'h3', 'h4', 'body']) {
+  for (const key of ['display', 'h2', 'h3', 'h4', 'body', 'figure']) {
     const a = old.typography?.[key]
     const b = fresh.typography?.[key]
     if (!a || !b) continue
