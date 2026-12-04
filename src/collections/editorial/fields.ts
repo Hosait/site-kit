@@ -11,6 +11,16 @@ const nobody = () => false
  */
 export const editorialFields = (): Field[] => [
   {
+    // Payload adds `_status` to a collection with drafts and merges a field of the same name into it
+    // (mergeBaseFields), so the values, label and database column stay Payload's. This only gives its
+    // list column one status: published or not, with unpublished changes, and the approval state.
+    name: '_status',
+    type: 'select',
+    // Empty: the merge adds these to Payload's own options (draft, published) instead of replacing them.
+    options: [],
+    admin: { components: { Cell: '/components/admin/ListCells#StatusCell' } },
+  },
+  {
     name: 'workflow',
     type: 'select',
     label: 'Godkjenning',

@@ -71,7 +71,7 @@ export const Users: CollectionConfig = {
       label: 'Enkel modus',
       defaultValue: false,
       admin: {
-        description: 'Færre valg i den visuelle editoren (utseende, bakgrunn og bilder). Kan også byttes øverst i editoren («Enkel» / «Avansert»). Skjemaet er alltid ett klikk unna («Alle felt»).',
+        description: 'Færre valg i hele administrasjonen: systemvalg i menyen, avanserte felt i skjemaene og innstillinger i den visuelle editoren. Byttes også øverst («Enkel»).',
       },
     },
   ],

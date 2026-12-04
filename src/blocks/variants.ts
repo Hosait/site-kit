@@ -3,6 +3,7 @@ import type { Block, Field } from 'payload'
 
 import { LOOK_LABELS, LOOKS, resolveLook, type LookBlock, type LookDefaults } from '@/lib/looks'
 import { msg } from '@/lib/admin-i18n'
+import { advancedField } from '@/lib/admin-nav'
 import { withBlockLabel } from '@/fields/rowLabels'
 
 /** Alignment for a block's heading and intro. */
@@ -96,7 +97,7 @@ export function sectionSettings(styleClasses: { name: string; label: string }[])
     type: 'group',
     label: 'Seksjonsoppsett',
     interfaceName: 'SectionSettings',
-    admin: { description: 'Luft, bredde, bakgrunnsbilde, anker og visning. «Automatisk» er blokkens eget oppsett.' },
+    admin: { description: 'Luft, bredde, bakgrunnsbilde, anker og visning. «Automatisk» er blokkens eget oppsett.', condition: advancedField },
     fields: [
       {
         type: 'row',

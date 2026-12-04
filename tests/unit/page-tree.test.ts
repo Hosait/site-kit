@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { applyMove, buildTree, planMove, updatesFor, type TreeNode, type TreePage } from '../../src/lib/page-tree'
+import { applyMove, buildTree, planHome, planMove, updatesFor, type TreeNode, type TreePage } from '../../src/lib/page-tree'
 
 const page = (id: number, title: string, more: Partial<TreePage> = {}): TreePage => ({
   id,
@@ -63,4 +63,21 @@ test('a move saves the new parent and only the orders that changed', () => {
     { id: 3, data: { parent: 2, order: 30 } },
   ])
   assert.deepEqual(shape(buildTree(applyMove(PAGES, plan), 'a')), [1, [2, [5, 4, 3]]])
+})
+
+test('another page becomes the home page: the old one turns ordinary, the new one moves to the top', () => {
+  // The old home page is saved first, so two pages never have the empty address at once.
+  assert.deepEqual(planHome(PAGES, 3), [
+    { id: 1, data: { isHome: false } },
+    { id: 3, data: { isHome: true, parent: null, order: null } },
+  ])
+  // A page with pages under it, the home page itself or a page not found cannot.
+  assert.equal(planHome(PAGES, 2), 'children')
+  assert.equal(planHome(PAGES, 1), 'already')
+  assert.equal(planHome(PAGES, 99), 'missing')
+  // Both published as they are: the swap is live at once.
+  assert.equal(planHome([...PAGES.filter((p) => p.id !== 3), page(3, 'Kontakt', { status: 'draft' })], 3), 'unpublished')
+  assert.equal(planHome(PAGES.map((p) => (p.id === 1 ? { ...p, status: 'draft' as const } : p)), 3), 'unpublished')
+  // On another site, only that site's home page changes.
+  assert.deepEqual(planHome(PAGES, 9), [{ id: 9, data: { isHome: true, parent: null, order: null } }])
 })

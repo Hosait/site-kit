@@ -31,3 +31,38 @@ export function inNavOrder<T extends { admin?: { group?: unknown } }>(entities: 
 
 /** Plugin: puts the collections, plugin ones included, in sidebar order. Runs before adminLanguages. */
 export const navOrder = (config: Config): Config => ({ ...config, collections: inNavOrder(config.collections ?? []) })
+
+/** «Enkel» in the top bar (Users.simpleMode): the user asked for fewer choices in the admin. */
+export const inSimpleMode = ({ user }: Who) => Boolean((user as { simpleMode?: unknown } | null)?.simpleMode)
+
+/** For `admin.condition`: a field only shown in «Avansert». */
+export const advancedField = (_data: unknown, _sibling: unknown, { user }: Who) => !inSimpleMode({ user })
+
+/**
+ * System entries an everyday editor does not need: templates, saved sections, font files, AI keys and
+ * requests, the change log, redirects and the move checklist. «Enkel» hides them from the sidebar.
+ */
+export const ADVANCED_ONLY = [
+  'pageTemplates',
+  'sectionPresets',
+  'site-fonts',
+  'ai-keys',
+  'ai-requests',
+  'content-audit-log',
+  'redirects',
+  'move-checklist',
+] as const
+
+type Hidden = boolean | ((who: Who) => boolean) | undefined
+const orSimple = (hidden: Hidden) => (who: Who) => (typeof hidden === 'function' ? hidden(who) : Boolean(hidden)) || inSimpleMode(who)
+const simpler = <T extends { slug: string; admin?: { hidden?: unknown } }>(entity: T): T =>
+  (ADVANCED_ONLY as readonly string[]).includes(entity.slug)
+    ? { ...entity, admin: { ...entity.admin, hidden: orSimple(entity.admin?.hidden as Hidden) } }
+    : entity
+
+/** Plugin: «Enkel» hides ADVANCED_ONLY from the sidebar, plugin collections included; each role's rules stay. */
+export const simpleNav = (config: Config): Config => ({
+  ...config,
+  collections: (config.collections ?? []).map(simpler),
+  globals: (config.globals ?? []).map(simpler),
+})

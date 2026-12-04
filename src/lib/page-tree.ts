@@ -99,3 +99,29 @@ export function applyMove(pages: TreePage[], plan: MovePlan): TreePage[] {
   const changes = new Map(updatesFor(pages, plan).map((u) => [u.id, u.data]))
   return pages.map((p) => (changes.has(p.id) ? { ...p, ...changes.get(p.id) } : p))
 }
+
+export type HomeError = 'missing' | 'already' | 'children' | 'unpublished'
+export type HomeUpdate = { id: number; data: { isHome: boolean; parent?: null; order?: null } }
+
+export const HOME_ERRORS: Record<HomeError, string> = {
+  missing: 'Fant ikke siden.',
+  already: 'Siden er allerede forsiden.',
+  children: 'Flytt sidene under den først: forsiden har ingen sider under seg.',
+  unpublished: 'Publiser siden og forsiden først: forsiden byttes på nettstedet med en gang.',
+}
+
+/**
+ * The saves that make `id` its site's home page. The old home page comes first and becomes an
+ * ordinary page at the top (its address is made from its title), so two pages never share the
+ * empty address; the new one moves to the top. Both must be published as they are: the swap is
+ * live at once, and a swap in a draft would leave the site with two home pages.
+ */
+export function planHome(pages: TreePage[], id: number): HomeUpdate[] | HomeError {
+  const page = pages.find((p) => p.id === id)
+  if (!page) return 'missing'
+  if (page.isHome) return 'already'
+  if (childrenOf(pages, id, page.site).length) return 'children'
+  const old = pages.filter((p) => p.site === page.site && p.isHome)
+  if ([page, ...old].some((p) => p.status !== 'published')) return 'unpublished'
+  return [...old.map((p) => ({ id: p.id, data: { isHome: false } })), { id, data: { isHome: true, parent: null, order: null } }]
+}

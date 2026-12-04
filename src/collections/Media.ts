@@ -23,7 +23,13 @@ export const Media: CollectionConfig = {
   labels: { singular: 'Bilde/video', plural: 'Bilder og video' },
   folders: true,
   access: { create: authenticated, delete: authenticated, read: anyone, update: authenticated },
-  admin: { group: 'Innhold', defaultColumns: ['filename', 'alt', 'updatedAt'], pagination: { defaultLimit: 25 } },
+  admin: {
+    group: 'Innhold',
+    defaultColumns: ['filename', 'alt', 'updatedAt'],
+    pagination: { defaultLimit: 25 },
+    // Pictures as a grid (or the table): src/components/admin/MediaViewToggle.tsx.
+    components: { beforeListTable: ['/components/admin/MediaViewToggle#MediaViewToggle'] },
+  },
   fields: [
     {
       name: 'alt',
