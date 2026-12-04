@@ -24,6 +24,26 @@ test('page contents: the h2 headings in the text, in order, from the first secti
   })
 })
 
+test('page contents: an introduction stays above the list, which starts with the section after it', () => {
+  const blocks = [
+    { blockType: 'hero', heading: 'About' },
+    { blockType: 'textImage', richText: text(h('h2', 'Building Better Futures'), p('Intro')) },
+    { blockType: 'textImage', richText: text(h('h3', 'What is financial inclusion?'), p('Text')) },
+    { blockType: 'content', richText: text(h('h2', 'Our Vision')) },
+    { blockType: 'content', richText: text(h('h2', 'Our Funds')) },
+  ]
+  assert.deepEqual(pageContents(blocks, { intro: true }), {
+    start: 2,
+    items: [
+      { id: 'our-vision', text: 'Our Vision' },
+      { id: 'our-funds', text: 'Our Funds' },
+    ],
+  })
+  // Without it the introduction is the list's first item, as before.
+  assert.equal(pageContents(blocks).start, 1)
+  assert.equal(pageContents(blocks).items[0].text, 'Building Better Futures')
+})
+
 test('page contents: none without h2 headings, and an empty heading is left out', () => {
   assert.deepEqual(pageContents([{ blockType: 'content', richText: text(h('h2', ' '), p('x')) }]), { items: [], start: 0 })
   assert.deepEqual(pageContents(null), { items: [], start: 0 })

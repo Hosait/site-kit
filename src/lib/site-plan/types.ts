@@ -55,6 +55,8 @@ export type SitePlan = {
     hideBand?: boolean
     /** A contents list of the text's h2 headings beside it (an «In this page» list on the old site). */
     contents?: boolean
+    /** With `contents`: the first section with a heading is an introduction above the list, not in it. */
+    contentsIntro?: boolean
     cardImage?: string
     title: Localized<string>
     slug?: Localized<string>

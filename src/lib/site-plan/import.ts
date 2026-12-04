@@ -7,6 +7,7 @@
  * still wins: documents changed in the admin get the plan's version back, and documents the import
  * did not write are deleted. Form submissions are kept.
  */
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 
 import type { Payload } from 'payload'
@@ -54,6 +55,32 @@ function numberUploadIds(node: unknown): void {
   if (n.type === 'upload' && typeof n.value === 'string' && /^\d+$/.test(n.value)) n.value = Number(n.value)
   if (n.root) numberUploadIds(n.root)
   for (const c of n.children ?? []) numberUploadIds(c)
+}
+
+/** <figure data-video="address"> in plan HTML: a video in the text (TextVideo in fields/richText.ts). */
+const VIDEO = /<figure\b[^>]*?\bdata-video="([^"]+)"[^>]*>\s*<\/figure>/g
+const VIDEO_MARK = /^kit-video-(\d+)$/
+
+/**
+ * Puts each video where the HTML converter left its mark: a paragraph holding only «kit-video-N».
+ * The block id comes from the address, so importing again finds the text unchanged.
+ */
+export function placeVideos(node: unknown, urls: string[]): void {
+  if (!node || typeof node !== 'object') return
+  const n = node as { root?: unknown; children?: unknown[] }
+  if (n.root) placeVideos(n.root, urls)
+  if (!Array.isArray(n.children)) return
+  n.children = n.children.map((c) => {
+    const p = c as { type?: string; children?: { text?: string }[] }
+    const i = p.type === 'paragraph' && p.children?.length === 1 ? VIDEO_MARK.exec(p.children[0].text?.trim() ?? '')?.[1] : undefined
+    const url = i === undefined ? undefined : urls[Number(i)]
+    if (!url) {
+      placeVideos(c, urls)
+      return c
+    }
+    const id = createHash('sha1').update(`${i}:${url}`).digest('hex').slice(0, 24)
+    return { type: 'block', version: 2, format: '', fields: { id, blockName: '', blockType: 'textVideo', url } }
+  })
 }
 
 async function lexicalConverter(payload: Payload) {
@@ -140,8 +167,12 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         const id = ids.media.get(ref)
         return id ? `<img data-lexical-upload-id="${id}" data-lexical-upload-relation-to="media" alt="">` : ''
       })
-      const state = await toLexical(markDocumentLinks(withUploads, docBySource))
+      // <figure data-video> becomes a mark the converter keeps, then the video block (placeVideos).
+      const videos: string[] = []
+      const withVideos = withUploads.replace(VIDEO, (_m, url: string) => `<p>kit-video-${videos.push(url.replace(/&amp;/g, '&')) - 1}</p>`)
+      const state = await toLexical(markDocumentLinks(withVideos, docBySource))
       numberUploadIds(state)
+      placeVideos(state, videos)
       documentLinks(state)
       return state
     }
@@ -280,6 +311,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         backLink: p.backLink,
         hideBand: p.hideBand,
         contents: p.contents,
+        contentsIntro: p.contentsIntro,
         parent: p.parent ? ids.pages.get(p.parent) : undefined,
         cardImage: p.cardImage ? ids.media.get(p.cardImage) : undefined,
         _status: 'published',

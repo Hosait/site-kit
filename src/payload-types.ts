@@ -292,6 +292,10 @@ export interface Page {
    * The headings in the text (Heading 2) as links: beside the text on large screens, in a strip at the top on smaller ones.
    */
   contents?: boolean | null;
+  /**
+   * It stays above the contents list at full width and is not in the list. The list starts with the section after it.
+   */
+  contentsIntro?: boolean | null;
   backLink?: boolean | null;
   workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
   submittedBy?: (number | null) | User;
@@ -2928,6 +2932,7 @@ export interface PagesSelect<T extends boolean = true> {
   bandTitle?: T;
   hideBand?: T;
   contents?: T;
+  contentsIntro?: T;
   backLink?: T;
   workflow?: T;
   submittedBy?: T;
@@ -5561,6 +5566,17 @@ export interface TaskSchedulePublish {
     } | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextVideoBlock".
+ */
+export interface TextVideoBlock {
+  url: string;
+  title?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'textVideo';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

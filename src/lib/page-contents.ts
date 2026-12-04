@@ -35,14 +35,20 @@ function headingsIn(value: unknown, out: ContentsItem[]) {
 /**
  * The page's contents list: the h2 headings in its text, in order, and the index of the first
  * section that has one. The sections before it (the hero, a row of facts) stay full width.
+ * `intro`: the first section with a heading is the page's introduction; it stays above the list,
+ * full width and not listed, and the list starts with the section after it.
  */
-export function pageContents(blocks: unknown[] | null | undefined): { items: ContentsItem[]; start: number } {
-  const items: ContentsItem[] = []
-  let start = -1
-  ;(blocks ?? []).forEach((block, i) => {
-    const n = items.length
-    headingsIn(block, items)
-    if (start < 0 && items.length > n) start = i
+export function pageContents(
+  blocks: unknown[] | null | undefined,
+  { intro = false }: { intro?: boolean } = {},
+): { items: ContentsItem[]; start: number } {
+  const per = (blocks ?? []).map((block) => {
+    const found: ContentsItem[] = []
+    headingsIn(block, found)
+    return found
   })
-  return { items, start: Math.max(start, 0) }
+  const first = per.findIndex((found) => found.length > 0)
+  if (first < 0) return { items: [], start: 0 }
+  const start = intro ? first + 1 : first
+  return { items: per.slice(start).flat(), start }
 }
