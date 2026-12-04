@@ -21,7 +21,7 @@ import { findMissingRefs, localeData, orderPages, resolveValue } from './refs'
 import { missingStoredFiles } from './stored-files'
 import type { SitePlan } from './types'
 
-export const CONTENT_COLLECTIONS = ['redirects', 'articles', 'pages', 'globalSections', 'form-submissions', 'forms', 'people', 'documents', 'media', 'site-settings'] as const
+export const CONTENT_COLLECTIONS = ['redirects', 'articles', 'pages', 'globalSections', 'pageTemplates', 'form-submissions', 'forms', 'people', 'documents', 'media', 'site-settings'] as const
 
 /** What the plan writes: everything but the form submissions visitors sent, which a sync keeps. */
 const PLAN_COLLECTIONS = CONTENT_COLLECTIONS.filter((c) => c !== 'form-submissions')
@@ -145,7 +145,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
       return state
     }
     const total =
-      plan.media.length + (plan.people?.length ?? 0) + (plan.documents?.length ?? 0) + (plan.forms?.length ?? 0) + (plan.globalSections?.length ?? 0) * 2 + plan.pages.length * 2 + (plan.articles?.length ?? 0) + (plan.redirects?.length ?? 0) + 2
+      plan.media.length + (plan.people?.length ?? 0) + (plan.documents?.length ?? 0) + (plan.forms?.length ?? 0) + (plan.globalSections?.length ?? 0) * 2 + (plan.pageTemplates?.length ?? 0) + plan.pages.length * 2 + (plan.articles?.length ?? 0) + (plan.redirects?.length ?? 0) + 2
     let done = 0
     const tick = () => opts.onProgress?.(++done, total)
     const ids = { media: new Map<string, number>(), pages: new Map<string, number>(), people: new Map<string, number>(), documents: new Map<string, number>(), forms: new Map<string, number>(), globalSections: new Map<string, number>() }
@@ -301,6 +301,20 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         await localized('pages', id, p, ['meta', 'layout'], true)
       }
       await rec.record(d, id)
+      tick()
+    }
+    // Page templates once the pages exist, since their sections may link to pages.
+    for (const t of plan.pageTemplates ?? []) {
+      const d = rec.decide('pageTemplates', t.ref, t)
+      if (d.status === 'same') {
+        await rec.record(d, d.id!)
+        tick()
+        continue
+      }
+      const layout = await resolveValue(localeData(t, DEFAULT_LOCALE, ['layout']), ids, html)
+      const doc = await put('pageTemplates', d, { site, name: t.name, ...(layout as object) })
+      await localized('pageTemplates', doc.id, t, ['layout'], true)
+      await rec.record(d, doc.id)
       tick()
     }
     for (const a of plan.articles ?? []) {

@@ -70,6 +70,14 @@ test('map writes a plan: translations paired, the tree, articles, menus, footer 
   assert.equal(byRef.rad.parent, 'tjenester')
   assert.equal(byRef.home.layout.no[0].blockType, 'hero')
 
+  // The services pages share a layout: it becomes a page template, in each language, with example text.
+  assert.deepEqual(plan.pageTemplates.map((t) => [t.ref, t.name]), [['page-tjenester', 'Page (/tjenester/*)']])
+  assert.deepEqual(Object.keys(plan.pageTemplates[0].layout).sort(), ['en', 'no'])
+  assert.doesNotMatch(JSON.stringify(plan.pageTemplates), /Mye|Lots/)
+  assert.match(JSON.stringify(plan.pageTemplates[0].layout.no), /Eksempeltekst/)
+  assert.match(JSON.stringify(plan.pageTemplates[0].layout.en), /Example text/)
+  assert.deepEqual(r.pageTemplates, ['Page (/tjenester/*)'])
+
   // The article: date, lead from its header, the first image as hero, no side content.
   assert.equal(plan.articles.length, 1)
   const a = plan.articles[0]

@@ -77,7 +77,10 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
 - **extract** writes `extract.json`: per page the title, meta, headings, main content, images
   and links, plus a template fingerprint, the navigation and the footer. This is what you (or
   your AI) map to Site Kit blocks in `seed/site-plan.json`. A page that cannot be read is listed
-  under `errors`, and the others go on.
+  under `errors`, and the others go on. `templates` lists the page layouts: pages whose structure
+  is the same share one, named by role (home, article, page) and where its pages live
+  (`Page (/tjenester/*)`), with its sections and up to three examples. Pages that differ only in
+  their class names or wrappers can still get two templates; nothing merges near-identical ones.
 - **theme** writes `theme.draft.json`. Copy `theme` into `site/theme.json`, use `fonts` in
   `site/fonts.ts`, and save the logo under `public/brand/`. Colours are already darkened where
   Site Kit's 4.5:1 contrast check needs it; `notes` lists each change.
@@ -95,6 +98,9 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   `kit:theme-check` accepts them (`0.3125rem`, never `.3125rem`). Run it after `theme`.
 - **map** writes a first site plan by rules: `seed/site-plan.draft.json` (`--plan` to change it), checked
   against the kit's own `schema/blocks.schema.json` and `schema/site-plan.schema.json` (`--schema-dir`).
+  - **Page templates.** Each layout of two or more pages becomes a `pageTemplates` entry («Sidemal»):
+    its first page's sections, options, images and links, with example text in place of every text
+    field (`Eksempeltekst` or `Example text` by language), which `qa:launch` flags on a published page.
   - **Pages and languages.** Every old page becomes a plan page. Translations are paired through
     their `hreflang` alternates, or else by the path without its language segment. Each page keeps
     its old slug, under its parent in the tree, with its `<title>` (without the site name most

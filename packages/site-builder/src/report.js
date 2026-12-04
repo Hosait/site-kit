@@ -21,6 +21,8 @@ const ENHANCEMENTS = [
   'Forms sent to your CRM',
 ]
 const pct = (n, of) => `${n} of ${of}`
+/** A table cell: the site's own words, with no line breaks or column bars. */
+const cell = (s) => String(s).replace(/\s+/g, ' ').replace(/\|/g, '\\|')
 
 /** @param {string} dir */
 export function report(dir) {
@@ -52,8 +54,9 @@ export function report(dir) {
     for (const t of inv.trackers) lines.push(`| ${t.name} | ${t.pages} | ${MEANING[t.name] ?? 'Only after consent.'} |`)
     for (const e of inv.embeds) lines.push(`| ${e.name} (embed) | ${e.pages} | Loads after consent${e.name === 'YouTube' ? ', from youtube-nocookie' : ''}. |`)
   }
-  lines.push('', '## Templates', '', '| Template | Pages | Example |', '|---|---|---|')
-  for (const t of ex.templates) lines.push(`| ${t.id} | ${t.count} | ${t.examples[0] ?? ''} |`)
+  // Pages with the same structure share a template: one example of each is enough to review.
+  lines.push('', '## Templates', '', '| Template | Pages | Sections | Example |', '|---|---|---|---|')
+  for (const t of ex.templates) lines.push(`| ${cell(t.name ?? t.id)} | ${t.count} | ${cell((t.outline ?? []).slice(0, 8).join(' → ')) || '–'} | ${cell(t.examples[0] ?? '')} |`)
   const n = ex.pages.length
   lines.push(
     '',

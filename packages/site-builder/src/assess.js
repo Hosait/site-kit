@@ -14,6 +14,7 @@ import { get as defaultGet } from './net.js'
 import { countPages } from './pages.js'
 import { excludedBy, leftOut, makeScope } from './scope.js'
 import { DOCUMENT, isProductPath, pageSignals, robotsCartRules } from './signals.js'
+import { describeTemplates } from './templates.js'
 
 /**
  * Where a site stops being a plain move. Every rule in classify() reads its threshold from here.
@@ -245,7 +246,7 @@ export async function assess(start, opts) {
       const sig = pageSignals(got.html, got.url, host)
       const page = extractPage(got.html, got.url)
       const services = detect.embeds(got.html).filter((n) => SERVICE_EMBEDS.has(n))
-      read.push({ url: got.url, role, sig, services, template: page.template, nav: page.nav, cms: detect.cms(got.html) })
+      read.push({ url: got.url, path: page.path, article: page.article, outline: page.outline, role, sig, services, template: page.template, nav: page.nav, cms: detect.cms(got.html) })
     } catch (e) { got.record.error = clean(e.message, 200) }
   }
 
@@ -423,6 +424,8 @@ export async function assess(start, opts) {
       cms: [...new Set(read.flatMap((p) => p.cms))],
       languages: [...new Set(read.flatMap((p) => [...p.sig.languages]))].sort(),
       templates: new Set(read.map((p) => p.template)).size,
+      // The page layouts among the pages read: a sample, so a site may have more.
+      templateList: describeTemplates(read).map((t) => ({ name: t.name, role: t.role, pages: t.count, example: t.examples[0] })),
       integrations: [...integrations.values()],
     },
     pages: pages.map((p) => ({ ...p, url: clean(p.url, 300) })),
@@ -490,6 +493,7 @@ export function markdown(r) {
     `- Built with: ${r.site.cms.length ? r.site.cms.join(', ') : 'not recognised'}`,
     `- Languages: ${r.site.languages.length ? r.site.languages.join(', ') : 'not marked'}`,
     `- Page layouts seen: ${r.site.templates}`,
+    ...(r.site.templateList ?? []).map((t) => `  - ${md(t.name)}: ${t.pages} of the pages read`),
     `- Pages read for this check: ${c.pagesRead} of ${c.pagesTried} tried`,
     '',
   )
