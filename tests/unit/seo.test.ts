@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import type { Article, Media, Page } from '../../src/payload-types'
 import { buildMetadata } from '../../src/lib/seo'
-import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
+import { DEFAULT_LOCALE, DEFAULT_SITE, SITES } from '../../src/lib/sites'
 
 // A moved site has many pages without an SEO description or share image (the launch check warned
 // on 18 of the demo's 24 pages). The page's own first text and first image are used instead.
@@ -53,6 +53,14 @@ test('the SEO fields always win, and a page with neither text nor image gets non
   const empty = meta(page([{ blockType: 'cta', heading: 'Ring oss' }]))
   assert.equal(empty.description, undefined)
   assert.equal(og(empty), undefined)
+})
+
+test('a title gets the site name unless it already ends with it, also when it has a « | » of its own', () => {
+  const name = SITES[DEFAULT_SITE].name
+  const title = (t: string) => (meta(page([], { title: t })).title as { absolute: string }).absolute
+  assert.equal(title('Partnere | Investorer'), `Partnere | Investorer | ${name}`)
+  assert.equal(title(`Om oss | ${name}`), `Om oss | ${name}`)
+  assert.equal(title('Om oss'), `Om oss | ${name}`)
 })
 
 test('articles keep their lead and hero image', () => {

@@ -16,6 +16,7 @@ export function ArticleView({
   layout = 'stacked',
   related = 'show',
   image,
+  listPath,
 }: {
   article: Article
   site: SiteKey
@@ -23,13 +24,15 @@ export function ArticleView({
   layout?: ArticleLayout
   related?: ArticleRelated
   image?: ArticleImage
+  /** The page that lists this kind of article (aside layout): its kind links there. */
+  listPath?: string
 }) {
   const s = t(locale)
   const publisher = SITES[article.site as SiteKey]
   if (layout === 'aside') {
     return (
       <>
-        <ArticleAside article={article} site={site} locale={locale} image={image} />
+        <ArticleAside article={article} site={site} locale={locale} image={image} listPath={listPath} />
         {related === 'show' && <Related site={site} locale={locale} />}
       </>
     )

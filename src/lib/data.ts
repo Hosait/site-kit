@@ -3,6 +3,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Where } from 'payload'
 
 import type { Article, GlobalSection, Page, SiteSetting } from '@/payload-types'
+import { kindListings } from './links'
 import { tagsFor } from './revalidate'
 import { type Locale, LOCALES, SITE_CONFIG, type SiteKey } from './sites'
 
@@ -201,6 +202,25 @@ export const getRedirects = cached(
   },
   'redirects',
   () => ['redirects'],
+)
+
+/** Siden som lister hver artikkeltype (se kindListings): type → sidens sti. */
+export const getKindListings = cached(
+  async (site: SiteKey, locale: Locale): Promise<Record<string, string>> => {
+    const p = await payload()
+    const res = await p.find({
+      collection: 'pages',
+      locale,
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      where: { and: [{ site: { equals: site } }, { _status: { equals: 'published' } }, { path: { exists: true } }] },
+      select: { path: true, layout: true },
+    })
+    return kindListings(res.docs)
+  },
+  'kind-listings',
+  (site) => ['pages', `pages:${site}`],
 )
 
 export type ChildPage = { id: number; title: string; path: string; summary: string | null; image: unknown; children: ChildPage[] }

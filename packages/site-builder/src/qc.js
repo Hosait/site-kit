@@ -11,7 +11,7 @@ import { check, defaultLaunch, openBrowser, pathOf, pool, reason, slug, withGuar
 import { extractPage } from './extract.js'
 import { decode } from './html.js'
 import { get as netGet } from './net.js'
-import { headingScore, linkListScore, matchImages, matchLinks, metaProblems, textSimilarity, visualScore } from './qc-score.js'
+import { headingScore, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, textSimilarity, uncropped, visualScore } from './qc-score.js'
 import { qcHtml, qcMarkdown } from './qc-report.js'
 import { designDiff, measurePage, tokensFrom } from './style.js'
 
@@ -77,7 +77,64 @@ export function scorePage(oldPage, newPage, { thresholds, moved, oldOrigin, newO
   if (scores.images.score < thresholds.images) problems.push({ kind: 'images', detail: `${scores.images.missing.length} not found: ${scores.images.missing.slice(0, 5).join(', ')}` })
   if (scores.links.score < thresholds.links) problems.push({ kind: 'links', detail: `${scores.links.missing.length} not found: ${scores.links.missing.slice(0, 5).join(', ')}` })
   for (const m of metaProblems(oldPage, newPage, { expectedPath })) problems.push({ kind: 'meta', detail: m })
-  return { scores: { text: scores.text, headings: scores.headings.score, images: scores.images.score, links: scores.links.score }, problems }
+  const pictures = scores.images.missing.length && scores.images.spare.length ? { missing: scores.images.missing, spare: scores.images.spare, of: (oldPage.images ?? []).filter((i) => i.src && !i.src.startsWith('data:')).length } : undefined
+  return { scores: { text: scores.text, headings: scores.headings.score, images: scores.images.score, links: scores.links.score }, problems, ...(pictures ? { pictures } : {}) }
+}
+
+/**
+ * Old pages the new site sends to the list they belong to: a page that lands where one of the old
+ * pages above it (not the home page) now is, like a tag list sent to its blog. lands: old path →
+ * where it is on the new site. Returns old path → the page above it.
+ */
+export function mergedPages(lands) {
+  const merged = new Map()
+  for (const [p, to] of lands) {
+    const segs = p.split('/').filter(Boolean)
+    // Not into a language's home page either: sending pages there hides that they are gone.
+    for (let n = segs.length - 1; n >= (/^[a-z]{2}(-[a-z]{2})?$/i.test(segs[0] ?? '') ? 2 : 1); n--) {
+      const up = '/' + segs.slice(0, n).join('/')
+      if (lands.get(up) === to) { merged.set(p, up); break }
+    }
+  }
+  return merged
+}
+
+// Run in the page: a 64-bit fingerprint of an image (its bytes, base64), 9×8 grey cells, one bit per
+// pair of neighbours. A copy resized or saved in another format gets (nearly) the same bits.
+const FINGERPRINT = async (b64) => {
+  try {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    const bmp = await createImageBitmap(new Blob([bytes]))
+    const canvas = new OffscreenCanvas(72, 64)
+    const g = canvas.getContext('2d')
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(bmp, 0, 0, 72, 64)
+    const d = g.getImageData(0, 0, 72, 64).data
+    const cell = (cx, cy) => {
+      let sum = 0
+      for (let y = cy * 8; y < cy * 8 + 8; y++) for (let x = cx * 8; x < cx * 8 + 8; x++) { const i = (y * 72 + x) * 4; sum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 }
+      return sum
+    }
+    let bits = ''
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += cell(x, y) > cell(x + 1, y) ? '1' : '0'
+    return bits
+  } catch { return null }
+}
+
+/** Fingerprints of the images at these addresses (see FINGERPRINT), null where one cannot be read. */
+async function fingerprints(urls, { opened, get, allowPrivate, newOrigin, deadline }) {
+  const prints = new Map()
+  await withGuardedPage(opened.browser, { width: 200, height: 200 }, { guard: opened.guard, timeoutMs: PAGE_TIMEOUT_MS }, async (page) => {
+    const bytes = await pool(urls, async (u) => {
+      if (Date.now() >= deadline) return null
+      try {
+        const r = await get(u, { allowPrivate: allowPrivate && new URL(u).origin === newOrigin, accept: 'image/*', maxBytes: 8 * 1024 * 1024 })
+        return r.status === 200 && !r.truncated ? r.body : null
+      } catch { return null }
+    })
+    for (const [i, u] of urls.entries()) prints.set(u, bytes[i] ? await page.evaluate(FINGERPRINT, bytes[i].toString('base64')) : null)
+  })
+  return prints
 }
 
 /** Requests a page in full (permanent redirects already resolved by check()). */
@@ -178,11 +235,14 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   // 1. Where each old page is on the new site (200, or permanent redirects to a 200).
   const resolved = (await pool(extracted.pages, async (p) => (over() ? null : { p, r: await check(p.url, newOrigin, allowPrivate, get) }))).filter(Boolean)
   const moved = new Map(resolved.filter(({ r }) => r.ok && r.final).map(({ p, r }) => [p.path.replace(/\/+$/, '') || '/', pathOf(r.final).replace(/\/+$/, '') || '/']))
+  const merged = mergedPages(new Map(resolved.filter(({ r }) => r.ok).map(({ p, r }) => [p.path.replace(/\/+$/, '') || '/', pathOf(r.final ?? r.target).replace(/\/+$/, '') || '/'])))
 
   // 2. Content, page by page.
   const pages = await pool(resolved, async ({ p, r }) => {
     const base = { path: p.path, old: p.url, new: r.final ?? r.target, template: p.template }
     if (!r.ok) return { ...base, problems: [{ kind: 'missing', detail: `answers ${r.status}${r.note ? ` (${r.note})` : ''}` }] }
+    const into = merged.get(p.path.replace(/\/+$/, '') || '/')
+    if (into) return { ...base, problems: [], merged: into }
     if (over()) return { ...base, problems: [], unchecked: true }
     try {
       const html = await fetchHtml(base.new, { get, allowPrivate })
@@ -195,6 +255,30 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
     }
   })
   if (resolved.length < extracted.pages.length || pages.some((p) => p.unchecked)) notes.push('Stopped at the time budget before every page was checked. Run qc again with a larger --budget.')
+  const mergedList = pages.filter((p) => p.merged)
+  if (mergedList.length) notes.push(`${mergedList.length} old pages now go to the list they belong to and were not compared (for example ${mergedList[0].path} → ${mergedList[0].merged}): check that this is what was agreed.`)
+
+  // 2b. Old images not found by name or alt text: compared by what they show, so a picture the new
+  // site renamed, resized or shows uncropped still counts.
+  const unsure = pages.filter((p) => p.pictures)
+  if (unsure.length && !over()) {
+    const opened = await openBrowser({ origin: newOrigin, allowPrivate, launchBrowser, lookup })
+    if (opened.skipped) notes.push('Images not found by name or alt text were not compared by what they show (no browser).')
+    else {
+      try {
+        const urls = [...new Set(unsure.flatMap((p) => [...p.pictures.missing.map(uncropped), ...p.pictures.spare]))]
+        const prints = await fingerprints(urls, { opened, get, allowPrivate, newOrigin, deadline })
+        for (const p of unsure) {
+          const found = matchPictures(p.pictures.missing, p.pictures.spare, prints)
+          if (!found.length) continue
+          const missing = p.pictures.missing.filter((src) => !found.includes(src))
+          p.scores.images = (p.pictures.of - missing.length) / p.pictures.of
+          p.problems = p.problems.filter((x) => x.kind !== 'images')
+          if (p.scores.images < thresholds.images) p.problems.push({ kind: 'images', detail: `${missing.length} not found: ${missing.slice(0, 5).join(', ')}` })
+        }
+      } finally { await opened.close() }
+    }
+  }
 
   // 3. The menu and footer, and the counts. extract keeps the site's most common menu and footer;
   // each is compared with the new version of an old page that had exactly that one (on a site in
@@ -281,7 +365,7 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   if (shotsDone < wanted.length && !notes.some((n) => n.startsWith('Screenshots stopped'))) notes.push(`Screenshots taken for ${shotsDone} of ${wanted.length} pages.`)
 
   // 5. Accepted differences, the verdict, and the reports.
-  for (const p of pages) { p.problems = applyAccepted(p.problems, p.path, accepted); delete p.fresh }
+  for (const p of pages) { p.problems = applyAccepted(p.problems, p.path, accepted); delete p.fresh; delete p.pictures }
   const open = (list) => list.filter((x) => !x.accepted)
   for (const p of pages) p.pass = !p.unchecked && open(p.problems).length === 0
   const complete = resolved.length === extracted.pages.length && !pages.some((p) => p.unchecked) && shotsDone === wanted.length && wanted.length > 0

@@ -108,8 +108,10 @@ export function buildMetadata({
   const meta = doc.meta ?? {}
   const isHome = 'isHome' in doc && doc.isHome
   // SEO-pluginen legger på « | Nettsted»; layouten gjør det også, så vi bruker absolute.
+  // Navnet legges på med mindre tittelen alt slutter med det: «Partnere | Investorer» får det også.
   const rawTitle = meta.title || doc.title
-  const title = isHome ? rawTitle : rawTitle.includes(' | ') ? rawTitle : `${rawTitle} | ${SITES[site].name}`
+  const suffix = ` | ${SITES[site].name}`
+  const title = isHome || rawTitle.endsWith(suffix) ? rawTitle : `${rawTitle}${suffix}`
   const layout = 'layout' in doc && Array.isArray(doc.layout) ? (doc.layout as Block[]) : []
   const description = meta.description || ('lead' in doc ? (doc.lead ?? undefined) : pageLead(layout))
   const ogImage = imageUrl(meta.image, origin) || ('heroImage' in doc ? imageUrl(doc.heroImage, origin) : pageImage(layout, origin))

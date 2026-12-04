@@ -171,8 +171,9 @@ async function route(req: NextRequest) {
 
   if (pathname === '/') {
     // Språk uten publisert forside gir standardspråket (ellers 404 på f.eks. /en).
+    // Med ett språk er svaret alltid det samme: permanent, så søkemotorer gir forsiden dens verdi.
     const locale = negotiateLocale(req.headers.get('accept-language'), await loadHomeLocales(site))
-    return withCookie(NextResponse.redirect(publicUrl(req, `/${locale}${req.nextUrl.search}`), 302))
+    return withCookie(NextResponse.redirect(publicUrl(req, `/${locale}${req.nextUrl.search}`), LOCALES.length === 1 ? 308 : 302))
   }
 
   let decoded = pathname
