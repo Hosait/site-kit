@@ -55,7 +55,7 @@ test('signed-in editors get a pencil per section on the live page; visitors get 
 
     await pencil.click()
     await page.waitForURL(new RegExp(`/admin/visual/pages/${id}\\?locale=${DEFAULT_LOCALE}&section=1$`))
-    const outline = page.getByRole('region', { name: /^(Seksjoner på siden|Sections on the page)$/ }).getByRole('listitem')
+    const outline = page.getByRole('tabpanel', { name: /^(Seksjoner|Sections) \(\d+\)$/ }).getByRole('listitem')
     await expect(outline.nth(1).locator('[aria-current="true"]')).toBeVisible({ timeout: 120_000 })
     await expect(outline.nth(0).locator('[aria-current="true"]')).toHaveCount(0)
   } finally {

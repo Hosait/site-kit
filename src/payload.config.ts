@@ -16,7 +16,6 @@ import { ContentAuditLog } from './collections/ContentAuditLog'
 import { withAudit } from './collections/editorial/audit'
 import { AnalyticsDaily, AnalyticsEvents, AnalyticsSalts, AnalyticsSettings, AuditLog, ConsentLog } from './collections/Analytics'
 import { Appearance } from './collections/Appearance'
-import { MoveChecklist } from './collections/MoveChecklist'
 import { SiteFonts } from './collections/SiteFonts'
 import { jobs } from './jobs'
 import { migrations } from './migrations'
@@ -64,6 +63,8 @@ export const kitConfig: Config = {
       views: {
         // «Visuell redigering»: the simple editor for pages (src/components/visual-editor).
         visualEditor: { Component: '/components/visual-editor/VisualEditorView#VisualEditorView', path: '/visual/pages/:id' },
+        // «Sidetre»: pages as the site nests them, moved by drag or arrows (src/components/admin/page-tree).
+        pageTree: { Component: '/components/admin/page-tree/PageTreeView#PageTreeView', path: '/page-tree' },
         ...(FEATURES.analytics === 'builtin'
           ? { analytics: { Component: '/components/analytics/admin/AnalyticsView#AnalyticsView', path: '/analytics' } }
           : {}),
@@ -113,7 +114,7 @@ export const kitConfig: Config = {
     ConsentLog,
     AuditLog,
   ],
-  globals: [AnalyticsSettings, Appearance, MoveChecklist],
+  globals: [AnalyticsSettings, Appearance],
   // /api/admin-search: the search in the admin's top bar.
   endpoints: [adminSearchEndpoint],
   cors: [getServerSideURL()].filter(Boolean),

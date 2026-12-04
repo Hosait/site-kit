@@ -1,0 +1,184 @@
+/* «Sidetre» (PageTree.tsx): rows of 44 px or more, drop places shown as lines, Payload's own colours. */
+.page {
+  padding-bottom: calc(var(--base) * 3);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base);
+  margin: calc(var(--base) * 1.5) 0 var(--base);
+}
+
+.head h1 {
+  margin: 0;
+}
+
+.views {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 4px);
+}
+
+.views > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 calc(var(--base) * 0.75);
+  border-radius: var(--style-radius-s, 3px);
+  color: var(--theme-text);
+  text-decoration: none;
+}
+
+.views a:hover,
+.views a:focus-visible {
+  background: var(--theme-elevation-50);
+}
+
+.views [aria-current='page'] {
+  background: var(--theme-elevation-100);
+  font-weight: 600;
+}
+
+.create {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--base);
+  border-radius: var(--style-radius-s, 4px);
+  background: var(--theme-elevation-1000);
+  color: var(--theme-elevation-0);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hint,
+.note {
+  margin: 0 0 calc(var(--base) * 0.5);
+  color: var(--theme-elevation-650);
+}
+
+.note:empty {
+  display: none;
+}
+
+.note {
+  color: var(--theme-text);
+  font-weight: 600;
+}
+
+.site {
+  margin: calc(var(--base) * 1.5) 0 calc(var(--base) * 0.5);
+  font-size: 1.1rem;
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list .list {
+  margin-left: calc(var(--base) * 1.25);
+  padding-left: calc(var(--base) * 0.75);
+  border-left: 1px solid var(--theme-elevation-150);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+  min-height: 48px;
+  padding: 2px calc(var(--base) * 0.5) 2px calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 4px);
+  background: var(--theme-elevation-0);
+}
+
+.row[draggable='true'] {
+  cursor: grab;
+}
+
+.row[data-dragging] {
+  opacity: 0.5;
+}
+
+.row[data-drop='before'] {
+  box-shadow: 0 -3px 0 #2563eb;
+}
+
+.row[data-drop='after'] {
+  box-shadow: 0 3px 0 #2563eb;
+}
+
+.row[data-drop='inside'] {
+  border-color: #2563eb;
+  box-shadow: inset 0 0 0 1px #2563eb;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(var(--base) * 0.5);
+  min-width: 12rem;
+}
+
+.title {
+  color: var(--theme-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.title:hover,
+.title:focus-visible {
+  text-decoration: underline;
+}
+
+.path {
+  color: var(--theme-elevation-600);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  font-size: 0.8rem;
+}
+
+.tools {
+  display: inline-flex;
+}
+
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--style-radius-s, 4px);
+  background: none;
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+.iconBtn:hover:not(:disabled),
+.iconBtn:focus-visible {
+  background: var(--theme-elevation-100);
+}
+
+.iconBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

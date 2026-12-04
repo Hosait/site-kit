@@ -6,7 +6,6 @@ import { canReview } from '@/access/siteAccess'
 import { tr, type Vars } from '@/lib/admin-i18n'
 import { checkHref, HEALTH_CHECKS, type HealthCheck } from '@/lib/content-health'
 import { isWorkflowState, WORKFLOW_LABELS } from '@/lib/editorial/workflow'
-import { checklist, type ChecklistInput } from '@/lib/move/checklist'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/sites'
 import type { User } from '@/payload-types'
 
@@ -219,29 +218,6 @@ export async function ChangesWidget({ req, permissions }: WidgetServerProps) {
   return (
     <Card title={t('Siste endringer')} footer={<a href={`${adminOf(req)}/collections/${slug}`}>{t('Hele endringsloggen')}</a>}>
       <Items items={items} empty={t('Ingen endringer ennå.')} />
-    </Card>
-  )
-}
-
-/** «Flytteliste»: how much of the move is left, and the next step. For those who may read it (admins, publishers). */
-export async function MoveWidget({ req }: WidgetServerProps) {
-  const { t } = textFor(req)
-  const doc = (await req.payload.findGlobal({ slug: 'move-checklist', depth: 0, overrideAccess: false, user: req.user, req }).catch(() => null)) as
-    | ({ targets?: ChecklistInput['targets'] | null; done?: ChecklistInput['done'] | null; baseline?: ChecklistInput['baseline']; lastCheck?: Pick<ChecklistInput, 'report' | 'targetAddresses' | 'https'> | null } & Record<string, unknown>)
-    | null
-  if (!doc) return null
-  const items = checklist({ report: doc.lastCheck?.report ?? null, baseline: doc.baseline ?? null, targets: doc.targets ?? [], targetAddresses: doc.lastCheck?.targetAddresses ?? [], https: doc.lastCheck?.https, done: doc.done ?? {} })
-  const open = items.filter((i) => i.status === 'todo' || i.status === 'warn')
-  const href = `${adminOf(req)}/globals/move-checklist`
-  return (
-    <Card title={t('Flytteliste')} sub={t('Det som må gjøres før og etter at domenet flytter til Hosait.')} footer={<a href={href} className={s.link}>{t('Åpne flyttelisten')}</a>}>
-      {open.length ? (
-        <p className={s.empty}>
-          {t('{open} av {total} punkter gjenstår. Neste: {next}', { open: open.length, total: items.length, next: t(open[0].text) })}
-        </p>
-      ) : (
-        <p className={s.empty}>{t('Alt på flyttelisten er gjort.')}</p>
-      )}
     </Card>
   )
 }
