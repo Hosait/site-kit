@@ -770,6 +770,10 @@
           "toPage": {
             "$ref": "#/definitions/ref"
           },
+          "toArticle": {
+            "$ref": "#/definitions/ref",
+            "description": "An article's ref: the redirect follows the article to its address on the new site."
+          },
           "toUrl": {
             "type": "string",
             "pattern": "^(https?://|/)"
@@ -782,6 +786,11 @@
           {
             "required": [
               "toPage"
+            ]
+          },
+          {
+            "required": [
+              "toArticle"
             ]
           },
           {

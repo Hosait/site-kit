@@ -17,7 +17,8 @@ export async function GET() {
       if ((isLocale(first) ? first : DEFAULT_LOCALE) !== locale) continue
       const site = isSiteKey(r.site) ? r.site : null
       const to = resolveLink(r.to as never, site ?? DEFAULT_SITE, locale)
-      if (to) out.push({ from, to, site, permanent: (r as { permanent?: boolean | null }).permanent !== false })
+      // A redirect to its own address (an old article address that the article kept) would loop.
+      if (to && to.replace(/\/$/, '').normalize('NFC') !== from) out.push({ from, to, site, permanent: (r as { permanent?: boolean | null }).permanent !== false })
     }
   }
   return Response.json(out, { headers: { 'Cache-Control': 'no-store' } })

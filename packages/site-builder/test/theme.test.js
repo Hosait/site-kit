@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { contrast, PAIRS, parseColor, theme, themeFromCss, toHex } from '../src/theme.js'
+import { contrast, PAIRS, paletteFrom, parseColor, theme, themeFromCss, toHex } from '../src/theme.js'
 import { serve } from './server.js'
 
 const problems = (c) => PAIRS.filter(([f, b]) => contrast(f === 'white' ? '#ffffff' : c[f], b === 'white' ? '#ffffff' : c[b]) < 4.5)
@@ -93,4 +93,22 @@ test('a Google Fonts family with a malformed % escape is skipped with a note, an
   const r = themeFromCss('', html, 'https://x.no/')
   assert.deepEqual(r.fonts.googleFonts, ['Inter', 'Open Sans'])
   assert.ok(r.notes.some((n) => /Google Fonts/.test(n)), JSON.stringify(r.notes))
+})
+
+test('the palette as the pages paint it: ink text, a light band colour as tint, the brand darkened from it', () => {
+  const p = paletteFrom({
+    bg: [['rgb(248, 248, 248)', 40000], ['rgb(165, 182, 198)', 11000], ['rgb(160, 105, 86)', 700], ['rgba(0, 0, 0, 0.25)', 1000], ['rgb(255, 255, 255)', 600]],
+    text: [['rgb(31, 30, 29)', 23000], ['rgb(17, 24, 39)', 1000]],
+    action: [['rgb(31, 30, 29)', 390]],
+  })
+  assert.equal(p.ink, '#1f1e1d')
+  assert.equal(p.tint, '#a5b6c6')
+  assert.equal(p.background, '#f8f8f8')
+  assert.equal(p.muted, '#ffffff')
+  assert.ok(contrast(p.brand, '#ffffff') >= 4.5)
+  const c = parseColor(p.brand)
+  assert.ok(c.b > c.r, `${p.brand} keeps the tint's blue`)
+  // A coloured link or button is the brand.
+  assert.equal(paletteFrom({ bg: [['rgb(255, 255, 255)', 1]], text: [['rgb(20, 20, 20)', 1]], action: [['rgb(0, 90, 60)', 5]] }).brand, '#005a3c')
+  assert.equal(paletteFrom({ bg: [['rgb(255, 255, 255)', 1]], text: [['rgb(20, 20, 20)', 1]], action: [] }), null)
 })

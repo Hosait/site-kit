@@ -99,6 +99,29 @@ function repeated($, el) {
 
 const firstText = ($, el, sel) => txt($, $(el).find(sel).first())
 
+/**
+ * A section of several lists, each under a heading of its own (a team page's board, management and
+ * committees): [heading, list] pairs (a heading alone where its list is empty), when the section
+ * is nothing else; else none.
+ */
+function headedLists($, el) {
+  let box = el
+  while ($(box).children().length === 1) box = $(box).children()[0]
+  const kids = $(box).children().toArray()
+  const headingOnly = (k) => { const h = $(k).is('h2, h3, h4') ? $(k) : $(k).find('h2, h3, h4'); return h.length === 1 && txt($, h) && txt($, h) === txt($, $(k)) }
+  const pairs = []
+  for (let i = 0; i < kids.length; i++) {
+    if (!headingOnly(kids[i])) return []
+    // A heading with no list under it (an empty group) stays a heading of its own.
+    const list = kids[i + 1] && !headingOnly(kids[i + 1]) ? kids[++i] : null
+    if (list && repeated($, list).length < 2) return []
+    pairs.push(list ? [kids[i - 1], list] : [kids[i]])
+  }
+  return pairs.filter((g) => g.length === 2).length >= 2 ? pairs : []
+}
+/** A person's name: two to five words, each capitalised or a particle (van, de, af …), no digits. */
+const NAME = /^\p{Lu}[\p{L}'’.-]*(?:\s+(?:\p{Lu}[\p{L}'’.-]*|van|von|de|der|den|da|di|du|la|le|af|al|bin|el)){1,4}$/u
+
 /** An image that is a logo: named so, an SVG, or wide and low. Logos are shown whole, never cropped. */
 const isLogo = ($, i) => {
   const src = String($(i).attr('src') ?? $(i).attr('data-src') ?? '')
@@ -192,6 +215,12 @@ export function classify($, section, ctx) {
     quote.find('cite, footer').remove()
     return { block: { blockType: 'quote', quote: txt($, quote), ...(author ? { author } : {}), ...(parts[1] ? { role: parts[1] } : {}) }, confidence: 0.85, why: 'a quote' }
   }
+  // One block per heading and its list, the first here and the others after it.
+  const groups = el ? headedLists($, el) : []
+  if (groups.length) {
+    const rs = groups.map((g) => classify($, { els: [$('<div></div>').append($(g).clone())[0]] }, { ...ctx, first: false }))
+    if (rs.every((r) => r.block)) return { ...rs[0], confidence: Math.min(...rs.map((r) => r.confidence)), why: `${rs.length} lists, each under its heading: ${rs.map((r) => r.why).join('; ')}`, after: [...(rs[0].after ?? []), ...rs.slice(1).flatMap((r) => [r.block, ...(r.after ?? [])])] }
+  }
   const items = el ? repeated($, el) : []
   if (items.length >= 2) {
     // A heading inside one of the items is that item's title, not the section's.
@@ -229,6 +258,17 @@ export function classify($, section, ctx) {
       return { block: { blockType: 'documents', ...(head ? { heading: head } : {}), documents: docLinks.map((a) => ({ $document: ctx.document({ href: $(a).attr('href'), title: txt($, $(a)) }) })) }, confidence: 0.8, why: 'a list of documents' }
     }
     const person = (it) => $(it).find('a[href^="mailto:"], a[href^="tel:"]').length && $(it).find('img').length
+    // People by name: each card's heading is a person the CMS lists (content.json), or, without the
+    // CMS, three cards or more of a name and a short role with no links but contact ones.
+    const nameOf = (it) => firstText($, it, 'h2, h3, h4, strong, b')
+    const known = items.length >= 2 && items.every((it) => ctx.knownPerson?.(nameOf(it)))
+    const nameLike = !known && items.length >= 3 && items.every((it) => NAME.test(nameOf(it)) && txt($, $(it)).length <= 400 && $(it).find('a[href]').toArray().every((a) => /^(mailto:|tel:)|linkedin\.com/i.test($(a).attr('href') ?? '')))
+    if (known || nameLike) {
+      return {
+        block: { blockType: 'people', ...(head ? { heading: head } : {}), people: items.map((it) => ({ $person: ctx.person({ name: nameOf(it), role: firstText($, it, 'p, em, small'), email: String($(it).find('a[href^="mailto:"]').attr('href') ?? '').replace(/^mailto:/, ''), image: img($, it) }) })), layout: 'grid' },
+        confidence: known ? 0.9 : 0.6, why: known ? 'people the CMS lists' : 'names with a role: people?',
+      }
+    }
     if (items.every(person)) {
       return {
         block: { blockType: 'people', ...(head ? { heading: head } : {}), people: items.map((it) => ({ $person: ctx.person({ name: firstText($, it, 'h3, h4, strong, b') || txt($, $(it)).split(' ').slice(0, 2).join(' '), role: firstText($, it, 'p, em, small'), email: String($(it).find('a[href^="mailto:"]').attr('href') ?? '').replace(/^mailto:/, ''), phone: /\d/.test(txt($, $(it).find('a[href^="tel:"]').first())) ? txt($, $(it).find('a[href^="tel:"]').first()) : String($(it).find('a[href^="tel:"]').attr('href') ?? '').replace(/^tel:/, ''), image: img($, it) }) })), layout: 'grid' },

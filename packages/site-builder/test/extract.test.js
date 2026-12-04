@@ -219,3 +219,10 @@ test('a picture keeps only its <img>: <source>, srcset and sizes are left out, s
   assert.doesNotMatch(p.mainHtml, /<source|srcset|sizes=/)
   assert.match(p.mainHtml, /src="\/img\/0\.jpg"/)
 })
+
+test('an article that shows its date and has none in its markup gets dateShown', () => {
+  const p = extractPage('<html><body><main><h1>Funding round</h1><p class="date">April 23, 2024</p><p>Abler Nordic leads a round, its third in 2024.</p></main></body></html>', 'https://old.example/news/funding')
+  assert.equal(p.dateShown, '2024-04-23')
+  const marked = extractPage('<html><body><main><h1>X</h1><time datetime="2024-01-02">2 Jan</time><p>April 23, 2024</p></main></body></html>', 'https://old.example/news/x')
+  assert.deepEqual([marked.published, marked.dateShown], ['2024-01-02', undefined])
+})

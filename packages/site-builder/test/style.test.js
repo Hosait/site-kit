@@ -311,3 +311,19 @@ test('sections that start with their text, without space above it, make text blo
   assert.equal(tokensFrom([page([0, 32, 32])]).tokens.text, undefined)
   assert.equal(tokensFrom([page([0, 0])]).tokens.text, undefined) // too few to tell
 })
+
+test('the title band, the footer and the article choices come from what the pages show', () => {
+  const footer = { bg: 'rgb(249, 250, 251)', logoAbove: true, copyrightLine: true, contact: false }
+  const pages = [
+    { desktop: probe({ band: 72, footer }), mobile: mobile() },
+    { desktop: probe({ band: 72, footer, related: false, articleBox: { picRatio: 1.33, titleInset: 18, titleTop: null, shareTop: 54 } }), mobile: mobile() },
+  ]
+  const { tokens } = tokensFrom(pages)
+  assert.equal(tokens.pageTitle, 'band')
+  assert.deepEqual(tokens.footer, { tone: 'light', layout: 'above', bottom: 'line', contact: 'hide' })
+  assert.deepEqual([tokens.article.layout, tokens.article.image, tokens.article.related], ['aside', 'portrait', 'hide'])
+  const dark = tokensFrom([{ desktop: probe({ footer: { bg: 'rgb(20, 33, 61)', logoAbove: false, copyrightLine: false, contact: true } }), mobile: mobile() }]).tokens
+  assert.deepEqual(dark.footer, { tone: 'dark', layout: 'side', bottom: 'bar', contact: 'show' })
+  assert.equal(dark.pageTitle, undefined)
+  assert.equal(dark.article?.layout, undefined)
+})

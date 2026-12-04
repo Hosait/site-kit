@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { defaultLaunch, openBrowser, pathOf, withGuardedPage } from './compare.js'
+import { contrast, paletteFrom, parseColor, toHex } from './theme.js'
 
 const VIEWPORTS = [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]
 const MAX_PAGES = 8
@@ -198,6 +199,7 @@ export const PROBE = () => {
     const stacked = pic && !beside && pic.bottom <= hr.top + 1
     const textTop = Math.min(...texts.map((r) => r.top)), textBottom = Math.max(...texts.map((r) => r.bottom))
     articleBox = {
+      picRatio: pic ? Math.round((pic.height / pic.width) * 100) / 100 : null,
       titleInset: beside ? Math.round(hr.left - cr.left) : null,
       titleTop: stacked && texts.length ? Math.round(textTop - pic.bottom) : null,
       shareTop: beside && br.top > pic.bottom ? Math.round(br.top - pic.bottom) : stacked && texts.length && br.top > textBottom ? Math.round(br.top - textBottom) : null,
@@ -219,7 +221,52 @@ export const PROBE = () => {
   const marked = root.querySelectorAll('[data-aos], [data-sal], [data-scroll], .wow, [class*="fade-in"], [class*="reveal"]')
   // A CSS fade on a scroll timeline (Site Kit's motion fade) hides nothing until the page scrolls.
   const scrollFade = [...root.querySelectorAll('section')].some((el) => /view|scroll/.test(getComputedStyle(el).animationTimeline ?? ''))
+  // Colours as painted: backgrounds by area, text by its length, links and buttons on their own.
+  const clear = (c) => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c)
+  const paint = { bg: {}, text: {}, action: {} }
+  const add = (map, c, w) => { if (!clear(c) && w > 0) map[c] = (map[c] ?? 0) + w }
+  for (const el of [...document.body.querySelectorAll('*')].slice(0, 5000)) {
+    if (!visible(el)) continue
+    const cs = getComputedStyle(el)
+    const r = el.getBoundingClientRect()
+    // Not the colour behind a picture that covers the box (an image's placeholder).
+    const pic = el.querySelector('img, picture, video')?.getBoundingClientRect()
+    if (!(pic && pic.width * pic.height >= r.width * r.height * 0.8)) add(paint.bg, cs.backgroundColor, Math.round((Math.min(r.width, W) * Math.min(r.height, 2000)) / 1000))
+    add(paint.text, cs.color, [...el.childNodes].filter((n) => n.nodeType === 3).reduce((n, t) => n + (t.textContent ?? '').trim().length, 0))
+    if (el.matches('a[href], button, [role=button]') && (el.textContent ?? '').trim()) { add(paint.action, cs.color, 1); add(paint.action, cs.backgroundColor, 2) }
+  }
+  const topOf = (map) => Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 12)
+  const colors = { bg: topOf(paint.bg), text: topOf(paint.text), action: topOf(paint.action) }
+  // The footer: its colour (or the page's under it), whether its logo has a row of its own over the
+  // rest, a «©» line with links on it, and whether it shows contact details.
+  const foot = document.querySelector('footer, [role=contentinfo]')
+  let footer = null
+  if (foot && visible(foot)) {
+    let b = foot
+    while (b && b !== document.documentElement && clear(getComputedStyle(b).backgroundColor)) b = b.parentElement
+    const logoEl = foot.querySelector('img, svg')
+    const lr = logoEl && visible(logoEl) ? logoEl.getBoundingClientRect() : null
+    const blocks = [...foot.querySelectorAll('p, ul, ol, address, h2, h3, h4')].filter(visible).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0)
+    // The element whose own text has the «©» (its links may sit inside it).
+    const copy = [...foot.querySelectorAll('*')].find((e) => [...e.childNodes].some((n) => n.nodeType === 3 && /©|copyright/i.test(n.textContent ?? '')))
+    const cr = copy?.getBoundingClientRect()
+    const onLine = cr ? [...foot.querySelectorAll('a[href]')].filter((a) => visible(a) && Math.abs(a.getBoundingClientRect().top - cr.top) <= 6).length : 0
+    const ft = foot.innerText ?? ''
+    // A phone number has eight digits or more; «2019-2026» is a span of years.
+    const phone = (ft.match(/\+?\d[\d\s().-]{7,}\d/g) ?? []).some((x) => x.replace(/\D/g, '').length >= 8 && !/^(19|20)\d\d\s*[-–]\s*(19|20)\d\d$/.test(x.trim()))
+    footer = {
+      bg: b ? getComputedStyle(b).backgroundColor : 'rgb(255, 255, 255)',
+      logoAbove: lr ? !blocks.some((r) => r.top < lr.bottom - 2 && r.bottom > lr.top + 2 && r.left >= lr.right) && blocks.some((r) => r.top >= lr.bottom - 2) : null,
+      copyrightLine: cr ? onLine > 0 || /\|/.test(copy.parentElement?.textContent ?? '') : null,
+      contact: /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(ft) || phone,
+    }
+  }
+  // An article's list of other articles after its text.
+  const related = [...root.querySelectorAll('h2, h3, h4')].some((h) => /^(related|more (news|stories|articles)|read (also|more)|you (may|might) also|les også|relaterte|flere (saker|artikler|nyheter))/i.test((h.textContent ?? '').trim()))
   return {
+    colors,
+    footer,
+    related,
     type,
     containers,
     textWidth,
@@ -453,6 +500,30 @@ export function tokensFrom(measured) {
   if (Object.keys(article).length) tokens.article = { ...tokens.article, ...article }
   const panel = pick('desktop', (p) => p.panel), panelMobile = pick('mobile', (p) => p.panel)
   if (inRange(panel, 4, 96)) tokens.panel = { padding: rem(panel), ...(inRange(panelMobile, 4, 64) ? { paddingMobile: rem(panelMobile) } : {}) }
+  // The page-title band, the footer and the article's layout, picture and list of other articles.
+  if (tokens.titleBand) tokens.pageTitle = 'band'
+  const foot = mostCommon(measured.map((m) => m.desktop?.footer ?? null))
+  if (foot) {
+    const bg = toHex(parseColor(foot.bg) ?? { r: 255, g: 255, b: 255 })
+    tokens.footer = {
+      tone: contrast(bg, '#ffffff') >= contrast(bg, '#000000') ? 'dark' : 'light',
+      ...(typeof foot.logoAbove === 'boolean' ? { layout: foot.logoAbove ? 'above' : 'side' } : {}),
+      ...(typeof foot.copyrightLine === 'boolean' ? { bottom: foot.copyrightLine ? 'line' : 'bar' } : {}),
+      contact: foot.contact ? 'show' : 'hide',
+    }
+  }
+  const arts = measured.filter((m) => m.desktop?.articleBox)
+  if (arts.length) {
+    const beside = arts.filter((m) => m.desktop.articleBox.titleInset !== null).length * 2 > arts.length
+    article.layout = beside ? 'aside' : 'stacked'
+    const ratio = mostCommon(arts.map((m) => m.desktop.articleBox.picRatio ?? null))
+    if (beside && ratio) article.image = ratio >= 1.15 ? 'portrait' : 'natural'
+    article.related = arts.some((m) => m.desktop.related) ? 'show' : 'hide'
+    tokens.article = { ...tokens.article, ...article }
+  }
+  // Colours as painted on the measured pages, all together.
+  const merge = (key) => [...measured.reduce((acc, m) => { for (const [c, w] of m.desktop?.colors?.[key] ?? []) acc.set(c, (acc.get(c) ?? 0) + w); return acc }, new Map())]
+  const colors = paletteFrom({ bg: merge('bg'), text: merge('text'), action: merge('action') })
   // Sections that start with their text, without space above it: text blocks do the same.
   const firsts = measured.flatMap((m) => (m.desktop?.sections ?? []).map((s) => s.firstGap)).filter((g) => typeof g === 'number')
   if (firsts.length >= 3 && firsts.filter((g) => g <= 1).length >= firsts.length * 0.7) tokens.text = { trimFirst: true }
@@ -465,7 +536,7 @@ export function tokensFrom(measured) {
   if (typography.title && families.title && families.title === roles.text) typography.title.family = 'text'
   const genericOf = (name) => mostCommon(measured.flatMap((m) => Object.values(m.desktop?.type ?? {})).filter((t) => t?.family === name).map((t) => t.generic))
   const fonts = Object.fromEntries(Object.entries(roles).map(([role, name]) => [role, { name, lookAlike: lookAlike(name, genericOf(name)) }]))
-  return { tokens, buttonRadius: b ? (b.radius >= 999 ? '9999px' : rem(b.radius)) : null, fonts }
+  return { tokens, buttonRadius: b ? (b.radius >= 999 ? '9999px' : rem(b.radius)) : null, fonts, colors }
 }
 
 const toPx = (v) => (v ? parseFloat(v) * (String(v).endsWith('rem') ? 16 : 1) : 0)
@@ -545,7 +616,8 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   } finally { await opened.close() }
   if (!measured.length) throw new Error(`No page could be measured: ${notes.join('; ')}`)
 
-  const { tokens, buttonRadius, fonts } = tokensFrom(measured)
+  const { tokens, buttonRadius, fonts, colors } = tokensFrom(measured)
+  if (colors) notes.push(`Colours as the pages paint them (they replace theme's guesses from the CSS): ${Object.entries(colors).map(([k, v]) => `${k} ${v}`).join(', ')}.`)
   for (const [role, f] of Object.entries(fonts)) {
     notes.push(`Font (${role}): «${f.name}». With a web licence, put its woff2 in public/brand/fonts/; otherwise use the free look-alike «${f.lookAlike.family}» (${f.lookAlike.package}). It is ${role === 'text' ? 'siteFont' : `${role}Font`} in site/fonts.ts.`)
   }
@@ -553,13 +625,13 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   if (header) notes.push(`Header: ${header.height}px high${header.sticky ? ', stays at the top when scrolling' : ''}; header.layout ${tokens.header?.layout ?? 'bar'}.${tokens.motion ? ' Sections fade in as they scroll into view: motion fade.' : ''}`)
   const templates = {}
   for (const m of measured) if (m.template && !templates[m.template]) templates[m.template] = { url: m.url, sections: m.desktop.sections }
-  const result = { version: 1, source: inventory.source, measuredAt: new Date().toISOString(), tokens, buttonRadius, fonts, templates, pages: measured, notes }
+  const result = { version: 1, source: inventory.source, measuredAt: new Date().toISOString(), tokens, colors, buttonRadius, fonts, templates, pages: measured, notes }
   fs.writeFileSync(path.join(out, 'style.json'), JSON.stringify(result, null, 2))
 
   // Merge into theme.draft.json (written by `theme`), or start one with the tokens alone.
   const draftFile = path.join(out, 'theme.draft.json')
   const draft = fs.existsSync(draftFile) ? readJson(draftFile) : { theme: {}, notes: ['theme.draft.json had no colours yet: run theme for colours, fonts and the logo.'] }
-  draft.theme = { ...draft.theme, ...tokens }
+  draft.theme = { ...draft.theme, ...tokens, ...(colors ? { colors: { ...draft.theme.colors, ...colors } } : {}) }
   if (buttonRadius) draft.theme.radius = { ...(draft.theme.radius ?? { card: '1rem' }), button: buttonRadius }
   // Outside "theme": site/theme.json names slots, site/fonts.ts loads the files.
   if (Object.keys(fonts).length) draft.fonts = fonts

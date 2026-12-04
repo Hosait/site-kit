@@ -4,6 +4,7 @@ import path from 'node:path'
 
 import { assess } from '../src/assess.js'
 import { compare } from '../src/compare.js'
+import { content } from '../src/content.js'
 import { crawl } from '../src/crawl.js'
 import { assessedScope, crawlGate } from '../src/gate.js'
 import { extract } from '../src/extract.js'
@@ -23,6 +24,9 @@ const HELP = `site-builder <command> [options]
                 with --accepted-scope
   extract       Pull pages, navigation, footer, images and templates out of the cached pages
   theme         Draft site/theme.json colours, fonts and logo from the site's CSS
+  content       What the content is before map: each page's type (articles, stories, pages, tag
+                lists) and date, and the people, from the CMS's own page data where the site
+                publishes it (Gatsby) and the pages; writes content.json and content.md to check
   map           Write a first site plan by rules (seed/site-plan.draft.json) and a todo list for
                 what the rules could not place (map.json, map.html); run it in a Site Kit repository
   style         Measure the site's look in a browser (type, containers, spacing, buttons, cards,
@@ -100,6 +104,14 @@ ${r.class.toUpperCase()}: ${r.counts.pagesRead} pages read → ${path.join(out, 
     if (cmd === 'extract') { const m = extract(out); console.log(`${m.pages.length} pages, ${m.templates.length} templates → ${path.join(out, 'extract.json')}`) }
     if (cmd === 'theme') { const t = await theme(out, { allowPrivate: has('--allow-private') }); console.log(JSON.stringify(t.theme.colors)); for (const n of t.notes) console.log('note: ' + n) }
     if (cmd === 'report') { report(out); console.log(`→ ${path.join(out, 'report.md')}`) }
+  } else if (cmd === 'content') {
+    const out = flag('--out')
+    if (!out || !fs.existsSync(path.join(out, 'extract.json'))) usage('content needs --out <dir> pointing at a crawl folder after extract')
+    const schemaFile = path.join(flag('--schema-dir') ?? 'schema', 'site-plan.schema.json')
+    const kinds = fs.existsSync(schemaFile) ? JSON.parse(fs.readFileSync(schemaFile, 'utf8')).properties?.articles?.items?.properties?.kind?.enum : undefined
+    const m = await content(out, { kinds, allowPrivate: has('--allow-private'), budgetMs: positive('--budget', 5) * 60_000, log: (s) => console.log(s) })
+    for (const t of m.types.filter((t) => t.count >= 2 || t.target !== 'page')) console.log(`${String(t.count).padStart(4)}  ${t.target.padEnd(8)} ${t.kind ?? ''}  ${t.id}  ${t.prefix}`)
+    console.log(`${m.people?.length ?? 0} people. → ${path.join(out, 'content.md')} (check it, then map)`)
   } else if (cmd === 'map') {
     const out = flag('--out')
     if (!out || !fs.existsSync(path.join(out, 'extract.json'))) usage('map needs --out <dir> pointing at a crawl folder after extract')

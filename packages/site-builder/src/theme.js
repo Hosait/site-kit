@@ -75,6 +75,45 @@ function darkenUntil(hex, against) {
   return c
 }
 
+/**
+ * The palette as the old site paints it (style's samples: backgrounds by area, text by its length,
+ * links and buttons), for sites whose CSS holds colours it never uses (a utility framework's whole
+ * palette). The brand is the colour links and buttons use, else the colour on the largest areas
+ * (a header, bands), darkened until it reads on white; tint is the light colour on large areas. Null when the samples show no text, background or brand colour.
+ * @param {{ bg?: [string, number][], text?: [string, number][], action?: [string, number][] }} samples
+ */
+export function paletteFrom(samples) {
+  const solid = (list) => {
+    const m = new Map()
+    for (const [c, w] of list ?? []) {
+      const alpha = /rgba?\([^)]*[,/]\s*([\d.]+)\)/.exec(c)
+      const p = parseColor(c)
+      if (p && !(alpha && +alpha[1] < 0.9)) m.set(toHex(p), (m.get(toHex(p)) ?? 0) + w)
+    }
+    return [...m].sort((a, b) => b[1] - a[1]).map(([h]) => h)
+  }
+  const [bg, text, action] = [solid(samples.bg), solid(samples.text), solid(samples.action)]
+  const sat = (h) => saturation(parseColor(h))
+  const chromatic = (h) => sat(h) >= 0.12 && luminance(h) > 0.02 && luminance(h) < 0.85
+  const background = bg.find((h) => luminance(h) > 0.85)
+  const ink = text.find((h) => luminance(h) < 0.2 && sat(h) < 0.35)
+  const tint = bg.find((h) => chromatic(h) && luminance(h) > 0.3)
+  const base = action.find(chromatic) ?? bg.find(chromatic)
+  if (!background || !ink || !base) return null
+  const muted = bg.find((h) => h !== background && luminance(h) > 0.8 && sat(h) < 0.1 && Math.abs(luminance(h) - luminance(background)) > 0.02)
+  const brand = darkenUntil(base, ['#ffffff'])
+  const light = tint ?? mix(brand, '#ffffff', 0.85)
+  return {
+    ink: darkenUntil(ink, [background, '#ffffff']),
+    brand,
+    brandText: darkenUntil(brand, [background, muted ?? background, '#ffffff']),
+    brandDark: darkenUntil(darken(brand, 0.3), [light, '#ffffff']),
+    tint: light,
+    ...(muted ? { muted } : {}),
+    background,
+  }
+}
+
 /** @param {string} css @param {string} html @param {string} baseUrl */
 export function themeFromCss(css, html, baseUrl) {
   const notes = []

@@ -17,7 +17,7 @@ import { fetchMedia as defaultFetchMedia } from './fetch-media'
 import { formData, hasLocale, type FormRow } from './forms'
 import { localFileProblem, resolveLocalFile } from './local-file'
 import { fileFingerprint, planRecords, RECORDS, type Decision } from './records'
-import { findMissingRefs, localeData, orderPages, resolveValue } from './refs'
+import { documentLinks, findMissingRefs, localeData, markDocumentLinks, orderPages, resolveValue } from './refs'
 import { missingStoredFiles } from './stored-files'
 import type { SitePlan } from './types'
 
@@ -140,14 +140,19 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         const id = ids.media.get(ref)
         return id ? `<img data-lexical-upload-id="${id}" data-lexical-upload-relation-to="media" alt="">` : ''
       })
-      const state = await toLexical(withUploads)
+      const state = await toLexical(markDocumentLinks(withUploads, docBySource))
       numberUploadIds(state)
+      documentLinks(state)
       return state
     }
     const total =
       plan.media.length + (plan.people?.length ?? 0) + (plan.documents?.length ?? 0) + (plan.forms?.length ?? 0) + (plan.globalSections?.length ?? 0) * 2 + (plan.pageTemplates?.length ?? 0) + plan.pages.length * 2 + (plan.articles?.length ?? 0) + (plan.redirects?.length ?? 0) + 2
     let done = 0
     const tick = () => opts.onProgress?.(++done, total)
+    // Plan documents by their source address: links to it in the text become links to the document.
+    const docBySource = new Map<string, number>()
+    // Article ids by ref, for redirects to an article (toArticle).
+    const articleIds = new Map<string, number>()
     const ids = { media: new Map<string, number>(), pages: new Map<string, number>(), people: new Map<string, number>(), documents: new Map<string, number>(), forms: new Map<string, number>(), globalSections: new Map<string, number>() }
 
     /** Creates a new item's document, or updates the one it became last time. */
@@ -211,6 +216,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
       const data = { ...localeData(doc, DEFAULT_LOCALE, ['title', 'description']), docType: doc.docType, language: doc.language, sites: [site] }
       const id = d.status === 'same' ? d.id! : (await upload('documents', doc.source, data, d)).id
       ids.documents.set(doc.ref, id)
+      docBySource.set(doc.source, id)
       if (d.status !== 'same') await localized('documents', id, doc, ['title', 'description'])
       await rec.record(d, id)
       tick()
@@ -322,6 +328,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
     for (const a of plan.articles ?? []) {
       const d = rec.decide('articles', a.ref, a)
       if (d.status === 'same') {
+        articleIds.set(a.ref, d.id!)
         await rec.record(d, d.id!)
         tick()
         continue
@@ -338,6 +345,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         content: contentHtml ? await html(contentHtml) : undefined,
       }
       const doc = await put('articles', d, data)
+      articleIds.set(a.ref, doc.id)
       for (const l of others) {
         const c = a.contentHtml?.[l]
         const ld = { ...localeData(a, l, ['title', 'slug', 'lead']), content: c ? await html(c) : undefined }
@@ -373,7 +381,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
     tick()
     for (const r of plan.redirects ?? []) {
       const d = rec.decide('redirects', r.from, r)
-      const id = d.status === 'same' ? d.id! : (await put('redirects', d, { from: r.from, to: link(r.toPage, r.toUrl), permanent: r.permanent ?? true })).id
+      const id = d.status === 'same' ? d.id! : (await put('redirects', d, { from: r.from, to: r.toArticle ? { type: 'reference', reference: { relationTo: 'articles', value: articleIds.get(r.toArticle) } } : link(r.toPage, r.toUrl), permanent: r.permanent ?? true })).id
       await rec.record(d, id)
       tick()
     }
