@@ -12,6 +12,11 @@ const shell = (main, title = 'Page') => `<!doctype html><html lang="en"><head><t
   ${main}
   <footer class="site-footer"><p>© Acme AS · Org 123</p><a href="/privacy">Privacy</a></footer></body></html>`
 
+test('a link is named as a screen reader names it: a logo link by its picture\'s alt', () => {
+  const p = extractPage(shell('<main><p>Our investors.</p><a href="https://ferd.no/"><img src="/ferd.png" alt="FERD"></a><a href="https://klp.no/" aria-label="KLP"><span></span></a><a href="https://unnamed.example/"><img src="/x.png" alt=""></a></main>'), 'https://acme.no/investors')
+  assert.deepEqual(p.links, ['https://ferd.no/', 'https://klp.no/'])
+})
+
 test('main content comes from <main>, without scripts, nav or event handlers', () => {
   const p = extractPage(shell('<main><h1>About</h1><p onclick="x()">We make things that last for many years in Norway and beyond.</p><script>evil()</script><nav>skip</nav></main>', 'About'), 'https://acme.no/about')
   assert.equal(p.h1, 'About')

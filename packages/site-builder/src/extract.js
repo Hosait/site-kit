@@ -82,8 +82,16 @@ function template($, $main) {
   return { id: crypto.createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 10), outline }
 }
 
+// A link's name as a screen reader gives it: its text, else its picture's alt, its aria-label or title.
+function linkName($, a) {
+  const text = $(a).text().replace(/\s+/g, ' ').trim()
+  if (text) return text
+  const alt = $(a).find('img[alt]').toArray().map((i) => String($(i).attr('alt')).trim()).find(Boolean)
+  return alt || String($(a).attr('aria-label') || $(a).attr('title') || '').trim()
+}
+
 function links($, $scope, base) {
-  return $scope.find('a[href]').toArray().map((a) => ({ label: $(a).text().replace(/\s+/g, ' ').trim(), href: abs(String($(a).attr('href')), base) })).filter((l) => l.href && l.label)
+  return $scope.find('a[href]').toArray().map((a) => ({ label: linkName($, a), href: abs(String($(a).attr('href')), base) })).filter((l) => l.href && l.label)
 }
 
 const ARTICLE_TYPES = new Set(['article', 'newsarticle', 'blogposting', 'reportagenewsarticle'])
