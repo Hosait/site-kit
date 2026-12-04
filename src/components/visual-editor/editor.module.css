@@ -352,3 +352,29 @@
     border-top: 1px solid var(--theme-elevation-150);
   }
 }
+
+/* An open comment thread on a section (Frame.tsx): a pin at its top right that opens «Kommentarer». */
+.pin {
+  position: absolute;
+  transform: translateX(-100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 2px solid #fff;
+  border-radius: 22px;
+  background: #b45309;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+.pin:focus-visible {
+  outline: 3px solid #1e3a8a;
+  outline-offset: 2px;
+}

@@ -18,6 +18,8 @@ import { Inspector, type Swatch } from './Inspector'
 import { Sidebar } from './Sidebar'
 import { StylePanel } from './StylePanel'
 import { AiPanel } from './AiPanel'
+import { CommentsPanel } from './CommentsPanel'
+import { useComments } from './useComments'
 import { STATUS_TEXT, type Status } from './status'
 import s from './editor.module.css'
 import p from './panels.module.css'
@@ -90,6 +92,7 @@ export function VisualEditor(props: Props) {
   const queued = useRef(false)
   const needsRefresh = useRef(false)
   const layout = hist.present
+  const comments = useComments(id, layout)
 
   const setHistory = (h: History<Block[]>) => {
     histRef.current = h
@@ -378,7 +381,8 @@ export function VisualEditor(props: Props) {
 
       <aside className={s.left} aria-label={t('Seksjoner')}>
         {!ready && <p className={s.hint}>{t('Henter siden …')}</p>}
-        {ready && !canEdit && <p className={s.hint}>{t('Du kan se siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.')}</p>}
+        {ready && !canEdit && <p className={s.hint}>{t('Du kan se og kommentere siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.')}</p>}
+        {ready && !canEdit && <CommentsPanel comments={comments} layout={layout} config={config} selected={sel} onSelect={setSelected} />}
         {ready && canEdit && <Sidebar
           config={config}
           locale={locale}
@@ -394,6 +398,7 @@ export function VisualEditor(props: Props) {
           site={site}
           titles={titles}
           onMenuSaved={() => setRefreshToken((n) => n + 1)}
+          comments={comments}
         />}
       </aside>
 
@@ -407,6 +412,7 @@ export function VisualEditor(props: Props) {
           refreshToken={refreshToken}
           stale={stale}
           readOnly={!canEdit}
+          pins={comments.pins}
           drag={drag}
           onSelect={(i) => {
             setSelected(i)

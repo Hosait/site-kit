@@ -162,6 +162,60 @@ test('pages open in the visual editor, from the list too, and all fields are one
   }
 })
 
+test('comments are pinned on the page: write on a section, see the pin, resolve it; reviewers comment there too', async ({ page, browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the editor is checked on desktop')
+  test.setTimeout(180_000)
+  await signIn(page)
+  const id = await draftPage(page, `kommentar-${Date.now()}`)
+  const email = `leser-${Date.now()}@site.localhost`
+  const password = `Leser-${Date.now()}-godkjenner`
+  const res = await page.request.post('/api/users', { data: { email, password, name: 'Leser', role: 'reviewer' } })
+  expect(res.ok(), await res.text()).toBeTruthy()
+  const userId = ((await res.json()) as { doc: { id: number } }).doc.id
+  const reviewer = await (await browser.newContext()).newPage()
+  try {
+    await page.goto(`/admin/visual/pages/${id}`)
+    const frame = page.frameLocator('iframe[title="Forhåndsvisning av siden"]')
+    await expect(frame.getByRole('heading', { name: 'Første overskrift' })).toBeVisible({ timeout: 120_000 })
+
+    // «Kommenter» on the selected section opens «Kommentarer» about that section.
+    await frame.getByRole('heading', { name: 'Første overskrift' }).click()
+    await page.getByRole('toolbar', { name: 'Valgt seksjon' }).getByRole('button', { name: 'Kommenter seksjonen' }).click()
+    await expect(page.getByRole('tab', { name: 'Kommentarer (0)' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByLabel('Gjelder')).toHaveValue(/.+/)
+    await page.getByLabel('Ny kommentar').fill('Kan overskriften bli kortere?')
+    await page.getByRole('button', { name: 'Kommenter', exact: true }).click()
+
+    // The pin on the section, and the thread in the panel.
+    const pin = page.getByRole('button', { name: '1 kommentarer på seksjon 1' })
+    await expect(pin).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('tab', { name: 'Kommentarer (1)' })).toBeVisible()
+    await expect(page.locator('#vb-comments').getByText('Kan overskriften bli kortere?')).toBeVisible()
+
+    // A reviewer cannot edit, but sees the pin and comments beside the page.
+    await signIn(reviewer, email, password)
+    await reviewer.goto(`/admin/visual/pages/${id}`)
+    await expect(reviewer.frameLocator('iframe[title="Forhåndsvisning av siden"]').getByRole('heading', { name: 'Første overskrift' })).toBeVisible({ timeout: 120_000 })
+    await reviewer.getByRole('button', { name: '1 kommentarer på seksjon 1' }).click()
+    await reviewer.getByLabel('Ny kommentar').fill('Enig, gjerne halvparten.')
+    await reviewer.getByRole('button', { name: 'Kommenter', exact: true }).click()
+    await expect(reviewer.getByRole('button', { name: '2 kommentarer på seksjon 1' })).toBeVisible({ timeout: 30_000 })
+
+    // Resolved threads lose their pin and move under «Løste».
+    await page.reload()
+    await expect(page.getByRole('button', { name: '2 kommentarer på seksjon 1' })).toBeVisible({ timeout: 120_000 })
+    await page.getByRole('tab', { name: 'Kommentarer (2)' }).click()
+    await page.locator('#vb-comments').getByRole('button', { name: 'Løst' }).first().click()
+    await expect(page.getByRole('button', { name: '1 kommentarer på seksjon 1' })).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('#vb-comments').getByText('Løste (1)')).toBeVisible()
+  } finally {
+    await reviewer.context().close()
+    await page.request.delete(`/api/comments?where[doc.value][equals]=${id}`)
+    await page.request.delete(`/api/users/${userId}`)
+    await page.request.delete(`/api/pages/${id}`)
+  }
+})
+
 /* «Fri plassering» (Phase 9). In this file so its sign-ins never overlap the tests above:
    Payload rewrites a user's whole session list on each sign-in, so parallel sign-ins can drop one. */
 
