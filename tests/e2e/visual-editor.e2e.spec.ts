@@ -7,6 +7,12 @@ import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
 const IMAGE = path.resolve('tests/fixtures/media/hero.jpg')
 
+/** The left panel's tabs: the page's sections («Seksjoner (n)»), or the library («Legg til»). */
+const sectionsTab = (page: Page) => page.getByRole('tabpanel', { name: /^Seksjoner \(\d+\)$/ })
+async function showTab(page: Page, tab: 'outline' | 'add') {
+  await page.getByRole('tab', { name: tab === 'add' ? 'Legg til' : /^Seksjoner \(\d+\)$/ }).click()
+}
+
 async function signIn(page: Page, email = process.env.DEV_ADMIN_EMAIL!, password = process.env.DEV_ADMIN_PASSWORD!) {
   test.skip(!email || !password, 'run pnpm tsx scripts/dev-admin.ts first')
   await page.goto('/admin/login')
@@ -46,9 +52,10 @@ test('the visual editor adds, moves and edits sections, replaces an image, saves
     await expect(frame.getByRole('heading', { name: 'Første overskrift' })).toBeVisible({ timeout: 120_000 })
 
     // The editor has the page's sections before anything is added.
-    await expect(page.getByRole('region', { name: 'Seksjoner på siden' }).getByRole('listitem')).toHaveCount(1)
+    await expect(sectionsTab(page).getByRole('listitem')).toHaveCount(1)
 
-    // Add: drag «Sitat» from the library onto the page, below the hero.
+    // Add: drag «Sitat» from the library («Legg til») onto the page, below the hero.
+    await showTab(page, 'add')
     const iframe = page.locator('iframe[title="Forhåndsvisning av siden"]')
     const box = (await iframe.boundingBox())!
     await page.locator('[data-block="quote"]').scrollIntoViewIfNeeded()
@@ -60,7 +67,8 @@ test('the visual editor adds, moves and edits sections, replaces an image, saves
     await page.mouse.move(box.x + box.width / 2, box.y + box.height - 20, { steps: 10 })
     await page.mouse.up()
     await expect(frame.getByText('Et godt sitat fra en fornøyd kunde.')).toBeVisible({ timeout: 30_000 })
-    const outline = page.getByRole('region', { name: 'Seksjoner på siden' }).getByRole('listitem')
+    await showTab(page, 'outline')
+    const outline = sectionsTab(page).getByRole('listitem')
     await expect(outline).toHaveCount(2)
     await expect(outline.nth(1)).toContainText('Sitat')
 
@@ -142,7 +150,7 @@ test('«Enkel modus» opens pages in the visual editor, and the form is one clic
     await signIn(simple, email, password)
     await simple.goto(`/admin/collections/pages/${id}`)
     await simple.waitForURL(new RegExp(`/admin/visual/pages/${id}$`), { timeout: 90_000 })
-    await simple.getByRole('link', { name: 'Avansert redigering' }).click()
+    await simple.getByRole('link', { name: 'Åpne skjema' }).click()
     await simple.waitForURL(new RegExp(`/admin/collections/pages/${id}\\?form=1$`))
     await expect(simple.getByRole('link', { name: 'Visuell redigering' })).toBeVisible({ timeout: 60_000 })
     await simple.waitForTimeout(1500)
@@ -204,7 +212,7 @@ test('«Fri plassering»: place, move and resize on the grid, by pointer and key
     await page.goto(`/admin/visual/pages/${id}`)
     const frame = page.frameLocator('iframe[title="Forhåndsvisning av siden"]')
     await expect(frame.getByRole('heading', { name: 'Overskrift fri' })).toBeVisible({ timeout: 120_000 })
-    await page.getByRole('region', { name: 'Seksjoner på siden' }).getByRole('button', { name: /^1\. Fri plassering/ }).click()
+    await sectionsTab(page).getByRole('button', { name: /^1\. Fri plassering/ }).click()
     const grip = page.getByRole('button', { name: 'Flytt Tekst 1: Overskrift fri', exact: true })
     await expect(grip).toBeVisible()
 
@@ -308,9 +316,11 @@ test('saved sections («Lagrede seksjoner») show in the library and are inserte
   const presetId = ((await res.json()) as { doc: { id: number } }).doc.id
   try {
     await page.goto(`/admin/visual/pages/${id}`)
-    const outline = page.getByRole('region', { name: 'Seksjoner på siden' }).getByRole('listitem')
+    const outline = sectionsTab(page).getByRole('listitem')
     await expect(outline).toHaveCount(1, { timeout: 120_000 })
+    await showTab(page, 'add')
     await page.getByRole('button', { name }).click()
+    await showTab(page, 'outline')
     await expect(outline).toHaveCount(2)
     await expect(outline.nth(1)).toContainText('Fra en lagret seksjon')
     await expect(page.locator('header').getByRole('status')).toHaveText('Utkast lagret', { timeout: 30_000 })
@@ -339,7 +349,7 @@ test('an editor sends the page for approval from the visual editor; only publish
     await editor.goto(`/admin/visual/pages/${id}`)
     const frame = editor.frameLocator('iframe[title="Forhåndsvisning av siden"]')
     await expect(frame.getByRole('heading', { name: 'Første overskrift' })).toBeVisible({ timeout: 120_000 })
-    await expect(editor.getByRole('region', { name: 'Seksjoner på siden' }).getByRole('listitem')).toHaveCount(1)
+    await expect(sectionsTab(editor).getByRole('listitem')).toHaveCount(1)
     await expect(editor.getByRole('button', { name: 'Publiser' })).toHaveCount(0)
     await expect(frame.locator('[data-vb-text]').first()).toBeAttached()
 

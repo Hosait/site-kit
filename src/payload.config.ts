@@ -63,6 +63,8 @@ export const kitConfig: Config = {
       views: {
         // «Visuell redigering»: the simple editor for pages (src/components/visual-editor).
         visualEditor: { Component: '/components/visual-editor/VisualEditorView#VisualEditorView', path: '/visual/pages/:id' },
+        // «Sidetre»: pages as the site nests them, moved by drag or arrows (src/components/admin/page-tree).
+        pageTree: { Component: '/components/admin/page-tree/PageTreeView#PageTreeView', path: '/page-tree' },
         ...(FEATURES.analytics === 'builtin'
           ? { analytics: { Component: '/components/analytics/admin/AnalyticsView#AnalyticsView', path: '/analytics' } }
           : {}),
