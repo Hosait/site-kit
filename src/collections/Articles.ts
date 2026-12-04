@@ -60,7 +60,7 @@ export const Articles: CollectionConfig<'articles'> = {
   },
   // Newest first: the oldest articles (from 2018) came first before.
   defaultSort: '-publishedAt',
-  defaultPopulate: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true },
+  defaultPopulate: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true, cardImage: true },
   admin: {
     defaultColumns: ['title', ...siteColumn(), 'kind', 'publishedAt', '_status', 'workflow'],
     pagination: { defaultLimit: 25 },
@@ -80,6 +80,13 @@ export const Articles: CollectionConfig<'articles'> = {
           fields: [
             { name: 'lead', type: 'textarea', label: 'Ingress', localized: true },
             { name: 'heroImage', type: 'upload', relationTo: 'media', label: 'Hovedbilde' },
+            {
+              name: 'cardImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Bilde i oversikter',
+              admin: { description: 'Brukes når artikkelen vises i lister og kort. Tomt = hovedbildet.' },
+            },
             { name: 'content', type: 'richText', editor: richTextEditor, label: 'Brødtekst', localized: true },
           ],
         },
