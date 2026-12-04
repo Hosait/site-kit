@@ -14,7 +14,6 @@ import {
   FactsComponent,
   FullImageComponent,
   HeroComponent,
-  ImageGridComponent,
   PeopleComponent,
   QuoteComponent,
   StatsComponent,
@@ -26,6 +25,7 @@ import { FormBlock } from './Form/Component'
 import { CarouselComponent } from './CarouselComponent'
 import { ColumnsComponent } from './ColumnsComponent'
 import { FreeformComponent } from './FreeformComponent'
+import { ImageGridComponent } from './ImageGridComponent'
 import { TextImageComponent } from './TextImageComponent'
 import { ContactCardComponent } from './ContactCardComponent'
 import { EmbedComponent } from './EmbedComponent'

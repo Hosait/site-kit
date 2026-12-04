@@ -27,7 +27,15 @@ export function sectionsOf(mainHtml) {
   let box = $('main').first()
   if (!box.length) box = $.root()
   while (box.children().length === 1 && box.children().first().children().length) box = box.children().first()
-  let parts = box.children().toArray().filter((el) => txt($, $(el)) || $(el).is('img, iframe, video, form, table') || $(el).find('img, iframe, video, form, table, input').length)
+  const filled = (el) => txt($, $(el)) || $(el).is('img, iframe, video, form, table') || $(el).find('img, iframe, video, form, table, input').length
+  // A wrapper around the page's sections (beside a top band, say) gives its sections.
+  const sectionsIn = (el) => {
+    let inner = el
+    while ($(inner).children().length === 1) inner = $(inner).children()[0]
+    const kids = $(inner).children().toArray()
+    return kids.filter((k) => k.tagName === 'section').length >= 2 ? kids.filter(filled) : [el]
+  }
+  let parts = box.children().toArray().filter(filled).flatMap(sectionsIn)
   // A flat page (headings and paragraphs side by side): one section per h2.
   if (parts.length > 3 && parts.every((el) => /^(h[1-6]|p|ul|ol|blockquote|figure|img|table|div|dl|hr)$/.test(el.tagName))) {
     const groups = []
@@ -46,6 +54,8 @@ export function richHtml($, els, { oldOrigin } = {}) {
   host.find(DROP).remove()
   host.find('*').each((_, el) => {
     const keep = KEEP_ATTR[el.tagName] ?? []
+    // A lazy image keeps its address in data-src until a script swaps it in.
+    if (el.tagName === 'img' && !frag(el).attr('src') && frag(el).attr('data-src')) frag(el).attr('src', frag(el).attr('data-src'))
     for (const name of Object.keys(el.attribs ?? {})) if (!keep.includes(name)) frag(el).removeAttr(name)
     // Images by their full address, so the import can fetch them.
     if (el.tagName === 'img' && oldOrigin) { try { frag(el).attr('src', new URL(String(frag(el).attr('src') ?? ''), oldOrigin).href) } catch {} }
@@ -101,6 +111,7 @@ export function lookFor(blockType, m, { noImages = false, logos = false, columns
   if (blockType === 'articleFeed') return noImages ? 'list' : (columns ?? m?.columns) === 2 ? 'editorial' : null
   if (blockType === 'logoWall') return m?.grey || m?.filled ? 'tiles' : null
   if (blockType === 'cards') return logos || m?.grey ? 'logo' : null
+  if (blockType === 'imageGrid') return m?.small ? 'icons' : null
   return null
 }
 
@@ -108,6 +119,12 @@ export function lookFor(blockType, m, { noImages = false, logos = false, columns
 const hasLooks = (ctx) => ctx.has('stats', ['look'])
 const withLook = (block, look, ctx) => (look && ctx.has(block.blockType, ['look']) ? { ...block, look } : block)
 const img = ($, el) => { const i = $(el).find('img').first(); return i.length ? { src: i.attr('src') || i.attr('data-src') || '', alt: clean(i.attr('alt')) } : null }
+/** An image's address; a lazy image keeps it in data-src. */
+const srcOf = (i) => i.attribs?.src || i.attribs?.['data-src'] || ''
+/** YouTube's picture of a video, shown until a click loads the player. */
+const YT_THUMB = /^https?:\/\/(?:i\d?\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/([\w-]{11})\//
+const TAG_LINK = 'a[href*="/tag/"], a[rel~="tag"]'
+const dropHeading = (html, heading) => (heading ? html.replace(new RegExp(`<h[23]>${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h[23]>`), '') : html)
 
 /**
  * One section → { block, confidence, why } (block null for a gap). ctx.media(src, alt) gives a
@@ -120,9 +137,9 @@ export function classify($, section, ctx) {
   const $all = $(els)
   const text = txt($, $all)
   const heading = txt($, $all.find('h2, h3').first()) || (els[0]?.tagName?.match(/^h[23]$/) ? txt($, $(els[0])) : '')
-  // An image inside a paragraph or list item is part of the text.
-  const imgs = $all.find('img').toArray().filter((i) => !$(i).closest('p, li').length)
-  const mediaRef = (i) => (i ? ctx.media(i.attribs?.src || i.src || '', i.attribs?.alt ?? i.alt ?? '') : undefined)
+  // An image inside a paragraph or list item with words is part of the text.
+  const imgs = $all.find('img').toArray().filter((i) => !$(i).closest('p, li').length || !txt($, $(i).closest('p, li')))
+  const mediaRef = (i) => (i ? ctx.media(srcOf(i) || i.src || '', i.attribs?.alt ?? i.alt ?? '') : undefined)
 
   if ($all.find('form').length || els.some((e) => e.tagName === 'form')) return { block: null, confidence: 1, why: 'a form (add it under forms, or list it as a gap when it must send e-mail or take payment)' }
   const frame = $all.find('iframe').first()
@@ -187,7 +204,8 @@ export function classify($, section, ctx) {
         confidence: 0.8, why: 'quotes side by side',
       }
     }
-    const docLinks = items.map((it) => $(it).find('a').toArray().find((a) => DOCUMENT.test(new URL(String($(a).attr('href') ?? ''), 'http://x').pathname))).filter(Boolean)
+    const isDoc = (a) => { try { return DOCUMENT.test(new URL(String($(a).attr('href') ?? ''), 'http://x').pathname) } catch { return false } }
+    const docLinks = items.map((it) => $(it).find('a').toArray().find(isDoc)).filter(Boolean)
     if (docLinks.length === items.length) {
       return { block: { blockType: 'documents', ...(heading ? { heading } : {}), documents: docLinks.map((a) => ({ $document: ctx.document({ href: $(a).attr('href'), title: txt($, $(a)) }) })) }, confidence: 0.8, why: 'a list of documents' }
     }
@@ -199,21 +217,57 @@ export function classify($, section, ctx) {
       }
     }
     if (items.every((it) => !txt($, $(it)) && $(it).find('img').length)) {
-      const small = (it) => Number($(it).find('img').attr('height') || 0) <= 120 || isLogo($, $(it).find('img').first())
+      // Small by its height when it has one: a lazy image without one is not taken for a logo.
+      const small = (it) => { const h = Number($(it).find('img').attr('height')); return (h > 0 && h <= 120) || isLogo($, $(it).find('img').first()) }
       const blockType = items.length >= 4 && ctx.has('logoWall', ['logos']) && items.every(small) ? 'logoWall' : 'imageGrid'
       if (blockType === 'logoWall') return { block: withLook({ blockType, ...(heading ? { heading } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, lookFor('logoWall', ctx.items), ctx), confidence: 0.8, why: 'a row of logos' }
-      return { block: { blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(Math.min(4, Math.max(2, items.length))), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}) } }) }, confidence: 0.8, why: 'images only' }
+      // In a column, two or three across: four pictures make two rows of two, six two rows of three.
+      const across = ctx.inColumn ? (items.length % 3 === 0 ? 3 : 2) : Math.min(4, Math.max(2, items.length))
+      return { block: withLook({ blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}) } }) }, lookFor('imageGrid', ctx.items), ctx), confidence: 0.8, why: 'images only' }
     }
-    if (items.every((it) => $(it).find('h2, h3, h4').length && txt($, $(it)).length < 600)) {
+    // Cards are alike: each starts its text with the same heading level.
+    if (items.every((it) => $(it).find('h2, h3, h4').length && txt($, $(it)).length < 600) && new Set(items.map((it) => $(it).find('h2, h3, h4')[0].tagName)).size === 1) {
       const pics = items.map((it) => $(it).find('img').first()).filter((i) => i.length)
       const logos = pics.length > 0 && pics.every((i) => isLogo($, i))
+      // The section's own text outside the cards is their intro.
+      const intro = ctx.has('cards', ['intro']) ? clean($all.find('p').toArray().filter((p) => !items.some((it) => it === p || $.contains(it, p))).map((p) => txt($, p)).join(' ')) : ''
       return {
         block: withLook({
-          blockType: 'cards', ...(heading ? { heading } : {}), columns: String(Math.min(4, Math.max(2, items.length === 4 ? 4 : items.length % 3 === 0 ? 3 : 2))),
+          blockType: 'cards', ...(heading ? { heading } : {}), ...(intro ? { intro } : {}), columns: String(Math.min(4, Math.max(2, items.length === 4 ? 4 : items.length % 3 === 0 ? 3 : 2))),
           items: items.map((it) => { const i = img($, it); const a = $(it).find('a[href]').last(); return { title: firstText($, it, 'h2, h3, h4'), text: txt($, $(it).find('p').first()), ...(i ? { image: { $media: mediaRef(i) } } : {}), ...(a.length ? { link: ctx.link(a.attr('href'), clean(a.text()) || firstText($, it, 'h2, h3, h4')) } : {}) } }),
         }, lookFor('cards', ctx.items, { logos }), ctx),
         confidence: 0.75, why: logos ? 'repeated items with a heading each; the images are logos, shown whole' : 'repeated items with a heading each',
       }
+    }
+    // The same wrapper side by side, holding different things (text beside pictures, a video or
+    // icons): the kit's columns, each with the block its own content makes. Text beside one plain
+    // picture stays a text-and-image block (below).
+    if (!ctx.inColumn && items.length <= 4 && ctx.has('columns', ['layout', 'columns'])) {
+      const cols = items.map((it) => classify($, { els: [it] }, { ...ctx, first: false, inColumn: true }).block)
+      const video = cols.some((b) => b?.blockType === 'video')
+      if (cols.every(Boolean) && cols.some((b) => b.blockType !== 'content') && (imgs.length !== 1 || video)) {
+        return { block: { blockType: 'columns', layout: ['1-1', '1-1-1', '1-1-1-1'][items.length - 2], columns: cols.map((b) => ({ blocks: [b] })) }, confidence: 0.7, why: 'different things side by side' }
+      }
+    }
+  }
+  // A video shown as its YouTube picture until clicked: the kit's video, which also loads on click.
+  // Text under the picture and tag links go with it; a heading above it is the block's heading.
+  const thumb = imgs.length === 1 && YT_THUMB.exec(srcOf(imgs[0]))
+  if (thumb) {
+    const all = $all.find('*').toArray()
+    const headingFirst = heading && all.findIndex((e) => /^h[23]$/.test(e.tagName)) < all.indexOf(imgs[0])
+    const tags = $all.find(TAG_LINK).toArray().map((a) => txt($, a)).filter(Boolean)
+    const rest = $all.clone()
+    rest.find(`img, picture, button, ${TAG_LINK}`).remove()
+    const html = headingFirst ? dropHeading(richHtml($, rest.toArray(), ctx), heading) : richHtml($, rest.toArray(), ctx)
+    return {
+      block: {
+        blockType: 'video', ...(headingFirst ? { heading } : {}), url: `https://www.youtube.com/watch?v=${thumb[1]}`,
+        ...(ctx.has('video', ['poster']) ? { poster: { $media: mediaRef(imgs[0]) } } : {}),
+        ...(txt($, load(html).root()) && ctx.has('video', ['richText']) ? { richText: { $html: html } } : {}),
+        ...(tags.length && ctx.has('video', ['tags']) ? { tags: tags.join(', ') } : {}),
+      },
+      confidence: 0.8, why: 'a video shown as its YouTube picture',
     }
   }
   const textLen = text.length
@@ -224,7 +278,11 @@ export function classify($, section, ctx) {
   if (imgs.length === 1 && textLen - captionLen < 15) return { block: { blockType: 'fullImage', image: { $media: mediaRef(imgs[0]) }, size: 'wide' }, confidence: 0.75, why: 'one image' }
   if (imgs.length === 1) {
     const imgFirst = $all.find('*').toArray().findIndex((e) => e.tagName === 'img') < $all.find('*').toArray().findIndex((e) => /^(h[1-6]|p)$/.test(e.tagName))
-    const textEls = $all.clone().find('img, picture, figure').remove().end().toArray()
+    const rest = $all.clone()
+    rest.find('img, picture, figure').remove()
+    // A paragraph that only held the picture goes with it.
+    rest.find('p').filter((_, p) => !txt($, p)).remove()
+    const textEls = rest.toArray()
     return { block: { blockType: 'textImage', ...(heading ? { heading } : {}), image: { $media: mediaRef(imgs[0]) }, imagePosition: imgFirst ? 'left' : 'right', ...(imgFirst ? {} : { imageOnMobile: 'below' }), richText: { $html: richHtml($, textEls, ctx).replace(heading ? new RegExp(`<h[23]>${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h[23]>`) : /^$/, '') } }, confidence: 0.7, why: 'text with one image' }
   }
   if (!textLen) return { block: null, confidence: 0.3, why: 'nothing readable (decoration or something drawn by script)' }
