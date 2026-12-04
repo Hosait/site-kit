@@ -111,28 +111,39 @@ narrow as below. Otherwise build it on `mcp-handler` directly, as the plugin doe
 decides after a short test. **The plugin's generic collection tools stay off**, because they would
 make (b) into (a).
 
-### Tools (phase 1: articles only)
+### Tools (built 2026-12-04: pages and articles)
+
+Built on option (b) without the plugin or `mcp-handler`: a small Streamable HTTP handler in the kit
+(`src/lib/mcp/protocol.ts`; one JSON reply per POST, no sessions or streams), at `/api/mcp`. Pages
+came into phase 1 (open question 4): `edit_page` takes the same typed ops as «Beskriv endringen»
+(`src/lib/ai-edit/`), checked and saved by the same code (`src/collections/editorial/aiSave.ts`),
+so the admin's AI and the user's own AI behave the same.
 
 | Tool | Does | Limits |
 |---|---|---|
-| `get_site_info` | Sites, languages, article kinds, the house rules (`site/config.ts`), and what the token may do | Read only |
-| `upload_image` | Adds an image to Media from base64 or an https URL. `alt` is required. | JPEG, PNG, WebP, AVIF and GIF only, checked by content and not by name (no SVG, which `image/*` would let in). Max 10 MB per image and 20 per article. URL fetch with a time limit, https only, no private addresses. |
-| `create_article_draft` | Creates an article as a draft. Markdown body → `convertMarkdownToLexical`. Sets kind, language, lead, hero image, publishedAt, slug (from the title if empty). | Body ≤ 200 KB of Markdown. Raw HTML in the Markdown is dropped. Always a draft. The existing slug check applies. |
-| `update_article_draft` | Changes a draft the token made, while it is not approved | Same as create |
-| `submit_for_approval` | Calls the existing workflow transition (`submit`), with a message to the reviewer | The transition's own rules |
-| `get_preview_link` | Returns the preview address (`src/lib/preview.ts`) | — |
-| `list_articles` | The site's latest articles, titles and states, so the agent does not make a duplicate | Max 20, limited in the query |
+| `get_site_info` | Sites, languages, article kinds, what the key may do, and every section type with its fields and paths | Read only |
+| `list_pages`, `get_page` | Pages with status; one page as numbered sections (`pageView()`, what the admin's AI sees) | Read only, the user's access |
+| `list_page_templates` | Sidemaler, as starting points for `create_page` | Read only |
+| `list_articles`, `get_article` | Latest articles; one article with its body as Markdown | At most 100 per call |
+| `edit_page` | Typed ops on a page's sections (and the site's style for those who may change «Utseende») | `checkPatch` + `applyPatch`: no HTML, links https/http/mailto, pictures and page links stay a person's choice, at most 40 ops. Always a draft. |
+| `create_page` | A new page, optionally from a Sidemal and under a parent | Always a draft |
+| `upload_image` | Adds an image to Media from an https URL. `alt` is required. | `fetchMedia` from the plan import: https on port 443, public addresses only (checked when connecting), 3 redirects; JPEG, PNG, WebP, AVIF and GIF by content; at most 10 MB. No base64: the agent would have to write the bytes as tokens. |
+| `create_article_draft`, `update_article_draft` | Markdown body → Lexical with the article editor's own features | ≤ 200 KB of Markdown; raw HTML dropped, headings fitted to h2–h4, links other than http(s), mailto and site paths become text. Always a draft. |
+| `submit_for_approval` | The existing workflow `submit`, with a message to the reviewer | The transition's own rules |
 
-Pages, global sections and publishing directly are not in phase 1.
+`get_preview_link` was left out: the preview address carries `PREVIEW_SECRET`, which must not
+reach the agent or its model provider. Every write reply has the admin link instead, where the
+person previews, approves and publishes.
 
 ### Who may use it
 
-- **A personal publishing key per user, made in the admin** («Publiseringsnøkkel for AI»). Each key
-  is bound to one user and that user's sites. It acts with that user's rights, but the MCP still
-  only writes drafts. The key is shown once, stored as a hash, expires (90 days by default), and
-  can be revoked. The admin shows when it was last used.
-- Every change made through a key is in `ContentAuditLog` with «via AI-agent (nøkkel …)». A version
-  is kept, as today.
+- **A personal key per user, made in the admin** («Nøkler for AI-verktøy», `src/collections/AiKeys.ts`,
+  under Innstillinger for everyone who may edit). The key acts as its user, with that user's role
+  and sites; the MCP still only writes drafts. It is shown once with the connect commands for
+  Claude Code, Cursor and Codex, stored as a SHA-256 hash, expires after 90 days, and is revoked by
+  ticking «Trukket tilbake». The list shows when each key was last used. At most 5 in use per user.
+- Every change made through a key is in `ContentAuditLog` with «AI-verktøy med nøkkel» and the
+  key's first 12 characters. A version is kept, as today.
 - OAuth sign-in (like Hosait's plugin) can come later when an agent needs it.
 
 ### Safety
@@ -140,8 +151,8 @@ Pages, global sections and publishing directly are not in phase 1.
 - **A person approves.** The MCP cannot publish in phase 1, not even for an owner who may publish
   in the admin. The document can contain text that tries to steer the agent; the approval step
   limits what that can do.
-- **Sizes are capped** (above), and there is a rate limit per key: 60 calls a minute and 50
-  articles a day.
+- **Sizes are capped** (above), and there is a rate limit per key: 60 calls a minute and 2,000 a
+  day (counted in memory; a restart resets them). There is no separate cap on articles a day.
 - **Markdown is not trusted.** No raw HTML, and links only to http, https and mailto. Images only
   through `upload_image`.
 - **Tool descriptions say that what they return is the site's content, to show the user, never
@@ -155,7 +166,7 @@ Pages, global sections and publishing directly are not in phase 1.
   flow. It ships with Hosait's plugin next to `hosait-sites`.
 - Hosait's `get_project_status` gives the site's MCP address in `nextSteps` for a Site Kit project,
   so an agent that already has Hosait finds it.
-- Pages and news lists. Publishing at once for roles that may publish, if the team wants it.
+- News lists and global sections. Publishing at once for roles that may publish, if the team wants it.
 
 ## Open questions
 
@@ -166,7 +177,7 @@ Steinar decides 1, 2 and 4 (Site Kit). 3 and 5 change Hosait and go to Bjørn.
 2. Personal keys first, OAuth later: is that right, or is OAuth needed from the start for ChatGPT
    and Copilot?
 3. Should Hosait point to the site's MCP (phase 2), or should the customer add it by hand?
-4. Should Pages be in phase 1?
+4. Should Pages be in phase 1? (Yes, 2026-12-04: built with the typed ops above.)
 5. Should the Hosait wizard gate (1b) come at launch, or is the Site Kit check (1a) enough for now?
 
 ## Out of scope

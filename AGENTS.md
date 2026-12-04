@@ -92,6 +92,11 @@ the customer the templates, not every page: a site of 200 pages often has fewer 
 
 ## 3. Ask the intake questions
 
+If `.site-builder/<host>/intake.json` exists, it holds answers given before you started (Hosait's
+move wizard, or the user by hand): `{ "version": 1, "answers": { "<question id>": … } }`, with
+the ids from `site/questions.json`. Use those answers, confirm the ones that look wrong or
+unclear, and ask only the questions that are missing. Never take a secret from it.
+
 Ask the questions in `site/questions.json`. Each answer says what it sets: a path in
 `site/config.ts`, `report.*` (for the report and quote) or `cms.*` (entered in the admin after
 the first deploy). If you change sites, locales, document types or article kinds in
@@ -340,6 +345,17 @@ as a draft, never published. The editor sees each change before and after and ke
 «via AI», and «AI-forslag» lists every request with its cost; the site stops asking for the month
 when `monthlyBudgetUsd` is spent. Locally, `AI_PROVIDER=ollama` with `AI_MODEL` uses a free local
 model.
+
+Editors can also work on the site with their own AI tool (Claude Code, Codex, Cursor …) through
+the site MCP at `/api/mcp`. It is off. Turn it on when the site owner asks, with
+`mcp: { enabled: true }` in `site/config.ts`; it costs Hosait nothing (the editor's own tool does
+the AI work). Each editor makes a personal key under «Nøkler for AI-verktøy» (Innstillinger),
+shown once with the connect commands, and gives it to their tool. The tool reads pages and
+articles, changes sections with the same checked ops as «Beskriv endringen», makes pages and
+articles (Markdown), adds pictures from https addresses and sends drafts for approval. It never
+publishes: a person does. Keys act as their user, expire after 90 days and can be revoked;
+«Endringslogg» marks the changes «AI-verktøy med nøkkel». Give the editors
+`docs/prompts/edit-site.md` in the hand-off.
 
 Before the domain switch, run `pnpm site-builder compare` again with `--new` set to the site's
 hosait.com address.

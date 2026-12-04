@@ -20,6 +20,8 @@ export const ADMIN_LANGUAGE: SiteConfigInput['admin']['language'] = siteConfig.a
 const declared: SiteConfigInput = siteConfig
 /** «Beskriv endringen» settings; undefined when site/config.ts leaves `ai` out. */
 export const AI: SiteConfigInput['ai'] = declared.ai
+/** Whether the site MCP (/api/mcp) is on; off when site/config.ts leaves `mcp` out. */
+export const MCP_ENABLED = declared.mcp?.enabled === true
 export type SiteKey = keyof typeof siteConfig.sites & string
 export type Locale = keyof typeof siteConfig.locales & string
 
