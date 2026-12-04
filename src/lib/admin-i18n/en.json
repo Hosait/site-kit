@@ -347,6 +347,8 @@
   "Når sidetittelen ellers vises i et grått bånd øverst: ikke på denne siden.": "When the page title is otherwise shown in a grey band at the top: not on this page.",
   "Innholdsliste ved siden av teksten": "Contents list beside the text",
   "Overskriftene i teksten (Overskrift 2) som lenker: ved siden av teksten på store skjermer, i en stripe øverst på mindre.": "The headings in the text (Heading 2) as links: beside the text on large screens, in a strip at the top on smaller ones.",
+  "Første seksjon med overskrift er en innledning": "The first section with a heading is an introduction",
+  "Den står over innholdslisten i full bredde og er ikke med i listen. Listen starter med seksjonen etter.": "It stays above the contents list at full width and is not in the list. The list starts with the section after it.",
   "Godkjenning": "Approval",
   "Utkast": "Draft",
   "Ikke sendt": "Not submitted",

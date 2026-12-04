@@ -2632,6 +2632,13 @@
             "null"
           ]
         },
+        "contentsIntro": {
+          "description": "It stays above the contents list at full width and is not in the list. The list starts with the section after it.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "backLink": {
           "type": [
             "boolean",
@@ -3123,6 +3130,9 @@
           "type": "boolean"
         },
         "contents": {
+          "type": "boolean"
+        },
+        "contentsIntro": {
           "type": "boolean"
         },
         "backLink": {

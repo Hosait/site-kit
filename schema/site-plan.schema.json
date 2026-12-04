@@ -492,6 +492,10 @@
             "type": "boolean",
             "description": "A contents list of the text's h2 headings beside it (an «In this page» list on the old site)."
           },
+          "contentsIntro": {
+            "type": "boolean",
+            "description": "With contents: the first section with a heading is an introduction above the list, full width and not in it (the old site's «In this page» list came after an intro)."
+          },
           "cardImage": {
             "$ref": "#/definitions/ref"
           },
