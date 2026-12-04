@@ -380,6 +380,25 @@
   .status {
     min-width: 0;
   }
+
+  /* «Stil» and «Beskriv endringen» show only their icons; the name stays for screen readers. */
+  .btnLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  /* Payload's admin text is 12 px on a small screen: the hints and the empty page's message stay readable. */
+  .hint {
+    font-size: 13px;
+  }
+
+  .empty {
+    font-size: 15px;
+  }
 }
 
 /* An open comment thread on a section (Frame.tsx): a pin at its top right that opens «Kommentarer». */

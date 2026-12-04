@@ -9,6 +9,7 @@ import type { Field, Plugin } from 'payload'
 import { publishersOnly } from '@/access/siteAccess'
 import { hiddenUnless } from '@/lib/admin-nav'
 import { formRetentionFields } from '@/collections/formRetentionFields'
+import { withBlockLabel } from '@/fields/rowLabels'
 import { ignoreClientCreatedAt, limitSubmissions } from '@/collections/formSubmissionHooks'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { publicFileURL } from '@/lib/file-url'
@@ -104,7 +105,10 @@ export const plugins: Plugin[] = [
       admin: { group: 'Skjemaer' },
       fields: ({ defaultFields }) => [
         ...defaultFields.map((field) =>
-          'name' in field && field.name === 'confirmationMessage'
+          // The form's fields closed, each named by its label (not Payload's empty «Untitled» name).
+          field.type === 'blocks' && field.name === 'fields'
+            ? { ...field, admin: { ...field.admin, initCollapsed: true }, blocks: field.blocks.map(withBlockLabel) }
+            : 'name' in field && field.name === 'confirmationMessage'
             ? {
                 ...field,
                 editor: lexicalEditor({
@@ -128,7 +132,13 @@ export const plugins: Plugin[] = [
       admin: { group: 'Skjemaer', defaultColumns: ['form', 'site', 'pagePath', 'createdAt'] },
       // Hvor skjemaet ble sendt fra (siden, ikke besøket): til besøksanalysen.
       fields: ({ defaultFields }) => [
-        ...defaultFields,
+        ...defaultFields.map((field): Field => {
+          if (field.type === 'relationship' && field.name === 'form') return { ...field, label: 'Skjema' }
+          // The answers to read, with the form's labels, in place of an editable list of names and values.
+          if (field.type === 'array' && field.name === 'submissionData')
+            return { ...field, label: 'Svar', admin: { ...field.admin, components: { ...field.admin?.components, Field: '/components/admin/SubmissionAnswers#SubmissionAnswers' } } }
+          return field
+        }),
         { name: 'site', type: 'text', label: 'Nettsted', admin: { readOnly: true, position: 'sidebar' } },
         { name: 'locale', type: 'text', label: 'Språk', admin: { readOnly: true, position: 'sidebar' } },
         { name: 'pagePath', type: 'text', label: 'Side', admin: { readOnly: true, position: 'sidebar' } },

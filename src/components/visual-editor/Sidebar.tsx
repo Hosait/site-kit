@@ -49,6 +49,15 @@ function bringUp(row: HTMLElement | null) {
   row.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
+/** A ref for a panel that comes into view when `open` turns true («Stil», «Beskriv endringen»). */
+export function useBringUp<T extends HTMLElement>(open: boolean) {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    if (open) bringUp(ref.current)
+  }, [open])
+  return ref
+}
+
 export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved, canPublish, comments }: Props) {
   const [over, setOver] = useState<number | null>(null)
   // The outline first once the page has sections; adding sections is the other tab.
@@ -107,7 +116,8 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
       {tab === 'outline' && (
         <section id="vb-outline" role="tabpanel" aria-labelledby="vb-tab-outline" className={s.panel}>
           {layout.length === 0 && <p className={s.hint}>{t('Ingen ennå.')}</p>}
-          {layout.length > 0 && <p className={s.hint}>{t('Klikk for å gå til seksjonen. Dra eller bruk pilene for å flytte den.')}</p>}
+          {layout.length > 0 && <p className={`${s.hint} ${p.dragTip}`}>{t('Klikk for å gå til seksjonen. Dra eller bruk pilene for å flytte den.')}</p>}
+          {layout.length > 0 && <p className={`${s.hint} ${p.touchTip}`}>{t('Trykk for å gå til seksjonen. Bruk pilene for å flytte den.')}</p>}
           <ol className={p.outline}>
             {layout.map((block, i) => {
               const label = config.blocks[block.blockType]?.label ?? block.blockType
@@ -177,7 +187,8 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
 
       {tab === 'add' && (
         <section id="vb-add" role="tabpanel" aria-labelledby="vb-tab-add" className={s.panel}>
-          <p className={s.hint}>{t('Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.')}</p>
+          <p className={`${s.hint} ${p.dragTip}`}>{t('Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.')}</p>
+          <p className={`${s.hint} ${p.touchTip}`}>{t('Trykk på en seksjon for å legge den til under den valgte.')}</p>
           {presets.length > 0 && (
             <details className={p.galleryGroup} open>
               <summary>{t('Lagrede seksjoner')}</summary>

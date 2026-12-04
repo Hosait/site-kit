@@ -16,7 +16,7 @@ import s from './newPage.module.css'
  * Payload's own create view saves an empty draft the moment it opens (pages autosave), so leaving it
  * left «Uten tittel» pages behind; src/proxy.ts sends /admin/collections/pages/create here.
  */
-export async function NewPageView({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function NewPageView({ initPageResult, params, searchParams, viewActions }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   const admin = req.payload.config.routes.admin
   if (!req.user) redirect(`${admin}/login?redirect=${encodeURIComponent(`${admin}/new-page`)}`)
@@ -37,6 +37,7 @@ export async function NewPageView({ initPageResult, params, searchParams }: Admi
       permissions={permissions}
       searchParams={searchParams}
       user={user}
+      viewActions={viewActions}
       visibleEntities={visibleEntities}
     >
       <Gutter className={s.page}>

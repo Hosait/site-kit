@@ -13,7 +13,7 @@ import { PageTree } from './PageTree'
 import s from './pageTree.module.css'
 
 /** «Sidetre» (/admin/page-tree): the pages as the site nests them; drag or use the arrows to move one. */
-export async function PageTreeView({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function PageTreeView({ initPageResult, params, searchParams, viewActions }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   const admin = req.payload.config.routes.admin
   if (!req.user) redirect(`${admin}/login?redirect=${encodeURIComponent(`${admin}/page-tree`)}`)
@@ -29,6 +29,7 @@ export async function PageTreeView({ initPageResult, params, searchParams }: Adm
       permissions={permissions}
       searchParams={searchParams}
       user={req.user ?? undefined}
+      viewActions={viewActions}
       visibleEntities={visibleEntities}
     >
       <Gutter className={s.page}>

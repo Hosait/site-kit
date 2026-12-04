@@ -68,7 +68,11 @@
   .paginator__page,
   .clickable-arrow,
   .array-actions__button,
-  .nav__log-out {
+  .nav__log-out,
+  .sort-column__button,
+  .relationship--single-value__drawer-toggler,
+  .toolbar-popup__button,
+  .toolbar-popup__dropdown {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -105,7 +109,12 @@
   .clickable-arrow,
   .popup-button,
   .array-actions__button,
-  .nav__log-out {
+  .nav__log-out,
+  // A list column's sort arrows, a relationship's «open» icon, the rich text toolbar's buttons and menus.
+  .sort-column__button,
+  .relationship--single-value__drawer-toggler,
+  .toolbar-popup__button,
+  .toolbar-popup__dropdown {
     min-width: 44px;
     min-height: 44px;
   }

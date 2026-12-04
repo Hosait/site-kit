@@ -51,7 +51,7 @@
   font-size: 13px;
 }
 .filters select {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--theme-elevation-150);
   border-radius: 4px;
@@ -103,6 +103,10 @@
   font-size: 17px;
   margin: 0 0 10px;
 }
+/* A wide table (the monthly report's key figures) scrolls inside its card instead of widening the page. */
+.scroll {
+  overflow-x: auto;
+}
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -125,8 +129,10 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* The first column: a long address breaks anywhere, a word such as «Besøkende» stays whole. */
 .path {
-  word-break: break-all;
+  min-width: 8em;
+  overflow-wrap: anywhere;
 }
 .bar {
   position: relative;
@@ -149,6 +155,14 @@
   color: var(--theme-elevation-600);
   margin: 6px 0 0;
 }
+/* A link in a note (Konverteringer: «Skjema → Innsendinger») is a 44 px target on a touch screen. */
+@media (pointer: coarse) {
+  .note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -157,7 +171,7 @@
 .links a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--theme-elevation-150);
   border-radius: 4px;
