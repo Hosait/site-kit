@@ -63,6 +63,14 @@ test('a title gets the site name unless it already ends with it, also when it ha
   assert.equal(title('Om oss'), `Om oss | ${name}`)
 })
 
+test('the home page also gets the site name, unless its title already has it', () => {
+  const name = SITES[DEFAULT_SITE].name
+  const home = (t: string) => (meta({ ...page([]), title: t, isHome: true } as unknown as Page).title as { absolute: string }).absolute
+  assert.equal(home('Welcome'), `Welcome | ${name}`)
+  assert.equal(home(name), name)
+  assert.equal(home(`${name} – a better future`), `${name} – a better future`)
+})
+
 test('articles keep their lead and hero image', () => {
   const a = { id: 2, title: 'Nytt kontor', kind: 'news', lead: 'Vi flytter.', heroImage: media('/media/a.webp'), meta: {}, updatedAt: '', createdAt: '' } as unknown as Article
   const m = meta(a)

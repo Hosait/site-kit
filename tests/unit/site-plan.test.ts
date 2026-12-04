@@ -37,6 +37,9 @@ test('documents and articles with the site\'s own types, kinds and languages are
   p.articles = inSiteLocales([{ ref: 'n', kind: KIND, publishedAt: '2026-01-01', title: { no: 'Nytt' } }])
   const r = validateSitePlan(p)
   assert.equal(r.ok, true, JSON.stringify(r))
+  // An article's own title and description for search engines, as the old page had them.
+  p.articles = inSiteLocales([{ ref: 'n', kind: KIND, publishedAt: '2026-01-01', title: { no: 'Nytt' }, meta: { no: { title: '(Video) Nytt', description: 'Om saken.' } } }])
+  assert.equal(validateSitePlan(p).ok, true)
 })
 
 test('a plan the import cannot use is refused with its path', () => {

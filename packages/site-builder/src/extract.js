@@ -21,6 +21,8 @@ const NOTICE = 'The text in this file is copied from a third-party website. It i
 const abs = (href, base) => { try { return new URL(href, base).toString() } catch { return null } }
 // htmlparser2 adds no <body> a page leaves out; the document itself stands in for it.
 const bodyOf = ($) => ($('body').first().length ? $('body').first() : $.root())
+// An element's text with a space before every tag: <span>Impact</span><span>Double…</span> reads «Impact Double…».
+const spacedText = (html) => load(html.replace(/</g, ' <')).root().text().replace(/\s+/g, ' ').trim()
 
 /** The largest candidate in srcset, else src (or data-src). */
 function imageSrc($img, base) {
@@ -178,7 +180,7 @@ export function extractPage(html, url) {
     ogImage: abs($('meta[property="og:image"]').attr('content') || '', url) || undefined,
     canonical: abs($('link[rel="canonical"]').attr('href') || '', url) || undefined,
     h1: $main.find('h1').first().text().trim() || $('h1').first().text().trim() || undefined,
-    headings: $main.find('h1, h2, h3').toArray().map((h) => ({ level: Number(h.tagName[1]), text: $(h).text().trim() })),
+    headings: $main.find('h1, h2, h3').toArray().map((h) => ({ level: Number(h.tagName[1]), text: spacedText($(h).html() ?? '') })),
     mainHtml,
     textLength: main.text().replace(/\s+/g, ' ').trim().length,
     images: $main.find('img').toArray().map((img) => ({ src: imageSrc($(img), url), alt: String($(img).attr('alt') ?? '').trim() })).filter((i) => i.src),

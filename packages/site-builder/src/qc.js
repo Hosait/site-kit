@@ -11,7 +11,7 @@ import { check, defaultLaunch, openBrowser, pathOf, pool, reason, slug, withGuar
 import { extractPage } from './extract.js'
 import { decode } from './html.js'
 import { get as netGet } from './net.js'
-import { headingScore, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, textSimilarity, uncropped, visualScore } from './qc-score.js'
+import { headingScore, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, shownHtml, textSimilarity, uncropped, visualScore } from './qc-score.js'
 import { qcHtml, qcMarkdown } from './qc-report.js'
 import { designDiff, measurePage, tokensFrom } from './style.js'
 
@@ -66,7 +66,7 @@ export function applyAccepted(problems, page, accepted) {
 /** Content problems of one page against its thresholds. */
 export function scorePage(oldPage, newPage, { thresholds, moved, dead, oldOrigin, newOrigin, expectedPath }) {
   const scores = {
-    text: textSimilarity(oldPage.mainHtml ?? '', newPage.mainHtml ?? ''),
+    text: textSimilarity(shownHtml(oldPage.mainHtml), shownHtml(newPage.mainHtml)),
     headings: headingScore(oldPage.headings ?? [], newPage.headings ?? []),
     images: matchImages(oldPage.images ?? [], newPage.images ?? []),
     links: matchLinks(oldPage.links ?? [], newPage.links ?? [], { oldOrigin, newOrigin, moved, dead, self: oldPage.path }),

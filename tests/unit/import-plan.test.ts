@@ -49,6 +49,15 @@ test('imports media from the plan folder, pages in two passes, then site setting
   assert.equal(r.pages, plan().pages.length)
 })
 
+test('an article keeps its own title and description for search engines', async () => {
+  const payload = fakePayload()
+  const p = plan()
+  p.articles = inSiteLocales([{ ref: 'v', kind: KIND, publishedAt: '2026-01-01', title: { no: 'Vi er her' }, meta: { no: { title: '(Video) Vi er her', description: 'Om oss.' } } }])
+  await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
+  const article = payload.calls.find((c) => c.op === 'create' && c.collection === 'articles')
+  assert.deepEqual((article?.data as any)?.meta, { title: '(Video) Vi er her', description: 'Om oss.' })
+})
+
 test('a database with content is refused, unless reset deletes every content collection first', async () => {
   await assert.rejects(importPlan(fakePayload(3), plan(), { baseDir: 'tests/fixtures', toLexical }), /already has content/)
   const payload = fakePayload(3)

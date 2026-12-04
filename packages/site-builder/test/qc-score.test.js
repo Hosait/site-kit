@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { PNG } from 'pngjs'
 
 import { png } from './png.js'
-import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, SAME_PICTURE, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
+import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, SAME_PICTURE, shownHtml, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
 
 test('words come from text or HTML, lower case, letters and digits only', () => {
   assert.deepEqual(words('<p>Hello, <b>World</b> 2024!</p>'), ['hello', 'world', '2024'])
@@ -32,6 +32,32 @@ test('headings are compared by text and order, not level', () => {
   assert.deepEqual(r.missing, ['team'])
   const swapped = headingScore(old, [{ text: 'Team' }, { text: 'About us' }, { text: 'Contact' }])
   assert.ok(swapped.score < 1)
+})
+
+test('a new h1 the old page did not have is not an extra heading', () => {
+  const old = [{ level: 2, text: 'Vision' }, { level: 2, text: 'Mission' }]
+  assert.equal(headingScore(old, [{ level: 1, text: 'Acme' }, { level: 2, text: 'Vision' }, { level: 2, text: 'Mission' }]).score, 1)
+  // When the old page had an h1, a different one is still a difference.
+  assert.ok(headingScore([{ level: 1, text: 'Home' }, ...old], [{ level: 1, text: 'Acme' }, ...old]).score < 1)
+})
+
+test('a heading split in two, or two joined, is matched by its text', () => {
+  const old = [{ level: 2, text: 'Our impact Double bottom line' }, { level: 2, text: 'Team' }]
+  const split = headingScore(old, [{ level: 2, text: 'Our impact' }, { level: 3, text: 'Double bottom line' }, { level: 2, text: 'Team' }])
+  assert.equal(split.score, 1)
+  assert.equal(headingScore([{ text: 'Our impact' }, { text: 'Double bottom line' }], [{ text: 'Our impact Double bottom line' }]).score, 1)
+  // Two headings that are each on the old page stay two.
+  assert.deepEqual(headingScore([{ text: 'Team' }, { text: 'Contact' }], [{ text: 'Team' }]).missing, ['contact'])
+})
+
+test('text a visitor does not see without opening it is not compared', () => {
+  assert.equal(shownHtml('<p>A</p>'), '<p>A</p>')
+  const closed = shownHtml('<details><summary>Kari</summary><p>Long bio</p></details><details open><summary>Ola</summary><p>Shown</p></details>')
+  assert.match(closed, /Kari/)
+  assert.doesNotMatch(closed, /Long bio/)
+  assert.match(closed, /Shown/)
+  assert.doesNotMatch(shownHtml('<div hidden>x1</div><template><p>x2</p></template><dialog><p>x3</p></dialog><p>y</p>'), /x1|x2|x3/)
+  assert.equal(textSimilarity(shownHtml('<p>Team</p><details><summary>Kari</summary><p>Bio text here</p></details>'), '<p>Team</p><p>Kari</p>'), 1)
 })
 
 test('image keys drop what CMSs add to a file name', () => {

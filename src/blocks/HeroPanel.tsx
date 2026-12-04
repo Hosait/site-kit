@@ -18,7 +18,7 @@ export function HeroPanel({
 }: {
   block: HeroBlock
   media: Media
-  H: 'h1' | 'h2'
+  H: 'h1' | 'h2' | 'p'
   site: SiteKey
   locale: Locale
   isFirst?: boolean
@@ -42,7 +42,7 @@ export function HeroPanel({
  * Hero «aside» («Bilde til venstre, tekst ved siden av»): the article layout's columns and spaces
  * (ArticleAside), so a page like a case study starts as the site's articles do.
  */
-export function HeroAside({ block, media, H, site, locale, isFirst }: { block: HeroBlock; media: Media; H: 'h1' | 'h2'; site: SiteKey; locale: Locale; isFirst?: boolean }) {
+export function HeroAside({ block, media, H, site, locale, isFirst }: { block: HeroBlock; media: Media; H: 'h1' | 'h2' | 'p'; site: SiteKey; locale: Locale; isFirst?: boolean }) {
   return (
     <section className="wrap-wide grid gap-x-8 gap-y-8 pb-6 pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pt-[var(--article-top,3rem)]">
       <Img media={media} priority={isFirst} sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />

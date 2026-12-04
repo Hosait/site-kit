@@ -17,6 +17,11 @@ test('a link is named as a screen reader names it: a logo link by its picture\'s
   assert.deepEqual(p.links, ['https://ferd.no/', 'https://klp.no/'])
 })
 
+test('a heading of two spans reads as two words where they meet', () => {
+  const p = extractPage(shell('<main><h2><span>Our impact</span><span>Double bottom line</span></h2><h3>A<br>B</h3><p>Text long enough to be the content of this page.</p></main>'), 'https://acme.no/about')
+  assert.deepEqual(p.headings.map((h) => h.text), ['Our impact Double bottom line', 'A B'])
+})
+
 test('main content comes from <main>, without scripts, nav or event handlers', () => {
   const p = extractPage(shell('<main><h1>About</h1><p onclick="x()">We make things that last for many years in Norway and beyond.</p><script>evil()</script><nav>skip</nav></main>', 'About'), 'https://acme.no/about')
   assert.equal(p.h1, 'About')

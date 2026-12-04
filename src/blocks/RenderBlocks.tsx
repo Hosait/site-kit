@@ -62,6 +62,7 @@ type RenderContext = { site: SiteKey; locale: Locale; pageId?: number; draft?: b
  * Tegner sidens seksjoner i rekkefølge. Første seksjon får h1 og laster bildet med en gang.
  * `nested` er innholdet i en felles seksjon: den får ikke selv vise felles seksjoner.
  * `offset`: where `blocks` starts in the page's layout, when the page draws it in parts.
+ * `h1Above`: the page's h1 when the page draws it above the blocks (the title band).
  */
 export function RenderBlocks({
   blocks,
@@ -73,13 +74,14 @@ export function RenderBlocks({
   looks,
   first = true,
   offset = 0,
-}: { blocks: Page['layout']; first?: boolean; offset?: number } & RenderContext) {
+  h1Above,
+}: { blocks: Page['layout']; first?: boolean; offset?: number; h1Above?: string } & RenderContext) {
   if (!blocks?.length) return null
   const ctx = { site, locale, pageId, draft, nested, looks }
   return (
     <>
       {blocks.map((block, index) => {
-        const section = renderFramed(block, { site, locale, isFirst: first && index === 0 }, ctx, index)
+        const section = renderFramed(block, { site, locale, isFirst: first && index === 0, ...(offset + index === 0 && h1Above ? { h1Above } : {}) }, ctx, index)
         // Each of the page's own sections is marked (`display: contents`, so the layout is unchanged):
         // for the visual editor, and for the pencils an editor sees on the live page (EditOnPage).
         // A global section's content is not.
@@ -96,7 +98,7 @@ export function RenderBlocks({
 }
 
 /** A block inside its «Seksjonsoppsett» frame. Blocks in a column use the same frame. */
-function renderFramed(block: AnyBlock, props: { site: SiteKey; locale: Locale; isFirst: boolean }, ctx: RenderContext, index: number) {
+function renderFramed(block: AnyBlock, props: { site: SiteKey; locale: Locale; isFirst: boolean; h1Above?: string }, ctx: RenderContext, index: number) {
   return (
     <SectionFrame key={block.id ?? index} section={(block as { section?: SectionValues | null }).section} styleClasses={STYLE_CLASSES}>
       {renderBlock(withLookDefault(block, ctx.looks), props, ctx)}
@@ -115,7 +117,7 @@ async function GlobalSectionBlock({ block, isFirst, ...ctx }: { block: { globalS
 
 function renderBlock(
   block: AnyBlock,
-  props: { site: SiteKey; locale: Locale; isFirst: boolean },
+  { h1Above, ...props }: { site: SiteKey; locale: Locale; isFirst: boolean; h1Above?: string },
   ctx: RenderContext,
 ) {
   const { locale } = props
@@ -123,7 +125,7 @@ function renderBlock(
   const key = block.id ?? undefined
   switch ((block as AnyBlock).blockType) {
     case 'hero':
-      return <HeroComponent key={key} block={block as never} {...props} />
+      return <HeroComponent key={key} block={block as never} {...props} h1Above={h1Above} />
     case 'childPages':
       return <ChildPagesComponent key={key} block={block as never} {...props} pageId={pageId} />
     case 'content':
