@@ -482,3 +482,29 @@ test('an editor sends the page for approval from the visual editor; only publish
     await page.request.delete(`/api/pages/${id}`)
   }
 })
+
+test('a long word in a section does not widen the side panels: the outline and the comment form stay inside', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the editor is checked on desktop')
+  await signIn(page)
+  // An address or a long word with no place to break, as in a section whose text is a file name.
+  const long = `/api/media/file/${'hjemmesidevideoplakat-'.repeat(5)}.jpg`
+  const res = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}&draft=true`, {
+    data: { title: `Lang tekst ${Date.now()}`, slug: `lang-tekst-${Date.now()}`, site: DEFAULT_SITE, _status: 'draft', layout: [{ blockType: 'hero', variant: 'text', heading: long, text: 'En ingress.' }] },
+  })
+  expect(res.ok(), await res.text()).toBeTruthy()
+  const id = ((await res.json()) as { doc: { id: number } }).doc.id
+  const overflowing = () => page.locator('aside').evaluateAll((asides) => asides.filter((a) => a.scrollWidth > a.clientWidth + 1).length)
+  try {
+    await page.goto(`/admin/visual/pages/${id}`)
+    await expect(page.getByRole('tab', { name: /^Seksjoner \(\d+\)$/ })).toBeVisible({ timeout: 120_000 })
+    await expect(sectionsTab(page).getByText(/hjemmesidevideoplakat/)).toBeVisible()
+    expect(await overflowing()).toBe(0)
+    // The arrows that move a section stay in view.
+    await expect(sectionsTab(page).getByRole('button', { name: /^Flytt «.+» ned$/ })).toBeInViewport()
+    await page.getByRole('tab', { name: /^Kommentarer \(\d+\)$/ }).click()
+    await expect(page.getByRole('button', { name: 'Kommenter', exact: true })).toBeInViewport()
+    expect(await overflowing()).toBe(0)
+  } finally {
+    await page.request.delete(`/api/pages/${id}`)
+  }
+})
