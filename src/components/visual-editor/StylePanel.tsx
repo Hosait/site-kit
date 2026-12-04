@@ -11,6 +11,7 @@ import { appearanceBody, BUTTON_SHAPES, familyOf, FONT_ROLES, SLOT_SHORT, slotsW
 import { loadAppearance, saveAppearance, type AppearanceDoc } from './api'
 import s from './editor.module.css'
 import p from './panels.module.css'
+import { useBringUp } from './Sidebar'
 
 type Props = {
   /** site/theme.json, checked: what an empty field falls back to. */
@@ -21,6 +22,8 @@ type Props = {
   appearanceHref: string
   /** A draft or publish was saved: the preview reloads. */
   onSaved: () => void
+  /** Shown (the panel stays mounted while hidden): on a phone it then scrolls into view. */
+  open: boolean
 }
 
 type Status = 'loading' | 'idle' | 'dirty' | 'saving' | 'saved' | 'publishing' | 'published' | 'error'
@@ -39,7 +42,7 @@ const STATUS_TEXT: Record<Status, string> = {
  * «Stil»: the site's look in a few choices, for every page at once. Changes are saved as a draft of
  * «Utseende for nettstedet» and shown in the preview; visitors see them once the style is published.
  */
-export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) {
+export function StylePanel({ base, fontSlots, appearanceHref, onSaved, open }: Props) {
   const [draft, setDraft] = useState<AppearanceDoc | null>(null)
   const [edits, setEdits] = useState(0)
   const [unpublished, setUnpublished] = useState(false)
@@ -47,6 +50,7 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
   const [error, setError] = useState('')
   const idBase = useId()
   const { t } = useAdminText()
+  const root = useBringUp<HTMLDivElement>(open)
   // Refs are for the save queue only (effects and event handlers), never for drawing.
   const draftRef = useRef<AppearanceDoc | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -118,7 +122,7 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
 
   if (!draft) {
     return (
-      <div className={p.inspector}>
+      <div ref={root} className={p.inspector}>
         <h2 className={s.panelTitle}>{t('Stil')}</h2>
         {statusLine}
       </div>
@@ -132,7 +136,7 @@ export function StylePanel({ base, fontSlots, appearanceHref, onSaved }: Props) 
   const pickFont = (role: FontRole, f: Family) => change((d) => withFamily(d, role, f))
 
   return (
-    <div className={p.inspector}>
+    <div ref={root} className={p.inspector}>
       <h2 className={s.panelTitle}>{t('Stil for hele nettstedet')}</h2>
       <p className={s.hint}>{t('Gjelder alle sider. Du ser endringene her med en gang; besøkende ser dem når du publiserer stilen.')}</p>
 

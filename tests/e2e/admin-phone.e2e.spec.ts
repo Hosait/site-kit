@@ -1,4 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
 /**
  * The admin on a phone (the «mobile» project, a touch screen 412 px wide): pages fit the width, the
@@ -19,6 +21,7 @@ async function signIn(page: Page) {
 }
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+const tall = async (control: Locator) => expect((await control.boundingBox())!.height, await control.evaluate((e) => e.outerHTML.slice(0, 120))).toBeGreaterThanOrEqual(44)
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'the phone layout'))
 
@@ -101,4 +104,102 @@ test('the visual editor shows the panel a tab opens, and its preview has no cook
   const preview = page.frameLocator('iframe[title="Forhåndsvisning av siden"]')
   await expect(preview.locator('main').first()).toBeVisible({ timeout: 60_000 })
   await expect(preview.getByRole('region', { name: 'Informasjonskapsler' })).toHaveCount(0)
+})
+
+test('on an empty page the editor says to tap, and «Stil» opens in view from an icon-only button', async ({ page }) => {
+  test.setTimeout(120_000)
+  await signIn(page)
+  const slug = `phone-empty-${Date.now()}`
+  const created = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}&draft=true`, { data: { title: `Tom side ${slug}`, slug, site: DEFAULT_SITE, _status: 'draft' } })
+  expect(created.ok()).toBeTruthy()
+  const id = ((await created.json()) as { doc: { id: number } }).doc.id
+  try {
+    await page.goto(`/admin/visual/pages/${id}`)
+    const empty = page.getByText('Siden er tom. Trykk på en seksjon under «Legg til» for å legge den til.')
+    await expect(empty).toBeVisible({ timeout: 60_000 })
+    expect(parseFloat(await empty.evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14)
+    await expect(page.getByText(/^Siden er tom\. Dra/)).toBeHidden()
+    await expect(page.getByText('Trykk på en seksjon for å legge den til under den valgte.')).toBeVisible()
+    await expect(page.getByText(/^Dra en seksjon inn på siden/)).toBeHidden()
+
+    // «Stil» is an icon with its name for screen readers; its panel comes into view below the preview.
+    const style = page.getByRole('button', { name: 'Stil', exact: true })
+    expect((await style.boundingBox())!.width).toBeLessThan(80)
+    await style.click()
+    await expect(page.getByRole('heading', { name: 'Stil for hele nettstedet' })).toBeInViewport({ timeout: 30_000 })
+  } finally {
+    await page.request.delete(`/api/pages/${id}`)
+  }
+})
+
+test('a form lists its fields by label, closed, and a submission reads as label and answer', async ({ page }) => {
+  test.setTimeout(120_000)
+  await signIn(page)
+  const thanks = { root: { type: 'root', format: '', indent: 0, version: 1, direction: null, children: [{ type: 'paragraph', format: '', indent: 0, version: 1, direction: null, children: [{ type: 'text', text: 'Takk', version: 1 }] }] } }
+  const form = await page.request.post(`/api/forms?locale=${DEFAULT_LOCALE}`, {
+    data: {
+      title: `Telefontest ${Date.now()}`,
+      confirmationMessage: thanks,
+      fields: [
+        { blockType: 'text', name: 'navn', label: 'Fullt navn', required: true },
+        { blockType: 'email', name: 'epost', label: 'E-postadresse' },
+        { blockType: 'checkbox', name: 'ok', label: 'Godtar vilkårene' },
+      ],
+    },
+  })
+  expect(form.ok(), await form.text()).toBeTruthy()
+  const formId = ((await form.json()) as { doc: { id: number } }).doc.id
+  let sentId: number | undefined
+  try {
+    const sent = await page.request.post('/api/form-submissions', {
+      data: { form: formId, submissionData: [{ field: 'navn', value: 'Kari Nordmann' }, { field: 'epost', value: 'kari@example.com' }, { field: 'ok', value: 'true' }] },
+    })
+    expect(sent.ok(), await sent.text()).toBeTruthy()
+    sentId = ((await sent.json()) as { doc: { id: number } }).doc.id
+
+    await page.goto(`/admin/collections/forms/${formId}`)
+    const rows = page.locator('.blocks-field__row')
+    await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+    await expect(rows.first()).toContainText('Fullt navn')
+    await expect(rows.nth(1)).toContainText('E-postadresse')
+    await expect(page.getByText('Uten tittel')).toHaveCount(0)
+    await expect(page.locator('#field-fields__0__label')).toBeHidden()
+    await tall(page.locator('.toolbar-popup__button').first())
+    expect(await fits(page)).toBe(true)
+
+    await page.goto(`/admin/collections/form-submissions/${sentId}`)
+    await expect(page.getByText('Kari Nordmann')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('Fullt navn')).toBeVisible()
+    await expect(page.getByText('Godtar vilkårene')).toBeVisible()
+    await expect(page.getByText('Ja', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Submission Data|Submission Datum/)).toHaveCount(0)
+    await tall(page.locator('.relationship--single-value__drawer-toggler').first())
+    expect(await fits(page)).toBe(true)
+  } finally {
+    if (sentId) await page.request.delete(`/api/form-submissions/${sentId}`)
+    await page.request.delete(`/api/forms/${formId}`)
+  }
+})
+
+test('analytics fits a phone, with «Søk» in its top bar and 44 px controls; list sort arrows are 44 px', async ({ page }) => {
+  test.setTimeout(120_000)
+  await signIn(page)
+  await page.goto('/admin/analytics?tab=reports')
+  await expect(page.getByRole('heading', { name: /^Månedsrapport/ })).toBeVisible({ timeout: 60_000 })
+  expect(await fits(page), 'the reports tab is wider than the screen').toBe(true)
+  await expect(page.locator('.app-header').getByRole('button', { name: 'Søk', exact: true })).toBeVisible()
+  for (const control of await page.locator('form select, form button[type=submit]').all()) await tall(control)
+  for (const link of (await page.locator('a[download]').all()).slice(0, 3)) await tall(link)
+  await tall(page.getByRole('button', { name: 'Skriv ut / lagre som PDF' }))
+
+  await page.goto('/admin/analytics?tab=conversions')
+  await tall(page.getByRole('link', { name: 'Skjema → Innsendinger' }))
+  await page.goto('/admin/analytics?tab=settings')
+  await tall(page.getByRole('link', { name: 'Endre innstillinger' }))
+
+  await page.goto('/admin/collections/pages')
+  const arrow = page.locator('.sort-column__button').first()
+  await expect(arrow).toBeVisible({ timeout: 30_000 })
+  expect((await arrow.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+  await tall(arrow)
 })

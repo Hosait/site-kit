@@ -45,6 +45,7 @@ import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { MediaViewToggle as MediaViewToggle_ba59ba2978943d3e5fabb4d24abab31f } from '../../../components/admin/MediaViewToggle'
 import { ReleasePanel as ReleasePanel_b3d4ad40db33031147048642f6cfc494 } from '../../../components/admin/releases/ReleasePanel'
+import { SubmissionAnswers as SubmissionAnswers_5012b9ca9067f87f30f4fb0b591f955f } from '../../../components/admin/SubmissionAnswers'
 import { SingleSettings as SingleSettings_12d0a524460161f35ac3a5436a8bac16 } from '../../../components/admin/SingleSettings'
 import { AiKeyPanel as AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade } from '../../../components/admin/AiKeyPanel'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -120,6 +121,7 @@ export const importMap = {
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/components/admin/MediaViewToggle#MediaViewToggle": MediaViewToggle_ba59ba2978943d3e5fabb4d24abab31f,
   "/components/admin/releases/ReleasePanel#ReleasePanel": ReleasePanel_b3d4ad40db33031147048642f6cfc494,
+  "/components/admin/SubmissionAnswers#SubmissionAnswers": SubmissionAnswers_5012b9ca9067f87f30f4fb0b591f955f,
   "/components/admin/SingleSettings#SingleSettings": SingleSettings_12d0a524460161f35ac3a5436a8bac16,
   "/components/admin/AiKeyPanel#AiKeyPanel": AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,

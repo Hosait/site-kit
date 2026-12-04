@@ -7,6 +7,7 @@ import { useAdminText } from '@/lib/admin-i18n/client'
 import { proposeAiEdit, saveAppearance, type AiChange, type AiResult, type Block } from './api'
 import s from './editor.module.css'
 import p from './panels.module.css'
+import { useBringUp } from './Sidebar'
 
 type Props = {
   hidden: boolean
@@ -32,6 +33,7 @@ const VERB: Partial<Record<AiChange['kind'], string>> = { added: 'Legges til', r
  */
 export function AiPanel(props: Props) {
   const { t } = useAdminText()
+  const root = useBringUp<HTMLDivElement>(!props.hidden)
   const fieldId = useId()
   const [request, setRequest] = useState('')
   const [busy, setBusy] = useState(false)
@@ -78,7 +80,7 @@ export function AiPanel(props: Props) {
 
   const changes = result?.res.changes ?? []
   return (
-    <div className={p.inspector} hidden={props.hidden}>
+    <div ref={root} className={p.inspector} hidden={props.hidden}>
       <h2 className={s.panelTitle}>{t('Beskriv endringen')}</h2>
       <p className={s.hint}>
         {t('Skriv hva du vil endre på siden, for eksempel «Vis tallene i bokser» eller «Gjør innledningen kortere». Forslaget lagres som utkast; ingenting publiseres før noen godkjenner det.')}

@@ -187,7 +187,8 @@ export function applyPatch(layout: Block[], patch: AiPatch, cfg: EditorConfig, o
           block = r.block
         }
         if (!insertAfter(op.after, { key: `+${k}`, block })) return fail(say('seksjon {n} finnes ikke', { n: op.after }))
-        return void changes.push({ kind: 'added', where: say('Ny seksjon ({label}) etter seksjon {n}', { label: def.label, n: op.after }) })
+        const where = op.after === 0 ? say('Ny seksjon ({label}) øverst', { label: def.label }) : say('Ny seksjon ({label}) etter seksjon {n}', { label: def.label, n: op.after })
+        return void changes.push({ kind: 'added', where })
       }
       case 'removeBlock': {
         const [item] = work.splice(at(op.block), 1)

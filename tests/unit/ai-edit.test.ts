@@ -94,6 +94,13 @@ test('sections keep the numbers the model saw, also after removes, moves and add
   assert.equal(run({ op: 'removeBlock', block: 1 }, { op: 'setText', block: 1, path: 'heading', text: 'x' }).ok, false)
 })
 
+test('a section added first is «øverst», not «etter seksjon 0»', () => {
+  const r = run({ op: 'addBlock', blockType: 'divider', after: 0, values: [] }, { op: 'addBlock', blockType: 'divider', after: 1, values: [] })
+  assert.ok(r.ok, failed(r).join(' '))
+  assert.match(r.applied.changes[0].where, /^Ny seksjon \(.+\) øverst$/)
+  assert.match(r.applied.changes[1].where, /etter seksjon 1$/)
+})
+
 test('a row one past the last adds a row; removeItem takes one away', () => {
   const r = run({ op: 'setText', block: 1, path: 'items.1.value', text: '400+' }, { op: 'setText', block: 1, path: 'items.1.label', text: 'Partnere' })
   assert.ok(r.ok, failed(r).join(' '))

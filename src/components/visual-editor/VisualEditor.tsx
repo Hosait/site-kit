@@ -363,12 +363,12 @@ export function VisualEditor(props: Props) {
               setAiOpen((o) => o && false)
             }}
           >
-            <Palette size={18} aria-hidden /> {t('Stil')}
+            <Palette size={18} aria-hidden /> <span className={s.btnLabel}>{t('Stil')}</span>
           </button>
         )}
         {props.ai && canEdit && (
           <button type="button" className={s.btn} aria-pressed={Boolean(aiOpen)} onClick={() => (setAiOpen(!aiOpen), setStyleOpen(false))}>
-            <Sparkles size={18} aria-hidden /> {t('Beskriv endringen')}
+            <Sparkles size={18} aria-hidden /> <span className={s.btnLabel}>{t('Beskriv endringen')}</span>
           </button>
         )}
         <a href={formHref} className={s.btn}>{t('Alle felt')}</a>
@@ -452,7 +452,7 @@ export function VisualEditor(props: Props) {
         )}
         {styleSeen && (
           <div hidden={!styleOpen}>
-            <StylePanel key={styleKey} base={props.baseTheme} fontSlots={props.fontSlots} appearanceHref={props.appearanceHref} onSaved={() => setRefreshToken((t) => t + 1)} />
+            <StylePanel key={styleKey} open={styleOpen} base={props.baseTheme} fontSlots={props.fontSlots} appearanceHref={props.appearanceHref} onSaved={() => setRefreshToken((t) => t + 1)} />
           </div>
         )}
         {styleOpen || aiOpen ? null : block && def ? (

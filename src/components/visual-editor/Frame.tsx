@@ -11,6 +11,7 @@ import { boxOf } from '@/lib/visual-editor/box'
 
 import type { Block } from './api'
 import s from './editor.module.css'
+import panels from './panels.module.css'
 import { FreeformOverlay, gridMetrics } from './FreeformOverlay'
 
 export type Drag = { kind: 'new'; slug: string } | { kind: 'preset'; block: Block } | { kind: 'move'; from: number }
@@ -449,7 +450,10 @@ export function Frame(props: Props) {
             ) : null,
           )}
         {count === 0 && !drag && (
-          <p className={s.empty}>{t('Siden er tom. Dra en seksjon hit fra biblioteket, eller klikk på en seksjon i biblioteket.')}</p>
+          <p className={s.empty}>
+            <span className={panels.dragTip}>{t('Siden er tom. Dra en seksjon hit fra biblioteket, eller klikk på en seksjon i biblioteket.')}</span>
+            <span className={panels.touchTip}>{t('Siden er tom. Trykk på en seksjon under «Legg til» for å legge den til.')}</span>
+          </p>
         )}
         {drag && (
           <div

@@ -406,10 +406,18 @@
   gap: 0.5rem;
 }
 
-/* Tips about dragging and dropping files: there is no mouse to do it with on a touch screen. */
+/* Tips about dragging and dropping: there is no mouse to do it with on a touch screen, which gets its own tip. */
+.touchTip {
+  display: none;
+}
+
 @media (pointer: coarse) {
   .dragTip {
     display: none;
+  }
+
+  .touchTip {
+    display: revert;
   }
 }
 

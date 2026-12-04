@@ -87,7 +87,7 @@ const countryName = (code: string) => {
 }
 const siteName = (k: string) => (k in SITES ? SITES[k as keyof typeof SITES].name : k)
 
-export async function AnalyticsView({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function AnalyticsView({ initPageResult, params, searchParams, viewActions }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   request().language = req.i18n.language === 'en' ? 'en' : 'nb'
   if (!req.user) redirect('/admin/login?redirect=%2Fadmin%2Fanalytics')
@@ -105,6 +105,7 @@ export async function AnalyticsView({ initPageResult, params, searchParams }: Ad
       permissions={permissions}
       searchParams={searchParams}
       user={req.user ?? undefined}
+      viewActions={viewActions}
       visibleEntities={visibleEntities}
     >
       <Gutter className={styles.page}>{children}</Gutter>
@@ -236,35 +237,37 @@ function Table({
   if (!rows.length) return <p className={styles.muted}>{empty}</p>
   const max = barCol !== undefined ? Math.max(...rows.map((r) => Number(String(r[barCol]).replace(/\D/g, '')) || 0), 1) : 1
   return (
-    <table className={styles.table}>
-      <thead>
-        <tr>
-          {head.map((h, i) => (
-            <th key={i} className={h.num ? styles.num : undefined} scope="col">
-              {h.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => {
-          const w = barCol !== undefined ? `${Math.round(((Number(String(r[barCol]).replace(/\D/g, '')) || 0) / max) * 100)}%` : undefined
-          return (
-            <tr key={i}>
-              {r.map((c, j) => (
-                <td
-                  key={j}
-                  className={[head[j]?.num ? styles.num : '', j === 0 && w ? styles.bar : '', j === 0 ? styles.path : ''].join(' ')}
-                  style={j === 0 && w ? ({ '--w': w } as React.CSSProperties) : undefined}
-                >
-                  <span>{c}</span>
-                </td>
-              ))}
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+    <div className={styles.scroll}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            {head.map((h, i) => (
+              <th key={i} className={h.num ? styles.num : undefined} scope="col">
+                {h.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => {
+            const w = barCol !== undefined ? `${Math.round(((Number(String(r[barCol]).replace(/\D/g, '')) || 0) / max) * 100)}%` : undefined
+            return (
+              <tr key={i}>
+                {r.map((c, j) => (
+                  <td
+                    key={j}
+                    className={[head[j]?.num ? styles.num : '', j === 0 && w ? styles.bar : '', j === 0 ? styles.path : ''].join(' ')}
+                    style={j === 0 && w ? ({ '--w': w } as React.CSSProperties) : undefined}
+                  >
+                    <span>{c}</span>
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

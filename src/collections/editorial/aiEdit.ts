@@ -126,24 +126,25 @@ type LogRow = {
 }
 
 async function log(req: PayloadRequest, r: LogRow) {
-  await req.payload.create({
-    collection: 'ai-requests',
-    data: {
-      user: r.user.id,
-      actor: r.user.email,
-      site: r.site,
-      page: r.id,
-      locale: r.locale,
-      request: r.request.slice(0, 2000),
-      outcome: r.outcome,
-      summary: r.summary?.slice(0, 2000),
-      changes: r.changes ?? null,
-      model: `${r.setup.provider}:${r.setup.model}`,
-      inputTokens: r.usage ? r.usage.inputTokens + r.usage.cacheReadTokens + r.usage.cacheWriteTokens : 0,
-      outputTokens: r.usage?.outputTokens ?? 0,
-      costUsd: r.usage ? costUsd(r.setup, r.usage) : 0,
-    },
-    overrideAccess: true,
-    req,
-  })
+  const data = {
+    user: r.user.id,
+    actor: r.user.email,
+    site: r.site,
+    page: r.id,
+    locale: r.locale,
+    request: r.request.slice(0, 2000),
+    outcome: r.outcome,
+    summary: r.summary?.slice(0, 2000),
+    changes: r.changes ?? null,
+    model: `${r.setup.provider}:${r.setup.model}`,
+    inputTokens: r.usage ? r.usage.inputTokens + r.usage.cacheReadTokens + r.usage.cacheWriteTokens : 0,
+    outputTokens: r.usage?.outputTokens ?? 0,
+    costUsd: r.usage ? costUsd(r.setup, r.usage) : 0,
+  }
+  try {
+    await req.payload.create({ collection: 'ai-requests', data, overrideAccess: true, req })
+  } catch {
+    // The page was deleted while the model worked: the row is kept without the link to it.
+    await req.payload.create({ collection: 'ai-requests', data: { ...data, page: null }, overrideAccess: true, req })
+  }
 }

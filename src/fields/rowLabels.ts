@@ -25,8 +25,13 @@ export function withRowLabels(fields: Field[]): Field[] {
   })
 }
 
-/** A section header with number, type and the section's first words, and named rows inside it. */
+/**
+ * A section header with number, type and the section's first words, and named rows inside it. A
+ * block whose label is a function (a plugin's, translated by Payload) gets the label from the field.
+ */
 export function withBlockLabel(block: Block): Block {
-  const Label = block.admin?.components?.Label ?? { path: BLOCK_LABEL, clientProps: { blockLabel: serializable(block.labels?.singular, block.slug) } }
+  const own = block.labels?.singular
+  const blockLabel = typeof own === 'function' ? undefined : serializable(own, block.slug)
+  const Label = block.admin?.components?.Label ?? { path: BLOCK_LABEL, clientProps: { blockLabel } }
   return { ...block, fields: withRowLabels(block.fields), admin: { ...block.admin, components: { ...block.admin?.components, Label } } }
 }
