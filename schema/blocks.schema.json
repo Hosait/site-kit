@@ -2797,6 +2797,1261 @@
         }
       }
     },
+    "articles": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Article",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "heroImage": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/media"
+            }
+          ]
+        },
+        "content": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "root": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "tsType": "any"
+                      },
+                      "version": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "version"
+                    ]
+                  }
+                },
+                "direction": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "ltr",
+                        "rtl"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "start",
+                    "center",
+                    "right",
+                    "end",
+                    "justify",
+                    ""
+                  ]
+                },
+                "indent": {
+                  "type": "integer"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "children",
+                "direction",
+                "format",
+                "indent",
+                "type",
+                "version"
+              ]
+            }
+          },
+          "required": [
+            "root"
+          ]
+        },
+        "meta": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "image": {
+              "description": "Maximum upload file size: 12MB. Recommended file size for images is <500KB.",
+              "oneOf": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/definitions/media"
+                }
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "noindex": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "site": {
+          "type": "string",
+          "enum": [
+            "main"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "news",
+            "blog"
+          ]
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pinned": {
+          "description": "Shown before the others in article feeds, whatever its date.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "slug": {
+          "description": "Generated from the title if empty.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workflow": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "in-review",
+            "approved",
+            "changes-requested"
+          ]
+        },
+        "submittedBy": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "published"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "site",
+        "kind",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "articles_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "boolean"
+        },
+        "lead": {
+          "type": "boolean"
+        },
+        "heroImage": {
+          "type": "boolean"
+        },
+        "content": {
+          "type": "boolean"
+        },
+        "meta": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "boolean"
+                },
+                "image": {
+                  "type": "boolean"
+                },
+                "description": {
+                  "type": "boolean"
+                },
+                "noindex": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "site": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "boolean"
+        },
+        "publishedAt": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "slug": {
+          "type": "boolean"
+        },
+        "workflow": {
+          "type": "boolean"
+        },
+        "submittedBy": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        },
+        "_status": {
+          "type": "boolean"
+        }
+      }
+    },
+    "people": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Person",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/media"
+            }
+          ]
+        },
+        "bio": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "site": {
+          "type": "string",
+          "enum": [
+            "main"
+          ]
+        },
+        "hasLeft": {
+          "description": "Does not appear in site search.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "site",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "people_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "boolean"
+        },
+        "role": {
+          "type": "boolean"
+        },
+        "email": {
+          "type": "boolean"
+        },
+        "phone": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "boolean"
+        },
+        "bio": {
+          "type": "boolean"
+        },
+        "site": {
+          "type": "boolean"
+        },
+        "hasLeft": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Document",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "docType": {
+          "type": "string",
+          "enum": [
+            "brochure",
+            "datasheet",
+            "manual",
+            "certificate",
+            "other"
+          ]
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no",
+            "en",
+            "multi"
+          ]
+        },
+        "sites": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "main"
+            ]
+          }
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "_objectKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folder": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/payload-folders"
+            }
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thumbnailURL": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filename": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mimeType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filesize": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "width": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "height": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "focalX": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "focalY": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "docType",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "documents_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "boolean"
+        },
+        "docType": {
+          "type": "boolean"
+        },
+        "language": {
+          "type": "boolean"
+        },
+        "sites": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "boolean"
+        },
+        "_objectKey": {
+          "type": "boolean"
+        },
+        "folder": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "boolean"
+        },
+        "thumbnailURL": {
+          "type": "boolean"
+        },
+        "filename": {
+          "type": "boolean"
+        },
+        "mimeType": {
+          "type": "boolean"
+        },
+        "filesize": {
+          "type": "boolean"
+        },
+        "width": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "boolean"
+        },
+        "focalX": {
+          "type": "boolean"
+        },
+        "focalY": {
+          "type": "boolean"
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Media",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "alt": {
+          "description": "Describe what the image shows for people who cannot see it (accessibility). Leave empty only for purely decorative images.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "credit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "_objectKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folder": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/payload-folders"
+            }
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thumbnailURL": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filename": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mimeType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filesize": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "width": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "height": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "focalX": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "focalY": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "thumb": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mimeType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filesize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "sm": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mimeType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filesize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "md": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mimeType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filesize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "lg": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mimeType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filesize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "xl": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mimeType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filesize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "og": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mimeType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filesize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": []
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "media_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alt": {
+          "type": "boolean"
+        },
+        "credit": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "boolean"
+        },
+        "_objectKey": {
+          "type": "boolean"
+        },
+        "folder": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "boolean"
+        },
+        "thumbnailURL": {
+          "type": "boolean"
+        },
+        "filename": {
+          "type": "boolean"
+        },
+        "mimeType": {
+          "type": "boolean"
+        },
+        "filesize": {
+          "type": "boolean"
+        },
+        "width": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "boolean"
+        },
+        "focalX": {
+          "type": "boolean"
+        },
+        "focalY": {
+          "type": "boolean"
+        },
+        "sizes": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "thumb": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "height": {
+                          "type": "boolean"
+                        },
+                        "mimeType": {
+                          "type": "boolean"
+                        },
+                        "filesize": {
+                          "type": "boolean"
+                        },
+                        "filename": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sm": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "height": {
+                          "type": "boolean"
+                        },
+                        "mimeType": {
+                          "type": "boolean"
+                        },
+                        "filesize": {
+                          "type": "boolean"
+                        },
+                        "filename": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "md": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "height": {
+                          "type": "boolean"
+                        },
+                        "mimeType": {
+                          "type": "boolean"
+                        },
+                        "filesize": {
+                          "type": "boolean"
+                        },
+                        "filename": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "lg": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "height": {
+                          "type": "boolean"
+                        },
+                        "mimeType": {
+                          "type": "boolean"
+                        },
+                        "filesize": {
+                          "type": "boolean"
+                        },
+                        "filename": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "xl": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "height": {
+                          "type": "boolean"
+                        },
+                        "mimeType": {
+                          "type": "boolean"
+                        },
+                        "filesize": {
+                          "type": "boolean"
+                        },
+                        "filename": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "og": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "height": {
+                          "type": "boolean"
+                        },
+                        "mimeType": {
+                          "type": "boolean"
+                        },
+                        "filesize": {
+                          "type": "boolean"
+                        },
+                        "filename": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "globalSections": {
       "type": "object",
       "additionalProperties": false,
@@ -4356,1261 +5611,6 @@
         }
       }
     },
-    "articles": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Article",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "title": {
-          "type": "string"
-        },
-        "lead": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "heroImage": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/media"
-            }
-          ]
-        },
-        "content": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "properties": {
-            "root": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "children": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true,
-                    "properties": {
-                      "type": {
-                        "type": "string",
-                        "tsType": "any"
-                      },
-                      "version": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "type",
-                      "version"
-                    ]
-                  }
-                },
-                "direction": {
-                  "oneOf": [
-                    {
-                      "enum": [
-                        "ltr",
-                        "rtl"
-                      ]
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "format": {
-                  "type": "string",
-                  "enum": [
-                    "left",
-                    "start",
-                    "center",
-                    "right",
-                    "end",
-                    "justify",
-                    ""
-                  ]
-                },
-                "indent": {
-                  "type": "integer"
-                },
-                "version": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "children",
-                "direction",
-                "format",
-                "indent",
-                "type",
-                "version"
-              ]
-            }
-          },
-          "required": [
-            "root"
-          ]
-        },
-        "meta": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "title": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "image": {
-              "description": "Maximum upload file size: 12MB. Recommended file size for images is <500KB.",
-              "oneOf": [
-                {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                {
-                  "$ref": "#/definitions/media"
-                }
-              ]
-            },
-            "description": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "noindex": {
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          },
-          "required": []
-        },
-        "site": {
-          "type": "string",
-          "enum": [
-            "main"
-          ]
-        },
-        "kind": {
-          "type": "string",
-          "enum": [
-            "news",
-            "blog"
-          ]
-        },
-        "publishedAt": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "pinned": {
-          "description": "Shown before the others in article feeds, whatever its date.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "slug": {
-          "description": "Generated from the title if empty.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "workflow": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "draft",
-            "in-review",
-            "approved",
-            "changes-requested"
-          ]
-        },
-        "submittedBy": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/users"
-            }
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "_status": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "draft",
-            "published"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "site",
-        "kind",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "articles_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "boolean"
-        },
-        "lead": {
-          "type": "boolean"
-        },
-        "heroImage": {
-          "type": "boolean"
-        },
-        "content": {
-          "type": "boolean"
-        },
-        "meta": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "title": {
-                  "type": "boolean"
-                },
-                "image": {
-                  "type": "boolean"
-                },
-                "description": {
-                  "type": "boolean"
-                },
-                "noindex": {
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
-        },
-        "site": {
-          "type": "boolean"
-        },
-        "kind": {
-          "type": "boolean"
-        },
-        "publishedAt": {
-          "type": "boolean"
-        },
-        "pinned": {
-          "type": "boolean"
-        },
-        "slug": {
-          "type": "boolean"
-        },
-        "workflow": {
-          "type": "boolean"
-        },
-        "submittedBy": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        },
-        "_status": {
-          "type": "boolean"
-        }
-      }
-    },
-    "people": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Person",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "name": {
-          "type": "string"
-        },
-        "role": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "email": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "phone": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "image": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/media"
-            }
-          ]
-        },
-        "bio": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "site": {
-          "type": "string",
-          "enum": [
-            "main"
-          ]
-        },
-        "hasLeft": {
-          "description": "Does not appear in site search.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "site",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "people_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "boolean"
-        },
-        "role": {
-          "type": "boolean"
-        },
-        "email": {
-          "type": "boolean"
-        },
-        "phone": {
-          "type": "boolean"
-        },
-        "image": {
-          "type": "boolean"
-        },
-        "bio": {
-          "type": "boolean"
-        },
-        "site": {
-          "type": "boolean"
-        },
-        "hasLeft": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        }
-      }
-    },
-    "documents": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Document",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "title": {
-          "type": "string"
-        },
-        "docType": {
-          "type": "string",
-          "enum": [
-            "brochure",
-            "datasheet",
-            "manual",
-            "certificate",
-            "other"
-          ]
-        },
-        "language": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "no",
-            "en",
-            "multi"
-          ]
-        },
-        "sites": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "string",
-            "enum": [
-              "main"
-            ]
-          }
-        },
-        "description": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "prefix": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "_objectKey": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "folder": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/payload-folders"
-            }
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "thumbnailURL": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "filename": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "mimeType": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "filesize": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "width": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "height": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "focalX": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "focalY": {
-          "type": [
-            "number",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "docType",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "documents_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "boolean"
-        },
-        "docType": {
-          "type": "boolean"
-        },
-        "language": {
-          "type": "boolean"
-        },
-        "sites": {
-          "type": "boolean"
-        },
-        "description": {
-          "type": "boolean"
-        },
-        "prefix": {
-          "type": "boolean"
-        },
-        "_objectKey": {
-          "type": "boolean"
-        },
-        "folder": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        },
-        "url": {
-          "type": "boolean"
-        },
-        "thumbnailURL": {
-          "type": "boolean"
-        },
-        "filename": {
-          "type": "boolean"
-        },
-        "mimeType": {
-          "type": "boolean"
-        },
-        "filesize": {
-          "type": "boolean"
-        },
-        "width": {
-          "type": "boolean"
-        },
-        "height": {
-          "type": "boolean"
-        },
-        "focalX": {
-          "type": "boolean"
-        },
-        "focalY": {
-          "type": "boolean"
-        }
-      }
-    },
-    "media": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Media",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "alt": {
-          "description": "Describe what the image shows for people who cannot see it (accessibility). Leave empty only for purely decorative images.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "credit": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "prefix": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "_objectKey": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "folder": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/payload-folders"
-            }
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "thumbnailURL": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "filename": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "mimeType": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "filesize": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "width": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "height": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "focalX": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "focalY": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "sizes": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "thumb": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "mimeType": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "filesize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "filename": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": []
-            },
-            "sm": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "mimeType": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "filesize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "filename": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": []
-            },
-            "md": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "mimeType": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "filesize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "filename": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": []
-            },
-            "lg": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "mimeType": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "filesize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "filename": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": []
-            },
-            "xl": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "mimeType": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "filesize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "filename": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": []
-            },
-            "og": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "width": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "height": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "mimeType": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "filesize": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "filename": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": []
-            }
-          },
-          "required": []
-        }
-      },
-      "required": [
-        "id",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "media_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "alt": {
-          "type": "boolean"
-        },
-        "credit": {
-          "type": "boolean"
-        },
-        "prefix": {
-          "type": "boolean"
-        },
-        "_objectKey": {
-          "type": "boolean"
-        },
-        "folder": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        },
-        "url": {
-          "type": "boolean"
-        },
-        "thumbnailURL": {
-          "type": "boolean"
-        },
-        "filename": {
-          "type": "boolean"
-        },
-        "mimeType": {
-          "type": "boolean"
-        },
-        "filesize": {
-          "type": "boolean"
-        },
-        "width": {
-          "type": "boolean"
-        },
-        "height": {
-          "type": "boolean"
-        },
-        "focalX": {
-          "type": "boolean"
-        },
-        "focalY": {
-          "type": "boolean"
-        },
-        "sizes": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "thumb": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "height": {
-                          "type": "boolean"
-                        },
-                        "mimeType": {
-                          "type": "boolean"
-                        },
-                        "filesize": {
-                          "type": "boolean"
-                        },
-                        "filename": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "sm": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "height": {
-                          "type": "boolean"
-                        },
-                        "mimeType": {
-                          "type": "boolean"
-                        },
-                        "filesize": {
-                          "type": "boolean"
-                        },
-                        "filename": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "md": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "height": {
-                          "type": "boolean"
-                        },
-                        "mimeType": {
-                          "type": "boolean"
-                        },
-                        "filesize": {
-                          "type": "boolean"
-                        },
-                        "filename": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "lg": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "height": {
-                          "type": "boolean"
-                        },
-                        "mimeType": {
-                          "type": "boolean"
-                        },
-                        "filesize": {
-                          "type": "boolean"
-                        },
-                        "filename": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "xl": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "height": {
-                          "type": "boolean"
-                        },
-                        "mimeType": {
-                          "type": "boolean"
-                        },
-                        "filesize": {
-                          "type": "boolean"
-                        },
-                        "filename": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "og": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "height": {
-                          "type": "boolean"
-                        },
-                        "mimeType": {
-                          "type": "boolean"
-                        },
-                        "filesize": {
-                          "type": "boolean"
-                        },
-                        "filename": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
     "site-fonts": {
       "type": "object",
       "additionalProperties": false,
@@ -5742,6 +5742,1285 @@
           "type": "boolean"
         },
         "focalY": {
+          "type": "boolean"
+        }
+      }
+    },
+    "forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Form",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "fields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "defaultValue": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "checkbox"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "country"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "email"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "root": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "children": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true,
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "tsType": "any"
+                                },
+                                "version": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "version"
+                              ]
+                            }
+                          },
+                          "direction": {
+                            "oneOf": [
+                              {
+                                "enum": [
+                                  "ltr",
+                                  "rtl"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "format": {
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "start",
+                              "center",
+                              "right",
+                              "end",
+                              "justify",
+                              ""
+                            ]
+                          },
+                          "indent": {
+                            "type": "integer"
+                          },
+                          "version": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "children",
+                          "direction",
+                          "format",
+                          "indent",
+                          "type",
+                          "version"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "message"
+                  }
+                },
+                "required": [
+                  "blockType"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "defaultValue": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "number"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "defaultValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "placeholder": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "options": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "value"
+                      ]
+                    }
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "select"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "defaultValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "text"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "width": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "defaultValue": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "required": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blockType": {
+                    "const": "textarea"
+                  }
+                },
+                "required": [
+                  "blockType",
+                  "name"
+                ]
+              }
+            ]
+          }
+        },
+        "submitButtonLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confirmationType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "message",
+            "redirect"
+          ]
+        },
+        "confirmationMessage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "root": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "tsType": "any"
+                      },
+                      "version": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "version"
+                    ]
+                  }
+                },
+                "direction": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "ltr",
+                        "rtl"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "start",
+                    "center",
+                    "right",
+                    "end",
+                    "justify",
+                    ""
+                  ]
+                },
+                "indent": {
+                  "type": "integer"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "children",
+                "direction",
+                "format",
+                "indent",
+                "type",
+                "version"
+              ]
+            }
+          },
+          "required": [
+            "root"
+          ]
+        },
+        "redirect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "emails": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "emailTo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cc": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bcc": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "replyTo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "emailFrom": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              },
+              "message": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "root": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "children": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "tsType": "any"
+                            },
+                            "version": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "version"
+                          ]
+                        }
+                      },
+                      "direction": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "ltr",
+                              "rtl"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "format": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "start",
+                          "center",
+                          "right",
+                          "end",
+                          "justify",
+                          ""
+                        ]
+                      },
+                      "indent": {
+                        "type": "integer"
+                      },
+                      "version": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "children",
+                      "direction",
+                      "format",
+                      "indent",
+                      "type",
+                      "version"
+                    ]
+                  }
+                },
+                "required": [
+                  "root"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "subject"
+            ]
+          }
+        },
+        "retention": {
+          "description": "Older submissions are deleted nightly.",
+          "type": "string",
+          "enum": [
+            "default",
+            "days",
+            "keep"
+          ]
+        },
+        "retentionDays": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "retention",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "forms_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "boolean"
+        },
+        "fields": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "checkbox": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "defaultValue": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "country": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "email": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "message": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "message": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "number": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "defaultValue": {
+                          "type": "boolean"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "select": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "defaultValue": {
+                          "type": "boolean"
+                        },
+                        "placeholder": {
+                          "type": "boolean"
+                        },
+                        "options": {
+                          "oneOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "label": {
+                                  "type": "boolean"
+                                },
+                                "value": {
+                                  "type": "boolean"
+                                },
+                                "id": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "text": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "defaultValue": {
+                          "type": "boolean"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "textarea": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "boolean"
+                        },
+                        "width": {
+                          "type": "boolean"
+                        },
+                        "defaultValue": {
+                          "type": "boolean"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "id": {
+                          "type": "boolean"
+                        },
+                        "blockName": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "submitButtonLabel": {
+          "type": "boolean"
+        },
+        "confirmationType": {
+          "type": "boolean"
+        },
+        "confirmationMessage": {
+          "type": "boolean"
+        },
+        "redirect": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "emails": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "emailTo": {
+                  "type": "boolean"
+                },
+                "cc": {
+                  "type": "boolean"
+                },
+                "bcc": {
+                  "type": "boolean"
+                },
+                "replyTo": {
+                  "type": "boolean"
+                },
+                "emailFrom": {
+                  "type": "boolean"
+                },
+                "subject": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "retention": {
+          "type": "boolean"
+        },
+        "retentionDays": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "form-submissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "FormSubmission",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "form": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/forms"
+            }
+          ]
+        },
+        "submissionData": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "value"
+            ]
+          }
+        },
+        "site": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pagePath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "form",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "form-submissions_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "form": {
+          "type": "boolean"
+        },
+        "submissionData": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "boolean"
+                },
+                "value": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "site": {
+          "type": "boolean"
+        },
+        "locale": {
+          "type": "boolean"
+        },
+        "pagePath": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
           "type": "boolean"
         }
       }
@@ -7141,162 +8420,6 @@
         }
       }
     },
-    "comments": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Comment",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "doc": {
-          "oneOf": [
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "pages"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/pages"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "articles"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/articles"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            }
-          ]
-        },
-        "blockId": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "author": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/users"
-            }
-          ]
-        },
-        "text": {
-          "type": "string"
-        },
-        "parent": {
-          "oneOf": [
-            {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            {
-              "$ref": "#/definitions/comments"
-            }
-          ]
-        },
-        "resolved": {
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "site": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "main"
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "doc",
-        "text",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "comments_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "doc": {
-          "type": "boolean"
-        },
-        "blockId": {
-          "type": "boolean"
-        },
-        "author": {
-          "type": "boolean"
-        },
-        "text": {
-          "type": "boolean"
-        },
-        "parent": {
-          "type": "boolean"
-        },
-        "resolved": {
-          "type": "boolean"
-        },
-        "site": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        }
-      }
-    },
     "content-audit-log": {
       "type": "object",
       "additionalProperties": false,
@@ -7593,6 +8716,326 @@
           "type": "boolean"
         },
         "costUsd": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "redirects": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Redirect",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "site": {
+          "description": "Empty = applies to all sites.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "main"
+          ]
+        },
+        "from": {
+          "description": "Old path, e.g. /en/career/test",
+          "type": "string"
+        },
+        "to": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "reference",
+                "custom"
+              ]
+            },
+            "reference": {
+              "oneOf": [
+                {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "relationTo": {
+                      "const": "pages"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "$ref": "#/definitions/pages"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "relationTo"
+                  ]
+                },
+                {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "relationTo": {
+                      "const": "articles"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "$ref": "#/definitions/articles"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "relationTo"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "permanent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "redirects_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "type": "boolean"
+        },
+        "from": {
+          "type": "boolean"
+        },
+        "to": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "boolean"
+                },
+                "reference": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "permanent": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "comments": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Comment",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "doc": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "pages"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/pages"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "articles"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/articles"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            }
+          ]
+        },
+        "blockId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "author": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "parent": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/comments"
+            }
+          ]
+        },
+        "resolved": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "site": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "main"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "doc",
+        "text",
+        "updatedAt",
+        "createdAt"
+      ]
+    },
+    "comments_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "type": "boolean"
+        },
+        "blockId": {
+          "type": "boolean"
+        },
+        "author": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "boolean"
+        },
+        "parent": {
+          "type": "boolean"
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "site": {
           "type": "boolean"
         },
         "updatedAt": {
@@ -8341,1449 +9784,6 @@
         }
       }
     },
-    "redirects": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Redirect",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "site": {
-          "description": "Empty = applies to all sites.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "main"
-          ]
-        },
-        "from": {
-          "description": "Old path, e.g. /en/career/test",
-          "type": "string"
-        },
-        "to": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "type": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "enum": [
-                "reference",
-                "custom"
-              ]
-            },
-            "reference": {
-              "oneOf": [
-                {
-                  "type": [
-                    "object",
-                    "null"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "relationTo": {
-                      "const": "pages"
-                    },
-                    "value": {
-                      "oneOf": [
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "$ref": "#/definitions/pages"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "value",
-                    "relationTo"
-                  ]
-                },
-                {
-                  "type": [
-                    "object",
-                    "null"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "relationTo": {
-                      "const": "articles"
-                    },
-                    "value": {
-                      "oneOf": [
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "$ref": "#/definitions/articles"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "value",
-                    "relationTo"
-                  ]
-                }
-              ]
-            },
-            "url": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          "required": []
-        },
-        "permanent": {
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "from",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "redirects_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "site": {
-          "type": "boolean"
-        },
-        "from": {
-          "type": "boolean"
-        },
-        "to": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "type": {
-                  "type": "boolean"
-                },
-                "reference": {
-                  "type": "boolean"
-                },
-                "url": {
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
-        },
-        "permanent": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        }
-      }
-    },
-    "forms": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "Form",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "title": {
-          "type": "string"
-        },
-        "fields": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "oneOf": [
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "defaultValue": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "checkbox"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "country"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "email"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "message": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "root": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "properties": {
-                          "type": {
-                            "type": "string"
-                          },
-                          "children": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": true,
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "tsType": "any"
-                                },
-                                "version": {
-                                  "type": "integer"
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "version"
-                              ]
-                            }
-                          },
-                          "direction": {
-                            "oneOf": [
-                              {
-                                "enum": [
-                                  "ltr",
-                                  "rtl"
-                                ]
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "format": {
-                            "type": "string",
-                            "enum": [
-                              "left",
-                              "start",
-                              "center",
-                              "right",
-                              "end",
-                              "justify",
-                              ""
-                            ]
-                          },
-                          "indent": {
-                            "type": "integer"
-                          },
-                          "version": {
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "children",
-                          "direction",
-                          "format",
-                          "indent",
-                          "type",
-                          "version"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "root"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "message"
-                  }
-                },
-                "required": [
-                  "blockType"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "defaultValue": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "number"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "defaultValue": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "placeholder": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "options": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "label": {
-                          "type": "string"
-                        },
-                        "value": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "label",
-                        "value"
-                      ]
-                    }
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "select"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "defaultValue": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "text"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "width": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "defaultValue": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "required": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blockType": {
-                    "const": "textarea"
-                  }
-                },
-                "required": [
-                  "blockType",
-                  "name"
-                ]
-              }
-            ]
-          }
-        },
-        "submitButtonLabel": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "confirmationType": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "enum": [
-            "message",
-            "redirect"
-          ]
-        },
-        "confirmationMessage": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "properties": {
-            "root": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "children": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true,
-                    "properties": {
-                      "type": {
-                        "type": "string",
-                        "tsType": "any"
-                      },
-                      "version": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "type",
-                      "version"
-                    ]
-                  }
-                },
-                "direction": {
-                  "oneOf": [
-                    {
-                      "enum": [
-                        "ltr",
-                        "rtl"
-                      ]
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "format": {
-                  "type": "string",
-                  "enum": [
-                    "left",
-                    "start",
-                    "center",
-                    "right",
-                    "end",
-                    "justify",
-                    ""
-                  ]
-                },
-                "indent": {
-                  "type": "integer"
-                },
-                "version": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "children",
-                "direction",
-                "format",
-                "indent",
-                "type",
-                "version"
-              ]
-            }
-          },
-          "required": [
-            "root"
-          ]
-        },
-        "redirect": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "url": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "url"
-          ]
-        },
-        "emails": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "emailTo": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "cc": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "bcc": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "replyTo": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "emailFrom": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "subject": {
-                "type": "string"
-              },
-              "message": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "root": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "properties": {
-                      "type": {
-                        "type": "string"
-                      },
-                      "children": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": true,
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "tsType": "any"
-                            },
-                            "version": {
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "version"
-                          ]
-                        }
-                      },
-                      "direction": {
-                        "oneOf": [
-                          {
-                            "enum": [
-                              "ltr",
-                              "rtl"
-                            ]
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "format": {
-                        "type": "string",
-                        "enum": [
-                          "left",
-                          "start",
-                          "center",
-                          "right",
-                          "end",
-                          "justify",
-                          ""
-                        ]
-                      },
-                      "indent": {
-                        "type": "integer"
-                      },
-                      "version": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "children",
-                      "direction",
-                      "format",
-                      "indent",
-                      "type",
-                      "version"
-                    ]
-                  }
-                },
-                "required": [
-                  "root"
-                ]
-              },
-              "id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "subject"
-            ]
-          }
-        },
-        "retention": {
-          "description": "Older submissions are deleted nightly.",
-          "type": "string",
-          "enum": [
-            "default",
-            "days",
-            "keep"
-          ]
-        },
-        "retentionDays": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "retention",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "forms_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "boolean"
-        },
-        "fields": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "checkbox": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "defaultValue": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "country": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "email": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "message": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "message": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "number": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "defaultValue": {
-                          "type": "boolean"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "select": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "defaultValue": {
-                          "type": "boolean"
-                        },
-                        "placeholder": {
-                          "type": "boolean"
-                        },
-                        "options": {
-                          "oneOf": [
-                            {
-                              "type": "boolean"
-                            },
-                            {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "properties": {
-                                "label": {
-                                  "type": "boolean"
-                                },
-                                "value": {
-                                  "type": "boolean"
-                                },
-                                "id": {
-                                  "type": "boolean"
-                                }
-                              }
-                            }
-                          ]
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "text": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "defaultValue": {
-                          "type": "boolean"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "textarea": {
-                  "oneOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "name": {
-                          "type": "boolean"
-                        },
-                        "label": {
-                          "type": "boolean"
-                        },
-                        "width": {
-                          "type": "boolean"
-                        },
-                        "defaultValue": {
-                          "type": "boolean"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "id": {
-                          "type": "boolean"
-                        },
-                        "blockName": {
-                          "type": "boolean"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        "submitButtonLabel": {
-          "type": "boolean"
-        },
-        "confirmationType": {
-          "type": "boolean"
-        },
-        "confirmationMessage": {
-          "type": "boolean"
-        },
-        "redirect": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "url": {
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
-        },
-        "emails": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "emailTo": {
-                  "type": "boolean"
-                },
-                "cc": {
-                  "type": "boolean"
-                },
-                "bcc": {
-                  "type": "boolean"
-                },
-                "replyTo": {
-                  "type": "boolean"
-                },
-                "emailFrom": {
-                  "type": "boolean"
-                },
-                "subject": {
-                  "type": "boolean"
-                },
-                "message": {
-                  "type": "boolean"
-                },
-                "id": {
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
-        },
-        "retention": {
-          "type": "boolean"
-        },
-        "retentionDays": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        }
-      }
-    },
-    "form-submissions": {
-      "type": "object",
-      "additionalProperties": false,
-      "title": "FormSubmission",
-      "properties": {
-        "id": {
-          "type": "number"
-        },
-        "form": {
-          "oneOf": [
-            {
-              "type": "number"
-            },
-            {
-              "$ref": "#/definitions/forms"
-            }
-          ]
-        },
-        "submissionData": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "field": {
-                "type": "string"
-              },
-              "value": {
-                "type": "string"
-              },
-              "id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "field",
-              "value"
-            ]
-          }
-        },
-        "site": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "locale": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "pagePath": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "form",
-        "updatedAt",
-        "createdAt"
-      ]
-    },
-    "form-submissions_select": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "form": {
-          "type": "boolean"
-        },
-        "submissionData": {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "field": {
-                  "type": "boolean"
-                },
-                "value": {
-                  "type": "boolean"
-                },
-                "id": {
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
-        },
-        "site": {
-          "type": "boolean"
-        },
-        "locale": {
-          "type": "boolean"
-        },
-        "pagePath": {
-          "type": "boolean"
-        },
-        "updatedAt": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "boolean"
-        }
-      }
-    },
     "payload-kv": {
       "type": "object",
       "additionalProperties": false,
@@ -10309,84 +10309,6 @@
               "additionalProperties": false,
               "properties": {
                 "relationTo": {
-                  "const": "globalSections"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/globalSections"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "pageTemplates"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/pageTemplates"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "sectionPresets"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/sectionPresets"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
                   "const": "articles"
                 },
                 "value": {
@@ -10491,6 +10413,84 @@
               "additionalProperties": false,
               "properties": {
                 "relationTo": {
+                  "const": "globalSections"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/globalSections"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "pageTemplates"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/pageTemplates"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "sectionPresets"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/sectionPresets"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
                   "const": "site-fonts"
                 },
                 "value": {
@@ -10500,6 +10500,58 @@
                     },
                     {
                       "$ref": "#/definitions/site-fonts"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "forms"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/forms"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "form-submissions"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/form-submissions"
                     }
                   ]
                 }
@@ -10569,32 +10621,6 @@
               "additionalProperties": false,
               "properties": {
                 "relationTo": {
-                  "const": "comments"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/comments"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
                   "const": "content-audit-log"
                 },
                 "value": {
@@ -10630,6 +10656,58 @@
                     },
                     {
                       "$ref": "#/definitions/ai-requests"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "redirects"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/redirects"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "comments"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/comments"
                     }
                   ]
                 }
@@ -10812,84 +10890,6 @@
                     },
                     {
                       "$ref": "#/definitions/audit-log"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "redirects"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/redirects"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "forms"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/forms"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "value",
-                "relationTo"
-              ]
-            },
-            {
-              "type": [
-                "object",
-                "null"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "relationTo": {
-                  "const": "form-submissions"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "$ref": "#/definitions/form-submissions"
                     }
                   ]
                 }
@@ -11131,6 +11131,143 @@
           "type": "boolean"
         }
       }
+    },
+    "work-actions_widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "medium",
+            "large",
+            "x-large",
+            "full"
+          ]
+        }
+      },
+      "required": [
+        "width"
+      ]
+    },
+    "work-review_widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "x-large",
+            "full"
+          ]
+        }
+      },
+      "required": [
+        "width"
+      ]
+    },
+    "work-drafts_widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "x-large",
+            "full"
+          ]
+        }
+      },
+      "required": [
+        "width"
+      ]
+    },
+    "work-submissions_widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "x-large",
+            "full"
+          ]
+        }
+      },
+      "required": [
+        "width"
+      ]
+    },
+    "content-health_widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "x-large",
+            "full"
+          ]
+        }
+      },
+      "required": [
+        "width"
+      ]
+    },
+    "recent-changes_widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "x-large",
+            "full"
+          ]
+        }
+      },
+      "required": [
+        "width"
+      ]
     },
     "collections_widget": {
       "type": "object",
@@ -18924,7 +19061,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "relationTo": {
-                      "const": "globalSections"
+                      "const": "articles"
                     },
                     "value": {
                       "oneOf": [
@@ -18932,7 +19069,7 @@
                           "type": "number"
                         },
                         {
-                          "$ref": "#/definitions/globalSections"
+                          "$ref": "#/definitions/articles"
                         }
                       ]
                     }
@@ -18950,7 +19087,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "relationTo": {
-                      "const": "articles"
+                      "const": "globalSections"
                     },
                     "value": {
                       "oneOf": [
@@ -18958,7 +19095,7 @@
                           "type": "number"
                         },
                         {
-                          "$ref": "#/definitions/articles"
+                          "$ref": "#/definitions/globalSections"
                         }
                       ]
                     }

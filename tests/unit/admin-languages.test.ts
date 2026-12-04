@@ -18,6 +18,7 @@ import { COLOR_LABELS, HEADER_LABELS } from '../../src/lib/appearance'
 import { adminLanguages, english, mapLabels, msg, nbEn, tr } from '../../src/lib/admin-i18n'
 import en from '../../src/lib/admin-i18n/en.json'
 import { ACTION_LABELS, WORKFLOW_LABELS } from '../../src/lib/editorial/workflow'
+import { HEALTH_CHECKS } from '../../src/lib/content-health'
 import { LOCALE_CONFIG, SITE_CONFIG } from '../../src/lib/sites'
 import { BUTTON_SHAPES, FONT_ROLES, SLOT_SHORT } from '../../src/lib/visual-editor/style'
 import { kitConfig } from '../../src/payload.config'
@@ -95,9 +96,10 @@ function componentTexts(): string[] {
 
 test('every text in the admin components has English text', () => {
   const maps = [WORKFLOW_LABELS, ACTION_LABELS, COLOR_LABELS, HEADER_LABELS, SLOT_SHORT].flatMap((m) => Object.values(m))
+  const checks = HEALTH_CHECKS.map((c) => c.label)
   const catalog = [...BLOCK_GROUPS, ...Object.values(BLOCK_CATALOG).map((e) => e.description)]
   const style = [...Object.values(FONT_ROLES).map((r) => r.label), ...BUTTON_SHAPES.map((b) => b.label)]
-  const missing = without([...componentTexts(), ...maps, ...catalog, ...style])
+  const missing = without([...componentTexts(), ...maps, ...checks, ...catalog, ...style])
   assert.deepEqual(missing, [], `no English in src/lib/admin-i18n/en.json for:\n${missing.join('\n')}`)
 })
 

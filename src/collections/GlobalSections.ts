@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { canCreateContent, deleteDraftContent, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
 import { guardPublish, guardUnpublish } from '@/collections/editorial/hooks'
 import { reusableBlocks } from '@/blocks/layouts'
@@ -25,7 +26,8 @@ export const GlobalSections: CollectionConfig<'globalSections'> = {
   admin: {
     defaultColumns: ['title', ...siteColumn(), '_status', 'updatedAt'],
     description: 'Seksjoner som vises på flere sider, for eksempel en kontaktseksjon. Endre dem her, så endres alle sidene som bruker dem.',
-    group: 'Innhold',
+    group: 'Utforming',
+    hidden: hiddenUnless.editor,
     listSearchableFields: ['title'],
     useAsTitle: 'title',
   },

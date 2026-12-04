@@ -17,7 +17,7 @@ export const ContentAuditLog: CollectionConfig = {
   labels: { singular: 'Endring', plural: 'Endringslogg' },
   access: { read: adminOnly, create: nobody, update: nobody, delete: nobody },
   admin: {
-    group: 'Administrasjon',
+    group: 'Innstillinger',
     useAsTitle: 'docTitle',
     defaultColumns: ['createdAt', 'actor', 'operation', 'collection', 'docTitle', 'changedFields'],
     description: `Hvem som endret hva og når (bare navn på felt, ikke innholdet). Loggen kan ikke endres; rader eldre enn ${AUDIT_RETENTION_DAYS} dager slettes hver natt.`,

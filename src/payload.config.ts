@@ -32,6 +32,8 @@ import { Users } from './collections/Users'
 import { richTextEditor } from './fields/richText'
 import { plugins } from './plugins'
 import { adminLanguages } from './lib/admin-i18n'
+import { dashboard } from './lib/admin-dashboard'
+import { navOrder } from './lib/admin-nav'
 import { getServerSideURL } from './utilities/getURL'
 import { adminSearchEndpoint } from './lib/search/admin'
 import { DEFAULT_LOCALE, FEATURES, LOCALE_CONFIG, LOCALES, SITE_CONFIG } from './lib/sites'
@@ -66,6 +68,8 @@ export const kitConfig: Config = {
           : {}),
       },
     },
+    // The dashboard's work widgets and each role's starting layout (src/lib/admin-dashboard.ts).
+    dashboard,
     meta: { titleSuffix: SITE_CONFIG.admin.titleSuffix },
     livePreview: {
       breakpoints: [
@@ -112,8 +116,11 @@ export const kitConfig: Config = {
   // /api/admin-search: the search in the admin's top bar.
   endpoints: [adminSearchEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
+  // navOrder sorts the sidebar by task (src/lib/admin-nav.ts), plugin collections included.
   // adminLanguages last, so it also gives English text to labels the kit sets in plugin overrides.
-  plugins: [...plugins, adminLanguages],
+  plugins: [...plugins, navOrder, adminLanguages],
+  // Folders stay in the media library; the sidebar's own «Bla gjennom etter mappe» link goes.
+  folders: { browseByFolder: false },
   jobs,
   // E-post (kvitteringer fra kontaktskjema) når SMTP er satt opp; ellers skrives e-post til loggen.
   email: process.env.SMTP_HOST

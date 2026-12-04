@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { adminOnly, isAdmin } from '@/access/siteAccess'
 import { authenticated } from '@/access/authenticated'
 import { firstUserAllowed } from '@/lib/admin-claim'
@@ -22,7 +23,9 @@ export const Users: CollectionConfig = {
   admin: {
     defaultColumns: ['name', 'email', 'role', 'sites'],
     useAsTitle: 'name',
-    group: 'Administrasjon',
+    group: 'Innstillinger',
+    // Others change their own account from the avatar menu.
+    hidden: hiddenUnless.admin,
   },
   auth: true,
   fields: [

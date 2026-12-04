@@ -2,6 +2,7 @@ import { APIError, type Field, type GlobalAfterChangeHook, type GlobalBeforeChan
 import { revalidateTag } from 'next/cache'
 
 import themeJson from '@site/theme.json'
+import { hiddenUnless } from '@/lib/admin-nav'
 import { canPublish, isAdmin } from '@/access/siteAccess'
 import { appearanceProblems, ARTICLE_IMAGE_LABELS, ARTICLE_LAYOUT_LABELS, ARTICLE_RELATED_LABELS, COLOR_LABELS, FAMILY_LABELS, FOOTER_BOTTOM_LABELS, FOOTER_CONTACT_LABELS, FOOTER_LABELS, FOOTER_LAYOUT_LABELS, HEADER_LABELS, mergeAppearance, PAGE_TITLE_LABELS, type AppearanceData } from '@/lib/appearance'
 import { changedFieldNames } from '@/lib/editorial/audit'
@@ -166,7 +167,8 @@ export const Appearance: GlobalConfig = {
   slug: 'appearance',
   label: 'Utseende for nettstedet',
   admin: {
-    group: 'Nettsted',
+    group: 'Utforming',
+    hidden: hiddenUnless.editor,
     description:
       'Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). ' +
       'Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).',
