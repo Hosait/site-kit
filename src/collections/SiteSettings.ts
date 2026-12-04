@@ -1,13 +1,13 @@
 import type { CollectionConfig, Field } from 'payload'
 
 import { hiddenUnless } from '@/lib/admin-nav'
-import { anyone } from '@/access/anyone'
-import { adminOnly, editorOfSite } from '@/access/siteAccess'
+import { adminOnly, editorOfSite, publishedOrLoggedIn } from '@/access/siteAccess'
 import { link } from '@/fields/link'
 import { withRowLabels } from '@/fields/rowLabels'
 import { siteField } from '@/fields/site'
+import { previewUrl } from '@/lib/preview'
 import { revalidateDoc } from '@/lib/revalidate'
-import { SITE_CONFIG } from '@/lib/sites'
+import { SITE_CONFIG, type SiteKey } from '@/lib/sites'
 
 /**
  * Meny, bunntekst og organisasjonsdata – ett dokument per nettsted.
@@ -15,11 +15,48 @@ import { SITE_CONFIG } from '@/lib/sites'
  */
 const navItem: Field[] = [link({ name: 'link', appearance: false })]
 
+/** The «Hovedmeny» tab; the visual editor's «Meny» tab edits the same fields on the page. */
+export const menuFields: Field[] = [
+  {
+    name: 'nav',
+    type: 'array',
+    label: 'Menypunkter',
+    localized: true,
+    maxRows: 7,
+    admin: { initCollapsed: true },
+    fields: [
+      ...navItem,
+      {
+        name: 'children',
+        type: 'array',
+        label: 'Undermeny',
+        admin: { initCollapsed: true },
+        fields: navItem,
+      },
+    ],
+  },
+  {
+    ...link({ name: 'contactLink', label: 'Kontaktknapp (høyre i menyen)', appearance: false, required: false }),
+    localized: true,
+  } as Field,
+]
+
 export const SiteSettings: CollectionConfig = {
   slug: 'site-settings',
   labels: { singular: 'Nettstedsinnstillinger', plural: 'Nettstedsinnstillinger' },
-  access: { read: anyone, create: adminOnly, delete: adminOnly, update: editorOfSite },
-  admin: { useAsTitle: 'site', group: 'Innstillinger', hidden: hiddenUnless.editor, defaultColumns: ['site', 'updatedAt'] },
+  // Visitors read only what is published; drafts are for those signed in (and preview).
+  access: { read: publishedOrLoggedIn, create: adminOnly, delete: adminOnly, update: editorOfSite },
+  admin: {
+    useAsTitle: 'site',
+    group: 'Innstillinger',
+    hidden: hiddenUnless.editor,
+    defaultColumns: ['site', 'updatedAt'],
+    // The menu and footer show on every page: preview them on the home page.
+    livePreview: { url: ({ data, locale }) => previewUrl('pages', { site: data?.site, path: '' }, locale?.code) },
+    preview: (data, { locale }) => previewUrl('pages', { site: data?.site as SiteKey | undefined, path: '' }, locale),
+    // One settings document in reach (one site): the list opens it, so settings are one screen.
+    components: { beforeList: ['/components/admin/SingleSettings#SingleSettings'] },
+  },
   fields: withRowLabels([
     siteField({ unique: true, admin: {} }),
     {
@@ -27,30 +64,7 @@ export const SiteSettings: CollectionConfig = {
       tabs: [
         {
           label: 'Hovedmeny',
-          fields: [
-            {
-              name: 'nav',
-              type: 'array',
-              label: 'Menypunkter',
-              localized: true,
-              maxRows: 7,
-              admin: { initCollapsed: true },
-              fields: [
-                ...navItem,
-                {
-                  name: 'children',
-                  type: 'array',
-                  label: 'Undermeny',
-                  admin: { initCollapsed: true },
-                  fields: navItem,
-                },
-              ],
-            },
-            {
-              ...link({ name: 'contactLink', label: 'Kontaktknapp (høyre i menyen)', appearance: false, required: false }),
-              localized: true,
-            } as Field,
-          ],
+          fields: menuFields,
         },
         {
           label: 'Bunntekst',
@@ -136,4 +150,6 @@ export const SiteSettings: CollectionConfig = {
     },
   ]),
   hooks: { afterChange: [revalidateDoc] },
+  // Changes are drafts until published, like pages: the menu and footer no longer change live on save.
+  versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 20 },
 }

@@ -197,6 +197,12 @@ export function classify($, section, ctx) {
     }
     const articleLinks = items.filter((it) => $(it).find('a[href]').toArray().some((a) => ctx.isArticle?.($(a).attr('href'))))
     if (articleLinks.length === items.length) {
+      // The picture the list shows for each article: map gives it to the article when it is not its main picture.
+      for (const it of items) {
+        const i = img($, it)
+        const a = $(it).find('a[href]').toArray().find((x) => ctx.isArticle?.($(x).attr('href')))
+        if (i?.src && a) ctx.cardImage?.($(a).attr('href'), i.src, i.alt)
+      }
       const look = lookFor('articleFeed', ctx.items, { noImages: items.every((it) => !$(it).find('img').length), columns: ctx.columns })
       return { block: withLook({ blockType: 'articleFeed', ...(head ? { heading: head } : {}), kind: 'all', limit: items.length }, look, ctx), confidence: 0.85, why: 'a list of articles' }
     }

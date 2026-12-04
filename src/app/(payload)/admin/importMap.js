@@ -35,9 +35,11 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { AddressCell as AddressCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { WorkflowCell as WorkflowCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { EditorialPanel as EditorialPanel_29991eab6d30e0273ca21263c97b37f3 } from '../../../components/admin/EditorialPanel'
+import { TreeLink as TreeLink_c4df76e19ed7992fe484e939ce559c5c } from '../../../components/admin/page-tree/TreeLink'
 import { OpenVisualEditor as OpenVisualEditor_2b4847904f15a2f76d517711e8581471 } from '../../../components/visual-editor/OpenVisualEditor'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { SingleSettings as SingleSettings_12d0a524460161f35ac3a5436a8bac16 } from '../../../components/admin/SingleSettings'
 import { AiKeyPanel as AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade } from '../../../components/admin/AiKeyPanel'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { MovePanel as MovePanel_f11de61046d60dbae8c191a3679426f6 } from '../../../components/admin/MovePanel'
@@ -48,6 +50,7 @@ import { SearchPanel as SearchPanel_fca060b7c9ab73a646724a4fe1961b02 } from '../
 import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '../../../components/analytics/admin/AnalyticsNav'
 import { EditHint as EditHint_f67486c03826b9649283c149e56daed2 } from '../../../components/visual-editor/EditHint'
 import { VisualEditorView as VisualEditorView_98eb8935459ca7224a0e103f92c506fd } from '../../../components/visual-editor/VisualEditorView'
+import { PageTreeView as PageTreeView_95a689e2f09e2570547e054a96267c49 } from '../../../components/admin/page-tree/PageTreeView'
 import { AnalyticsView as AnalyticsView_b7319719689282746bbc0f018d0eb02e } from '../../../components/analytics/admin/AnalyticsView'
 import { QuickActions as QuickActions_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
 import { ReviewWidget as ReviewWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
@@ -98,9 +101,11 @@ export const importMap = {
   "/components/admin/ListCells#AddressCell": AddressCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/ListCells#WorkflowCell": WorkflowCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/EditorialPanel#EditorialPanel": EditorialPanel_29991eab6d30e0273ca21263c97b37f3,
+  "/components/admin/page-tree/TreeLink#TreeLink": TreeLink_c4df76e19ed7992fe484e939ce559c5c,
   "/components/visual-editor/OpenVisualEditor#OpenVisualEditor": OpenVisualEditor_2b4847904f15a2f76d517711e8581471,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/components/admin/SingleSettings#SingleSettings": SingleSettings_12d0a524460161f35ac3a5436a8bac16,
   "/components/admin/AiKeyPanel#AiKeyPanel": AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/MovePanel#MovePanel": MovePanel_f11de61046d60dbae8c191a3679426f6,
@@ -111,6 +116,7 @@ export const importMap = {
   "/components/analytics/admin/AnalyticsNav#AnalyticsNav": AnalyticsNav_a4dea861fdcd494d9251fd756a68779c,
   "/components/visual-editor/EditHint#EditHint": EditHint_f67486c03826b9649283c149e56daed2,
   "/components/visual-editor/VisualEditorView#VisualEditorView": VisualEditorView_98eb8935459ca7224a0e103f92c506fd,
+  "/components/admin/page-tree/PageTreeView#PageTreeView": PageTreeView_95a689e2f09e2570547e054a96267c49,
   "/components/analytics/admin/AnalyticsView#AnalyticsView": AnalyticsView_b7319719689282746bbc0f018d0eb02e,
   "/components/admin/dashboard/Widgets#QuickActions": QuickActions_0bd12baa2a29b975e60657f8d956a3f1,
   "/components/admin/dashboard/Widgets#ReviewWidget": ReviewWidget_0bd12baa2a29b975e60657f8d956a3f1,

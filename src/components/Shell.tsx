@@ -24,11 +24,11 @@ export async function Shell({
   alternateHref: string | null
   /** Hva siden er, for besøksanalysen (leses av src/components/analytics/Tracker.tsx). */
   analytics?: { kind: 'page' | 'article' | 'search' | 'other'; id?: number }
-  /** Preview: the footer section's draft and the theme's draft. */
+  /** Preview: the drafts of the settings (menu, footer) and the theme. */
   draft?: boolean
   children: ReactNode
 }) {
-  const [settings, theme] = await Promise.all([getSettings(site, locale), getTheme(draft)])
+  const [settings, theme] = await Promise.all([getSettings(site, locale, draft), getTheme(draft)])
   const footerSection = settings?.footerSection
   return (
     <>

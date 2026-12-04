@@ -104,28 +104,31 @@ export const getArticles = cached(
       // Pinned first, then newest; the same date keeps the order they were added in (a move keeps the old site's order).
       sort: ['-pinned', '-publishedAt', 'id'],
       where: { and },
-      select: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true },
+      select: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true, cardImage: true },
     })
   },
   'articles',
   () => ['articles', 'media'],
 )
 
-export const getSettings = cached(
-  async (site: SiteKey, locale: Locale): Promise<SiteSetting | null> => {
-    const p = await payload()
-    const res = await p.find({
-      collection: 'site-settings',
-      locale,
-      depth: 1,
-      limit: 1,
-      where: { site: { equals: site } },
-    })
-    return res.docs[0] ?? null
-  },
-  'settings',
-  (site) => ['site-settings', `site-settings:${site}`, 'pages', 'articles'],
-)
+async function findSettings(site: SiteKey, locale: Locale, draft: boolean): Promise<SiteSetting | null> {
+  const p = await payload()
+  const res = await p.find({
+    collection: 'site-settings',
+    locale,
+    draft,
+    depth: 1,
+    limit: 1,
+    where: { site: { equals: site } },
+  })
+  // Settings saved before they had drafts have no versions, so a draft read finds none: use the live one.
+  if (draft && !res.docs[0]) return findSettings(site, locale, false)
+  return res.docs[0] ?? null
+}
+const findSettingsCached = cached(findSettings, 'settings', (site) => ['site-settings', `site-settings:${site}`, 'pages', 'articles'])
+/** The menu, footer and organisation data; in preview (`draft`) the newest draft, uncached. */
+export const getSettings = (site: SiteKey, locale: Locale, draft = false) =>
+  draft ? findSettings(site, locale, true) : findSettingsCached(site, locale, false)
 
 /** Stien til samme dokument på de andre språkene (til hreflang og språkbytte). */
 export const getAlternatePaths = cached(

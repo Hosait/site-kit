@@ -470,6 +470,10 @@ export interface Article {
   title: string;
   lead?: string | null;
   heroImage?: (number | null) | Media;
+  /**
+   * Used when the article is shown in lists and cards. Empty = the main image.
+   */
+  cardImage?: (number | null) | Media;
   content?: {
     root: {
       type: string;
@@ -2196,6 +2200,7 @@ export interface SiteSetting {
     | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Who changed what and when (field names only, not the content). The log cannot be edited; rows older than 730 days are deleted every night.
@@ -3656,6 +3661,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   lead?: T;
   heroImage?: T;
+  cardImage?: T;
   content?: T;
   meta?:
     | T
@@ -4214,6 +4220,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { kitBlocks, makeRef, map, sectionSettings } from '../src/map.js'
+import { kitBlocks, makeRef, map, samePicture, sectionSettings } from '../src/map.js'
 
 const OLD = 'https://www.old.example'
 const BLOCKS = { definitions: { HeroBlock: { properties: { blockType: { const: 'hero' }, section: {} } }, ContentBlock: { properties: { blockType: { const: 'content' }, background: {}, section: {} } } } }
@@ -100,4 +100,40 @@ test('map writes a plan: translations paired, the tree, articles, menus, footer 
   assert.ok(r.todo.some((t) => t.kind === 'redirect' && t.page === '/aktuelt/2024/ny-side'))
 
   for (const f of ['map.json', 'map.html']) assert.ok(fs.existsSync(path.join(out, f)), f)
+})
+
+test('an article gets a list picture when the old list shows another crop or photo than its page', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'map-card-'))
+  const IMG = 'https://img.example/nm'
+  const list = '<section><h2>Stories</h2><ul>' +
+    `<li><a href="/stories/a"><img src="${IMG}/a.jpg?w=640&h=480" alt="A"></a><h3>A</h3></li>` +
+    `<li><a href="/stories/b"><img src="${IMG}/b.jpg?auto=format&w=733&h=550" alt="B whole"></a><h3>B</h3></li>` +
+    '</ul></section><p>More below.</p>'
+  const story = (slug, src) => page(`/stories/${slug}`, { lang: 'en', title: `${slug} | Acme`, main: `<article><figure><img src="${src}" alt="${slug}"></figure><p>The story.</p></article>`, article: true, published: '2024-05-01' })
+  const pages = [
+    page('/stories', { lang: 'en', title: 'Stories | Acme', main: list }),
+    story('a', `${IMG}/a.jpg?w=1200`), // the same picture, larger
+    story('b', `${IMG}/b.jpg?rect=882,0,2268,3024&w=900&h=1200`), // an upright crop of it
+  ]
+  fs.writeFileSync(path.join(out, 'extract.json'), JSON.stringify({ version: 1, source: OLD + '/', pages, templates: [], nav: [], footer: { text: '', links: [] } }))
+  fs.writeFileSync(path.join(out, 'inventory.json'), JSON.stringify({ version: 1, source: OLD + '/', pages: [] }))
+  const withCard = { definitions: { text: { propertyNames: { enum: ['en'] } } }, properties: { articles: { items: { properties: { kind: { enum: ['news'] }, cardImage: {} } } } } }
+  const planFile = path.join(out, 'plan.json')
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: withCard })
+  let plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
+  const art = (slug) => plan.articles.find((a) => a.slug.en === slug)
+  assert.equal(art('a').cardImage, undefined)
+  assert.equal(plan.media.find((m) => m.ref === art('b').cardImage).source, `${IMG}/b.jpg?auto=format&w=733&h=550`)
+  // A kit without the field gets no list picture.
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: { ...withCard, properties: { articles: { items: { properties: { kind: { enum: ['news'] } } } } } } })
+  plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
+  assert.equal(art('b').cardImage, undefined)
+})
+
+test('the same picture at another size or format is the same picture; another crop is not', () => {
+  assert.ok(samePicture('https://i.example/p.jpg?w=640&h=480', 'https://i.example/p.jpg?w=1400&fm=webp'))
+  assert.ok(samePicture('https://acme.no/wp-content/uploads/p-300x200.jpg', 'https://acme.no/wp-content/uploads/p.jpg'))
+  assert.ok(!samePicture('https://i.example/p.jpg?w=733', 'https://i.example/p.jpg?rect=882,0,2268,3024&w=900'))
+  assert.ok(!samePicture('https://i.example/p.jpg', 'https://i.example/q.jpg'))
+  assert.ok(!samePicture('https://i.example/p.jpg', ''))
 })

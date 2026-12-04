@@ -26637,6 +26637,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "card_image_id": {
+          "name": "card_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "site": {
           "name": "site",
           "type": "enum_articles_site",
@@ -26709,6 +26715,21 @@
           "columns": [
             {
               "expression": "hero_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "articles_card_image_idx": {
+          "name": "articles_card_image_idx",
+          "columns": [
+            {
+              "expression": "card_image_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -26832,6 +26853,19 @@
           "tableTo": "media",
           "columnsFrom": [
             "hero_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "articles_card_image_id_media_id_fk": {
+          "name": "articles_card_image_id_media_id_fk",
+          "tableFrom": "articles",
+          "tableTo": "media",
+          "columnsFrom": [
+            "card_image_id"
           ],
           "columnsTo": [
             "id"
@@ -27046,6 +27080,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_card_image_id": {
+          "name": "version_card_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_site": {
           "name": "version_site",
           "type": "enum__articles_v_version_site",
@@ -27170,6 +27210,21 @@
           "columns": [
             {
               "expression": "version_hero_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_articles_v_version_version_card_image_idx": {
+          "name": "_articles_v_version_version_card_image_idx",
+          "columns": [
+            {
+              "expression": "version_card_image_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -27396,6 +27451,19 @@
           "tableTo": "media",
           "columnsFrom": [
             "version_hero_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_articles_v_version_card_image_id_media_id_fk": {
+          "name": "_articles_v_version_card_image_id_media_id_fk",
+          "tableFrom": "_articles_v",
+          "tableTo": "media",
+          "columnsFrom": [
+            "version_card_image_id"
           ],
           "columnsTo": [
             "id"
@@ -82776,12 +82844,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "ai_key": {
-          "name": "ai_key",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -83126,157 +83188,6 @@
           "tableTo": "pages",
           "columnsFrom": [
             "page_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.ai_keys": {
-      "name": "ai_keys",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "prefix": {
-          "name": "prefix",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "hash": {
-          "name": "hash",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "last_used_at": {
-          "name": "last_used_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "revoked": {
-          "name": "revoked",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "ai_keys_user_idx": {
-          "name": "ai_keys_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ai_keys_hash_idx": {
-          "name": "ai_keys_hash_idx",
-          "columns": [
-            {
-              "expression": "hash",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ai_keys_updated_at_idx": {
-          "name": "ai_keys_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ai_keys_created_at_idx": {
-          "name": "ai_keys_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ai_keys_user_id_users_id_fk": {
-          "name": "ai_keys_user_id_users_id_fk",
-          "tableFrom": "ai_keys",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -85707,6 +85618,24 @@
           "primaryKey": false,
           "notNull": false
         },
+        "gsections_id": {
+          "name": "gsections_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "page_templates_id": {
+          "name": "page_templates_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "section_presets_id": {
+          "name": "section_presets_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "articles_id": {
           "name": "articles_id",
           "type": "integer",
@@ -85731,38 +85660,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "gsections_id": {
-          "name": "gsections_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "page_templates_id": {
-          "name": "page_templates_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "section_presets_id": {
-          "name": "section_presets_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "site_fonts_id": {
           "name": "site_fonts_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "forms_id": {
-          "name": "forms_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "form_submissions_id": {
-          "name": "form_submissions_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -85779,6 +85678,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "comments_id": {
+          "name": "comments_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "content_audit_log_id": {
           "name": "content_audit_log_id",
           "type": "integer",
@@ -85787,24 +85692,6 @@
         },
         "ai_requests_id": {
           "name": "ai_requests_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "ai_keys_id": {
-          "name": "ai_keys_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "redirects_id": {
-          "name": "redirects_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "comments_id": {
-          "name": "comments_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -85847,6 +85734,24 @@
         },
         "audit_log_id": {
           "name": "audit_log_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "redirects_id": {
+          "name": "redirects_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "forms_id": {
+          "name": "forms_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "form_submissions_id": {
+          "name": "form_submissions_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -85919,6 +85824,51 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_gsections_id_idx": {
+          "name": "payload_locked_documents_rels_gsections_id_idx",
+          "columns": [
+            {
+              "expression": "gsections_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_page_templates_id_idx": {
+          "name": "payload_locked_documents_rels_page_templates_id_idx",
+          "columns": [
+            {
+              "expression": "page_templates_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_section_presets_id_idx": {
+          "name": "payload_locked_documents_rels_section_presets_id_idx",
+          "columns": [
+            {
+              "expression": "section_presets_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_articles_id_idx": {
           "name": "payload_locked_documents_rels_articles_id_idx",
           "columns": [
@@ -85979,86 +85929,11 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_gsections_id_idx": {
-          "name": "payload_locked_documents_rels_gsections_id_idx",
-          "columns": [
-            {
-              "expression": "gsections_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_page_templates_id_idx": {
-          "name": "payload_locked_documents_rels_page_templates_id_idx",
-          "columns": [
-            {
-              "expression": "page_templates_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_section_presets_id_idx": {
-          "name": "payload_locked_documents_rels_section_presets_id_idx",
-          "columns": [
-            {
-              "expression": "section_presets_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_site_fonts_id_idx": {
           "name": "payload_locked_documents_rels_site_fonts_id_idx",
           "columns": [
             {
               "expression": "site_fonts_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_forms_id_idx": {
-          "name": "payload_locked_documents_rels_forms_id_idx",
-          "columns": [
-            {
-              "expression": "forms_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_form_submissions_id_idx": {
-          "name": "payload_locked_documents_rels_form_submissions_id_idx",
-          "columns": [
-            {
-              "expression": "form_submissions_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -86099,6 +85974,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_comments_id_idx": {
+          "name": "payload_locked_documents_rels_comments_id_idx",
+          "columns": [
+            {
+              "expression": "comments_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_content_audit_log_id_idx": {
           "name": "payload_locked_documents_rels_content_audit_log_id_idx",
           "columns": [
@@ -86119,51 +86009,6 @@
           "columns": [
             {
               "expression": "ai_requests_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_ai_keys_id_idx": {
-          "name": "payload_locked_documents_rels_ai_keys_id_idx",
-          "columns": [
-            {
-              "expression": "ai_keys_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_redirects_id_idx": {
-          "name": "payload_locked_documents_rels_redirects_id_idx",
-          "columns": [
-            {
-              "expression": "redirects_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_comments_id_idx": {
-          "name": "payload_locked_documents_rels_comments_id_idx",
-          "columns": [
-            {
-              "expression": "comments_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -86279,6 +86124,51 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_redirects_id_idx": {
+          "name": "payload_locked_documents_rels_redirects_id_idx",
+          "columns": [
+            {
+              "expression": "redirects_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_forms_id_idx": {
+          "name": "payload_locked_documents_rels_forms_id_idx",
+          "columns": [
+            {
+              "expression": "forms_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_form_submissions_id_idx": {
+          "name": "payload_locked_documents_rels_form_submissions_id_idx",
+          "columns": [
+            {
+              "expression": "form_submissions_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_payload_folders_id_idx": {
           "name": "payload_locked_documents_rels_payload_folders_id_idx",
           "columns": [
@@ -86315,6 +86205,45 @@
           "tableTo": "pages",
           "columnsFrom": [
             "pages_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_global_sections_fk": {
+          "name": "payload_locked_documents_rels_global_sections_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "gsections",
+          "columnsFrom": [
+            "gsections_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_page_templates_fk": {
+          "name": "payload_locked_documents_rels_page_templates_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "page_templates",
+          "columnsFrom": [
+            "page_templates_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_section_presets_fk": {
+          "name": "payload_locked_documents_rels_section_presets_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "section_presets",
+          "columnsFrom": [
+            "section_presets_id"
           ],
           "columnsTo": [
             "id"
@@ -86374,77 +86303,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_global_sections_fk": {
-          "name": "payload_locked_documents_rels_global_sections_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "gsections",
-          "columnsFrom": [
-            "gsections_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_page_templates_fk": {
-          "name": "payload_locked_documents_rels_page_templates_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "page_templates",
-          "columnsFrom": [
-            "page_templates_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_section_presets_fk": {
-          "name": "payload_locked_documents_rels_section_presets_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "section_presets",
-          "columnsFrom": [
-            "section_presets_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
         "payload_locked_documents_rels_site_fonts_fk": {
           "name": "payload_locked_documents_rels_site_fonts_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "site_fonts",
           "columnsFrom": [
             "site_fonts_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_forms_fk": {
-          "name": "payload_locked_documents_rels_forms_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "forms",
-          "columnsFrom": [
-            "forms_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_form_submissions_fk": {
-          "name": "payload_locked_documents_rels_form_submissions_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "form_submissions",
-          "columnsFrom": [
-            "form_submissions_id"
           ],
           "columnsTo": [
             "id"
@@ -86478,6 +86342,19 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
+        "payload_locked_documents_rels_comments_fk": {
+          "name": "payload_locked_documents_rels_comments_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "comments",
+          "columnsFrom": [
+            "comments_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
         "payload_locked_documents_rels_content_audit_log_fk": {
           "name": "payload_locked_documents_rels_content_audit_log_fk",
           "tableFrom": "payload_locked_documents_rels",
@@ -86497,45 +86374,6 @@
           "tableTo": "ai_requests",
           "columnsFrom": [
             "ai_requests_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_ai_keys_fk": {
-          "name": "payload_locked_documents_rels_ai_keys_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "ai_keys",
-          "columnsFrom": [
-            "ai_keys_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_redirects_fk": {
-          "name": "payload_locked_documents_rels_redirects_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "redirects",
-          "columnsFrom": [
-            "redirects_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_comments_fk": {
-          "name": "payload_locked_documents_rels_comments_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "comments",
-          "columnsFrom": [
-            "comments_id"
           ],
           "columnsTo": [
             "id"
@@ -86627,6 +86465,45 @@
           "tableTo": "audit_log",
           "columnsFrom": [
             "audit_log_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_redirects_fk": {
+          "name": "payload_locked_documents_rels_redirects_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "redirects",
+          "columnsFrom": [
+            "redirects_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_forms_fk": {
+          "name": "payload_locked_documents_rels_forms_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "forms",
+          "columnsFrom": [
+            "forms_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_form_submissions_fk": {
+          "name": "payload_locked_documents_rels_form_submissions_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "form_submissions",
+          "columnsFrom": [
+            "form_submissions_id"
           ],
           "columnsTo": [
             "id"
@@ -89207,6 +89084,43 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.payload_jobs_stats": {
+      "name": "payload_jobs_stats",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "stats": {
+          "name": "stats",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.move_checklist_targets": {
       "name": "move_checklist_targets",
       "schema": "",
@@ -89399,43 +89313,6 @@
         },
         "last_check": {
           "name": "last_check",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payload_jobs_stats": {
-      "name": "payload_jobs_stats",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "stats": {
-          "name": "stats",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
@@ -95035,114 +94912,6 @@
       "values": [
         "no",
         "en"
-      ]
-    },
-    "public.enum_articles_site": {
-      "name": "enum_articles_site",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum_articles_kind": {
-      "name": "enum_articles_kind",
-      "schema": "public",
-      "values": [
-        "news",
-        "blog"
-      ]
-    },
-    "public.enum_articles_workflow": {
-      "name": "enum_articles_workflow",
-      "schema": "public",
-      "values": [
-        "draft",
-        "in-review",
-        "approved",
-        "changes-requested"
-      ]
-    },
-    "public.enum_articles_status": {
-      "name": "enum_articles_status",
-      "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
-    },
-    "public.enum__articles_v_version_site": {
-      "name": "enum__articles_v_version_site",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum__articles_v_version_kind": {
-      "name": "enum__articles_v_version_kind",
-      "schema": "public",
-      "values": [
-        "news",
-        "blog"
-      ]
-    },
-    "public.enum__articles_v_version_workflow": {
-      "name": "enum__articles_v_version_workflow",
-      "schema": "public",
-      "values": [
-        "draft",
-        "in-review",
-        "approved",
-        "changes-requested"
-      ]
-    },
-    "public.enum__articles_v_version_status": {
-      "name": "enum__articles_v_version_status",
-      "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
-    },
-    "public.enum__articles_v_published_locale": {
-      "name": "enum__articles_v_published_locale",
-      "schema": "public",
-      "values": [
-        "no",
-        "en"
-      ]
-    },
-    "public.enum_people_site": {
-      "name": "enum_people_site",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum_documents_sites": {
-      "name": "enum_documents_sites",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum_documents_doc_type": {
-      "name": "enum_documents_doc_type",
-      "schema": "public",
-      "values": [
-        "brochure",
-        "datasheet",
-        "manual",
-        "certificate",
-        "other"
-      ]
-    },
-    "public.enum_documents_language": {
-      "name": "enum_documents_language",
-      "schema": "public",
-      "values": [
-        "no",
-        "en",
-        "multi"
       ]
     },
     "public.enum_gsections_blocks_hero_links_link_type": {
@@ -106107,21 +105876,112 @@
         "main"
       ]
     },
-    "public.enum_forms_confirmation_type": {
-      "name": "enum_forms_confirmation_type",
+    "public.enum_articles_site": {
+      "name": "enum_articles_site",
       "schema": "public",
       "values": [
-        "message",
-        "redirect"
+        "main"
       ]
     },
-    "public.enum_forms_retention": {
-      "name": "enum_forms_retention",
+    "public.enum_articles_kind": {
+      "name": "enum_articles_kind",
       "schema": "public",
       "values": [
-        "default",
-        "days",
-        "keep"
+        "news",
+        "blog"
+      ]
+    },
+    "public.enum_articles_workflow": {
+      "name": "enum_articles_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
+      ]
+    },
+    "public.enum_articles_status": {
+      "name": "enum_articles_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "published"
+      ]
+    },
+    "public.enum__articles_v_version_site": {
+      "name": "enum__articles_v_version_site",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
+    "public.enum__articles_v_version_kind": {
+      "name": "enum__articles_v_version_kind",
+      "schema": "public",
+      "values": [
+        "news",
+        "blog"
+      ]
+    },
+    "public.enum__articles_v_version_workflow": {
+      "name": "enum__articles_v_version_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
+      ]
+    },
+    "public.enum__articles_v_version_status": {
+      "name": "enum__articles_v_version_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "published"
+      ]
+    },
+    "public.enum__articles_v_published_locale": {
+      "name": "enum__articles_v_published_locale",
+      "schema": "public",
+      "values": [
+        "no",
+        "en"
+      ]
+    },
+    "public.enum_people_site": {
+      "name": "enum_people_site",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
+    "public.enum_documents_sites": {
+      "name": "enum_documents_sites",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
+    "public.enum_documents_doc_type": {
+      "name": "enum_documents_doc_type",
+      "schema": "public",
+      "values": [
+        "brochure",
+        "datasheet",
+        "manual",
+        "certificate",
+        "other"
+      ]
+    },
+    "public.enum_documents_language": {
+      "name": "enum_documents_language",
+      "schema": "public",
+      "values": [
+        "no",
+        "en",
+        "multi"
       ]
     },
     "public.enum_site_settings_nav_children_link_type": {
@@ -106198,6 +106058,13 @@
         "reviewer"
       ]
     },
+    "public.enum_comments_site": {
+      "name": "enum_comments_site",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
     "public.enum_content_audit_log_operation": {
       "name": "enum_content_audit_log_operation",
       "schema": "public",
@@ -106213,8 +106080,7 @@
       "name": "enum_content_audit_log_via",
       "schema": "public",
       "values": [
-        "ai",
-        "mcp"
+        "ai"
       ]
     },
     "public.enum_ai_requests_outcome": {
@@ -106242,11 +106108,21 @@
         "custom"
       ]
     },
-    "public.enum_comments_site": {
-      "name": "enum_comments_site",
+    "public.enum_forms_confirmation_type": {
+      "name": "enum_forms_confirmation_type",
       "schema": "public",
       "values": [
-        "main"
+        "message",
+        "redirect"
+      ]
+    },
+    "public.enum_forms_retention": {
+      "name": "enum_forms_retention",
+      "schema": "public",
+      "values": [
+        "default",
+        "days",
+        "keep"
       ]
     },
     "public.enum_payload_jobs_log_task_slug": {
@@ -107020,6 +106896,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "6242b324-a0f5-4c7b-a79a-5d29505dbeea",
+  "id": "fa69f19a-287e-44e0-80e7-351a598974d9",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

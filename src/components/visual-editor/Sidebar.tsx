@@ -1,16 +1,20 @@
 'use client'
-import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
+import { rowSummary } from '@/lib/row-summary'
 import { galleryGroups, thumbSrc, variantsOf } from '@/lib/visual-editor/gallery'
 import { sampleFor } from '@/lib/visual-editor/presets'
 import type { EditorConfig } from '@/lib/visual-editor/schema'
 
 import type { Block, Preset } from './api'
 import type { Drag } from './Frame'
+import { MenuPanel } from './MenuPanel'
 import s from './editor.module.css'
 import p from './panels.module.css'
+
+type Tab = 'outline' | 'add' | 'menu'
 
 type Props = {
   config: EditorConfig
@@ -26,152 +30,194 @@ type Props = {
   onMove: (from: number, to: number) => void
   onDragStart: (drag: Drag) => void
   onDragEnd: () => void
+  site: string
+  /** Titles for relationship pickers (the menu's page links). */
+  titles: Record<string, string>
+  /** The menu was saved: refresh the preview. */
+  onMenuSaved: () => void
 }
 
-/** A short name for a section in the list: its heading or first text. */
-function summary(block: Block): string {
-  for (const key of ['heading', 'title', 'quote', 'text', 'caption']) {
-    const v = block[key]
-    if (typeof v === 'string' && v.trim()) return v.trim()
-  }
-  return ''
-}
-
-export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd }: Props) {
+export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved }: Props) {
   const [over, setOver] = useState<number | null>(null)
+  // The outline first once the page has sections; adding sections is the other tab.
+  const [tab, setTab] = useState<Tab>(layout.length > 0 ? 'outline' : 'add')
   const { t } = useAdminText()
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'outline', label: t('Seksjoner ({n})', { n: layout.length }) },
+    { id: 'add', label: t('Legg til') },
+    ...(config.menu ? [{ id: 'menu' as const, label: t('Meny') }] : []),
+  ]
+  // A click on the site menu in the preview (Frame.tsx) opens the «Meny» tab.
+  useEffect(() => {
+    const open = () => setTab('menu')
+    window.addEventListener('vb:menu', open)
+    return () => window.removeEventListener('vb:menu', open)
+  }, [])
   return (
     <>
-      <section aria-labelledby="vb-library" className={s.panel}>
-        <h2 id="vb-library" className={s.panelTitle}>
-          {t('Legg til seksjon')}
-        </h2>
-        <p className={s.hint}>{t('Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.')}</p>
-        {presets.length > 0 && (
-          <details className={p.galleryGroup} open>
-            <summary>{t('Lagrede seksjoner')}</summary>
-            <ul className={p.gallery}>
-              {presets.map((preset) => (
-                <li key={preset.id}>
-                  <GalleryItem
-                    thumb={thumbSrc(preset.block.blockType)}
-                    label={preset.name || t('Seksjon {id}', { id: preset.id })}
-                    description={config.blocks[preset.block.blockType]?.label ?? ''}
-                    data={{ 'data-preset': preset.id }}
-                    dragText={`preset:${preset.id}`}
-                    drag={{ kind: 'preset', block: preset.block }}
-                    onAdd={() => onAddPreset(preset.block)}
-                    onDragStart={onDragStart}
-                    onDragEnd={onDragEnd}
-                  />
+      <div role="tablist" aria-label={t('Venstre panel')} className={p.tabs}>
+        {tabs.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="tab"
+            id={`vb-tab-${x.id}`}
+            aria-selected={tab === x.id}
+            aria-controls={`vb-${x.id}`}
+            tabIndex={tab === x.id ? 0 : -1}
+            className={p.tab}
+            onClick={() => setTab(x.id)}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+              const i = tabs.findIndex((x) => x.id === tab) + (e.key === 'ArrowRight' ? 1 : -1)
+              const next = tabs[(i + tabs.length) % tabs.length].id
+              setTab(next)
+              document.getElementById(`vb-tab-${next}`)?.focus()
+            }}
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'outline' && (
+        <section id="vb-outline" role="tabpanel" aria-labelledby="vb-tab-outline" className={s.panel}>
+          {layout.length === 0 && <p className={s.hint}>{t('Ingen ennå.')}</p>}
+          {layout.length > 0 && <p className={s.hint}>{t('Klikk for å gå til seksjonen. Dra eller bruk pilene for å flytte den.')}</p>}
+          <ol className={p.outline}>
+            {layout.map((block, i) => {
+              const label = config.blocks[block.blockType]?.label ?? block.blockType
+              const text = rowSummary(block)
+              return (
+                <li
+                  key={block.id ?? i}
+                  draggable
+                  data-over={over === i || undefined}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('text/plain', `move:${i}`)
+                    e.dataTransfer.effectAllowed = 'move'
+                    onDragStart({ kind: 'move', from: i })
+                  }}
+                  onDragEnd={() => {
+                    setOver(null)
+                    onDragEnd()
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setOver(i)
+                  }}
+                  onDragLeave={() => setOver(null)}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    setOver(null)
+                    const data = e.dataTransfer.getData('text/plain')
+                    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+                    const to = e.clientY > r.top + r.height / 2 ? i + 1 : i
+                    if (data.startsWith('move:')) onMove(Number(data.slice(5)), to)
+                    onDragEnd()
+                  }}
+                >
+                  <button type="button" className={p.outlineItem} aria-current={selected === i || undefined} onClick={() => onSelect(i)}>
+                    <span className={p.outlineLabel}>
+                      {i + 1}. {label}
+                    </span>
+                    {text && <span className={p.outlineText}>{text}</span>}
+                  </button>
+                  <button type="button" className={s.iconBtn} aria-label={t('Flytt «{name}» opp', { name: text || label })} disabled={i === 0} onClick={() => onMove(i, i - 1)}>
+                    <ArrowUp size={16} aria-hidden />
+                  </button>
+                  <button type="button" className={s.iconBtn} aria-label={t('Flytt «{name}» ned', { name: text || label })} disabled={i === layout.length - 1} onClick={() => onMove(i, i + 2)}>
+                    <ArrowDown size={16} aria-hidden />
+                  </button>
                 </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        {galleryGroups(config).map((group, i) => (
-          <details key={group.label} className={p.galleryGroup} open={i === 0}>
-            <summary>{t(group.label)}</summary>
-            <ul className={p.gallery}>
-              {group.blocks.map((b) => {
-                const variants = variantsOf(config, b.slug, sampleFor(locale))
-                return (
-                  <li key={b.slug}>
+              )
+            })}
+          </ol>
+          <button type="button" className={p.addMore} onClick={() => setTab('add')}>
+            <Plus size={16} aria-hidden /> {t('Legg til seksjon')}
+          </button>
+        </section>
+      )}
+
+      {tab === 'menu' && config.menu && (
+        <section id="vb-menu" role="tabpanel" aria-labelledby="vb-tab-menu" className={s.panel}>
+          <MenuPanel fields={config.menu} site={site} ctx={{ config, locale, titles }} adminRoute="/admin" onSaved={onMenuSaved} />
+        </section>
+      )}
+
+      {tab === 'add' && (
+        <section id="vb-add" role="tabpanel" aria-labelledby="vb-tab-add" className={s.panel}>
+          <p className={s.hint}>{t('Dra en seksjon inn på siden, eller klikk for å legge den til under den valgte.')}</p>
+          {presets.length > 0 && (
+            <details className={p.galleryGroup} open>
+              <summary>{t('Lagrede seksjoner')}</summary>
+              <ul className={p.gallery}>
+                {presets.map((preset) => (
+                  <li key={preset.id}>
                     <GalleryItem
-                      thumb={thumbSrc(b.slug)}
-                      label={b.label}
-                      description={b.description && t(b.description)}
-                      data={{ 'data-block': b.slug }}
-                      dragText={`new:${b.slug}`}
-                      drag={{ kind: 'new', slug: b.slug }}
-                      onAdd={() => onAdd(b.slug)}
+                      thumb={thumbSrc(preset.block.blockType)}
+                      label={preset.name || t('Seksjon {id}', { id: preset.id })}
+                      description={config.blocks[preset.block.blockType]?.label ?? ''}
+                      data={{ 'data-preset': preset.id }}
+                      dragText={`preset:${preset.id}`}
+                      drag={{ kind: 'preset', block: preset.block }}
+                      onAdd={() => onAddPreset(preset.block)}
                       onDragStart={onDragStart}
                       onDragEnd={onDragEnd}
                     />
-                    {variants.length > 0 && (
-                      <details className={p.variants}>
-                        <summary>{t('Flere utgaver ({n})', { n: variants.length })}</summary>
-                        <ul className={p.variantGrid}>
-                          {variants.map((v) => (
-                            <li key={`${v.field}-${v.value}`}>
-                              <GalleryItem
-                                thumb={v.thumb}
-                                label={v.label}
-                                data={{ 'data-variant': `${b.slug}--${v.field}-${v.value}` }}
-                                dragText={`variant:${b.slug}`}
-                                drag={{ kind: 'preset', block: v.block as Block }}
-                                onAdd={() => onAddPreset(v.block as Block)}
-                                onDragStart={onDragStart}
-                                onDragEnd={onDragEnd}
-                              />
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    )}
                   </li>
-                )
-              })}
-            </ul>
-          </details>
-        ))}
-      </section>
-
-      <section aria-labelledby="vb-outline" className={s.panel}>
-        <h2 id="vb-outline" className={s.panelTitle}>
-          {t('Seksjoner på siden')}
-        </h2>
-        {layout.length === 0 && <p className={s.hint}>{t('Ingen ennå.')}</p>}
-        <ol className={p.outline}>
-          {layout.map((block, i) => {
-            const label = config.blocks[block.blockType]?.label ?? block.blockType
-            const text = summary(block)
-            return (
-              <li
-                key={block.id ?? i}
-                draggable
-                data-over={over === i || undefined}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('text/plain', `move:${i}`)
-                  e.dataTransfer.effectAllowed = 'move'
-                  onDragStart({ kind: 'move', from: i })
-                }}
-                onDragEnd={() => {
-                  setOver(null)
-                  onDragEnd()
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setOver(i)
-                }}
-                onDragLeave={() => setOver(null)}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setOver(null)
-                  const data = e.dataTransfer.getData('text/plain')
-                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-                  const to = e.clientY > r.top + r.height / 2 ? i + 1 : i
-                  if (data.startsWith('move:')) onMove(Number(data.slice(5)), to)
-                  onDragEnd()
-                }}
-              >
-                <button type="button" className={p.outlineItem} aria-current={selected === i || undefined} onClick={() => onSelect(i)}>
-                  <span className={p.outlineLabel}>
-                    {i + 1}. {label}
-                  </span>
-                  {text && <span className={p.outlineText}>{text}</span>}
-                </button>
-                <button type="button" className={s.iconBtn} aria-label={t('Flytt «{name}» opp', { name: text || label })} disabled={i === 0} onClick={() => onMove(i, i - 1)}>
-                  <ArrowUp size={16} aria-hidden />
-                </button>
-                <button type="button" className={s.iconBtn} aria-label={t('Flytt «{name}» ned', { name: text || label })} disabled={i === layout.length - 1} onClick={() => onMove(i, i + 2)}>
-                  <ArrowDown size={16} aria-hidden />
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-      </section>
+                ))}
+              </ul>
+            </details>
+          )}
+          {galleryGroups(config).map((group, i) => (
+            <details key={group.label} className={p.galleryGroup} open={i === 0}>
+              <summary>{t(group.label)}</summary>
+              <ul className={p.gallery}>
+                {group.blocks.map((b) => {
+                  const variants = variantsOf(config, b.slug, sampleFor(locale))
+                  return (
+                    <li key={b.slug}>
+                      <GalleryItem
+                        thumb={thumbSrc(b.slug)}
+                        label={b.label}
+                        description={b.description && t(b.description)}
+                        data={{ 'data-block': b.slug }}
+                        dragText={`new:${b.slug}`}
+                        drag={{ kind: 'new', slug: b.slug }}
+                        onAdd={() => onAdd(b.slug)}
+                        onDragStart={onDragStart}
+                        onDragEnd={onDragEnd}
+                      />
+                      {variants.length > 0 && (
+                        <details className={p.variants}>
+                          <summary>{t('Flere utgaver ({n})', { n: variants.length })}</summary>
+                          <ul className={p.variantGrid}>
+                            {variants.map((v) => (
+                              <li key={`${v.field}-${v.value}`}>
+                                <GalleryItem
+                                  thumb={v.thumb}
+                                  label={v.label}
+                                  data={{ 'data-variant': `${b.slug}--${v.field}-${v.value}` }}
+                                  dragText={`variant:${b.slug}`}
+                                  drag={{ kind: 'preset', block: v.block as Block }}
+                                  onAdd={() => onAddPreset(v.block as Block)}
+                                  onDragStart={onDragStart}
+                                  onDragEnd={onDragEnd}
+                                />
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </details>
+          ))}
+        </section>
+      )}
     </>
   )
 }

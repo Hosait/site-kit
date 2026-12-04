@@ -32,7 +32,12 @@ export type EdBlock = {
   section: boolean
 }
 
-export type EditorConfig = { blocks: Record<string, EdBlock>; library: string[] }
+export type EditorConfig = {
+  blocks: Record<string, EdBlock>
+  library: string[]
+  /** The site menu's fields (site-settings «Hovedmeny»), for the editor's «Meny» tab. */
+  menu?: EdField[]
+}
 
 /** Select fields that change a block's layout; the editor shows them as pictures. */
 export const VARIANT_FIELDS = ['look', 'variant', 'layout', 'imagePosition', 'columns', 'size', 'width', 'ratio'] as const
@@ -150,7 +155,7 @@ function toEdBlock(b: Block, nested: Map<string, Block>): EdBlock {
 }
 
 /** The editor config for a list of page blocks (kit and site blocks), including blocks nested in them. */
-export function buildEditorConfig(pageBlocks: Block[]): EditorConfig {
+export function buildEditorConfig(pageBlocks: Block[], menu: Field[] = []): EditorConfig {
   const nested = new Map<string, Block>()
   const blocks: Record<string, EdBlock> = {}
   for (const b of pageBlocks) blocks[b.slug] = toEdBlock(b, nested)
@@ -158,7 +163,7 @@ export function buildEditorConfig(pageBlocks: Block[]): EditorConfig {
   for (let i = 0; i < 20 && [...nested.keys()].some((s) => !blocks[s]); i++) {
     for (const [slug, b] of [...nested]) if (!blocks[slug]) blocks[slug] = toEdBlock(b, nested)
   }
-  return { blocks, library: pageBlocks.map((b) => b.slug) }
+  return { blocks, library: pageBlocks.map((b) => b.slug), ...(menu.length ? { menu: toEditorFields(menu, nested) } : {}) }
 }
 
 /** The config with its block, field and option labels passed through t (the admin's language). */
@@ -170,7 +175,7 @@ export function translateEditorConfig(config: EditorConfig, t: (nb: string) => s
     return out
   }
   const blocks = Object.fromEntries(Object.entries(config.blocks).map(([slug, b]) => [slug, { ...b, label: t(b.label), fields: b.fields.map(field) }]))
-  return { ...config, blocks }
+  return { ...config, blocks, ...(config.menu ? { menu: config.menu.map(field) } : {}) }
 }
 
 /** Default values from the schema, for a new block or array row. */
