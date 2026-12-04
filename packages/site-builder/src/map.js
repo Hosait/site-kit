@@ -188,9 +188,12 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   // The old site's h1 size: a very large one with no photo is a wordmark hero.
   const display = style?.tokens?.typography?.display?.size
   const displayPx = display ? parseFloat(display) * (display.endsWith('rem') ? 16 : 1) : 0
+  // A contents list beside the text where the old page has an «In this page» list (kits that have it).
+  const canContents = Boolean(planSchema?.properties?.pages?.items?.properties?.contents)
   for (const { g, page } of plans) {
     for (const [locale, p] of Object.entries(g.byLocale)) {
       page.title[locale] = titleOf(p) || page.ref
+      if (p.inPageNav && canContents) page.contents = true
       const seg = splitLang(p.path, locales).rest.split('/').filter(Boolean).at(-1)
       if (seg) (page.slug ??= {})[locale] = slugOf(seg)
       if (p.description) (page.meta ??= {})[locale] = { description: clean(p.description) }
@@ -212,7 +215,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
           t.todo++
         }
         if (p.url === t.example) t.blocks.push({ blockType: r.block.blockType, confidence: r.confidence, why: r.why })
-        layout.push(r.block)
+        layout.push(r.block, ...(r.after ?? []))
       })
       if (!layout.length) layout.push({ blockType: 'content', richText: { $html: `<p>${esc(clean(p.title))}</p>` } })
       page.layout[locale] = layout

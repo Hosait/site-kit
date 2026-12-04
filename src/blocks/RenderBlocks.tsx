@@ -11,7 +11,6 @@ import {
   ChildPagesComponent,
   ContentComponent,
   DocumentsComponent,
-  FactsComponent,
   FullImageComponent,
   HeroComponent,
   PeopleComponent,
@@ -21,6 +20,7 @@ import {
 } from './components'
 import { customComponents } from '@site/blocks/custom/components'
 
+import { FactsComponent } from './FactsComponent'
 import { FormBlock } from './Form/Component'
 import { CarouselComponent } from './CarouselComponent'
 import { ColumnsComponent } from './ColumnsComponent'
@@ -61,6 +61,7 @@ type RenderContext = { site: SiteKey; locale: Locale; pageId?: number; draft?: b
 /**
  * Tegner sidens seksjoner i rekkefølge. Første seksjon får h1 og laster bildet med en gang.
  * `nested` er innholdet i en felles seksjon: den får ikke selv vise felles seksjoner.
+ * `offset`: where `blocks` starts in the page's layout, when the page draws it in parts.
  */
 export function RenderBlocks({
   blocks,
@@ -71,7 +72,8 @@ export function RenderBlocks({
   nested,
   looks,
   first = true,
-}: { blocks: Page['layout']; first?: boolean } & RenderContext) {
+  offset = 0,
+}: { blocks: Page['layout']; first?: boolean; offset?: number } & RenderContext) {
   if (!blocks?.length) return null
   const ctx = { site, locale, pageId, draft, nested, looks }
   return (
@@ -82,7 +84,7 @@ export function RenderBlocks({
         // for the visual editor, and for the pencils an editor sees on the live page (EditOnPage).
         // A global section's content is not.
         return !nested ? (
-          <div key={block.id ?? index} data-vb-block={index} style={{ display: 'contents' }}>
+          <div key={block.id ?? index} data-vb-block={offset + index} style={{ display: 'contents' }}>
             {section}
           </div>
         ) : (

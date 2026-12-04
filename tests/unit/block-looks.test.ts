@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { ArticleItems } from '../../src/blocks/ArticleItems'
 import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
 import { pageBlocks } from '../../src/blocks/configs'
+import { FactsComponent } from '../../src/blocks/FactsComponent'
 import { ImageGridComponent } from '../../src/blocks/ImageGridComponent'
 import { LogoWallComponent } from '../../src/blocks/MoreComponents'
 import { TextImageComponent } from '../../src/blocks/TextImageComponent'
@@ -188,4 +189,22 @@ test('text and image: links under the picture (which links there too, out of the
   assert.match(under, /<a href="https:\/\/example\.com\/report\.pdf"[^>]*tabindex="-1"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<img/)
   assert.match(under, /<p class="[^"]*justify-center[^"]*"><a href="https:\/\/example\.com\/report\.pdf"[^>]*>Last ned rapporten<\/a><\/p>/)
   assert.match(under, /class="order-2 md:order-2"[\s\S]*class="order-1 md:order-1/) // picture below on phones, right from 48rem
+})
+
+test('facts: a grey box as before; «row» puts label over value side by side under a line, without the box', () => {
+  const facts = [{ id: 'a', label: 'Client', value: 'Acme' }, { id: 'b', label: 'Year', value: '2025' }]
+  const box = html(createElement(FactsComponent, { ...props, block: { blockType: 'facts', items: facts } as never }))
+  assert.match(box, /rounded-2xl bg-muted/)
+  const row = html(createElement(FactsComponent, { ...props, block: { blockType: 'facts', look: 'row', items: facts } as never }))
+  assert.doesNotMatch(row, /rounded-2xl/)
+  assert.match(row, /<dl class="[^"]*border-t[^"]*md:auto-cols-fr/)
+  assert.match(row, /<dt class="[^"]*uppercase[^"]*">Client<\/dt><dd[^>]*>Acme<\/dd>/)
+})
+
+test('hero «aside»: the picture on the left and the text beside it, in the article layout\'s columns', () => {
+  const media = { id: 1, url: '/m.jpg', width: 900, height: 1200, alt: 'Veronica' }
+  const out = html(createElement(HeroComponent, { ...props, isFirst: true, block: { blockType: 'hero', variant: 'aside', heading: 'Case', text: 'Lead', media } as never }))
+  assert.match(out, /md:grid-cols-\[7fr_9fr\]/)
+  assert.match(out, /<img[^>]*>.*<h1 class="t-h3 t-title[^"]*">Case<\/h1>/s)
+  assert.doesNotMatch(out, /bg-tint/)
 })

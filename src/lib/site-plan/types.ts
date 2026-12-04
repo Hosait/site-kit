@@ -51,6 +51,10 @@ export type SitePlan = {
     backLink?: boolean
     /** The text in the title band (theme `pageTitle: band`) when it should not be the top-level page's title. */
     bandTitle?: Localized<string>
+    /** No title band on this page, where the theme otherwise shows one. */
+    hideBand?: boolean
+    /** A contents list of the text's h2 headings beside it (an «In this page» list on the old site). */
+    contents?: boolean
     cardImage?: string
     title: Localized<string>
     slug?: Localized<string>

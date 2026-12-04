@@ -281,6 +281,14 @@ export interface Page {
    * When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.
    */
   bandTitle?: string | null;
+  /**
+   * When the page title is otherwise shown in a grey band at the top: not on this page.
+   */
+  hideBand?: boolean | null;
+  /**
+   * The headings in the text (Heading 2) as links: beside the text on large screens, in a strip at the top on smaller ones.
+   */
+  contents?: boolean | null;
   backLink?: boolean | null;
   workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
   submittedBy?: (number | null) | User;
@@ -293,7 +301,7 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
-  variant?: ('text' | 'image' | 'split' | 'panel' | 'wordmark') | null;
+  variant?: ('text' | 'image' | 'split' | 'panel' | 'aside' | 'wordmark') | null;
   eyebrow?: string | null;
   /**
    * Shown in blue, e.g. «WE BUILD A BRIGHTER».
@@ -1109,6 +1117,10 @@ export interface FactsBlock {
       }[]
     | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
+  /**
+   * «Site default» follows the choice for the whole site.
+   */
+  look?: ('auto' | 'box' | 'row') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -2829,6 +2841,8 @@ export interface PagesSelect<T extends boolean = true> {
   summary?: T;
   hideFromNav?: T;
   bandTitle?: T;
+  hideBand?: T;
+  contents?: T;
   backLink?: T;
   workflow?: T;
   submittedBy?: T;
@@ -3166,6 +3180,7 @@ export interface FactsBlockSelect<T extends boolean = true> {
         id?: T;
       };
   background?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -4897,6 +4912,10 @@ export interface Appearance {
      * Empty: the kit default.
      */
     imageGrid?: ('photos' | 'icons') | null;
+    /**
+     * Empty: the kit default.
+     */
+    facts?: ('box' | 'row') | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5225,6 +5244,7 @@ export interface AppearanceSelect<T extends boolean = true> {
         logoWall?: T;
         cards?: T;
         imageGrid?: T;
+        facts?: T;
       };
   _status?: T;
   updatedAt?: T;

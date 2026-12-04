@@ -79,6 +79,11 @@ function heroTexts($, $all) {
   return { ...(before ? { eyebrow: before } : {}), ...(after ? { text: after } : {}) }
 }
 
+/** A description list's label and value pairs (dt and the dd after it). */
+function factsOf($, dl) {
+  return dl.find('dt').toArray().map((dt) => ({ label: txt($, dt), value: txt($, $(dt).nextAll('dd').first()) })).filter((f) => f.label && f.value)
+}
+
 /** Children that repeat: same tag and first class, at least two. */
 function repeated($, el) {
   const kids = $(el).children().toArray()
@@ -127,7 +132,7 @@ const TAG_LINK = 'a[href*="/tag/"], a[rel~="tag"]'
 const dropHeading = (html, heading) => (heading ? html.replace(new RegExp(`<h[23]>${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h[23]>`), '') : html)
 
 /**
- * One section → { block, confidence, why } (block null for a gap). ctx.media(src, alt) gives a
+ * One section → { block, after?, confidence, why } (block null for a gap; `after`: blocks that follow it). ctx.media(src, alt) gives a
  * media ref, ctx.link(href, label) a link field, ctx.person(p) and ctx.document(d) refs,
  * ctx.has(blockType) whether the kit has a block, and ctx.first whether this is the page's top.
  */
@@ -152,12 +157,17 @@ export function classify($, section, ctx) {
   if (ctx.first && $all.find('h1').length) {
     const media = imgs[0] ? mediaRef(imgs[0]) : undefined
     const links = $all.find('a').toArray().filter((a) => /\b(btn|button|cta)\b/i.test(String($(a).attr('class') ?? ''))).slice(0, 2)
+    // The picture before the title: picture on the left, the text beside it (kits with the facts row have that hero).
+    const pictureFirst = media && $all.find('img, h1').toArray()[0] === imgs[0] && ctx.has('facts', ['look'])
+    // Label and value pairs at the top (a case's client, country, year) follow the hero as a row of facts.
+    const facts = ctx.has('facts', ['items']) ? factsOf($, $all.find('dl').first()) : []
     return {
       block: {
-        blockType: 'hero', variant: media ? (ctx.backgroundImage ? 'image' : 'split') : (ctx.displayPx ?? 0) >= 80 && hasLooks(ctx) ? 'wordmark' : 'text', heading: firstText($, $all, 'h1'),
+        blockType: 'hero', variant: media ? (ctx.backgroundImage ? 'image' : pictureFirst ? 'aside' : 'split') : (ctx.displayPx ?? 0) >= 80 && hasLooks(ctx) ? 'wordmark' : 'text', heading: firstText($, $all, 'h1'),
         ...heroTexts($, $all), ...(media ? { media: { $media: media } } : {}),
         ...(links.length ? { links: links.map((a) => ({ link: ctx.link($(a).attr('href'), txt($, $(a))) })) } : {}),
       },
+      ...(facts.length >= 2 ? { after: [withLook({ blockType: 'facts', items: facts }, 'row', ctx)] } : {}),
       confidence: 0.85, why: 'the top of the page with its h1',
     }
   }

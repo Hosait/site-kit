@@ -484,6 +484,14 @@
             "$ref": "#/definitions/text",
             "description": "The text in the title band (theme pageTitle: band) when it should not be the top-level page's title."
           },
+          "hideBand": {
+            "type": "boolean",
+            "description": "No title band on this page, where the theme otherwise shows one."
+          },
+          "contents": {
+            "type": "boolean",
+            "description": "A contents list of the text's h2 headings beside it (an «In this page» list on the old site)."
+          },
           "cardImage": {
             "$ref": "#/definitions/ref"
           },
