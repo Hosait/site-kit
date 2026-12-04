@@ -176,6 +176,7 @@ export const ImageGrid: Block = {
   fields: [
     heading,
     columns,
+    lookField('imageGrid'),
     {
       name: 'images',
       type: 'array',

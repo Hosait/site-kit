@@ -133,7 +133,7 @@ const fontSlot = (slot: (typeof FAMILIES)[number]): Field => ({
 })
 
 const MOTION_LABELS: Record<(typeof MOTIONS)[number], string> = { none: 'Ingen', fade: 'Seksjoner toner inn' }
-const BLOCK_LABELS: Record<LookBlock, string> = { stats: 'Nøkkeltall', articleFeed: 'Artikkelstrøm', logoWall: 'Logovegg', cards: 'Kort' }
+const BLOCK_LABELS: Record<LookBlock, string> = { stats: 'Nøkkeltall', articleFeed: 'Artikkelstrøm', logoWall: 'Logovegg', cards: 'Kort', imageGrid: 'Bildegalleri' }
 
 const revalidateAppearance: GlobalAfterChangeHook = async ({ doc, previousDoc, req }) => {
   try {
