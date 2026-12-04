@@ -26637,6 +26637,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "card_image_id": {
+          "name": "card_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "site": {
           "name": "site",
           "type": "enum_articles_site",
@@ -26709,6 +26715,21 @@
           "columns": [
             {
               "expression": "hero_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "articles_card_image_idx": {
+          "name": "articles_card_image_idx",
+          "columns": [
+            {
+              "expression": "card_image_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -26832,6 +26853,19 @@
           "tableTo": "media",
           "columnsFrom": [
             "hero_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "articles_card_image_id_media_id_fk": {
+          "name": "articles_card_image_id_media_id_fk",
+          "tableFrom": "articles",
+          "tableTo": "media",
+          "columnsFrom": [
+            "card_image_id"
           ],
           "columnsTo": [
             "id"
@@ -27046,6 +27080,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_card_image_id": {
+          "name": "version_card_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_site": {
           "name": "version_site",
           "type": "enum__articles_v_version_site",
@@ -27170,6 +27210,21 @@
           "columns": [
             {
               "expression": "version_hero_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_articles_v_version_version_card_image_idx": {
+          "name": "_articles_v_version_version_card_image_idx",
+          "columns": [
+            {
+              "expression": "version_card_image_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -27396,6 +27451,19 @@
           "tableTo": "media",
           "columnsFrom": [
             "version_hero_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_articles_v_version_card_image_id_media_id_fk": {
+          "name": "_articles_v_version_card_image_id_media_id_fk",
+          "tableFrom": "_articles_v",
+          "tableTo": "media",
+          "columnsFrom": [
+            "version_card_image_id"
           ],
           "columnsTo": [
             "id"

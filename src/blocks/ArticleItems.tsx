@@ -14,6 +14,8 @@ type Props = { docs: Article[]; look: Look<'articleFeed'>; site: SiteKey; locale
 /** The articles of an article feed, in the block's look. The title link covers the whole item. */
 export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
   const s = t(locale)
+  // The picture for lists («Bilde i oversikter») when the article has one, else its main picture.
+  const pic = (a: Article) => (a.cardImage || a.heroImage) as Media
   const hrefOf = (a: Article) => {
     const path = docPath('articles', a, locale)
     return path ? siteHref(a.site as SiteKey, site, path) : null
@@ -93,7 +95,7 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
       <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {docs.map((a) => (
           <li key={a.id} className="group relative flex flex-col">
-            {a.heroImage && <Img media={a.heroImage as Media} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 100vw" className="w-full" />}
+            {pic(a) && <Img media={pic(a)} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 100vw" className="w-full" />}
             {date(a, 'mt-4', false)}
             <h3 className="t-h4 mt-2">{title(a)}</h3>
             <span className="mt-3 underline underline-offset-4" aria-hidden>
@@ -109,11 +111,11 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
     // Each picture whole at its own shape (portraits stay portraits), centred in its column and as
     // wide as the column until it is 34rem tall. Title and «Read more» a little smaller than the text.
     return (
-      <ul className="grid gap-14 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14">
         {docs.map((a) => (
           <li key={a.id} className="group relative flex flex-col text-[0.92em] leading-[1.2]">
-            {a.heroImage && (
-              <Img media={a.heroImage as Media} sizes="(min-width: 64rem) 28rem, (min-width: 40rem) 45vw, 100vw" className="mx-auto h-auto max-h-[34rem] w-auto max-w-full" />
+            {pic(a) && (
+              <Img media={pic(a)} sizes="(min-width: 64rem) 28rem, (min-width: 40rem) 45vw, 100vw" className="mx-auto h-auto max-h-[34rem] w-auto max-w-full" />
             )}
             <h3 className="mt-4 font-normal">{title(a)}</h3>
             <span className="mt-4 underline underline-offset-4" aria-hidden>
@@ -130,9 +132,9 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
     return (
       <div className="grid gap-x-12 gap-y-12 md:grid-cols-2">
         <article className="group relative flex flex-col">
-          {first.heroImage && (
+          {pic(first) && (
             <div className="bg-tint p-6 md:p-10">
-              <Img media={first.heroImage as Media} sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
+              <Img media={pic(first)} sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
             </div>
           )}
           {date(first, 'mt-5', false)}
@@ -145,7 +147,7 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
           <ul className="grid content-start gap-y-12">
             {rest.map((a) => (
               <li key={a.id} className="group relative flex flex-col">
-                {a.heroImage && <Img media={a.heroImage as Media} sizes="(min-width: 48rem) 25vw, 60vw" className="w-3/5" />}
+                {pic(a) && <Img media={pic(a)} sizes="(min-width: 48rem) 25vw, 60vw" className="w-3/5" />}
                 {date(a, 'mt-4', false)}
                 <h3 className="t-h4 mt-2">{title(a)}</h3>
                 <span className="mt-3 underline underline-offset-4" aria-hidden>
@@ -164,9 +166,9 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
       <ul className="grid gap-x-12 gap-y-16 md:grid-cols-2">
         {docs.map((a, i) => (
           <li key={a.id} className={cn('group relative flex flex-col', i % 2 === 1 && 'md:mt-24')}>
-            {a.heroImage && (
+            {pic(a) && (
               <div className="aspect-[4/3] overflow-hidden bg-muted">
-                <Img media={a.heroImage as Media} cover sizes="(min-width: 48rem) 45vw, 100vw" />
+                <Img media={pic(a)} cover sizes="(min-width: 48rem) 45vw, 100vw" />
               </div>
             )}
             {date(a, 'mt-5', false)}
@@ -186,7 +188,7 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
         <li key={a.id} className="group relative flex flex-col">
           <div className="aspect-[16/10] overflow-hidden rounded-sm bg-muted">
             <Img
-              media={a.heroImage as Media}
+              media={pic(a)}
               cover
               sizes="(min-width: 64rem) 28rem, (min-width: 48rem) 50vw, 100vw"
               className="transition-transform duration-500 group-hover:scale-105"

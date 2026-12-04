@@ -86,3 +86,9 @@ test('the footer section must be one of the plan\'s global sections', () => {
   p.globalSections = [{ ref: 'follow', title: 'Follow us', layout: {} }]
   assert.deepEqual(findMissingRefs(p), [])
 })
+
+test('an article\'s list picture (cardImage) must be one of the plan\'s media', () => {
+  const p = plan()
+  p.articles = [{ ref: 'story', kind: 'news', publishedAt: '2024-05-01', title: { no: 'Sak' }, cardImage: 'no-such-picture' }]
+  assert.deepEqual(findMissingRefs(p), ['media "no-such-picture"'])
+})

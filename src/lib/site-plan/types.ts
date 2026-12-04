@@ -63,6 +63,8 @@ export type SitePlan = {
     kind: string
     publishedAt: string
     heroImage?: string
+    /** The picture lists and cards show, when it is not the hero image (another crop, another photo). */
+    cardImage?: string
     title: Localized<string>
     slug?: Localized<string>
     lead?: Localized<string>

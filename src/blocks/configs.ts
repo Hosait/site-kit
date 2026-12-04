@@ -327,7 +327,7 @@ export const ArticleFeed: Block = {
         ...Object.entries(SITE_CONFIG.articleKinds as Record<string, Record<string, string>>).map(([value, l]) => ({ value, label: { nb: l[DEFAULT_LOCALE], en: l.en ?? l[DEFAULT_LOCALE] } })),
       ],
     },
-    { name: 'limit', type: 'number', label: 'Antall', defaultValue: 3, min: 1, max: 48 },
+    { name: 'limit', type: 'number', label: 'Antall', defaultValue: 3, min: 1, max: 200 },
     { name: 'paginate', type: 'checkbox', label: 'Vis alle med «Vis flere»', defaultValue: false },
     lookField('articleFeed'),
     background,
