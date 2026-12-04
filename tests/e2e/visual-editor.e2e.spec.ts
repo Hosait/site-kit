@@ -134,31 +134,31 @@ test('the visual editor adds, moves and edits sections, replaces an image, saves
   }
 })
 
-test('«Enkel modus» opens pages in the visual editor, and the form is one click away', async ({ page, browser }, info) => {
+test('pages open in the visual editor, from the list too, and all fields are one click away', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'the editor is checked on desktop')
   test.setTimeout(180_000)
   await signIn(page)
-  const id = await draftPage(page, `enkel-${Date.now()}`)
-  // A user of its own: changing the admin other tests sign in as would end their sessions.
-  const email = `enkel-${Date.now()}@site.localhost`
-  const password = `Enkel-${Date.now()}-modus`
-  const res = await page.request.post('/api/users', { data: { email, password, name: 'Enkel modus', role: 'editor', simpleMode: true } })
-  expect(res.ok(), await res.text()).toBeTruthy()
-  const userId = ((await res.json()) as { doc: { id: number } }).doc.id
-  const simple = await (await browser.newContext()).newPage()
+  const slug = `visuell-${Date.now()}`
+  const id = await draftPage(page, slug)
+  let created = 0
   try {
-    await signIn(simple, email, password)
-    await simple.goto(`/admin/collections/pages/${id}`)
-    await simple.waitForURL(new RegExp(`/admin/visual/pages/${id}$`), { timeout: 90_000 })
-    await simple.getByRole('link', { name: 'Åpne skjema' }).click()
-    await simple.waitForURL(new RegExp(`/admin/collections/pages/${id}\\?form=1$`))
-    await expect(simple.getByRole('link', { name: 'Visuell redigering' })).toBeVisible({ timeout: 60_000 })
-    await simple.waitForTimeout(1500)
-    expect(simple.url()).toContain('form=1')
+    await page.goto(`/admin/collections/pages?search=${slug}`)
+    await expect(page.getByRole('link', { name: `Visuell test ${slug}` })).toHaveAttribute('href', new RegExp(`/admin/visual/pages/${id}$`), { timeout: 60_000 })
+    await page.goto(`/admin/collections/pages/${id}`)
+    await page.waitForURL(new RegExp(`/admin/visual/pages/${id}$`), { timeout: 90_000 })
+    await page.getByRole('link', { name: 'Alle felt' }).click()
+    await page.waitForURL(new RegExp(`/admin/collections/pages/${id}\\?form=1$`))
+    await expect(page.getByRole('link', { name: 'Visuell redigering' })).toBeVisible({ timeout: 60_000 })
+    await page.waitForTimeout(1500)
+    expect(page.url()).toContain('form=1')
+    // «Ny side»: Payload makes the draft at once, so the new page opens in the visual editor too.
+    await page.goto('/admin/collections/pages/create')
+    await page.waitForURL(/\/admin\/visual\/pages\/\d+$/, { timeout: 90_000 })
+    created = Number(page.url().split('/').pop())
+    await expect(page.getByLabel('Sidetittel')).toBeVisible({ timeout: 60_000 })
   } finally {
-    await simple.context().close()
-    await page.request.delete(`/api/users/${userId}`)
     await page.request.delete(`/api/pages/${id}`)
+    if (created) await page.request.delete(`/api/pages/${created}`)
   }
 })
 

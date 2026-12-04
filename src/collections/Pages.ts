@@ -131,7 +131,7 @@ export const Pages: CollectionConfig<'pages'> = {
     preview: (data, { locale }) => previewUrl('pages', data, locale),
   },
   fields: [
-    { name: 'title', type: 'text', label: 'Tittel', required: true, localized: true },
+    { name: 'title', type: 'text', label: 'Tittel', required: true, localized: true, admin: { components: { Cell: '/components/admin/ListCells#PageTitleCell' } } },
     {
       type: 'tabs',
       tabs: [

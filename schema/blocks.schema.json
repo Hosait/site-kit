@@ -8570,7 +8570,7 @@
           ]
         },
         "simpleMode": {
-          "description": "Opens pages in the visual editor, with fewer options (appearance, background and images). Can also be toggled at the top of the visual editor («Simple» / «Advanced»). The form is always one click away («Open form»).",
+          "description": "Fewer options in the visual editor (appearance, background and images). Can also be toggled at the top of the editor («Simple» / «Advanced»). The form is always one click away («All fields»).",
           "type": [
             "boolean",
             "null"

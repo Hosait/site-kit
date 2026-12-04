@@ -6,8 +6,8 @@ import { useEffect, useRef } from 'react'
 import { useAdminText } from '@/lib/admin-i18n/client'
 
 /**
- * In the page form: a button to the visual editor. Users with «Enkel modus» are sent there when they
- * open a page, unless they came from the editor's «Avansert redigering» link (`?form=1`).
+ * In the page form: a button to the visual editor. Pages are edited in the visual editor, so opening a
+ * page's form sends everyone there, unless they came from the editor's «Alle felt» link (`?form=1`).
  */
 export function OpenVisualEditor() {
   const { id } = useDocumentInfo()
@@ -26,7 +26,7 @@ export function OpenVisualEditor() {
     checked.current = true
     // Only the page's own edit view, not a drawer that shows the page inside another document.
     const ownView = pathname === `${adminRoute}/collections/pages/${id}`
-    if (ownView && (user as { simpleMode?: boolean | null }).simpleMode && search.get('form') !== '1') router.replace(href)
+    if (ownView && search.get('form') !== '1') router.replace(href)
   }, [href, user, pathname, search, id, adminRoute, router])
 
   if (!href) return null
