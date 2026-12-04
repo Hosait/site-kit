@@ -24,7 +24,8 @@ import * as migration_20261203_204802_article_title_style from './20261203_20480
 import * as migration_20261203_212522_article_pinned from './20261203_212522_article_pinned';
 import * as migration_20261204_043348_text_image_links_and_mobile from './20261204_043348_text_image_links_and_mobile';
 import * as migration_20261204_052515_image_grid_look from './20261204_052515_image_grid_look';
-import * as migration_20261204_064803_site_settings_drafts from './20261204_064803_site_settings_drafts';
+import * as migration_20261204_065618_move_checklist from './20261204_065618_move_checklist';
+import * as migration_20261204_071900_site_settings_drafts from './20261204_071900_site_settings_drafts';
 
 export const migrations = [
   {
@@ -158,8 +159,13 @@ export const migrations = [
     name: '20261204_052515_image_grid_look',
   },
   {
-    up: migration_20261204_064803_site_settings_drafts.up,
-    down: migration_20261204_064803_site_settings_drafts.down,
-    name: '20261204_064803_site_settings_drafts'
+    up: migration_20261204_065618_move_checklist.up,
+    down: migration_20261204_065618_move_checklist.down,
+    name: '20261204_065618_move_checklist',
+  },
+  {
+    up: migration_20261204_071900_site_settings_drafts.up,
+    down: migration_20261204_071900_site_settings_drafts.down,
+    name: '20261204_071900_site_settings_drafts'
   },
 ];

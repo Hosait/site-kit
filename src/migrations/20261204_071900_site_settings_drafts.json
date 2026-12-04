@@ -90471,6 +90471,223 @@
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
+    },
+    "public.move_checklist_targets": {
+      "name": "move_checklist_targets",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "enum_move_checklist_targets_name",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "enum_move_checklist_targets_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "move_checklist_targets_order_idx": {
+          "name": "move_checklist_targets_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "move_checklist_targets_parent_id_idx": {
+          "name": "move_checklist_targets_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "move_checklist_targets_parent_id_fk": {
+          "name": "move_checklist_targets_parent_id_fk",
+          "tableFrom": "move_checklist_targets",
+          "tableTo": "move_checklist",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.move_checklist": {
+      "name": "move_checklist",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "domain": {
+          "name": "domain",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "when": {
+          "name": "when",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact": {
+          "name": "contact",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_hosait_domain": {
+          "name": "done_hosait_domain",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_quality_checks": {
+          "name": "done_quality_checks",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_redirects": {
+          "name": "done_redirects",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_forms": {
+          "name": "done_forms",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_backup": {
+          "name": "done_backup",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_access": {
+          "name": "done_access",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_dns_ordered": {
+          "name": "done_dns_ordered",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_launch_on_domain": {
+          "name": "done_launch_on_domain",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_sitemap": {
+          "name": "done_sitemap",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_old_hosting": {
+          "name": "done_old_hosting",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "baseline": {
+          "name": "baseline",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_check": {
+          "name": "last_check",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
     }
   },
   "enums": {
@@ -108080,6 +108297,24 @@
       "values": [
         "photos",
         "icons"
+      ]
+    },
+    "public.enum_move_checklist_targets_name": {
+      "name": "enum_move_checklist_targets_name",
+      "schema": "public",
+      "values": [
+        "@",
+        "www"
+      ]
+    },
+    "public.enum_move_checklist_targets_type": {
+      "name": "enum_move_checklist_targets_type",
+      "schema": "public",
+      "values": [
+        "A",
+        "AAAA",
+        "CNAME",
+        "ALIAS"
       ]
     }
   },

@@ -41,6 +41,7 @@ import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { SingleSettings as SingleSettings_12d0a524460161f35ac3a5436a8bac16 } from '../../../components/admin/SingleSettings'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { MovePanel as MovePanel_f11de61046d60dbae8c191a3679426f6 } from '../../../components/admin/MovePanel'
 import { AdminSearch as AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce } from '../../../components/admin/AdminSearch'
 import { AdminLanguage as AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b } from '../../../components/admin/AdminLanguage'
 import { SeedPanel as SeedPanel_b87cfb84f1f2c39ca3d119422578c92f } from '../../../components/admin/SeedPanel'
@@ -56,6 +57,7 @@ import { DraftsWidget as DraftsWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '.
 import { SubmissionsWidget as SubmissionsWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
 import { HealthWidget as HealthWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
 import { ChangesWidget as ChangesWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
+import { MoveWidget as MoveWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -104,6 +106,7 @@ export const importMap = {
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/components/admin/SingleSettings#SingleSettings": SingleSettings_12d0a524460161f35ac3a5436a8bac16,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
+  "/components/admin/MovePanel#MovePanel": MovePanel_f11de61046d60dbae8c191a3679426f6,
   "/components/admin/AdminSearch#AdminSearch": AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce,
   "/components/admin/AdminLanguage#AdminLanguage": AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b,
   "/components/admin/SeedPanel#SeedPanel": SeedPanel_b87cfb84f1f2c39ca3d119422578c92f,
@@ -119,6 +122,7 @@ export const importMap = {
   "/components/admin/dashboard/Widgets#SubmissionsWidget": SubmissionsWidget_0bd12baa2a29b975e60657f8d956a3f1,
   "/components/admin/dashboard/Widgets#HealthWidget": HealthWidget_0bd12baa2a29b975e60657f8d956a3f1,
   "/components/admin/dashboard/Widgets#ChangesWidget": ChangesWidget_0bd12baa2a29b975e60657f8d956a3f1,
+  "/components/admin/dashboard/Widgets#MoveWidget": MoveWidget_0bd12baa2a29b975e60657f8d956a3f1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }
