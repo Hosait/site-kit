@@ -17,6 +17,20 @@ const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const trimPath = (p) => p.replace(/\/+$/, '') || '/'
 
+/**
+ * The same picture at another size: the same file (a WordPress size suffix such as -300x200 aside)
+ * and the same crop (an image CDN's rect), whatever the width, height or format asked for.
+ */
+export const samePicture = (a, b) => {
+  try {
+    const [x, y] = [new URL(a), new URL(b)]
+    const file = (u) => u.origin + u.pathname.replace(/-\d+x\d+(?=\.\w+$)/, '')
+    return file(x) === file(y) && (x.searchParams.get('rect') ?? '') === (y.searchParams.get('rect') ?? '')
+  } catch {
+    return false
+  }
+}
+
 /** A URL slug from an old path segment: lower case letters, digits and -. */
 const slugOf = (seg) => { try { seg = decodeURIComponent(seg) } catch {} return seg.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/\.[a-z0-9]{2,5}$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'side' }
 
@@ -69,6 +83,8 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   const media = new Map()
   const people = new Map()
   const documents = new Map()
+  // The picture an old list shows for an article, by the article's path (the first list wins).
+  const cardPictures = new Map()
 
   // Pages: one plan page per path without its language segment, with one layout per language.
   // Translations are paired by hreflang alternates when the old site has them, else by the path
@@ -157,6 +173,12 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
       if (!/\.pdf(\?|$)/i.test(abs)) todo.push({ page: p.path, kind: 'document', detail: `${abs}: Office files, zip and DWG cannot be imported from a URL; download it into seed/media/` })
       return documents.get(abs).ref
     },
+    cardImage(href, src, alt) {
+      try {
+        const key = trimPath(new URL(String(href), p.url).pathname)
+        if (!cardPictures.has(key)) cardPictures.set(key, { src: new URL(src, p.url).href, alt, p })
+      } catch {}
+    },
     template,
   })
 
@@ -207,6 +229,8 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   // Articles: title, date, slug, lead (the description, when the page shows it) and the text.
   const articles = []
   const kinds = planSchema?.properties?.articles?.items?.properties?.kind?.enum ?? ['news']
+  // A list picture only when the kit's plan has the field (older kits do not).
+  const canCard = Boolean(planSchema?.properties?.articles?.items?.properties?.cardImage)
   const usedArticle = new Set()
   for (const g of [...groups.values()].filter(isArticleGroup)) {
     const any = g.byLocale[def] ?? Object.values(g.byLocale)[0]
@@ -226,6 +250,13 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
         const ref = ctxFor(p, p.template).media(firstImg.attr('src') ?? '', firstImg.attr('alt') ?? '')
         a.heroImage ??= ref
         if (ref === a.heroImage) { firstImg.closest('figure').remove(); firstImg.remove() }
+      }
+      // An old list that shows another picture for the article (another crop or photo): its list picture.
+      const card = canCard && !a.cardImage ? cardPictures.get(trimPath(p.path)) : undefined
+      if (card) {
+        let heroSrc = ''
+        try { heroSrc = firstImg.length ? new URL(firstImg.attr('src') ?? '', p.url).href : '' } catch {}
+        if (!samePicture(card.src, heroSrc)) a.cardImage = ctxFor(card.p, card.p.template).media(card.src, card.alt)
       }
       a.contentHtml[locale] = richHtml($, ($('main').length ? $('main') : $.root()).children().toArray(), { oldOrigin })
       // The kit's article address is /<language>/<news or blog section>/<slug>: an old address elsewhere needs a redirect by hand.

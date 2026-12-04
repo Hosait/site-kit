@@ -577,6 +577,10 @@
           "heroImage": {
             "$ref": "#/definitions/ref"
           },
+          "cardImage": {
+            "$ref": "#/definitions/ref",
+            "description": "The picture lists and cards show, when it is not the hero image (another crop or another photo). Empty: the hero image."
+          },
           "title": {
             "$ref": "#/definitions/text"
           },

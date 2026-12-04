@@ -330,6 +330,7 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         kind: a.kind,
         publishedAt: a.publishedAt,
         heroImage: a.heroImage ? ids.media.get(a.heroImage) : undefined,
+        cardImage: a.cardImage ? ids.media.get(a.cardImage) : undefined,
         _status: 'published',
         ...localeData(a, DEFAULT_LOCALE, ['title', 'slug', 'lead']),
         content: contentHtml ? await html(contentHtml) : undefined,

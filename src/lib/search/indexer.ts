@@ -113,7 +113,7 @@ export async function entriesFor(ctx: Ctx, collection: IndexedCollection, id: nu
         summary: doc.lead || doc.meta?.description || null,
         body: lexicalText(doc.content),
         path: localePath(locale, `${SITES[site].articleBase[locale]}/${doc.slug}`),
-        image: idOf(doc.heroImage) ?? idOf(doc.meta?.image),
+        image: idOf(doc.cardImage) ?? idOf(doc.heroImage) ?? idOf(doc.meta?.image),
         date: doc.publishedAt ?? null,
         extra: { articleKind: doc.kind },
         source: null,

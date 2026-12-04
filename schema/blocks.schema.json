@@ -2841,6 +2841,20 @@
             }
           ]
         },
+        "cardImage": {
+          "description": "Used when the article is shown in lists and cards. Empty = the main image.",
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/media"
+            }
+          ]
+        },
         "content": {
           "type": [
             "object",
@@ -3054,6 +3068,9 @@
           "type": "boolean"
         },
         "heroImage": {
+          "type": "boolean"
+        },
+        "cardImage": {
           "type": "boolean"
         },
         "content": {

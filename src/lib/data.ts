@@ -104,7 +104,7 @@ export const getArticles = cached(
       // Pinned first, then newest; the same date keeps the order they were added in (a move keeps the old site's order).
       sort: ['-pinned', '-publishedAt', 'id'],
       where: { and },
-      select: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true },
+      select: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true, cardImage: true },
     })
   },
   'articles',

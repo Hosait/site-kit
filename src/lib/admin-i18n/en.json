@@ -333,6 +333,7 @@
   "Lavest først. Tomt = alfabetisk.": "Lowest first. Empty = alphabetical.",
   "Bilde i oversikter": "Image in listings",
   "Brukes når siden vises som kort. Tomt = første bilde på siden.": "Used when the page is displayed as a card. Empty = first image on the page.",
+  "Brukes når artikkelen vises i lister og kort. Tomt = hovedbildet.": "Used when the article is shown in lists and cards. Empty = the main image.",
   "Kort beskrivelse i oversikter": "Short description in listings",
   "Skjul i undermeny": "Hide in submenu",
   "Lenke tilbake til siden over": "Link back to the parent page",

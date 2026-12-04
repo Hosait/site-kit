@@ -465,6 +465,10 @@ export interface Article {
   title: string;
   lead?: string | null;
   heroImage?: (number | null) | Media;
+  /**
+   * Used when the article is shown in lists and cards. Empty = the main image.
+   */
+  cardImage?: (number | null) | Media;
   content?: {
     root: {
       type: string;
@@ -3622,6 +3626,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   lead?: T;
   heroImage?: T;
+  cardImage?: T;
   content?: T;
   meta?:
     | T
