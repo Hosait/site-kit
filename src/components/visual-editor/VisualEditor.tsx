@@ -11,6 +11,7 @@ import type { Theme } from '@/lib/theme'
 import type { Family } from '@/lib/theme-tokens'
 import { rolesThatEdit, rolesThatPublish } from '@/lib/editorial/roles'
 import { availableActions, stateOf, WORKFLOW_LABELS, type WorkflowState } from '@/lib/editorial/workflow'
+import { AddToRelease } from '@/components/admin/releases/AddToRelease'
 
 import { listPresets, loadPage, publish, saveDraft, saveEditorMode, submitForReview, uploadMedia, type Block, type Preset } from './api'
 import { Frame, type Drag } from './Frame'
@@ -346,6 +347,7 @@ export function VisualEditor(props: Props) {
           {status === 'idle' && (isPublished ? t('Publisert') : t('Utkast – ikke publisert'))}
           {workflow !== 'draft' && ` · ${t(WORKFLOW_LABELS[workflow])}`}
         </p>
+        {ready && canEdit && <AddToRelease relationTo="pages" id={id} title={title} />}
         {props.canStyle && (
           <button
             type="button"

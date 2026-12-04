@@ -39,6 +39,7 @@ import { TreeLink as TreeLink_c4df76e19ed7992fe484e939ce559c5c } from '../../../
 import { OpenVisualEditor as OpenVisualEditor_2b4847904f15a2f76d517711e8581471 } from '../../../components/visual-editor/OpenVisualEditor'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { ReleasePanel as ReleasePanel_b3d4ad40db33031147048642f6cfc494 } from '../../../components/admin/releases/ReleasePanel'
 import { SingleSettings as SingleSettings_12d0a524460161f35ac3a5436a8bac16 } from '../../../components/admin/SingleSettings'
 import { AiKeyPanel as AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade } from '../../../components/admin/AiKeyPanel'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -105,6 +106,7 @@ export const importMap = {
   "/components/visual-editor/OpenVisualEditor#OpenVisualEditor": OpenVisualEditor_2b4847904f15a2f76d517711e8581471,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/components/admin/releases/ReleasePanel#ReleasePanel": ReleasePanel_b3d4ad40db33031147048642f6cfc494,
   "/components/admin/SingleSettings#SingleSettings": SingleSettings_12d0a524460161f35ac3a5436a8bac16,
   "/components/admin/AiKeyPanel#AiKeyPanel": AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,

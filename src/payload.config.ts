@@ -10,6 +10,7 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
 import { Articles } from './collections/Articles'
 import { Comments } from './collections/Comments'
+import { Releases } from './collections/Releases'
 import { AiKeys } from './collections/AiKeys'
 import { AiRequests } from './collections/AiRequests'
 import { mcpEndpoints } from './collections/mcp/endpoint'
@@ -106,6 +107,7 @@ export const kitConfig: Config = {
   collections: [
     // Every change to these is written to the content audit log.
     ...[Pages, GlobalSections, PageTemplates, SectionPresets, Articles, People, Documents, Media, SiteFonts, SiteSettings, Users].map(withAudit),
+    Releases,
     Comments,
     ContentAuditLog,
     AiRequests,
