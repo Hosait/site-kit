@@ -95,6 +95,8 @@
   margin: 0;
   padding: 0;
   display: grid;
+  /* A track that never grows past the panel: a long word in a section's text is cut, not widening it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
 }
 
@@ -142,6 +144,7 @@
 
 .inspector {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -593,12 +596,14 @@
 /* «Kommentarer» (CommentsPanel.tsx): the form on top, then threads by section. */
 .commentForm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
 .commentLabel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   font-weight: 600;
 }

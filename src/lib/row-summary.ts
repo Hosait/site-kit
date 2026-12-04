@@ -44,6 +44,8 @@ function find(data: unknown, max: number, depth: number): string {
     return ''
   }
   if (!isObj(data)) return ''
+  // A picture, video or file: its alt text names it, its address does not («/api/media/file/…»).
+  if (typeof data.filename === 'string' && typeof data.mimeType === 'string') return textOf(data.alt, max)
   for (const key of KEYS) {
     const found = textOf(data[key], max)
     if (found) return found

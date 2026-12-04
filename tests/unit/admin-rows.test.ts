@@ -21,6 +21,12 @@ test('row summary: a section reads by its first words, a menu item by its link t
   assert.equal(rowSummary({ blockType: 'cards', items: [{ title: 'First card' }, { title: 'Second' }] }), 'First card')
   // Section settings are not content.
   assert.equal(rowSummary({ blockType: 'content', section: { anchor: 'top' } }), '')
+  // A picture is named by its alt text, never by its address; without one, the section has no summary.
+  const poster = { id: 9, filename: 'home-video-poster.jpg', mimeType: 'image/jpeg', url: '/api/media/file/home-video-poster.jpg' }
+  assert.equal(rowSummary({ blockType: 'hero', variant: 'video', poster }), '')
+  assert.equal(rowSummary({ blockType: 'hero', variant: 'video', poster: { ...poster, alt: 'Women at a market' } }), 'Women at a market')
+  // A menu link's own address still names it.
+  assert.equal(rowSummary({ url: 'https://example.com/report' }), 'https://example.com/report')
   assert.equal(rowSummary(undefined), '')
 })
 

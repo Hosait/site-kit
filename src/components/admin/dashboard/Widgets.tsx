@@ -73,8 +73,9 @@ function Items({ items, empty }: { items: Item[]; empty: string }) {
   if (!items.length) return <p className={s.empty}>{empty}</p>
   return (
     <ul className={s.list}>
-      {items.map((i) => (
-        <li key={i.href}>
+      {items.map((i, n) => (
+        // A page can be listed twice (two content checks), so its address alone is not a unique key.
+        <li key={`${i.href}:${n}`}>
           <a href={i.href} className={s.link}>
             {i.title}
           </a>
