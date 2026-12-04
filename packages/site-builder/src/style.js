@@ -198,11 +198,19 @@ export const PROBE = () => {
     const beside = pic && pic.right <= hr.left
     const stacked = pic && !beside && pic.bottom <= hr.top + 1
     const textTop = Math.min(...texts.map((r) => r.top)), textBottom = Math.max(...texts.map((r) => r.bottom))
+    // The article's text below the share block: its first paragraph, heading or list outside the title
+    // column (a fixed cookie notice is not the text). Null when the text starts beside the buttons.
+    const fixed = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return true; return false }
+    const first = [...root.querySelectorAll('p, h2, h3, h4, h5, h6, li, blockquote')].find((e) => !col.contains(e) && !block.contains(e) && !e.closest('header, footer, nav') && visible(e) && !fixed(e))
+    const fr = first?.getBoundingClientRect()
+    // From the buttons themselves: the block can reach below them.
+    const buttonsBottom = Math.max(...shareButtons.map((b) => b.getBoundingClientRect().bottom))
     articleBox = {
       picRatio: pic ? Math.round((pic.height / pic.width) * 100) / 100 : null,
       titleInset: beside ? Math.round(hr.left - cr.left) : null,
       titleTop: stacked && texts.length ? Math.round(textTop - pic.bottom) : null,
       shareTop: beside && br.top > pic.bottom ? Math.round(br.top - pic.bottom) : stacked && texts.length && br.top > textBottom ? Math.round(br.top - textBottom) : null,
+      textTop: (beside || stacked) && fr && fr.top >= buttonsBottom - 1 ? Math.round(fr.top - buttonsBottom) : null,
     }
   }
   // A tinted text box beside or above a picture: its inner space.
@@ -497,6 +505,8 @@ export function tokensFrom(measured) {
   if (inRange(box('mobile', 'titleTop'), 0, 96)) article.titleTopMobile = rem(box('mobile', 'titleTop'))
   if (inRange(box('desktop', 'shareTop'), 0, 240)) article.shareTop = rem(box('desktop', 'shareTop'))
   if (inRange(box('mobile', 'shareTop'), 0, 240)) article.shareTopMobile = rem(box('mobile', 'shareTop'))
+  if (inRange(box('desktop', 'textTop'), 0, 240)) article.textTop = rem(box('desktop', 'textTop'))
+  if (inRange(box('mobile', 'textTop'), 0, 240)) article.textTopMobile = rem(box('mobile', 'textTop'))
   if (Object.keys(article).length) tokens.article = { ...tokens.article, ...article }
   const panel = pick('desktop', (p) => p.panel), panelMobile = pick('mobile', (p) => p.panel)
   if (inRange(panel, 4, 96)) tokens.panel = { padding: rem(panel), ...(inRange(panelMobile, 4, 64) ? { paddingMobile: rem(panelMobile) } : {}) }
