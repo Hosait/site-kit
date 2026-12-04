@@ -364,8 +364,8 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
     if (sd.status === 'same') await rec.record(sd, sd.id!)
     else {
       const footerSection = plan.settings.footerSection ? ids.globalSections.get(plan.settings.footerSection) : undefined
-      const settings = await put('site-settings', sd, { site, ...(await settingsFor(DEFAULT_LOCALE)), footerSection, phone: plan.settings.phone, email: plan.settings.email, address: plan.settings.address })
-      for (const l of others) await payload.update({ collection: 'site-settings', id: settings.id, locale: l, data: (await settingsFor(l)) as never, context: ctx })
+      const settings = await put('site-settings', sd, { site, ...(await settingsFor(DEFAULT_LOCALE)), footerSection, phone: plan.settings.phone, email: plan.settings.email, address: plan.settings.address, _status: 'published' })
+      for (const l of others) await payload.update({ collection: 'site-settings', id: settings.id, locale: l, data: { ...(await settingsFor(l)), _status: 'published' } as never, context: ctx })
       await rec.record(sd, settings.id)
     }
     tick()

@@ -2198,6 +2198,7 @@ export interface SiteSetting {
     | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Who changed what and when (field names only, not the content). The log cannot be edited; rows older than 730 days are deleted every night.
@@ -4188,6 +4189,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

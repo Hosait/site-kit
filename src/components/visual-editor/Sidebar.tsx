@@ -1,6 +1,6 @@
 'use client'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
 import { rowSummary } from '@/lib/row-summary'
@@ -10,8 +10,11 @@ import type { EditorConfig } from '@/lib/visual-editor/schema'
 
 import type { Block, Preset } from './api'
 import type { Drag } from './Frame'
+import { MenuPanel } from './MenuPanel'
 import s from './editor.module.css'
 import p from './panels.module.css'
+
+type Tab = 'outline' | 'add' | 'menu'
 
 type Props = {
   config: EditorConfig
@@ -27,17 +30,29 @@ type Props = {
   onMove: (from: number, to: number) => void
   onDragStart: (drag: Drag) => void
   onDragEnd: () => void
+  site: string
+  /** Titles for relationship pickers (the menu's page links). */
+  titles: Record<string, string>
+  /** The menu was saved: refresh the preview. */
+  onMenuSaved: () => void
 }
 
-export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd }: Props) {
+export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved }: Props) {
   const [over, setOver] = useState<number | null>(null)
   // The outline first once the page has sections; adding sections is the other tab.
-  const [tab, setTab] = useState<'outline' | 'add'>(layout.length > 0 ? 'outline' : 'add')
+  const [tab, setTab] = useState<Tab>(layout.length > 0 ? 'outline' : 'add')
   const { t } = useAdminText()
-  const tabs = [
+  const tabs: { id: Tab; label: string }[] = [
     { id: 'outline', label: t('Seksjoner ({n})', { n: layout.length }) },
     { id: 'add', label: t('Legg til') },
-  ] as const
+    ...(config.menu ? [{ id: 'menu' as const, label: t('Meny') }] : []),
+  ]
+  // A click on the site menu in the preview (Frame.tsx) opens the «Meny» tab.
+  useEffect(() => {
+    const open = () => setTab('menu')
+    window.addEventListener('vb:menu', open)
+    return () => window.removeEventListener('vb:menu', open)
+  }, [])
   return (
     <>
       <div role="tablist" aria-label={t('Venstre panel')} className={p.tabs}>
@@ -54,7 +69,8 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
             onClick={() => setTab(x.id)}
             onKeyDown={(e) => {
               if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-              const next = tab === 'outline' ? 'add' : 'outline'
+              const i = tabs.findIndex((x) => x.id === tab) + (e.key === 'ArrowRight' ? 1 : -1)
+              const next = tabs[(i + tabs.length) % tabs.length].id
               setTab(next)
               document.getElementById(`vb-tab-${next}`)?.focus()
             }}
@@ -120,6 +136,12 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
           <button type="button" className={p.addMore} onClick={() => setTab('add')}>
             <Plus size={16} aria-hidden /> {t('Legg til seksjon')}
           </button>
+        </section>
+      )}
+
+      {tab === 'menu' && config.menu && (
+        <section id="vb-menu" role="tabpanel" aria-labelledby="vb-tab-menu" className={s.panel}>
+          <MenuPanel fields={config.menu} site={site} ctx={{ config, locale, titles }} adminRoute="/admin" onSaved={onMenuSaved} />
         </section>
       )}
 

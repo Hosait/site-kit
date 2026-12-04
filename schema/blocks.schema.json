@@ -8192,6 +8192,16 @@
         },
         "createdAt": {
           "type": "string"
+        },
+        "_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "published"
+          ]
         }
       },
       "required": [
@@ -8509,6 +8519,9 @@
           "type": "boolean"
         },
         "createdAt": {
+          "type": "boolean"
+        },
+        "_status": {
           "type": "boolean"
         }
       }
