@@ -95,6 +95,7 @@ export type ThemeTokens = {
   /** The page-title band's space above and below the title (kit: 2.5rem, 3.5rem from 48rem). */
   titleBand?: { padding?: string; paddingMobile?: string }
   /** top / topMobile: the space between the header and an article's first content (kit: 3rem/2rem aside, 5rem/2.5rem stacked).
+   * bottom / bottomMobile: the space below an article's text, before what follows (kit: 3rem).
    * titleLift: in the aside layout, how far above the picture's middle the title block's middle sits (kit: 0, centred).
    * shareSize / shareSizeMobile / shareGap: the round share buttons, and the «follow us» icons, and the space between them (kit: 2.75rem, 0.25rem; never under 2.75rem).
    * titleInset: the title block's indent in its column (from 48rem; kit: 0).
@@ -106,6 +107,8 @@ export type ThemeTokens = {
     image?: ArticleImage
     top?: string
     topMobile?: string
+    bottom?: string
+    bottomMobile?: string
     titleLift?: string
     titleInset?: string
     titleTopMobile?: string
@@ -159,7 +162,7 @@ export function tokenProblems(input: unknown): string[] {
   }
   checkLengths(t.containers, ['text', 'content', 'wide', 'gutter', 'gutterMobile'], LENGTH, 'containers', problems)
   checkLengths(t.header, ['height', 'heightMobile', 'gutter', 'gutterMobile', 'logoHeight', 'logoHeightMobile'], LENGTH, 'header', problems)
-  checkLengths(t.article, ['top', 'topMobile', 'titleLift', 'titleInset', 'titleTopMobile', 'shareTop', 'shareTopMobile', 'shareSize', 'shareSizeMobile', 'shareGap'], LENGTH, 'article', problems)
+  checkLengths(t.article, ['top', 'topMobile', 'bottom', 'bottomMobile', 'titleLift', 'titleInset', 'titleTopMobile', 'shareTop', 'shareTopMobile', 'shareSize', 'shareSizeMobile', 'shareGap'], LENGTH, 'article', problems)
   checkLengths(t.panel, ['padding', 'paddingMobile'], LENGTH, 'panel', problems)
   checkLengths(t.titleBand, ['padding', 'paddingMobile'], LENGTH, 'titleBand', problems)
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
@@ -264,6 +267,8 @@ export function tokensToCss(t: ThemeTokens): string {
   for (const [k, v] of Object.entries(HEADER_VARS) as [keyof typeof HEADER_VARS, string][]) if (t.header?.[k]) vars.push(`${v}:${t.header[k]};`)
   if (t.article?.top) vars.push(`--article-top:${t.article.top};`)
   if (t.article?.topMobile) vars.push(`--article-top-mobile:${t.article.topMobile};`)
+  if (t.article?.bottom) vars.push(`--article-bottom:${t.article.bottom};`)
+  if (t.article?.bottomMobile) vars.push(`--article-bottom-mobile:${t.article.bottomMobile};`)
   if (t.article?.titleLift) vars.push(`--article-title-lift:${t.article.titleLift};`)
   if (t.article?.titleInset) vars.push(`--article-title-inset:${t.article.titleInset};`)
   if (t.article?.titleTopMobile) vars.push(`--article-title-top-mobile:${t.article.titleTopMobile};`)

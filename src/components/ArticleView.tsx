@@ -56,7 +56,7 @@ export function ArticleView({
             )}
           </figure>
         )}
-        <div className="wrap-text pb-12">
+        <div className="wrap-text pb-[var(--article-bottom-mobile,3rem)] md:pb-[var(--article-bottom,3rem)]">
           <RichText data={article.content} site={site} locale={locale} />
         </div>
       </article>
