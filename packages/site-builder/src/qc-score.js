@@ -233,9 +233,10 @@ function documentName(href) {
  * same path, or to where the new site moved it (moved: old path → new path); a link to a document
  * when the new page links to a document of the same file name. Links to the page itself (self: its
  * old path, as «#» links are) are left out, and so are links to old pages that now go to it (tag
- * lists merged into this list).
+ * lists merged into this list) and to old pages that were already gone when crawled (dead: their
+ * paths, without trailing slash).
  */
-export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = new Map(), self }) {
+export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = new Map(), self, dead = new Set() }) {
   const have = new Set(newLinks.map((h) => linkKey(h, newOrigin)).filter(Boolean))
   const docs = new Set(newLinks.map(documentName).filter(Boolean))
   const own = self === undefined ? undefined : self.replace(/\/+$/, '') || '/'
@@ -245,6 +246,7 @@ export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = n
   for (const href of new Set(oldLinks)) {
     const key = linkKey(href, oldOrigin)
     if (!key || (own && (key === `site:${own}` || (key.startsWith('site:') && moved.get(key.slice(5)) === ownNew)))) continue
+    if (key.startsWith('site:') && dead.has(key.slice(5))) continue
     total++
     // A document the new site hosts itself (its own storage, under any address): the same file name.
     const doc = documentName(href)

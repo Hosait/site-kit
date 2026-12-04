@@ -64,12 +64,12 @@ export function applyAccepted(problems, page, accepted) {
 }
 
 /** Content problems of one page against its thresholds. */
-export function scorePage(oldPage, newPage, { thresholds, moved, oldOrigin, newOrigin, expectedPath }) {
+export function scorePage(oldPage, newPage, { thresholds, moved, dead, oldOrigin, newOrigin, expectedPath }) {
   const scores = {
     text: textSimilarity(oldPage.mainHtml ?? '', newPage.mainHtml ?? ''),
     headings: headingScore(oldPage.headings ?? [], newPage.headings ?? []),
     images: matchImages(oldPage.images ?? [], newPage.images ?? []),
-    links: matchLinks(oldPage.links ?? [], newPage.links ?? [], { oldOrigin, newOrigin, moved, self: oldPage.path }),
+    links: matchLinks(oldPage.links ?? [], newPage.links ?? [], { oldOrigin, newOrigin, moved, dead, self: oldPage.path }),
   }
   const problems = []
   if (scores.text < thresholds.text) problems.push({ kind: 'text', detail: `${pct(scores.text)} of the words match (needs ${pct(thresholds.text)})` })
@@ -239,6 +239,8 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   // 1. Where each old page is on the new site (200, or permanent redirects to a 200).
   const resolved = (await pool(extracted.pages, async (p) => (over() ? null : { p, r: await check(p.url, newOrigin, allowPrivate, get) }))).filter(Boolean)
   const moved = new Map(resolved.filter(({ r }) => r.ok && r.final).map(({ p, r }) => [p.path.replace(/\/+$/, '') || '/', pathOf(r.final).replace(/\/+$/, '') || '/']))
+  // Old pages the crawl found already gone: a link to one was dead on the old site too.
+  const dead = new Set((inventory.pages ?? []).filter((p) => (p.status === 404 || p.status === 410) && new URL(p.url).origin === oldOrigin).map((p) => { const u = new URL(p.url); return (u.pathname.replace(/\/+$/, '') || '/') + u.search }))
   const merged = mergedPages(new Map(resolved.filter(({ r }) => r.ok).map(({ p, r }) => [p.path.replace(/\/+$/, '') || '/', pathOf(r.final ?? r.target).replace(/\/+$/, '') || '/'])))
 
   // 2. Content, page by page.
@@ -251,7 +253,7 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
     try {
       const html = await fetchHtml(base.new, { get, allowPrivate })
       const fresh = extractPage(html, base.new)
-      const scored = scorePage(p, fresh, { thresholds, moved, oldOrigin, newOrigin, expectedPath: pathOf(base.new) })
+      const scored = scorePage(p, fresh, { thresholds, moved, dead, oldOrigin, newOrigin, expectedPath: pathOf(base.new) })
       log(`content ${p.path}: ${scored.problems.length ? scored.problems.map((x) => x.kind).join(', ') : 'ok'}`)
       return { ...base, ...scored, fresh }
     } catch (e) {
