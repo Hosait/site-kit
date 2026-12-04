@@ -129,7 +129,7 @@ look-alike's @fontsource package and load it from `node_modules`. Ask the user w
 or is over 1 MB.
 **Block looks.** Some blocks can be drawn more than one way; `blocks` in `site/theme.json` sets the
 site's look for each: `stats` (`ruled`, `boxed`, `plain`), `articleFeed` (`cards`, `list`,
-`editorial`, `featured` one large beside a list, `row` four in a row, `table` dates and headlines), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`). A block left at «Nettstedets
+`editorial`, `featured` one large beside a list, `row` four in a row, `table` dates and headlines), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`), `imageGrid` (`photos`, `icons`: whole pictures that stay several in a row on phones, for goal icons or badges). A block left at «Nettstedets
 standard» takes it; an editor can pick another per block. Logos go in a `logoWall` or in `cards`
 with the `logo` look, never cropped. A hero whose old page has a big name and no photo on top is
 `variant: "wordmark"`, with the heading taken from the old page, never written new.
@@ -153,7 +153,8 @@ icons (never under 2.75rem); `article.titleInset` indents the title block in its
 `article.titleTopMobile` is the space between the picture and the title on phones, and
 `article.shareTop`/`shareTopMobile` the space above the share buttons (below the picture; on phones
 below the title block). `panel.padding`/`paddingMobile` is the inner space of a tinted text box
-beside an image. A `textImage` takes `linksPlacement: "image"` (its links centred under the picture,
+beside an image. `text.trimFirst: true` takes away the space above a text block's first heading or
+paragraph, for sites whose sections start with their text. A `textImage` takes `linksPlacement: "image"` (its links centred under the picture,
 which links to the first of them, like a report cover with «Download») and `imageOnMobile: "below"`
 (the text first on phones, as the old page has it when its text comes first); a link's `appearance`
 can be `plain`, a link like those in running text. Articles
