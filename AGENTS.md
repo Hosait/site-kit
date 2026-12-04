@@ -344,13 +344,29 @@ model.
 Before the domain switch, run `pnpm site-builder compare` again with `--new` set to the site's
 hosait.com address.
 
+Then find out who runs the domain's DNS, and prepare the change with them, days before the switch:
+
+    pnpm kit:dns <domain> --target @=A:<address> --target www=CNAME:<host> --when "<date and time>" --contact "<name, phone>"
+
+The targets are the records Hosait shows under Settings → Domains once the user has added the
+domain there (run it without `--target` first if the user has not; the mail then has a
+placeholder). It writes `dns.md` (the DNS provider from the name servers, the zone's contact, the
+registrar, the web records that change, the mail and verification records that must stay, CAA,
+TTL, and the move checklist) and `mail.md` (the mail to the DNS admin, in Norwegian and English)
+to `.site-builder/<domain>/`. Show the user both. **The user sends the mail**, or makes the change
+themselves when they run the DNS; never send it. The first run is kept as `dns.baseline.json`: run
+`kit:dns` again after the switch, and it checks that the domain points to the targets, that both
+addresses answer over https, and that the mail records are as before. The same checklist is in the
+admin under «Flytteliste» (Innstillinger, and on the dashboard until the domain is live), where the user ticks what they did and copies the mail.
+
 When the site moves to its own domain (only once `pnpm qa:launch` and `pnpm qa:axe` pass on the
 preview):
 
 1. In `site/config.ts`, `origin` and `hosts` name the domain (and `www.` if it is used). Commit
    and push the change.
 2. In Hosait, the user adds the domain under Settings → Domains and follows the DNS steps there.
-   Each extra name (the bare domain next to `www.`, an old domain) gets "Serve the site here".
+   Each extra name (the bare domain next to `www.`, an old domain) gets "Serve the site here". The
+   DNS change itself goes as ordered with the mail above; MX, SPF, DKIM and DMARC stay untouched.
 3. Nothing to set. Once Hosait has verified the domain, the next deploy or restart serves it as
    the project's address (`HOSAIT_URL`), and because it is one of the `hosts` the site switches
    to production by itself: indexing on, canonical URLs and the sitemap on the domain, the seed
