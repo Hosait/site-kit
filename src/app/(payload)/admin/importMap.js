@@ -38,6 +38,7 @@ import { EditorialPanel as EditorialPanel_29991eab6d30e0273ca21263c97b37f3 } fro
 import { OpenVisualEditor as OpenVisualEditor_2b4847904f15a2f76d517711e8581471 } from '../../../components/visual-editor/OpenVisualEditor'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { AiKeyPanel as AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade } from '../../../components/admin/AiKeyPanel'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { MovePanel as MovePanel_f11de61046d60dbae8c191a3679426f6 } from '../../../components/admin/MovePanel'
 import { AdminSearch as AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce } from '../../../components/admin/AdminSearch'
@@ -100,6 +101,7 @@ export const importMap = {
   "/components/visual-editor/OpenVisualEditor#OpenVisualEditor": OpenVisualEditor_2b4847904f15a2f76d517711e8581471,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/components/admin/AiKeyPanel#AiKeyPanel": AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/MovePanel#MovePanel": MovePanel_f11de61046d60dbae8c191a3679426f6,
   "/components/admin/AdminSearch#AdminSearch": AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce,

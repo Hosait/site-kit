@@ -50,8 +50,12 @@ export const ContentAuditLog: CollectionConfig = {
       name: 'via',
       type: 'select',
       label: 'Via',
-      options: [{ label: 'AI («Beskriv endringen»)', value: 'ai' }],
+      options: [
+        { label: 'AI («Beskriv endringen»)', value: 'ai' },
+        { label: 'AI-verktøy med nøkkel', value: 'mcp' },
+      ],
       admin: { description: 'Tomt når en person gjorde endringen selv.' },
     },
+    { name: 'aiKey', type: 'text', label: 'Nøkkel', admin: { description: 'Begynnelsen på nøkkelen et AI-verktøy brukte.', condition: (data) => data?.via === 'mcp' } },
   ],
 }

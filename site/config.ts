@@ -50,4 +50,7 @@ export const siteConfig = {
   // «Beskriv endringen» (AI) in the visual editor: off until the site owner wants it. Needs AI_PROVIDER
   // (and ANTHROPIC_API_KEY for Claude) on the server; each call costs money with Claude (see AGENTS.md).
   ai: { enabled: false, monthlyBudgetUsd: 5, perUserPerHour: 20 },
+  // The site MCP (/api/mcp): editors connect their own AI tool (Claude Code, Codex, Cursor …) with a
+  // personal key from the admin, and its changes are saved as drafts a person approves. No cost to Hosait.
+  mcp: { enabled: false },
 } as const satisfies SiteConfigInput
