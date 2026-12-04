@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
 /**
  * The admin by role: what reviewers may not change, the lists' status column, «Ny side» asking for the
- * title first, and approving a page in the visual editor.
+ * title first, approving a page in the visual editor, the menu's approval and the read-only appearance.
  */
 async function signIn(page: Page, email = process.env.DEV_ADMIN_EMAIL!, password = process.env.DEV_ADMIN_PASSWORD!) {
   test.skip(!email || !password, 'run pnpm tsx scripts/dev-admin.ts first')
@@ -15,12 +15,12 @@ async function signIn(page: Page, email = process.env.DEV_ADMIN_EMAIL!, password
   await page.getByRole('link', { name: /sider|pages/i }).first().waitFor({ timeout: 90_000 })
 }
 
-/** A reviewer for one test, signed in in a browser of their own; `done` deletes them. */
-async function reviewer(admin: Page, browser: Browser) {
+/** A user with `role` for one test, signed in in a browser of their own; `done` deletes them. */
+async function member(admin: Page, browser: Browser, role: 'reviewer' | 'editor' = 'reviewer') {
   const stamp = Date.now()
-  const email = `leser-${stamp}@site.localhost`
-  const password = `Leser-${stamp}-godkjenner`
-  const res = await admin.request.post('/api/users', { data: { email, password, name: 'Leser', role: 'reviewer' } })
+  const email = `${role}-${stamp}@site.localhost`
+  const password = `Rolle-${stamp}-${role}`
+  const res = await admin.request.post('/api/users', { data: { email, password, name: role, role } })
   expect(res.ok(), await res.text()).toBeTruthy()
   const id = ((await res.json()) as { doc: { id: number } }).doc.id
   const page = await (await browser.newContext()).newPage()
@@ -35,7 +35,7 @@ test.beforeEach(async ({ context, baseURL }, info) => {
 
 test('reviewers read pictures, documents and forms but cannot change them; nor redirects', async ({ page, browser }) => {
   await signIn(page)
-  const r = await reviewer(page, browser)
+  const r = await member(page, browser)
   try {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64')
     const upload = await r.page.request.post('/api/media', { multipart: { file: { name: 'x.png', mimeType: 'image/png', buffer: png }, _payload: JSON.stringify({ alt: 'x' }) } })
@@ -92,7 +92,7 @@ test('«Ny side» asks for the title first and creates nothing before that; then
   }
 
   // A reviewer who opens the address is told what their role can do instead of «not signed in».
-  const r = await reviewer(page, browser)
+  const r = await member(page, browser)
   try {
     await r.page.goto('/admin/collections/pages/create')
     await expect(r.page.getByText('Rollen din kan ikke lage sider.', { exact: false })).toBeVisible({ timeout: 30_000 })
@@ -113,7 +113,7 @@ test('a reviewer approves or asks for changes in the visual editor, without the 
   const submit = () => page.request.post(`/api/pages/${id}/workflow`, { data: { action: 'submit' } })
   const state = async () => ((await (await page.request.get(`/api/pages/${id}?draft=true&depth=0`)).json()) as { workflow: string }).workflow
   expect((await submit()).ok()).toBeTruthy()
-  const r = await reviewer(page, browser)
+  const r = await member(page, browser)
   try {
     const open = async () => {
       await r.page.goto(`/admin/visual/pages/${id}`)
@@ -142,5 +142,52 @@ test('a reviewer approves or asks for changes in the visual editor, without the 
   } finally {
     await r.done()
     await page.request.delete(`/api/pages/${id}`)
+  }
+})
+
+test('editors send the menu for approval instead of publishing it, a reviewer approves it, and appearance says why it is read-only', async ({ page, browser }) => {
+  test.setTimeout(240_000)
+  await signIn(page)
+  const find = async () => ((await (await page.request.get(`/api/site-settings?where[site][equals]=${DEFAULT_SITE}&limit=1&depth=0&draft=true`)).json()) as { docs: { id: number; title: string; workflow: string }[] }).docs[0]
+  const settings = await find()
+  test.skip(!settings, 'no site settings in this database')
+  const somePage = ((await (await page.request.get(`/api/pages?where[site][equals]=${DEFAULT_SITE}&limit=1&depth=0&draft=true`)).json()) as { docs: { id: number }[] }).docs[0]
+  const e = await member(page, browser, 'editor')
+  const r = await member(page, browser)
+  try {
+    // Publishing is the publishers'; a draft is not refused, and it sends a waiting or approved menu back to draft.
+    expect((await e.page.request.patch(`/api/site-settings/${settings.id}`, { data: { _status: 'published' } })).status()).toBe(403)
+    expect((await e.page.request.patch(`/api/site-settings/${settings.id}?draft=true`, { data: {} })).ok()).toBeTruthy()
+    expect((await find()).workflow).not.toMatch(/in-review|approved/)
+
+    // The visual editor's «Meny» offers approval, not publishing.
+    if (somePage) {
+      await e.page.goto(`/admin/visual/pages/${somePage.id}`)
+      await e.page.getByRole('tab', { name: 'Meny' }).click({ timeout: 120_000 })
+      await expect(e.page.getByRole('button', { name: 'Send til godkjenning' })).toBeVisible({ timeout: 30_000 })
+      await expect(e.page.getByRole('button', { name: 'Publiser menyen' })).toHaveCount(0)
+    }
+
+    // The settings form: «Send til godkjenning» in the panel.
+    await e.page.goto(`/admin/collections/site-settings/${settings.id}`)
+    await e.page.getByRole('button', { name: 'Send til godkjenning' }).click({ timeout: 60_000 })
+    await expect.poll(async () => (await find()).workflow, { timeout: 30_000 }).toBe('in-review')
+
+    // The reviewer finds it on the dashboard, opens it (the settings are no longer hidden from them) and approves.
+    await r.page.goto('/admin')
+    const waiting = r.page.locator('section', { has: r.page.getByRole('heading', { name: 'Venter på godkjenning' }) })
+    await expect(waiting.getByRole('link', { name: settings.title })).toBeVisible({ timeout: 30_000 })
+    await r.page.goto(`/admin/collections/site-settings/${settings.id}`)
+    await r.page.getByRole('button', { name: 'Godkjenn' }).click({ timeout: 60_000 })
+    await expect.poll(async () => (await find()).workflow, { timeout: 30_000 }).toBe('approved')
+
+    // Appearance: the editor is told why the form is read-only; an admin what saving does.
+    await e.page.goto('/admin/globals/appearance')
+    await expect(e.page.getByRole('note')).toContainText('Rollen din kan se utseendet, men ikke endre det', { timeout: 60_000 })
+    await page.goto('/admin/globals/appearance')
+    await expect(page.getByRole('note')).toContainText('Lagre gir et utkast', { timeout: 60_000 })
+  } finally {
+    await e.done()
+    await r.done()
   }
 })

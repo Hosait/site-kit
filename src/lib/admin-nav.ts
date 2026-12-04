@@ -14,6 +14,8 @@ const roleOf = ({ user }: Who) => (user as { role?: string } | null)?.role
 
 /** For `admin.hidden`: hides a collection or global from the sidebar and admin routes of other roles. */
 export const hiddenUnless = {
+  /** Every role, reviewers too: what they are asked to approve (the menu, shared sections). */
+  member: (who: Who) => !roleOf(who),
   editor: (who: Who) => !rolesThatEdit(roleOf(who)),
   publisher: (who: Who) => !rolesThatPublish(roleOf(who)),
   admin: (who: Who) => roleOf(who) !== 'admin',

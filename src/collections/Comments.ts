@@ -2,6 +2,7 @@ import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from
 import { APIError } from 'payload'
 
 import { belongsToSite, isAdmin, memberOfSite, siteMemberFilter } from '@/access/siteAccess'
+import { REVIEWED_COLLECTIONS, type ReviewedCollection } from '@/lib/editorial/workflow'
 import { SINGLE_SITE, SITE_OPTIONS } from '@/lib/sites'
 import type { User } from '@/payload-types'
 import { msg } from '@/lib/admin-i18n'
@@ -38,7 +39,7 @@ const prepare: CollectionBeforeChangeHook = async ({ data, originalDoc, operatio
     return data
   }
 
-  const target = data.doc as { relationTo?: 'pages' | 'articles'; value?: number | string | { id: number | string } } | undefined
+  const target = data.doc as { relationTo?: ReviewedCollection; value?: number | string | { id: number | string } } | undefined
   const value = typeof target?.value === 'object' ? target.value.id : target?.value
   if (!target?.relationTo || value === undefined) throw new APIError(msg('Kommentaren må høre til en side eller artikkel.'), 400)
   const doc = await req.payload.findByID({ collection: target.relationTo, id: value, depth: 0, draft: true, overrideAccess: true, req }).catch(() => null)
@@ -63,7 +64,7 @@ export const Comments: CollectionConfig = {
   admin: { hidden: true, useAsTitle: 'text', defaultColumns: ['text', 'author', 'resolved', 'createdAt'] },
   defaultSort: 'createdAt',
   fields: [
-    { name: 'doc', type: 'relationship', relationTo: ['pages', 'articles'], label: 'Side eller artikkel', required: true, index: true },
+    { name: 'doc', type: 'relationship', relationTo: [...REVIEWED_COLLECTIONS], label: 'Side eller artikkel', required: true, index: true },
     { name: 'blockId', type: 'text', label: 'Seksjon (ID)', index: true },
     { name: 'author', type: 'relationship', relationTo: 'users', label: 'Skrevet av', admin: { readOnly: true } },
     { name: 'text', type: 'textarea', label: 'Kommentar', required: true, maxLength: 2000 },

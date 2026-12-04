@@ -7,6 +7,10 @@ import { msg } from '@/lib/admin-i18n'
  * approval is how an editor's work reaches a publisher. Editing a document that is in review or
  * approved sends it back to draft, so an approval always matches the text that was approved.
  */
+/** The collections with this workflow: approval panel, comments and the dashboard's queues. The menu and footer (site-settings) and shared sections show on many pages, so they go through approval too. */
+export const REVIEWED_COLLECTIONS = ['pages', 'articles', 'site-settings', 'globalSections'] as const
+export type ReviewedCollection = (typeof REVIEWED_COLLECTIONS)[number]
+
 export const WORKFLOW_STATES = ['draft', 'in-review', 'approved', 'changes-requested'] as const
 export type WorkflowState = (typeof WORKFLOW_STATES)[number]
 

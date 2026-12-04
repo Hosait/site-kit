@@ -47,6 +47,7 @@ import { ReleasePanel as ReleasePanel_b3d4ad40db33031147048642f6cfc494 } from '.
 import { SingleSettings as SingleSettings_12d0a524460161f35ac3a5436a8bac16 } from '../../../components/admin/SingleSettings'
 import { AiKeyPanel as AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade } from '../../../components/admin/AiKeyPanel'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { AppearanceNote as AppearanceNote_2b5f657d77496a2263d8d06f74e9190c } from '../../../components/admin/AppearanceNote'
 import { MovePanel as MovePanel_f11de61046d60dbae8c191a3679426f6 } from '../../../components/admin/MovePanel'
 import { AdminSearch as AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce } from '../../../components/admin/AdminSearch'
 import { AdminLanguage as AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b } from '../../../components/admin/AdminLanguage'
@@ -120,6 +121,7 @@ export const importMap = {
   "/components/admin/SingleSettings#SingleSettings": SingleSettings_12d0a524460161f35ac3a5436a8bac16,
   "/components/admin/AiKeyPanel#AiKeyPanel": AiKeyPanel_a0b82882d1c091d7065e2755f04c1ade,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
+  "/components/admin/AppearanceNote#AppearanceNote": AppearanceNote_2b5f657d77496a2263d8d06f74e9190c,
   "/components/admin/MovePanel#MovePanel": MovePanel_f11de61046d60dbae8c191a3679426f6,
   "/components/admin/AdminSearch#AdminSearch": AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce,
   "/components/admin/AdminLanguage#AdminLanguage": AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b,
