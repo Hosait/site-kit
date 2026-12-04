@@ -18,6 +18,7 @@ import { Inspector, type Swatch } from './Inspector'
 import { Sidebar } from './Sidebar'
 import { StylePanel } from './StylePanel'
 import { AiPanel } from './AiPanel'
+import { STATUS_TEXT, type Status } from './status'
 import s from './editor.module.css'
 import p from './panels.module.css'
 
@@ -47,21 +48,6 @@ type Props = {
   ai: { provider: string } | null
   /** `?section=` (a pencil on the live page): the section selected when the editor opens. */
   initialSection?: number | null
-}
-
-type Status = 'loading' | 'idle' | 'dirty' | 'saving' | 'saved' | 'uploading' | 'publishing' | 'published' | 'submitting' | 'submitted' | 'error'
-const STATUS_TEXT: Record<Status, string> = {
-  loading: 'Henter siden …',
-  idle: '',
-  dirty: 'Endringer ikke lagret ennå',
-  saving: 'Lagrer utkast …',
-  saved: 'Utkast lagret',
-  uploading: 'Laster opp bilde …',
-  publishing: 'Publiserer …',
-  published: 'Publisert',
-  submitting: 'Sender til godkjenning …',
-  submitted: 'Sendt til godkjenning',
-  error: 'Noe gikk galt',
 }
 
 const MOBILE_WIDTH = 390
@@ -405,6 +391,9 @@ export function VisualEditor(props: Props) {
           onMove={moveTo}
           onDragStart={startDrag}
           onDragEnd={() => setDrag(null)}
+          site={site}
+          titles={titles}
+          onMenuSaved={() => setRefreshToken((n) => n + 1)}
         />}
       </aside>
 

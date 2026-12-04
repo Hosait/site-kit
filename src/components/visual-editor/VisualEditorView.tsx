@@ -3,6 +3,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { pageBlocks } from '@/blocks/configs'
 import { canChangeAppearance } from '@/collections/Appearance'
+import { menuFields } from '@/collections/SiteSettings'
 import { AI, DEFAULT_SITE, SINGLE_SITE, type Locale } from '@/lib/sites'
 import { aiSettings, aiSetup } from '@/lib/ai-edit/usage'
 import { canEditContent } from '@/access/siteAccess'
@@ -63,7 +64,7 @@ export async function VisualEditorView({ initPageResult, params, searchParams }:
       site={String(page.site ?? DEFAULT_SITE)}
       role={String((req.user as { role?: unknown }).role ?? '')}
       locale={locale?.code ?? ''}
-      config={translateEditorConfig(buildEditorConfig(pageBlocks), t)}
+      config={translateEditorConfig(buildEditorConfig(pageBlocks, menuFields), t)}
       previewSrc={previewUrl('pages', page, locale?.code)}
       formHref={`${adminRoute}/collections/pages/${id}?form=1`}
       listHref={`${adminRoute}/collections/pages`}

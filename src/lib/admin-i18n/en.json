@@ -1168,5 +1168,12 @@
   "Forsiden ligger alltid øverst.": "The home page is always at the top.",
   "Siden kan bare flyttes innenfor sitt eget nettsted.": "A page can only move within its own site.",
   "En side kan ikke ligge under seg selv.": "A page cannot be under itself.",
-  "Seksjoner ({n})": "Sections ({n})"
+  "Seksjoner ({n})": "Sections ({n})",
+  "Henter menyen …": "Loading the menu…",
+  "Nettstedet har ingen innstillinger ennå.": "The site has no settings yet.",
+  "Menyen er publisert": "The menu is published",
+  "Menyen vises på alle sider. Endringer lagres som utkast; besøkende ser dem når du publiserer menyen.": "The menu shows on every page. Changes are saved as a draft; visitors see them when you publish the menu.",
+  "Publiser menyen": "Publish the menu",
+  "Alle innstillinger": "All settings",
+  "Meny": "Menu"
 }

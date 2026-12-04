@@ -209,6 +209,8 @@ export function Frame(props: Props) {
         if (!target.closest('[data-vb-text]')) scan()
         const textEl = target.closest('[data-vb-text]') as HTMLElement | null
         if (target.closest('a, button, [role=button], input[type=submit]') || textEl) e.preventDefault()
+        // The site menu (Header.tsx): the «Meny» tab in Sidebar.tsx listens for this.
+        if (target.closest('[data-vb-menu]')) window.dispatchEvent(new Event('vb:menu'))
         const marker = target.closest('[data-vb-block]') as HTMLElement | null
         if (!marker) return p.current.onSelect(null)
         const i = Number(marker.dataset.vbBlock)

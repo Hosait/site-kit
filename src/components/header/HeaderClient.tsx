@@ -168,7 +168,7 @@ export function HeaderClient({ site, locale, nav, contact, alternateHref, string
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-ink/5 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <header data-vb-menu className="sticky top-0 z-40 border-b border-ink/5 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div
           className={cn(
             'wrap-wide site-header-bar flex items-center justify-between gap-4 xl:gap-6',
