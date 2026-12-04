@@ -10,6 +10,7 @@ export const LOOKS = {
   cards: ['photo', 'logo'],
   imageGrid: ['photos', 'icons'],
   facts: ['box', 'row'],
+  childPages: ['cards', 'list'],
 } as const
 
 export type LookBlock = keyof typeof LOOKS
@@ -24,6 +25,7 @@ export const LOOK_LABELS: Record<LookBlock, Record<string, string>> = {
   cards: { photo: 'Bildet fyller toppen', logo: 'Hele bildet vises (logoer)' },
   imageGrid: { photos: 'Bilder i samme form', icons: 'Hele bildet, flere på rad også på mobil (ikoner)' },
   facts: { box: 'Fakta i en boks', row: 'Fakta på én linje, uten boks' },
+  childPages: { cards: 'Kort med bilde', list: 'Liste med lenker, uten bilder' },
 }
 
 /** The look to draw: the block's own, else the site default, else the kit's first. */

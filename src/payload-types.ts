@@ -832,6 +832,10 @@ export interface ChildPagesBlock {
   depth?: ('1' | '2') | null;
   columns?: ('2' | '3' | '4') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
+  /**
+   * «Site default» follows the choice for the whole site.
+   */
+  look?: ('auto' | 'cards' | 'list') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -3156,6 +3160,7 @@ export interface ChildPagesBlockSelect<T extends boolean = true> {
   depth?: T;
   columns?: T;
   background?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -5029,6 +5034,10 @@ export interface Appearance {
      * Empty: the kit default.
      */
     facts?: ('box' | 'row') | null;
+    /**
+     * Empty: the kit default.
+     */
+    childPages?: ('cards' | 'list') | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5358,6 +5367,7 @@ export interface AppearanceSelect<T extends boolean = true> {
         cards?: T;
         imageGrid?: T;
         facts?: T;
+        childPages?: T;
       };
   _status?: T;
   updatedAt?: T;

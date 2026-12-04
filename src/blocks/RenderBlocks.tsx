@@ -8,7 +8,6 @@ import {
   ArticleFeedComponent,
   CallToActionComponent,
   CardsComponent,
-  ChildPagesComponent,
   ContentComponent,
   DocumentsComponent,
   FullImageComponent,
@@ -18,6 +17,7 @@ import {
   StatsComponent,
   TimelineComponent,
 } from './components'
+import { ChildPagesComponent } from './ChildPagesComponent'
 import { customComponents } from '@site/blocks/custom/components'
 
 import { FactsComponent } from './FactsComponent'

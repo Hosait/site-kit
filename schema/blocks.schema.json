@@ -1354,6 +1354,17 @@
                 "box",
                 "row"
               ]
+            },
+            "childPages": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "cards",
+                "list"
+              ]
             }
           },
           "required": []
@@ -1981,6 +1992,9 @@
                   "type": "boolean"
                 },
                 "facts": {
+                  "type": "boolean"
+                },
+                "childPages": {
                   "type": "boolean"
                 }
               }
@@ -13495,6 +13509,18 @@
             "brand"
           ]
         },
+        "look": {
+          "description": "«Site default» follows the choice for the whole site.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "cards",
+            "list"
+          ]
+        },
         "section": {
           "$ref": "#/definitions/SectionSettings"
         },
@@ -17893,6 +17919,9 @@
           "type": "boolean"
         },
         "background": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "section": {
