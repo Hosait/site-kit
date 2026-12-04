@@ -375,6 +375,11 @@ export function Frame(props: Props) {
   return (
     <div className={s.frameWrap} style={{ width: width ?? '100%' }}>
       <iframe ref={frameRef} src={src} title={t('Forhåndsvisning av siden')} className={s.frame} data-stale={hidden || undefined} onLoad={onLoad} />
+      {!doc && (
+        <p className={s.frameLoading} role="status">
+          {t('Laster siden …')}
+        </p>
+      )}
       <div ref={overlayRef} className={s.overlay}>
         {hov && <div className={s.hoverBox} style={{ top: hov.top, left: hov.left, width: hov.width, height: hov.height }} />}
         {sel && !props.readOnly && (

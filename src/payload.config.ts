@@ -55,7 +55,8 @@ export const kitConfig: Config = {
         { path: '/components/admin/AdminLanguage#AdminLanguage', clientProps: { oneContentLanguage: LOCALES.length === 1 } },
       ],
       // The search index serves the admin's search on every site, and the visitors' where features.search is on.
-      beforeDashboard: ['/components/admin/SeedPanel#SeedPanel', '/components/admin/SearchPanel#SearchPanel'],
+      // Maintenance (admins only) goes below the content, so the dashboard starts with the editors' work.
+      afterDashboard: ['/components/admin/SeedPanel#SeedPanel', '/components/admin/SearchPanel#SearchPanel'],
       afterNavLinks: FEATURES.analytics === 'builtin' ? ['/components/analytics/admin/AnalyticsNav#AnalyticsNav'] : [],
       views: {
         // «Visuell redigering»: the simple editor for pages (src/components/visual-editor).

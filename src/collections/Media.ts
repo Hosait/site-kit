@@ -2,6 +2,7 @@ import type { CollectionConfig, ImageSize } from 'payload'
 
 import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
+import { publicFileURL } from '@/lib/file-url'
 import { MEDIA_MIME_TYPES } from '@/lib/upload-types'
 
 /**
@@ -22,7 +23,7 @@ export const Media: CollectionConfig = {
   labels: { singular: 'Bilde/video', plural: 'Bilder og video' },
   folders: true,
   access: { create: authenticated, delete: authenticated, read: anyone, update: authenticated },
-  admin: { group: 'Innhold', defaultColumns: ['filename', 'alt', 'updatedAt'] },
+  admin: { group: 'Innhold', defaultColumns: ['filename', 'alt', 'updatedAt'], pagination: { defaultLimit: 25 } },
   fields: [
     {
       name: 'alt',
@@ -38,7 +39,13 @@ export const Media: CollectionConfig = {
   ],
   upload: {
     staticDir: 'uploads/media',
-    adminThumbnail: 'thumb',
+    // Built from the file name, as the S3 plugin does: Payload's own thumbnail address
+    // (/api/media/file/…) has no file behind it when the files are in S3.
+    adminThumbnail: ({ doc }) => {
+      const thumb = (doc.sizes as { thumb?: { filename?: string | null } } | undefined)?.thumb?.filename
+      const file = thumb || (String(doc.mimeType ?? '').startsWith('image/') ? (doc.filename as string | undefined) : undefined)
+      return file ? publicFileURL('media', file, doc.prefix as string | undefined) : null
+    },
     focalPoint: true,
     mimeTypes: MEDIA_MIME_TYPES,
     imageSizes: [

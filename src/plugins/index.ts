@@ -9,6 +9,7 @@ import type { Plugin } from 'payload'
 import { formRetentionFields } from '@/collections/formRetentionFields'
 import { ignoreClientCreatedAt, limitSubmissions } from '@/collections/formSubmissionHooks'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
+import { publicFileURL } from '@/lib/file-url'
 import { DEFAULT_LOCALE, DEFAULT_SITE, FORMS, isLocale, isSiteKey, localePath, siteOrigin, SITES } from '@/lib/sites'
 import { SITE_OPTIONS } from '@/lib/sites'
 
@@ -34,14 +35,10 @@ const generateURL: GenerateURL = ({ doc, locale, collectionSlug }) => {
  * Filene ligger under prefikset `public/`, som er gjort offentlig lesbart i Hosait, og lenkes
  * direkte til s3.hosait.com – Node-prosessen serverer aldri bildebytes.
  */
-const s3PublicBase = process.env.S3_BUCKET
-  ? `${(process.env.S3_ENDPOINT || 'https://s3.hosait.com').replace(/\/$/, '')}/${process.env.S3_BUCKET}`
-  : ''
 const publicCollection = (folder: string) => ({
   prefix: `public/${folder}`,
   disablePayloadAccessControl: true as const,
-  generateFileURL: ({ filename, prefix }: { filename: string; prefix?: string }) =>
-    `${s3PublicBase}/${prefix || `public/${folder}`}/${encodeURIComponent(filename)}`,
+  generateFileURL: ({ filename, prefix }: { filename: string; prefix?: string }) => publicFileURL(folder, filename, prefix),
 })
 // Alltid registrert (alwaysInsertFields), slik at databaseskjemaet er likt lokalt og på Hosait;
 // selve S3-lagringen er bare på når S3_BUCKET er satt.

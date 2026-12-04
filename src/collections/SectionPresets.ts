@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { canCreateContent, editorOfSite } from '@/access/siteAccess'
 import { pageBlocks } from '@/blocks/configs'
-import { siteField } from '@/fields/site'
+import { siteColumn, siteField } from '@/fields/site'
 
 /**
  * Lagrede seksjoner: én blokk lagret under et navn. På en side legger redaktøren til «Sett inn
@@ -21,7 +21,7 @@ export const SectionPresets: CollectionConfig<'sectionPresets'> = {
     update: editorOfSite,
   },
   admin: {
-    defaultColumns: ['name', 'site', 'updatedAt'],
+    defaultColumns: ['name', ...siteColumn(), 'updatedAt'],
     description: 'En seksjon du bruker ofte. Sett den inn på en side med «Sett inn lagret seksjon».',
     group: 'Innhold',
     listSearchableFields: ['name'],

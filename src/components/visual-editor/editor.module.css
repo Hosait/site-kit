@@ -183,6 +183,17 @@
   transition: opacity 0.15s ease;
 }
 
+/* Until the page has loaded the first time: the frame is blank for a few seconds. */
+.frameLoading {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: var(--theme-elevation-500);
+  pointer-events: none;
+}
+
 /* While the page catches up with a change, clicks would land on the old version. */
 .frame[data-stale] {
   opacity: 0.65;

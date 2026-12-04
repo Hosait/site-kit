@@ -3,6 +3,7 @@ import type { Block, Field } from 'payload'
 
 import { LOOK_LABELS, LOOKS, resolveLook, type LookBlock, type LookDefaults } from '@/lib/looks'
 import { msg } from '@/lib/admin-i18n'
+import { withBlockLabel } from '@/fields/rowLabels'
 
 /** Alignment for a block's heading and intro. */
 export const align: Field = {
@@ -173,7 +174,7 @@ export function sectionSettings(styleClasses: { name: string; label: string }[])
   }
 }
 
-/** Adds the `section` group to each block (last, so it sits under the block's own fields). */
+/** Adds the `section` group to each block (last, so it sits under the block's own fields), and a header that names the section (withBlockLabel). */
 export function withSection(blocks: Block[], styleClasses: { name: string; label: string }[]): Block[] {
   const field = sectionSettings(styleClasses)
   const named = (f: Field, name: string) => 'name' in f && f.name === name
@@ -181,7 +182,7 @@ export function withSection(blocks: Block[], styleClasses: { name: string; label
     if (b.fields.some((f) => named(f, 'section'))) return b
     // «Utseende» goes next to «Seksjonsoppsett»: both are about how the section looks.
     const look = b.fields.filter((f) => named(f, 'look'))
-    return { ...b, fields: [...b.fields.filter((f) => !named(f, 'look')), ...look, field] }
+    return withBlockLabel({ ...b, fields: [...b.fields.filter((f) => !named(f, 'look')), ...look, field] })
   })
 }
 

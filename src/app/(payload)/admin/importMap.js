@@ -1,3 +1,5 @@
+import { ItemLabel as ItemLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
+import { BlockLabel as BlockLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -30,6 +32,8 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { AddressCell as AddressCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
+import { WorkflowCell as WorkflowCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { EditorialPanel as EditorialPanel_29991eab6d30e0273ca21263c97b37f3 } from '../../../components/admin/EditorialPanel'
 import { OpenVisualEditor as OpenVisualEditor_2b4847904f15a2f76d517711e8581471 } from '../../../components/visual-editor/OpenVisualEditor'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -37,9 +41,9 @@ import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@pa
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { AdminSearch as AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce } from '../../../components/admin/AdminSearch'
 import { AdminLanguage as AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b } from '../../../components/admin/AdminLanguage'
-import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '../../../components/analytics/admin/AnalyticsNav'
 import { SeedPanel as SeedPanel_b87cfb84f1f2c39ca3d119422578c92f } from '../../../components/admin/SeedPanel'
 import { SearchPanel as SearchPanel_fca060b7c9ab73a646724a4fe1961b02 } from '../../../components/admin/SearchPanel'
+import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '../../../components/analytics/admin/AnalyticsNav'
 import { EditHint as EditHint_f67486c03826b9649283c149e56daed2 } from '../../../components/visual-editor/EditHint'
 import { VisualEditorView as VisualEditorView_98eb8935459ca7224a0e103f92c506fd } from '../../../components/visual-editor/VisualEditorView'
 import { AnalyticsView as AnalyticsView_b7319719689282746bbc0f018d0eb02e } from '../../../components/analytics/admin/AnalyticsView'
@@ -48,6 +52,8 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/RowLabels#ItemLabel": ItemLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
+  "/components/admin/RowLabels#BlockLabel": BlockLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -80,6 +86,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "/components/admin/ListCells#AddressCell": AddressCell_07f513c68167caf320c51b8dc6c45309,
+  "/components/admin/ListCells#WorkflowCell": WorkflowCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/EditorialPanel#EditorialPanel": EditorialPanel_29991eab6d30e0273ca21263c97b37f3,
   "/components/visual-editor/OpenVisualEditor#OpenVisualEditor": OpenVisualEditor_2b4847904f15a2f76d517711e8581471,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
@@ -87,9 +95,9 @@ export const importMap = {
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/AdminSearch#AdminSearch": AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce,
   "/components/admin/AdminLanguage#AdminLanguage": AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b,
-  "/components/analytics/admin/AnalyticsNav#AnalyticsNav": AnalyticsNav_a4dea861fdcd494d9251fd756a68779c,
   "/components/admin/SeedPanel#SeedPanel": SeedPanel_b87cfb84f1f2c39ca3d119422578c92f,
   "/components/admin/SearchPanel#SearchPanel": SearchPanel_fca060b7c9ab73a646724a4fe1961b02,
+  "/components/analytics/admin/AnalyticsNav#AnalyticsNav": AnalyticsNav_a4dea861fdcd494d9251fd756a68779c,
   "/components/visual-editor/EditHint#EditHint": EditHint_f67486c03826b9649283c149e56daed2,
   "/components/visual-editor/VisualEditorView#VisualEditorView": VisualEditorView_98eb8935459ca7224a0e103f92c506fd,
   "/components/analytics/admin/AnalyticsView#AnalyticsView": AnalyticsView_b7319719689282746bbc0f018d0eb02e,

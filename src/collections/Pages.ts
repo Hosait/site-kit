@@ -8,7 +8,7 @@ import { aiEditEndpoint } from '@/collections/editorial/aiEdit'
 import { workflowEndpoint } from '@/collections/editorial/endpoint'
 import { pageLayoutBlocks } from '@/blocks/layouts'
 import { seoTab } from '@/fields/seo'
-import { siteField } from '@/fields/site'
+import { siteColumn, siteField } from '@/fields/site'
 import { slugify } from '@/lib/slugify'
 import { expandPresets, startFromTemplate } from '@/hooks/reusableContent'
 import { revalidateDoc, revalidateDocDelete } from '@/lib/revalidate'
@@ -117,7 +117,8 @@ export const Pages: CollectionConfig<'pages'> = {
   },
   defaultPopulate: { title: true, path: true, site: true },
   admin: {
-    defaultColumns: ['title', 'path', 'site', '_status', 'workflow', 'updatedAt'],
+    defaultColumns: ['title', 'path', ...siteColumn(), '_status', 'workflow', 'updatedAt'],
+    pagination: { defaultLimit: 25 },
     listSearchableFields: ['title', 'path'],
     useAsTitle: 'title',
     group: 'Innhold',
@@ -195,7 +196,7 @@ export const Pages: CollectionConfig<'pages'> = {
       label: 'Adresse',
       localized: true,
       index: true,
-      admin: { position: 'sidebar', readOnly: true },
+      admin: { position: 'sidebar', readOnly: true, components: { Cell: '/components/admin/ListCells#AddressCell' } },
     },
     {
       name: 'pathOverride',

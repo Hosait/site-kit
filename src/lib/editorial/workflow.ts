@@ -14,7 +14,7 @@ export const WORKFLOW_ACTIONS = ['submit', 'approve', 'request-changes'] as cons
 export type WorkflowAction = (typeof WORKFLOW_ACTIONS)[number]
 
 export const WORKFLOW_LABELS: Record<WorkflowState, string> = {
-  draft: 'Utkast',
+  draft: 'Ikke sendt',
   'in-review': 'Til godkjenning',
   approved: 'Godkjent',
   'changes-requested': 'Endringer ønskes',
