@@ -744,6 +744,21 @@ export interface ImageGridBlock {
     | {
         image: number | Media;
         caption?: string | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label?: string | null;
+        };
         id?: string | null;
       }[]
     | null;
@@ -3068,6 +3083,15 @@ export interface ImageGridBlockSelect<T extends boolean = true> {
     | {
         image?: T;
         caption?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
         id?: T;
       };
   background?: T;

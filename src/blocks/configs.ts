@@ -186,6 +186,8 @@ export const ImageGrid: Block = {
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         { name: 'caption', type: 'text', label: 'Bildetekst' },
+        // Valgfri: bildet blir en lenke (f.eks. et bærekraftsmål til FNs side om det).
+        link({ name: 'link', label: 'Lenke', required: false, appearance: false }),
       ],
     },
     background,

@@ -147,6 +147,18 @@ export function lookFor(blockType, m, { noImages = false, logos = false, columns
 const hasLooks = (ctx) => ctx.has('stats', ['look'])
 const withLook = (block, look, ctx) => (look && ctx.has(block.blockType, ['look']) ? { ...block, look } : block)
 const img = ($, el) => { const i = $(el).find('img').first(); return i.length ? { src: i.attr('src') || i.attr('data-src') || '', alt: clean(i.attr('alt')) } : null }
+/**
+ * The link around a grid picture (or in its item), named by the picture's alt text, for a kit
+ * whose grid pictures take a link. A link that opened in a new tab still does.
+ */
+const gridLink = ($, el, ctx) => {
+  if (!ctx.has('imageGrid', ['images.link'])) return {}
+  const a = [$(el).closest('a[href]'), $(el).find('a[href]')].find((x) => x.length)?.first()
+  if (!a) return {}
+  const alt = (a.is('img') ? a : a.find('img')).toArray().map((i) => clean($(i).attr('alt'))).find(Boolean)
+  const label = alt || clean(a.attr('aria-label')) || clean(a.attr('title'))
+  return { link: { ...ctx.link(a.attr('href'), label), ...(a.attr('target') === '_blank' ? { newTab: true } : {}) } }
+}
 /** An image's address; a lazy image keeps it in data-src. */
 const srcOf = (i) => i.attribs?.src || i.attribs?.['data-src'] || ''
 /** YouTube's picture of a video, shown until a click loads the player. */
@@ -282,7 +294,7 @@ export function classify($, section, ctx) {
       if (blockType === 'logoWall') return { block: withLook({ blockType, ...(head ? { heading: head } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, lookFor('logoWall', ctx.items), ctx), confidence: 0.8, why: 'a row of logos' }
       // In a column, two or three across: four pictures make two rows of two, six two rows of three.
       const across = ctx.inColumn ? (items.length % 3 === 0 ? 3 : 2) : Math.min(4, Math.max(2, items.length))
-      return { block: withLook({ blockType: 'imageGrid', ...(head ? { heading: head } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}) } }) }, lookFor('imageGrid', ctx.items), ctx), confidence: 0.8, why: 'images only' }
+      return { block: withLook({ blockType: 'imageGrid', ...(head ? { heading: head } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}), ...gridLink($, it, ctx) } }) }, lookFor('imageGrid', ctx.items), ctx), confidence: 0.8, why: 'images only' }
     }
     // Cards are alike: each starts its text with the same heading level.
     if (items.every((it) => $(it).find('h2, h3, h4').length && txt($, $(it)).length < 600) && new Set(items.map((it) => $(it).find('h2, h3, h4')[0].tagName)).size === 1) {
@@ -332,7 +344,7 @@ export function classify($, section, ctx) {
   const textLen = text.length
   const captionLen = txt($, $all.find('figcaption')).length
   if (imgs.length >= 2 && textLen - captionLen < imgs.length * 60) {
-    return { block: { blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(Math.min(4, imgs.length)), images: imgs.map((i) => { const c = txt($, $(i).closest('figure').find('figcaption')); return { image: { $media: mediaRef(i) }, ...(c ? { caption: c } : {}) } }) }, confidence: 0.7, why: 'a group of images' }
+    return { block: { blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(Math.min(4, imgs.length)), images: imgs.map((i) => { const c = txt($, $(i).closest('figure').find('figcaption')); return { image: { $media: mediaRef(i) }, ...(c ? { caption: c } : {}), ...gridLink($, i, ctx) } }) }, confidence: 0.7, why: 'a group of images' }
   }
   if (imgs.length === 1 && textLen - captionLen < 15) return { block: { blockType: 'fullImage', image: { $media: mediaRef(imgs[0]) }, size: 'wide' }, confidence: 0.75, why: 'one image' }
   if (imgs.length === 1) {

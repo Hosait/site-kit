@@ -77,6 +77,19 @@ test('a list of documents, images only, and an article list', () => {
   assert.deepEqual(feed.block, { blockType: 'articleFeed', kind: 'all', limit: 2 })
 })
 
+test('a picture in a grid keeps the link around it, in a kit whose grid pictures take one', () => {
+  const html = '<div><div class="g"><a href="https://www.un.org/sdg/1/" target="_blank"><img src="/1.png" alt="No poverty"></a></div><div class="g"><a href="/goals/2"><img src="/2.png"></a></div><div class="g"><img src="/3.png" alt="Three"></div></div>'
+  const linking = ctx({ has: (slug, fields = []) => slug === 'imageGrid' && fields.every((f) => f === 'images.link') })
+  const grid = one(html, linking)
+  assert.equal(grid.block.blockType, 'imageGrid')
+  assert.deepEqual(grid.block.images.map((im) => im.link), [{ type: 'custom', url: 'https://www.un.org/sdg/1/', label: 'No poverty', newTab: true }, { type: 'custom', url: '/goals/2', label: '' }, undefined])
+  // Pictures in the text of a section, not in items of their own.
+  const loose = one('<p><a href="https://a.example/"><img src="/a.png" alt="A"></a> <img src="/b.png" alt="B"></p>', linking)
+  assert.deepEqual(loose.block.images.map((im) => im.link?.url), ['https://a.example/', undefined])
+  // An older kit's grid takes no link: the pictures stay as they were.
+  assert.ok(one(html).block.images.every((im) => !im.link))
+})
+
 test('text with one image, a video, a map, and what becomes a gap', () => {
   const ti = one('<div><img src="/office.jpg" alt="Office"><h2>Who we are</h2><p>A small team in Bergen that builds websites for others.</p></div>')
   assert.equal(ti.block.blockType, 'textImage')
