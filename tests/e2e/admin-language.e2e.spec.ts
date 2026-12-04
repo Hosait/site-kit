@@ -32,11 +32,17 @@ for (const language of ['nb', 'en'] as const) {
     await expect(page.getByRole('heading', { name: t('Testinnhold') })).toBeVisible()
     await expect(page.getByRole('link', { name: t('Sider'), exact: true }).first()).toBeVisible()
 
-    // The page form: a field label, and the block picker's groups.
+    // The page form: a new page opens in the visual editor; «Alle felt» there opens the form, with a
+    // field label and the block picker's groups.
     await page.goto('/admin/collections/pages/create')
+    await page.waitForURL(/\/admin\/visual\/pages\/\d+$/, { timeout: 60_000 })
+    const created = page.url().split('/').pop()
+    await page.getByRole('link', { name: t('Alle felt') }).click()
+    await page.waitForURL(/\?form=1$/)
     await expect(page.getByRole('textbox', { name: new RegExp(`^${t('Tittel')}`) })).toBeVisible({ timeout: 30_000 })
     await page.getByRole('button', { name: new RegExp(`${t('Seksjon')}$`, 'i') }).first().click()
     await expect(page.getByText(t('Topp og tekst'), { exact: true }).first()).toBeVisible()
+    await page.request.delete(`/api/pages/${created}`)
 
     // A server-rendered view: the analytics page's heading, tabs and the filter's options.
     await page.goto('/admin/analytics')

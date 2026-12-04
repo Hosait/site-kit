@@ -365,7 +365,7 @@ export function VisualEditor(props: Props) {
             <Sparkles size={18} aria-hidden /> {t('Beskriv endringen')}
           </button>
         )}
-        <a href={formHref} className={s.btn}>{t('Åpne skjema')}</a>
+        <a href={formHref} className={s.btn}>{t('Alle felt')}</a>
         {canSubmit && (
           <button type="button" className={canPublish ? s.btn : s.primary} onClick={doSubmit} disabled={!ready || status === 'submitting'}>
             {t('Send til godkjenning')}
