@@ -27,6 +27,9 @@ test('the admin search finds a page by its title and by its text, and opens it f
   await box.fill('personvernerklæring')
   await expect(dialog.getByRole('link', { name: /Personvern/ })).toBeVisible({ timeout: 30_000 })
   await expect(dialog.locator('mark').first()).toBeVisible()
+  // Long titles and addresses wrap: the list never scrolls sideways (the top bar sets nowrap).
+  expect(await dialog.locator('a[data-hit] span').first().evaluate((s) => getComputedStyle(s).whiteSpace)).toBe('normal')
+  expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
 
   // By its title; the arrow key reaches the hit, and Enter opens the page's form.
   await box.fill('Rådgivning')
