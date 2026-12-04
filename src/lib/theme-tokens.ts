@@ -288,7 +288,8 @@ export function tokensToCss(t: ThemeTokens): string {
     const rule = decl('border-radius', c.radius) + decl('box-shadow', c.shadow && SHADOWS[c.shadow]) + (c.borderWidth ? `border:${c.borderWidth} solid rgb(0 0 0 / 0.1);` : '')
     if (rule) base.push(`.kit-card{${rule}}`)
   }
-  if (t.link?.underline !== undefined) base.push(`main a:not(.btn):not(.link-arrow){text-decoration:${t.link.underline ? 'underline' : 'none'};}`)
+  // A link a block draws without a line (no-underline: card titles, list links) keeps that.
+  if (t.link?.underline !== undefined) base.push(`main a:not(.btn):not(.link-arrow):not(.no-underline){text-decoration:${t.link.underline ? 'underline' : 'none'};}`)
   // Links in running text only: buttons and icon links keep their own colours.
   if (t.link?.color === 'text') base.push('main :is(p,.prose-site) a:not(.btn):not(.link-arrow){color:inherit;}')
   if (t.text?.trimFirst) base.push('.prose-site>:first-child{margin-top:0;}')
