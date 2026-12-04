@@ -2544,6 +2544,13 @@
             }
           ]
         },
+        "order": {
+          "description": "Lowest first. Empty = alphabetical.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "slug": {
           "description": "Last part of the address. Generated from the title if empty.",
           "type": [
@@ -2554,20 +2561,6 @@
         "path": {
           "type": [
             "string",
-            "null"
-          ]
-        },
-        "pathOverride": {
-          "description": "Overrides the address, e.g. to keep an address from the old site. Without a leading /.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "order": {
-          "description": "Lowest first. Empty = alphabetical.",
-          "type": [
-            "number",
             "null"
           ]
         },
@@ -2594,6 +2587,13 @@
         "hideFromNav": {
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "pathOverride": {
+          "description": "Overrides the address, e.g. to keep an address from the old site. Without a leading /.",
+          "type": [
+            "string",
             "null"
           ]
         },
@@ -3081,16 +3081,13 @@
         "parent": {
           "type": "boolean"
         },
+        "order": {
+          "type": "boolean"
+        },
         "slug": {
           "type": "boolean"
         },
         "path": {
-          "type": "boolean"
-        },
-        "pathOverride": {
-          "type": "boolean"
-        },
-        "order": {
           "type": "boolean"
         },
         "cardImage": {
@@ -3100,6 +3097,9 @@
           "type": "boolean"
         },
         "hideFromNav": {
+          "type": "boolean"
+        },
+        "pathOverride": {
           "type": "boolean"
         },
         "bandTitle": {
@@ -7633,6 +7633,12 @@
             "main"
           ]
         },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "nav": {
           "type": [
             "array",
@@ -8493,6 +8499,9 @@
       "additionalProperties": false,
       "properties": {
         "site": {
+          "type": "boolean"
+        },
+        "title": {
           "type": "boolean"
         },
         "nav": {

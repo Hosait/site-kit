@@ -1338,5 +1338,12 @@
   "Publiser utgivelsen nå": "Publish release now",
   "Lagre endringene først.": "Save your changes first.",
   "Meny og innstillinger": "Menu and settings",
-  "Delt seksjon": "Shared section"
+  "Delt seksjon": "Shared section",
+  "Adresse og plassering": "Address and position",
+  "I oversikter og menyer": "In listings and menus",
+  "Fast adresse": "Fixed address",
+  "ERSTATT": "REPLACE",
+  "Skriv {word} for å bekrefte": "Type {word} to confirm",
+  "Erstatt alt innhold": "Replace all content",
+  "Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke.": "This replaces all content (pages, articles, people, documents, images, forms and submissions) with the test content. Submissions cannot be recovered. Users are not affected."
 }

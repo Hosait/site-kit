@@ -7,13 +7,15 @@ import { withRowLabels } from '@/fields/rowLabels'
 import { siteField } from '@/fields/site'
 import { previewUrl } from '@/lib/preview'
 import { revalidateDoc } from '@/lib/revalidate'
-import { SITE_CONFIG, type SiteKey } from '@/lib/sites'
+import { SITE_CONFIG, SITE_OPTIONS, type SiteKey } from '@/lib/sites'
 
 /**
  * Meny, bunntekst og organisasjonsdata – ett dokument per nettsted.
  * (Payload-globals er singletons, så vi bruker en samling med unikt `site`.)
  */
 const navItem: Field[] = [link({ name: 'link', appearance: false })]
+
+const siteName = (site: unknown) => SITE_OPTIONS.find((o) => o.value === site)?.label ?? String(site ?? '')
 
 /** The «Hovedmeny» tab; the visual editor's «Meny» tab edits the same fields on the page. */
 export const menuFields: Field[] = [
@@ -47,7 +49,7 @@ export const SiteSettings: CollectionConfig = {
   // Visitors read only what is published; drafts are for those signed in (and preview).
   access: { read: publishedOrLoggedIn, create: adminOnly, delete: adminOnly, update: editorOfSite },
   admin: {
-    useAsTitle: 'site',
+    useAsTitle: 'title',
     group: 'Innstillinger',
     hidden: hiddenUnless.editor,
     defaultColumns: ['site', 'updatedAt'],
@@ -59,6 +61,17 @@ export const SiteSettings: CollectionConfig = {
   },
   fields: withRowLabels([
     siteField({ unique: true, admin: {} }),
+    {
+      // The settings' name in the admin: the site's name, not its key (`main`). Payload's title must be a stored field;
+      // it is read from the site on every read, so settings saved before this field existed have it too.
+      name: 'title',
+      type: 'text',
+      admin: { hidden: true },
+      hooks: {
+        beforeChange: [({ siblingData }) => siteName(siblingData.site)],
+        afterRead: [({ siblingData }) => siteName(siblingData.site)],
+      },
+    },
     {
       type: 'tabs',
       tabs: [

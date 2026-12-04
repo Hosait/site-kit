@@ -30,6 +30,7 @@ import * as migration_20261204_071900_site_settings_drafts from './20261204_0719
 import * as migration_20261204_073401_site_mcp from './20261204_073401_site_mcp';
 import * as migration_20261204_075240_page_contents_facts_hero from './20261204_075240_page_contents_facts_hero';
 import * as migration_20261204_080503_releases from './20261204_080503_releases';
+import * as migration_20261204_092140_site_settings_title from './20261204_092140_site_settings_title';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261204_080503_releases.up,
     down: migration_20261204_080503_releases.down,
-    name: '20261204_080503_releases'
+    name: '20261204_080503_releases',
+  },
+  {
+    up: migration_20261204_092140_site_settings_title.up,
+    down: migration_20261204_092140_site_settings_title.down,
+    name: '20261204_092140_site_settings_title'
   },
 ];

@@ -51,7 +51,20 @@ export function SeedPanelClient() {
       mode === 'replace'
         ? window.confirm(t('Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke. Fortsette?'))
         : window.confirm(t('Dette gjør sidene, artiklene, bildene og skjemaene like testinnholdet. Det som ikke er endret siden forrige import, blir stående. Endringer gjort i admin blir erstattet, og innhold som er laget i admin, blir slettet. Innsendinger og brukere berøres ikke. Fortsette?'))
-    if (!ok) return
+    if (ok) await runDb(mode)
+  }
+
+  // On a site with content, «Erstatt alt» wipes it: the admin types a word to confirm, a click on «OK» is too easy.
+  const [confirming, setConfirming] = useState(false)
+  const [typed, setTyped] = useState('')
+  const word = t('ERSTATT')
+  const closeConfirm = () => {
+    setConfirming(false)
+    setTyped('')
+  }
+
+  const runDb = async (mode: 'replace' | 'sync') => {
+    closeConfirm()
     setBusy(true)
     setMessage(mode === 'replace' ? t('Legger inn innhold …') : t('Oppdaterer innhold …'))
     const body = await call(`db?${mode}=1`, 'POST')
@@ -86,7 +99,7 @@ export function SeedPanelClient() {
             {t('Oppdater innhold')}
           </Button>
         )}
-        <Button buttonStyle="secondary" disabled={busy || running} onClick={() => seedDb('replace')}>
+        <Button buttonStyle="secondary" disabled={busy || running || confirming} onClick={() => (sources ? seedDb('replace') : setConfirming(true))}>
           {sources ? t('1. Legg inn innhold') : t('Erstatt alt')}
         </Button>
         {sources && (
@@ -95,6 +108,30 @@ export function SeedPanelClient() {
           </Button>
         )}
       </div>
+      {confirming && (
+        <div role="group" aria-label={t('Erstatt alt')} style={{ marginTop: 'var(--base)' }}>
+          <p>{t('Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke.')}</p>
+          <label htmlFor="seed-replace-confirm" style={{ display: 'block' }}>
+            {t('Skriv {word} for å bekrefte', { word })}
+          </label>
+          <div style={{ display: 'flex', gap: 'var(--base)', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              id="seed-replace-confirm"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoComplete="off"
+              autoFocus
+              style={{ minHeight: 44, padding: '0 calc(var(--base) / 2)' }}
+            />
+            <Button buttonStyle="error" disabled={busy || typed.trim() !== word} onClick={() => runDb('replace')}>
+              {t('Erstatt alt innhold')}
+            </Button>
+            <Button buttonStyle="secondary" onClick={closeConfirm}>
+              {t('Avbryt')}
+            </Button>
+          </div>
+        </div>
+      )}
       {message && !plan?.running && <p role="status">{message}</p>}
       {planText && (
         <div role="status">
