@@ -72,6 +72,16 @@ test('tokens from measured pages pass the kit patterns', () => {
   for (const v of [...Object.values(tokens.containers), ...Object.values(tokens.spacing), tokens.button.paddingX, tokens.card.radius]) assert.match(v, LENGTH)
 })
 
+test('h5 is measured like h4: its own typography token, compared in the design diff', () => {
+  const h = (size, weight) => ({ size, lineHeight: size * 1.15, weight, letterSpacing: 0, transform: 'none' })
+  const p = probe({ type: { ...probe().type, h4: h(35.52, 400), h5: h(29.6, 600) } })
+  const { tokens } = tokensFrom([{ desktop: p }, { desktop: p }])
+  assert.equal(tokens.typography.h4.size, '2.22rem')
+  assert.equal(tokens.typography.h5.size, '1.85rem')
+  assert.equal(tokens.typography.h5.weight, 600)
+  assert.match(designDiff(tokens, { typography: { h5: { size: '1.375rem' } } }).join('\n'), /h5: 30 px on the old site, 22 px on the new \(typography\.h5\.size\)/)
+})
+
 test('a round button radius stays a pill', () => {
   assert.equal(tokensFrom([{ desktop: probe({ button: { paddingX: 24, paddingY: 10, weight: 500, transform: 'none', borderWidth: 0, radius: 9999 } }) }]).buttonRadius, '9999px')
 })

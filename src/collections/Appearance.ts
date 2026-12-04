@@ -64,6 +64,7 @@ const TYPE_LABELS: Record<TypeKey, string> = {
   h2: 'Overskrift 2',
   h3: 'Overskrift 3',
   h4: 'Overskrift 4',
+  h5: 'Overskrift 5',
   lead: 'Ingress',
   eyebrow: 'Liten tekst over overskrift',
   small: 'Liten tekst',

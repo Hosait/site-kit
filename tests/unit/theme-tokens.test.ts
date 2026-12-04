@@ -49,6 +49,12 @@ test('body and heading tokens reach rich text too', () => {
   assert.doesNotMatch(tokensToCss({ typography: { display: { size: '4rem' } } }), /prose-site/)
 })
 
+// h5 is a heading level of its own (rich text allows h2–h5), with its own style.
+test('h5 is a heading style of its own, in rich text too', () => {
+  assert.deepEqual(tokenProblems({ typography: { h5: { size: '1.85rem', lineHeight: '1.15', weight: 600 } } }), [])
+  assert.equal(tokensToCss({ typography: { h5: { size: '1.85rem', weight: 600 } } }), '.t-h5,.prose-site h5{font-size:1.85rem;font-weight:600;}')
+})
+
 test('tokens refuse anything that could leave the style tag or is not a known value', () => {
   const problems = tokenProblems({
     typography: { h2: { size: '3rem;}</style>', weight: 650, transform: 'blink' }, h7: { size: '1rem' } },

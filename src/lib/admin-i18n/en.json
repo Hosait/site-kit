@@ -541,6 +541,7 @@
   "Overskrift 2": "Heading 2",
   "Overskrift 3": "Heading 3",
   "Overskrift 4": "Heading 4",
+  "Overskrift 5": "Heading 5",
   "Liten tekst over overskrift": "Small text above heading",
   "Liten tekst": "Small text",
   "Skrifter lastet opp under Nettsted → Skriftfiler erstatter skriftene i site/fonts.ts. En skrift kan ha flere filer (vanlig, kursiv, fet). Under «Skrift» velger du hvilken tekststil som bruker hvilken skrift.": "Fonts uploaded under Site → Font files replace the fonts in site/fonts.ts. A font can have several files (regular, italic, bold). Under «Font» you choose which text style uses which font.",

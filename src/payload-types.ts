@@ -4827,6 +4827,27 @@ export interface Appearance {
        */
       family?: ('text' | 'display' | 'accent') | null;
     };
+    h5?: {
+      /**
+       * From tablet and up.
+       */
+      size?: string | null;
+      sizeMobile?: string | null;
+      lineHeight?: string | null;
+      letterSpacing?: string | null;
+      /**
+       * Empty: the kit default.
+       */
+      weight?: number | null;
+      /**
+       * Empty: the kit default.
+       */
+      transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+      /**
+       * Empty: the kit default.
+       */
+      family?: ('text' | 'display' | 'accent') | null;
+    };
     lead?: {
       /**
        * From tablet and up.
@@ -5247,6 +5268,17 @@ export interface AppearanceSelect<T extends boolean = true> {
               family?: T;
             };
         h4?:
+          | T
+          | {
+              size?: T;
+              sizeMobile?: T;
+              lineHeight?: T;
+              letterSpacing?: T;
+              weight?: T;
+              transform?: T;
+              family?: T;
+            };
+        h5?:
           | T
           | {
               size?: T;

@@ -470,3 +470,18 @@ test('footer columns may carry a text without a heading, and the legal links com
   p.settings.legalLinks = { [L1]: [{ label: 'Gone', page: 'nope' }] }
   await assert.rejects(importPlan(fakePayload(), p, { baseDir: 'tests/fixtures', toLexical }), /page "nope"/)
 })
+
+// An h5 on the old page stays an h5: the HTML import keeps it, and the editor (h2–h5) accepts it.
+test('an <h5> in a plan text becomes an h5 heading the rich text editor accepts', async () => {
+  const { convertHTMLToLexical, editorConfigFactory } = await import('@payloadcms/richtext-lexical')
+  const { JSDOM } = await import('jsdom')
+  const { richTextEditor } = await import('../../src/fields/richText')
+  const config = await (await import('../../src/payload.config')).default
+  // As the importer converts (src/lib/site-plan/import.ts), and as the kit's text field then checks it.
+  const state = convertHTMLToLexical({ editorConfig: await editorConfigFactory.default({ config }), html: '<h4>Key facts</h4><h5>Partners</h5><p>Text</p>', JSDOM }) as any
+  assert.deepEqual(state.root.children.map((n: any) => n.tag ?? n.type), ['h4', 'h5', 'paragraph'])
+  const field = await editorConfigFactory.fromEditor({ config, editor: richTextEditor })
+  const validate = field.features.validations.get('heading')![0] as (a: any) => unknown
+  for (const tag of ['h2', 'h3', 'h4', 'h5']) assert.equal(validate({ node: { tag } }), true, tag)
+  assert.notEqual(validate({ node: { tag: 'h6' } }), true)
+})
