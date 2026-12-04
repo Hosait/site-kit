@@ -145,7 +145,7 @@ export function AdminSearch() {
           role="dialog"
           aria-label={t('Søk i innholdet')}
           onKeyDown={onKeyDown}
-          style={{ position: 'fixed', top: 'calc(var(--app-header-height, 3.5rem) + 0.25rem)', right: '1rem', width: 'min(36rem, calc(100vw - 2rem))', maxHeight: 'min(70vh, 40rem)', overflow: 'auto', zIndex: 100, background: 'var(--theme-elevation-0)', border: '1px solid var(--theme-elevation-150)', borderRadius: 'var(--style-radius-m)', boxShadow: '0 8px 30px rgb(0 0 0 / 0.18)', padding: '0.75rem' }}
+          style={{ position: 'fixed', top: 'calc(var(--app-header-height, 3.5rem) + 0.25rem)', right: '1rem', width: 'min(36rem, calc(100vw - 2rem))', maxHeight: 'min(70vh, 40rem)', overflow: 'auto', zIndex: 100, background: 'var(--theme-elevation-0)', border: '1px solid var(--theme-elevation-150)', borderRadius: 'var(--style-radius-m)', boxShadow: '0 8px 30px rgb(0 0 0 / 0.18)', padding: '0.75rem', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
         >
           <label htmlFor={`${id}-q`} style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
             {t('Søk i innholdet')}
@@ -174,9 +174,11 @@ export function AdminSearch() {
                     style={{ display: 'block', minHeight: 44, padding: '0.5rem 0.625rem', borderRadius: 'var(--style-radius-s)', color: 'var(--theme-text)', textDecoration: 'none' }}
                     className="admin-search-hit"
                   >
-                    <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--theme-elevation-600)' }}>
-                      {kindLabel[h.kind]}
-                      {h.draft ? ` · ${t('Utkast')}` : ''}
+                    <span style={{ fontSize: '0.75rem', color: 'var(--theme-elevation-600)' }}>
+                      <span style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        {kindLabel[h.kind]}
+                        {h.draft ? ` · ${t('Utkast')}` : ''}
+                      </span>
                       {h.path ? ` · ${h.path}` : ''}
                     </span>
                     <span style={{ display: 'block', fontWeight: 600 }}>{h.title}</span>
