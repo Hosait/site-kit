@@ -118,7 +118,7 @@ export const Pages: CollectionConfig<'pages'> = {
   },
   defaultPopulate: { title: true, path: true, site: true },
   admin: {
-    defaultColumns: ['title', 'path', ...siteColumn(), '_status', 'workflow', 'updatedAt'],
+    defaultColumns: ['title', 'path', ...siteColumn(), '_status', 'updatedAt'],
     pagination: { defaultLimit: 25 },
     listSearchableFields: ['title', 'path'],
     useAsTitle: 'title',

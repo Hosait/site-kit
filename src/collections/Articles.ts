@@ -62,7 +62,7 @@ export const Articles: CollectionConfig<'articles'> = {
   defaultSort: '-publishedAt',
   defaultPopulate: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true, cardImage: true },
   admin: {
-    defaultColumns: ['title', ...siteColumn(), 'kind', 'publishedAt', '_status', 'workflow'],
+    defaultColumns: ['title', ...siteColumn(), 'kind', 'publishedAt', '_status'],
     pagination: { defaultLimit: 25 },
     listSearchableFields: ['title', 'slug'],
     useAsTitle: 'title',

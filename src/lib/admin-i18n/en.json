@@ -1345,5 +1345,10 @@
   "ERSTATT": "REPLACE",
   "Skriv {word} for å bekrefte": "Type {word} to confirm",
   "Erstatt alt innhold": "Replace all content",
-  "Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke.": "This replaces all content (pages, articles, people, documents, images, forms and submissions) with the test content. Submissions cannot be recovered. Users are not affected."
+  "Dette erstatter alt innhold (sider, artikler, personer, dokumenter, bilder, skjemaer og innsendinger) med testinnholdet. Innsendingene kan ikke hentes tilbake. Brukere berøres ikke.": "This replaces all content (pages, articles, people, documents, images, forms and submissions) with the test content. Submissions cannot be recovered. Users are not affected.",
+  "Rutenett": "Grid",
+  "Publisert med endringer": "Published with changes",
+  "til godkjenning": "awaiting approval",
+  "godkjent": "approved",
+  "endringer ønskes": "changes requested"
 }
