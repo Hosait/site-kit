@@ -1821,6 +1821,8 @@ export interface GlobalSection {
       )[]
     | null;
   site: 'main';
+  workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
+  submittedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2212,6 +2214,8 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
+  submittedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2403,6 +2407,14 @@ export interface Comment {
     | {
         relationTo: 'articles';
         value: number | Article;
+      }
+    | {
+        relationTo: 'site-settings';
+        value: number | SiteSetting;
+      }
+    | {
+        relationTo: 'globalSections';
+        value: number | GlobalSection;
       };
   blockId?: string | null;
   author?: (number | null) | User;
@@ -3940,6 +3952,8 @@ export interface GlobalSectionsSelect<T extends boolean = true> {
         freeform?: T | FreeformBlockSelect<T>;
       };
   site?: T;
+  workflow?: T;
+  submittedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -4306,6 +4320,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  workflow?: T;
+  submittedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -4650,7 +4666,7 @@ export interface AnalyticsSetting {
   createdAt?: string | null;
 }
 /**
- * Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json). Saving creates a draft you can preview; publishing requires all text to be easy to read (contrast 4.5:1).
+ * Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "appearance".

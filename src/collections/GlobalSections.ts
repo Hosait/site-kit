@@ -2,7 +2,9 @@ import type { CollectionConfig } from 'payload'
 
 import { hiddenUnless } from '@/lib/admin-nav'
 import { canCreateContent, deleteDraftContent, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
-import { guardPublish, guardUnpublish } from '@/collections/editorial/hooks'
+import { workflowEndpoint } from '@/collections/editorial/endpoint'
+import { editorialFields } from '@/collections/editorial/fields'
+import { deleteComments, guardPublish, guardUnpublish, workflowOnChange } from '@/collections/editorial/hooks'
 import { reusableBlocks } from '@/blocks/layouts'
 import { siteColumn, siteField } from '@/fields/site'
 import { revalidateDoc, revalidateDocDelete } from '@/lib/revalidate'
@@ -27,7 +29,7 @@ export const GlobalSections: CollectionConfig<'globalSections'> = {
     defaultColumns: ['title', ...siteColumn(), '_status', 'updatedAt'],
     description: 'Seksjoner som vises på flere sider, for eksempel en kontaktseksjon. Endre dem her, så endres alle sidene som bruker dem.',
     group: 'Utforming',
-    hidden: hiddenUnless.editor,
+    hidden: hiddenUnless.member,
     listSearchableFields: ['title'],
     useAsTitle: 'title',
   },
@@ -43,12 +45,14 @@ export const GlobalSections: CollectionConfig<'globalSections'> = {
       admin: { initCollapsed: true },
     },
     siteField(),
+    ...editorialFields(),
   ],
+  endpoints: [workflowEndpoint('globalSections')],
   hooks: {
     // Editors save drafts; publishing a shared section changes every page that uses it, so it is the publishers' (src/collections/editorial/hooks.ts).
-    beforeChange: [guardPublish],
+    beforeChange: [guardPublish, workflowOnChange],
     afterChange: [guardUnpublish, revalidateDoc],
-    afterDelete: [revalidateDocDelete],
+    afterDelete: [revalidateDocDelete, deleteComments],
   },
   versions: {
     drafts: { autosave: { interval: 400 }, schedulePublish: true },

@@ -6,7 +6,7 @@ import { canReview } from '@/access/siteAccess'
 import { tr, type Vars } from '@/lib/admin-i18n'
 import { hiddenInSimpleMode } from '@/lib/admin-nav'
 import { checkHref, HEALTH_CHECKS, LINK_COLLECTIONS, type HealthCheck, type LinkTargets } from '@/lib/content-health'
-import { isWorkflowState, WORKFLOW_LABELS } from '@/lib/editorial/workflow'
+import { isWorkflowState, REVIEWED_COLLECTIONS, WORKFLOW_LABELS } from '@/lib/editorial/workflow'
 import { checklist, type ChecklistInput } from '@/lib/move/checklist'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/sites'
 import type { User } from '@/payload-types'
@@ -125,7 +125,7 @@ export async function ReviewWidget({ req, user }: WidgetServerProps) {
   const where: Where = reviewer
     ? { workflow: { equals: 'in-review' } }
     : { and: [{ submittedBy: { equals: user?.id } }, { workflow: { in: ['in-review', 'changes-requested'] } }] }
-  const found = await latest(req, ['pages', 'articles'], where, 6)
+  const found = await latest(req, [...REVIEWED_COLLECTIONS], where, 6)
   const items = found.map(({ collection, doc }) => ({
     href: editHref(req, collection, doc.id),
     title: doc.title || t('Uten tittel'),
@@ -140,7 +140,7 @@ export async function ReviewWidget({ req, user }: WidgetServerProps) {
 
 export async function DraftsWidget({ req }: WidgetServerProps) {
   const { t, language } = textFor(req)
-  const found = await latest(req, ['pages', 'articles'], { _status: { equals: 'draft' } }, 6)
+  const found = await latest(req, [...REVIEWED_COLLECTIONS], { _status: { equals: 'draft' } }, 6)
   const items = found.map(({ collection, doc }) => ({
     href: editHref(req, collection, doc.id),
     title: doc.title || t('Uten tittel'),

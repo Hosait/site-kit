@@ -400,7 +400,7 @@ export function VisualEditor(props: Props) {
           onDragEnd={() => setDrag(null)}
           site={site}
           titles={titles}
-          onMenuSaved={() => setRefreshToken((n) => n + 1)}
+          onMenuSaved={() => setRefreshToken((n) => n + 1)} canPublish={canPublish}
           comments={comments}
         />}
       </aside>
