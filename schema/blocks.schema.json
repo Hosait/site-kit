@@ -1384,7 +1384,7 @@
       "required": [
         "id"
       ],
-      "description": "Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json). Saving creates a draft you can preview; publishing requires all text to be easy to read (contrast 4.5:1)."
+      "description": "Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json)."
     },
     "appearance_select": {
       "type": "object",
@@ -4773,6 +4773,31 @@
             "main"
           ]
         },
+        "workflow": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "in-review",
+            "approved",
+            "changes-requested"
+          ]
+        },
+        "submittedBy": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
         "updatedAt": {
           "type": "string"
         },
@@ -5150,6 +5175,12 @@
           ]
         },
         "site": {
+          "type": "boolean"
+        },
+        "workflow": {
+          "type": "boolean"
+        },
+        "submittedBy": {
           "type": "boolean"
         },
         "updatedAt": {
@@ -8470,6 +8501,31 @@
             ]
           }
         },
+        "workflow": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "in-review",
+            "approved",
+            "changes-requested"
+          ]
+        },
+        "submittedBy": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
         "updatedAt": {
           "type": "string"
         },
@@ -8800,6 +8856,12 @@
               }
             }
           ]
+        },
+        "workflow": {
+          "type": "boolean"
+        },
+        "submittedBy": {
+          "type": "boolean"
         },
         "updatedAt": {
           "type": "boolean"
@@ -9665,6 +9727,52 @@
                     },
                     {
                       "$ref": "#/definitions/articles"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "site-settings"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/site-settings"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "globalSections"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/globalSections"
                     }
                   ]
                 }

@@ -169,9 +169,7 @@ export const Appearance: GlobalConfig = {
   admin: {
     group: 'Utforming',
     hidden: hiddenUnless.editor,
-    description:
-      'Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). ' +
-      'Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).',
+    description: 'Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json).',
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),
@@ -181,6 +179,12 @@ export const Appearance: GlobalConfig = {
   versions: { drafts: true, max: 50 },
   hooks: { beforeChange: [appearanceGuard(BASE)], afterChange: [revalidateAppearance] },
   fields: [
+    {
+      // What saving does for those who may change the look; for the others, why the form is read-only (src/components/admin/AppearanceNote.tsx).
+      name: 'accessNote',
+      type: 'ui',
+      admin: { components: { Field: { path: '/components/admin/AppearanceNote#AppearanceNote', clientProps: { publishers: SINGLE_SITE } } } },
+    },
     {
       type: 'tabs',
       tabs: [

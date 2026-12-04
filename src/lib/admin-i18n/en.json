@@ -504,7 +504,10 @@
   "Lagringstid for samtykkelogg (dager)": "Retention period for consent log (days)",
   "⚖️ Hvor lenge dokumentasjon av samtykke bør oppbevares, bør avklares juridisk.": "⚖️ How long consent documentation should be kept should be clarified legally.",
   "Utseende for nettstedet": "Site appearance",
-  "Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json). Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).": "Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json). Saving creates a draft you can preview; publishing requires all text to be easy to read (contrast 4.5:1).",
+  "Farger, skrift, topp og blokkenes standardutseende for hele nettstedet. Tomme felt bruker verdien som vises i feltet (fra site/theme.json).": "Colors, font, header and default block appearance for the whole site. Empty fields use the value shown in the field (from site/theme.json).",
+  "Lagre gir et utkast du kan forhåndsvise; publisering krever at all tekst er lett å lese (kontrast 4,5:1).": "Saving creates a draft you can preview; publishing requires all text to be easy to read (contrast 4.5:1).",
+  "Rollen din kan se utseendet, men ikke endre det, fordi det gjelder hele nettstedet. Be en utgiver eller en administrator om endringer.": "Your role can see the appearance but not change it, because it applies to the whole site. Ask a publisher or an administrator for changes.",
+  "Rollen din kan se utseendet, men ikke endre det, fordi det gjelder alle nettstedene. Be en administrator om endringer.": "Your role can see the appearance but not change it, because it applies to every site. Ask an administrator for changes.",
   "Farger og hjørner": "Colors and corners",
   "Farger": "Colors",
   "Merkefarge for tekst": "Brand color for text",
@@ -1376,5 +1379,7 @@
   "Publiser siden og forsiden først: forsiden byttes på nettstedet med en gang.": "Publish the page and the home page first: the home page changes on the site at once.",
   "Sider med lenker som ikke virker": "Pages with links that do not work",
   "Artikler med lenker som ikke virker": "Articles with links that do not work",
-  "Meny eller bunntekst med lenker som ikke virker": "Menu or footer with links that do not work"
+  "Meny eller bunntekst med lenker som ikke virker": "Menu or footer with links that do not work",
+  "Menyen er sendt til godkjenning": "The menu has been sent for approval",
+  "Menyen vises på alle sider. Endringer lagres som utkast; send dem til godkjenning, så publiserer en utgiver dem.": "The menu shows on every page. Changes are saved as a draft; send them for approval and a publisher publishes them."
 }

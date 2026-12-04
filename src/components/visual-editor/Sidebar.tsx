@@ -37,11 +37,13 @@ type Props = {
   titles: Record<string, string>
   /** The menu was saved: refresh the preview. */
   onMenuSaved: () => void
+  /** May publish the menu; otherwise it is sent for approval. */
+  canPublish: boolean
   /** The page's comments (useComments), for the «Kommentarer» tab. */
   comments: Comments
 }
 
-export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved, comments }: Props) {
+export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved, canPublish, comments }: Props) {
   const [over, setOver] = useState<number | null>(null)
   // The outline first once the page has sections; adding sections is the other tab.
   const [tab, setTab] = useState<Tab>(layout.length > 0 ? 'outline' : 'add')
@@ -152,7 +154,7 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
 
       {tab === 'menu' && config.menu && (
         <section id="vb-menu" role="tabpanel" aria-labelledby="vb-tab-menu" className={s.panel}>
-          <MenuPanel fields={config.menu} site={site} ctx={{ config, locale, titles }} adminRoute="/admin" onSaved={onMenuSaved} />
+          <MenuPanel fields={config.menu} site={site} ctx={{ config, locale, titles }} adminRoute="/admin" canPublish={canPublish} onSaved={onMenuSaved} />
         </section>
       )}
 

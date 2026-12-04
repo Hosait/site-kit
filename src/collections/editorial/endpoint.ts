@@ -3,18 +3,18 @@ import { addDataAndFileToRequest } from 'payload'
 
 import { belongsToSite, canEditContent, canReview } from '@/access/siteAccess'
 import { emailRequester, emailReviewers } from '@/lib/editorial/notify'
-import { isWorkflowAction, stateOf, transition } from '@/lib/editorial/workflow'
+import { isWorkflowAction, stateOf, transition, type ReviewedCollection } from '@/lib/editorial/workflow'
 import { SINGLE_SITE } from '@/lib/sites'
 import type { User } from '@/payload-types'
 import { msg } from '@/lib/admin-i18n'
 
-type Slug = 'pages' | 'articles'
+type Slug = ReviewedCollection
 
 // Errors are msg() texts; EditorialPanel shows them in the editor's language.
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status })
 
 /**
- * POST /api/{pages|articles}/:id/workflow with { action: 'submit' | 'approve' | 'request-changes',
+ * POST /api/{pages|articles|site-settings|globalSections}/:id/workflow with { action: 'submit' | 'approve' | 'request-changes',
  * message? }. The one way the `workflow` field changes. The rules are in src/lib/editorial/workflow.ts;
  * the save runs with the user's name (audit log, versions) but skips access control, because a
  * reviewer may approve without being allowed to edit the text.

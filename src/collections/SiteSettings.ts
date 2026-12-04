@@ -1,7 +1,10 @@
 import type { CollectionConfig, Field } from 'payload'
 
 import { hiddenUnless } from '@/lib/admin-nav'
-import { adminOnly, editorOfSite, publishedOrLoggedIn } from '@/access/siteAccess'
+import { adminOnly, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
+import { workflowEndpoint } from '@/collections/editorial/endpoint'
+import { editorialFields } from '@/collections/editorial/fields'
+import { deleteComments, guardPublish, guardUnpublish, workflowOnChange } from '@/collections/editorial/hooks'
 import { link } from '@/fields/link'
 import { withRowLabels } from '@/fields/rowLabels'
 import { siteField } from '@/fields/site'
@@ -47,11 +50,12 @@ export const SiteSettings: CollectionConfig = {
   slug: 'site-settings',
   labels: { singular: 'Nettstedsinnstillinger', plural: 'Nettstedsinnstillinger' },
   // Visitors read only what is published; drafts are for those signed in (and preview).
-  access: { read: publishedOrLoggedIn, create: adminOnly, delete: adminOnly, update: editorOfSite },
+  // Editors save drafts and send them for approval; publishers publish (the menu and footer show on every page).
+  access: { read: publishedOrLoggedIn, create: adminOnly, delete: adminOnly, update: updateDraftContent },
   admin: {
     useAsTitle: 'title',
     group: 'Innstillinger',
-    hidden: hiddenUnless.editor,
+    hidden: hiddenUnless.member,
     defaultColumns: ['site', 'updatedAt'],
     // The menu and footer show on every page: preview them on the home page.
     livePreview: { url: ({ data, locale }) => previewUrl('pages', { site: data?.site, path: '' }, locale?.code) },
@@ -161,8 +165,10 @@ export const SiteSettings: CollectionConfig = {
         },
       ],
     },
+    ...editorialFields(),
   ]),
-  hooks: { afterChange: [revalidateDoc] },
+  hooks: { beforeChange: [guardPublish, workflowOnChange], afterChange: [guardUnpublish, revalidateDoc], afterDelete: [deleteComments] },
+  endpoints: [workflowEndpoint('site-settings')],
   // Changes are drafts until published, like pages: the menu and footer no longer change live on save.
   versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 20 },
 }

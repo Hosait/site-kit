@@ -41258,6 +41258,20 @@
           "notNull": false,
           "default": "'main'"
         },
+        "workflow": {
+          "name": "workflow",
+          "type": "enum_gsections_workflow",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
+        "submitted_by_id": {
+          "name": "submitted_by_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -41287,6 +41301,36 @@
           "columns": [
             {
               "expression": "site",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "gsections_workflow_idx": {
+          "name": "gsections_workflow_idx",
+          "columns": [
+            {
+              "expression": "workflow",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "gsections_submitted_by_idx": {
+          "name": "gsections_submitted_by_idx",
+          "columns": [
+            {
+              "expression": "submitted_by_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -41343,7 +41387,21 @@
           "with": {}
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "gsections_submitted_by_id_users_id_fk": {
+          "name": "gsections_submitted_by_id_users_id_fk",
+          "tableFrom": "gsections",
+          "tableTo": "users",
+          "columnsFrom": [
+            "submitted_by_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -53918,6 +53976,20 @@
           "notNull": false,
           "default": "'main'"
         },
+        "version_workflow": {
+          "name": "version_workflow",
+          "type": "enum__gsections_v_version_workflow",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
+        "version_submitted_by_id": {
+          "name": "version_submitted_by_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -53999,6 +54071,36 @@
           "columns": [
             {
               "expression": "version_site",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_gsections_v_version_version_workflow_idx": {
+          "name": "_gsections_v_version_version_workflow_idx",
+          "columns": [
+            {
+              "expression": "version_workflow",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_gsections_v_version_version_submitted_by_idx": {
+          "name": "_gsections_v_version_version_submitted_by_idx",
+          "columns": [
+            {
+              "expression": "version_submitted_by_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -54152,6 +54254,19 @@
           "tableTo": "gsections",
           "columnsFrom": [
             "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_gsections_v_version_submitted_by_id_users_id_fk": {
+          "name": "_gsections_v_version_submitted_by_id_users_id_fk",
+          "tableFrom": "_gsections_v",
+          "tableTo": "users",
+          "columnsFrom": [
+            "version_submitted_by_id"
           ],
           "columnsTo": [
             "id"
@@ -82718,6 +82833,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "workflow": {
+          "name": "workflow",
+          "type": "enum_site_settings_workflow",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
+        "submitted_by_id": {
+          "name": "submitted_by_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -82762,6 +82891,36 @@
           "columns": [
             {
               "expression": "footer_section_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_workflow_idx": {
+          "name": "site_settings_workflow_idx",
+          "columns": [
+            {
+              "expression": "workflow",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_submitted_by_idx": {
+          "name": "site_settings_submitted_by_idx",
+          "columns": [
+            {
+              "expression": "submitted_by_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -82825,6 +82984,19 @@
           "tableTo": "gsections",
           "columnsFrom": [
             "footer_section_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "site_settings_submitted_by_id_users_id_fk": {
+          "name": "site_settings_submitted_by_id_users_id_fk",
+          "tableFrom": "site_settings",
+          "tableTo": "users",
+          "columnsFrom": [
+            "submitted_by_id"
           ],
           "columnsTo": [
             "id"
@@ -83965,6 +84137,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_workflow": {
+          "name": "version_workflow",
+          "type": "enum__site_settings_v_version_workflow",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
+        "version_submitted_by_id": {
+          "name": "version_submitted_by_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -84061,6 +84247,36 @@
           "columns": [
             {
               "expression": "version_footer_section_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_site_settings_v_version_version_workflow_idx": {
+          "name": "_site_settings_v_version_version_workflow_idx",
+          "columns": [
+            {
+              "expression": "version_workflow",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_site_settings_v_version_version_submitted_by_idx": {
+          "name": "_site_settings_v_version_version_submitted_by_idx",
+          "columns": [
+            {
+              "expression": "version_submitted_by_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -84227,6 +84443,19 @@
           "tableTo": "gsections",
           "columnsFrom": [
             "version_footer_section_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_site_settings_v_version_submitted_by_id_users_id_fk": {
+          "name": "_site_settings_v_version_submitted_by_id_users_id_fk",
+          "tableFrom": "_site_settings_v",
+          "tableTo": "users",
+          "columnsFrom": [
+            "version_submitted_by_id"
           ],
           "columnsTo": [
             "id"
@@ -85966,6 +86195,18 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "site_settings_id": {
+          "name": "site_settings_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gsections_id": {
+          "name": "gsections_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -86043,6 +86284,36 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "comments_rels_site_settings_id_idx": {
+          "name": "comments_rels_site_settings_id_idx",
+          "columns": [
+            {
+              "expression": "site_settings_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "comments_rels_gsections_id_idx": {
+          "name": "comments_rels_gsections_id_idx",
+          "columns": [
+            {
+              "expression": "gsections_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -86078,6 +86349,32 @@
           "tableTo": "articles",
           "columnsFrom": [
             "articles_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "comments_rels_site_settings_fk": {
+          "name": "comments_rels_site_settings_fk",
+          "tableFrom": "comments_rels",
+          "tableTo": "site_settings",
+          "columnsFrom": [
+            "site_settings_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "comments_rels_global_sections_fk": {
+          "name": "comments_rels_global_sections_fk",
+          "tableFrom": "comments_rels",
+          "tableTo": "gsections",
+          "columnsFrom": [
+            "gsections_id"
           ],
           "columnsTo": [
             "id"
@@ -100141,6 +100438,16 @@
         "main"
       ]
     },
+    "public.enum_gsections_workflow": {
+      "name": "enum_gsections_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
+      ]
+    },
     "public.enum_gsections_status": {
       "name": "enum_gsections_status",
       "schema": "public",
@@ -102873,6 +103180,16 @@
       "schema": "public",
       "values": [
         "main"
+      ]
+    },
+    "public.enum__gsections_v_version_workflow": {
+      "name": "enum__gsections_v_version_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
       ]
     },
     "public.enum__gsections_v_version_status": {
@@ -108515,6 +108832,16 @@
         "main"
       ]
     },
+    "public.enum_site_settings_workflow": {
+      "name": "enum_site_settings_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
+      ]
+    },
     "public.enum_site_settings_status": {
       "name": "enum_site_settings_status",
       "schema": "public",
@@ -108578,6 +108905,16 @@
       "schema": "public",
       "values": [
         "main"
+      ]
+    },
+    "public.enum__site_settings_v_version_workflow": {
+      "name": "enum__site_settings_v_version_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
       ]
     },
     "public.enum__site_settings_v_version_status": {
@@ -109461,6 +109798,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "40850d0a-4f7f-433f-942b-32727ef6b5b5",
+  "id": "a9014bec-d4d6-407f-9a13-de7db2414f99",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

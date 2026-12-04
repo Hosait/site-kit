@@ -43,12 +43,16 @@ for (const language of ['nb', 'en'] as const) {
     await page.getByRole('button', { name: t('Avbryt'), exact: true }).click()
     await expect(replace).toBeHidden()
 
-    // The page form: a new page opens in the visual editor (its name in the browser tab); «Alle felt»
-    // there opens the form, with a field label, the sidebar in groups and the block picker's groups.
+    // The page form: «Ny side» asks for the title, then the page opens in the visual editor (its name in
+    // the browser tab); «Alle felt» there opens the form, with a field label, the sidebar in groups and
+    // the block picker's groups.
     await page.goto('/admin/collections/pages/create')
+    const title = `${t('Ny side')} ${Date.now()}`
+    await page.getByLabel(t('Tittel')).fill(title)
+    await page.getByRole('button', { name: t('Lag siden') }).click()
     await page.waitForURL(/\/admin\/visual\/pages\/\d+$/, { timeout: 60_000 })
     const created = page.url().split('/').pop()
-    await expect(page).toHaveTitle(`${t('Uten tittel')} – ${t('Visuell redigering')}${SITE_CONFIG.admin.titleSuffix}`)
+    await expect(page).toHaveTitle(`${title} – ${t('Visuell redigering')}${SITE_CONFIG.admin.titleSuffix}`)
     await page.getByRole('link', { name: t('Alle felt') }).click()
     await page.waitForURL(/\?form=1$/)
     await expect(page.getByRole('textbox', { name: new RegExp(`^${t('Tittel')}`) })).toBeVisible({ timeout: 30_000 })
