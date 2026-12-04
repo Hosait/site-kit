@@ -93,7 +93,13 @@ export const kitConfig: Config = {
     supportedLanguages: { nb, en },
     fallbackLanguage: SITE_CONFIG.admin.language,
     // Payload calls the content language «Språk», the same word as the admin language.
-    translations: { nb: { general: { locale: 'Innholdsspråk' } }, en: { general: { locale: 'Content language' } } } as NonNullable<Config['i18n']>['translations'],
+    translations: {
+      // Payload's sort buttons put the column's label in their name as is, and the kit's labels are { nb, en }: «Sorter etter [object Object]».
+      // The buttons sit in the column's heading, so the direction is enough.
+      // The account page's section with the language and the colour theme is «Payload-innstillinger»; editors do not know Payload.
+      nb: { general: { locale: 'Innholdsspråk', sortByLabelDirection: 'Sorter: {{direction}}', payloadSettings: 'Innstillinger for administrasjonen' } },
+      en: { general: { locale: 'Content language', sortByLabelDirection: 'Sort: {{direction}}', payloadSettings: 'Admin settings' } },
+    } as NonNullable<Config['i18n']>['translations'],
   },
   localization: {
     locales: LOCALES.map((code) => ({ code, label: LOCALE_CONFIG[code].label })),
