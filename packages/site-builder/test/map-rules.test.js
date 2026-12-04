@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { classify, lookFor, richHtml, sectionsOf, txt } from '../src/map-rules.js'
+import { load } from '../src/html.js'
+import { classify, lookFor, richHtml, sectionsOf, txt, videoUrlOf } from '../src/map-rules.js'
 
 const ctx = (over = {}) => {
   const media = []
@@ -250,4 +251,22 @@ test('lists under headings of their own in one section are a block each; known n
   const three = `<div class="cols">${card('Kari Nordmann', 'Daglig leder')}${card('Ola Nordmann', 'Rådgiver')}${card('Per de Vries', 'Rådgiver')}</div>`
   const guess = one(`<section><h2>Ansatte</h2>${three}</section>`, ctx({ has: () => true }))
   assert.deepEqual([guess.block.blockType, guess.confidence], ['people', 0.6])
+})
+
+test('a video in the text stays a video: iframes and lite players become <figure data-video>', () => {
+  const html = '<div><p>Intro.</p>' +
+    '<iframe src="https://www.youtube-nocookie.com/embed/0wuVcrDBSSw?rel=0"></iframe>' +
+    '<article class="yt-lite 0wuVcrDBSSw" style="background-image:url(https://i.ytimg.com/vi_webp/Yh3SOX2evB4/maxresdefault.webp)"><button class="lty-playbtn"></button></article>' +
+    '<lite-youtube videoid="ql4TraSqllA"></lite-youtube>' +
+    '<iframe src="https://player.vimeo.com/video/76979871"></iframe>' +
+    // A broken embed (no video id) and another page in a frame are left out, as before.
+    '<article class="yt-lite watch" style="background-image:url(https://i.ytimg.com/vi_webp/watch/maxresdefault.webp)"><button></button></article>' +
+    '<iframe src="https://example.com/form"></iframe></div>'
+  const $ = load(html)
+  assert.equal(richHtml($, $('div').toArray(), {}),
+    '<p>Intro.</p><figure data-video="https://www.youtube.com/watch?v=0wuVcrDBSSw"></figure>' +
+    '<figure data-video="https://www.youtube.com/watch?v=Yh3SOX2evB4"></figure>' +
+    '<figure data-video="https://www.youtube.com/watch?v=ql4TraSqllA"></figure>' +
+    '<figure data-video="https://vimeo.com/76979871"></figure>')
+  assert.equal(videoUrlOf(load('<div data-youtube-id="rU4-KZd7SC4"></div>')('div')), 'https://www.youtube.com/watch?v=rU4-KZd7SC4')
 })

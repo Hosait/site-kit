@@ -1,6 +1,7 @@
 import type {
   DefaultNodeTypes,
   DefaultTypedEditorState,
+  SerializedBlockNode,
   SerializedHeadingNode,
   SerializedLinkNode,
   SerializedUploadNode,
@@ -11,11 +12,13 @@ import {
   RichText as ConvertRichText,
 } from '@payloadcms/richtext-lexical/react'
 
+import { VideoPlayer } from '@/blocks/VideoPlayer'
 import { Img } from '@/components/Img'
+import { t } from '@/lib/i18n'
 import { docPath } from '@/lib/links'
 import { headingId, nodeText } from '@/lib/page-contents'
 import { isSiteKey, siteHref, type Locale, type SiteKey } from '@/lib/sites'
-import type { Document, Media } from '@/payload-types'
+import type { Document, Media, TextVideoBlock, VideoBlock } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 
 type Props = {
@@ -40,7 +43,7 @@ export function RichText({ data, site, locale, className, prose = true }: Props)
     return siteHref(isSiteKey(doc.site) ? doc.site : site, site, path)
   }
 
-  const converters: JSXConvertersFunction<DefaultNodeTypes> = ({ defaultConverters }) => ({
+  const converters: JSXConvertersFunction<DefaultNodeTypes | SerializedBlockNode<TextVideoBlock>> = ({ defaultConverters }) => ({
     ...defaultConverters,
     ...LinkJSXConverter({ internalDocToHref }),
     // h2 gets an anchor from its text, for links to it and the page's contents list (page-contents.ts).
@@ -67,6 +70,14 @@ export function RichText({ data, site, locale, className, prose = true }: Props)
           {media.filename}
         </a>
       )
+    },
+    blocks: {
+      // A video in the text loads only when the visitor clicks, like the video block.
+      textVideo: ({ node }: { node: SerializedBlockNode<TextVideoBlock> }) => (
+        <figure className="not-prose my-8">
+          <VideoPlayer block={{ blockType: 'video', url: node.fields.url, heading: node.fields.title } as VideoBlock} strings={t(locale)} noteBelow />
+        </figure>
+      ),
     },
   })
 

@@ -7,7 +7,7 @@ import { test } from 'node:test'
 
 import type { Payload } from 'payload'
 
-import { CONTENT_COLLECTIONS, importPlan } from '../../src/lib/site-plan/import'
+import { CONTENT_COLLECTIONS, importPlan, placeVideos } from '../../src/lib/site-plan/import'
 import { RECORDS } from '../../src/lib/site-plan/records'
 import { inSiteLocales, KIND, L1, L2, minimalPlan as plan } from '../helpers/site'
 
@@ -56,6 +56,25 @@ test('an article keeps its own title and description for search engines', async 
   await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
   const article = payload.calls.find((c) => c.op === 'create' && c.collection === 'articles')
   assert.deepEqual((article?.data as any)?.meta, { title: '(Video) Vi er her', description: 'Om oss.' })
+})
+
+test('a video in article text (<figure data-video>) becomes a video block where it stood', async () => {
+  const payload = fakePayload()
+  const p = plan()
+  const html = '<p>Intro.</p><figure data-video="https://www.youtube.com/watch?v=0wuVcrDBSSw"></figure><p>After.</p>'
+  p.articles = inSiteLocales([{ ref: 'v', kind: KIND, publishedAt: '2026-01-01', title: { no: 'Video' }, contentHtml: { no: html } }])
+  // A converter that makes each <p> a paragraph, as the real one does.
+  const paragraphs = async (h: string) => ({ root: { children: [...h.matchAll(/<p>(.*?)<\/p>/g)].map((m) => ({ type: 'paragraph', children: [{ type: 'text', text: m[1] }] })) } })
+  await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical: paragraphs })
+  const article = payload.calls.find((c) => c.op === 'create' && c.collection === 'articles')
+  const nodes = (article?.data as any)?.content.root.children
+  assert.deepEqual(nodes.map((n: any) => n.type), ['paragraph', 'block', 'paragraph'])
+  assert.deepEqual({ ...nodes[1].fields, id: undefined }, { id: undefined, blockName: '', blockType: 'textVideo', url: 'https://www.youtube.com/watch?v=0wuVcrDBSSw' })
+  assert.match(nodes[1].fields.id, /^[0-9a-f]{24}$/)
+  // The same text gives the same block id, so a second import finds it unchanged.
+  const again = { root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: 'kit-video-0' }] }] } }
+  placeVideos(again, ['https://www.youtube.com/watch?v=0wuVcrDBSSw'])
+  assert.equal((again.root.children[0] as any).fields.id, nodes[1].fields.id)
 })
 
 test('a database with content is refused, unless reset deletes every content collection first', async () => {

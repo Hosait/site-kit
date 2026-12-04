@@ -4,7 +4,7 @@
 import { load } from './html.js'
 import { DOCUMENT } from './signals.js'
 
-const KEEP_ATTR = { a: ['href'], img: ['src', 'alt'], td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'] }
+const KEEP_ATTR = { a: ['href'], img: ['src', 'alt'], td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'], figure: ['data-video'] }
 const DROP = 'script, style, noscript, template, iframe, form, svg, button, input, select, textarea, nav, [aria-hidden=true]'
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
 
@@ -46,11 +46,36 @@ export function sectionsOf(mainHtml) {
   return { $, sections: parts.map((el) => ({ els: [el] })) }
 }
 
+/**
+ * The address of a video embedded in text: a YouTube or Vimeo iframe, or a picture of it that loads
+ * the player on click (lite-youtube, .yt-lite, data-youtube-id). Undefined when there is no usable one.
+ */
+export function videoUrlOf($el) {
+  const yt = (id) => (/^[\w-]{11}$/.test(id ?? '') ? `https://www.youtube.com/watch?v=${id}` : undefined)
+  const src = String($el.attr('src') ?? $el.attr('data-src') ?? '')
+  if ($el.is('iframe')) {
+    const id = src.match(/(?:youtube(?:-nocookie)?\.com\/embed\/|youtu\.be\/)([\w-]{11})/)?.[1]
+    if (id) return yt(id)
+    const vimeo = src.match(/player\.vimeo\.com\/video\/(\d+)|vimeo\.com\/(\d+)/)
+    return vimeo ? `https://vimeo.com/${vimeo[1] ?? vimeo[2]}` : undefined
+  }
+  const id = $el.attr('videoid') ?? $el.attr('data-youtube-id') ?? $el.attr('data-id')
+  if (id) return yt(id)
+  // A lite player shows YouTube's picture of the video as its background.
+  const thumb = YT_THUMB.exec(String($el.attr('style') ?? '').match(/url\(["']?([^"')]+)/)?.[1] ?? '')
+  return thumb ? yt(thumb[1]) : undefined
+}
+
 /** HTML for a rich text field: content tags only, links made relative to the old site, no handlers. */
 export function richHtml($, els, { oldOrigin } = {}) {
   const frag = load('<div id="x"></div>')
   const host = frag('#x')
   for (const el of els) host.append($.html(el))
+  // A video in the text stays a video: <figure data-video>, which the import makes a video in the text.
+  host.find('iframe, lite-youtube, [data-youtube-id], .yt-lite').each((_, el) => {
+    const url = videoUrlOf(frag(el))
+    if (url) frag(el).replaceWith(`<figure data-video="${url}"></figure>`)
+  })
   host.find(DROP).remove()
   host.find('*').each((_, el) => {
     const keep = KEEP_ATTR[el.tagName] ?? []
