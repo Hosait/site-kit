@@ -25,7 +25,7 @@ const fmt = (e: ErrorObject) => {
  */
 function crossCheck(plan: SitePlan): string[] {
   const errors: string[] = []
-  const kinds = [['media', plan.media], ['people', plan.people], ['documents', plan.documents], ['globalSections', plan.globalSections], ['pages', plan.pages], ['articles', plan.articles]] as const
+  const kinds = [['media', plan.media], ['people', plan.people], ['documents', plan.documents], ['globalSections', plan.globalSections], ['pageTemplates', plan.pageTemplates], ['pages', plan.pages], ['articles', plan.articles]] as const
   for (const [kind, list] of kinds) {
     const seen = new Set<string>()
     ;(list ?? []).forEach((item, i) => {

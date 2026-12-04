@@ -86,6 +86,9 @@ and could read enough, and after yellow only with `--accepted-scope`.
     pnpm site-builder report  --out .site-builder/www.example.com
 
 Read `report.md` with the customer. `extract.json` holds every page's content and its template.
+Pages with the same structure share a template: `report.md` lists each one with its role (home
+page, article or page), where its pages live (`/tjenester/*`), its sections and an example. Show
+the customer the templates, not every page: a site of 200 pages often has fewer than ten.
 
 ## 3. Ask the intake questions
 
@@ -190,6 +193,13 @@ Start from the rules: `pnpm site-builder map --out .site-builder/<host>` writes
 `seed/site-plan.draft.json` and a todo list (`map.json`; `map.html` to review it). Work through
 the todo list only: the sections the rules placed with low confidence (each with its HTML), the
 gaps, and the notes on images, documents, menus and article addresses. Do not map everything again.
+`map.html` groups the blocks by template: review one example of each, since the other pages of a
+template were mapped by the same rules. Each layout that two or more pages share also becomes a
+page template under `pageTemplates` (`{ "ref", "name", "layout" }`, «Sidemaler» in the admin): its
+first page's sections with «Eksempeltekst» / "Example text" in place of the words, so editors start
+new pages of that kind the same way. Give each a name the customer uses («Tjenesteside»), and
+remove those nobody will make more of. `qa:launch` flags a published page that still has the
+example text.
 With `style.json` in the folder, the rules also set each block's `look` from the old site's measured
 sections (framed figures are `boxed`, a featured article beside a list `editorial`, logos on tiles
 `tiles`, logo images in cards `logo`), so keep those; when most blocks of a kind share a look, move

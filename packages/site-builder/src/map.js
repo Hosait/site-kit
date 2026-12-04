@@ -9,6 +9,7 @@ import path from 'node:path'
 import { classify, richHtml, sectionsOf, txt } from './map-rules.js'
 import { load } from './html.js'
 import { imageKey } from './qc-score.js'
+import { describeTemplates, exampleLayout } from './templates.js'
 
 export const TODO_BELOW = 0.7
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -160,6 +161,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   })
 
   // Blocks, page by page; section settings from style.json where the template was measured.
+  const described = new Map(describeTemplates(extracted.pages).map((t) => [t.id, t]))
   const templates = {}
   // The old site's h1 size: a very large one with no photo is a wordmark hero.
   const display = style?.tokens?.typography?.display?.size
@@ -177,7 +179,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
         const box = measured.find((m) => m.heading && txt($, $(section.els).find('h1, h2, h3').first()) === m.heading) ?? (measured.length === sections.length ? measured[i] : null)
         const ctx = { ...ctxFor(p, p.template), first: i === 0, backgroundImage: Boolean(box?.backgroundImage), items: box?.items ?? null, columns: box?.columns ?? null, displayPx }
         const r = classify($, section, ctx)
-        const t = (templates[p.template] ??= { example: p.url, pages: 0, blocks: [], todo: 0 })
+        const t = (templates[p.template] ??= { name: described.get(p.template)?.name, example: p.url, pages: 0, blocks: [], todo: 0 })
         if (!r.block) {
           gaps.push({ sourceUrl: p.url, section: `section ${i + 1}${section.els[0] ? ` (${section.els[0].tagName})` : ''}`, reason: r.why })
           return
@@ -290,6 +292,17 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     redirects.push({ from, toPage: ref, permanent: true })
   }
 
+  // Page templates («Sidemaler»): each layout two or more pages share becomes one, from its first
+  // page's sections with example text, so editors start new pages of that kind the same way.
+  const usedTemplate = new Set()
+  const pageTemplates = [...described.values()].filter((t) => t.role === 'page' && t.count >= 2).flatMap((t) => {
+    const x = plans.find(({ g }) => Object.values(g.byLocale).some((p) => p.template === t.id))
+    if (!x) return []
+    const layout = Object.fromEntries(Object.entries(x.page.layout).map(([locale, l]) => [locale, exampleLayout(l, blocksSchema, locale)]))
+    // The template's working name; the agent gives it the customer's own («Tjenesteside»).
+    return [{ ref: makeRef(t.name, usedTemplate, 'template'), name: t.name, layout }]
+  })
+
   const plan = {
     version: 1,
     source: { url: inventory.source, ...(inventory.cms ? { cms: String(inventory.cms) } : {}) },
@@ -297,6 +310,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     ...(people.size ? { people: [...people.values()] } : {}),
     ...(documents.size ? { documents: [...documents.values()] } : {}),
     pages: plans.map((x) => x.page),
+    ...(pageTemplates.length ? { pageTemplates } : {}),
     ...(articles.length ? { articles } : {}),
     settings,
     redirects,
@@ -308,7 +322,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   fs.mkdirSync(path.dirname(planFile), { recursive: true })
   fs.writeFileSync(planFile, JSON.stringify(plan, null, 2) + '\n')
   const sectionsTotal = plans.reduce((n, x) => n + Object.values(x.page.layout).reduce((m, l) => m + l.length, 0), 0)
-  const result = { planFile, mappedAt: new Date().toISOString(), summary: { pages: plan.pages.length, sections: sectionsTotal, todo: todo.length, gaps: gaps.length, media: plan.media.length }, templates, todo }
+  const result = { planFile, mappedAt: new Date().toISOString(), summary: { pages: plan.pages.length, sections: sectionsTotal, todo: todo.length, gaps: gaps.length, media: plan.media.length }, templates, pageTemplates: pageTemplates.map((t) => t.name), todo }
   fs.writeFileSync(path.join(out, 'map.json'), JSON.stringify(result, null, 2))
   fs.writeFileSync(path.join(out, 'map.html'), mapHtml(result))
   return result
@@ -337,7 +351,7 @@ function mapHtml(r) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Map: ${esc(r.planFile)}</title>
 <style>body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#1d2433}section{border:1px solid #d9dce3;border-radius:8px;padding:12px 16px;margin:0 0 16px}li.low{color:#b42318}pre{white-space:pre-wrap;background:#f6f7f9;padding:8px;max-height:200px;overflow:auto}</style></head><body>
 <h1>Site plan draft</h1><p>${r.summary.pages} pages, ${r.summary.sections} sections, ${r.summary.media} images; ${r.summary.todo} to do, ${r.summary.gaps} gaps. Plan: ${esc(r.planFile)}</p>
-<h2>Templates</h2>${Object.entries(r.templates).map(([id, t]) => `<section><h3>${esc(id.slice(0, 12))} · ${t.pages} pages · <a href="${esc(t.example)}">${esc(t.example)}</a></h3><ol>${t.blocks.map(row).join('')}</ol></section>`).join('')}
+<h2>Templates</h2><p>Pages with the same layout. Review one example of each.${r.pageTemplates?.length ? ` Page templates in the plan: ${r.pageTemplates.map(esc).join(', ')}.` : ''}</p>${Object.entries(r.templates).map(([id, t]) => `<section><h3>${esc(t.name ?? id.slice(0, 12))} · ${t.pages} pages · <a href="${esc(t.example)}">${esc(t.example)}</a></h3><ol>${t.blocks.map(row).join('')}</ol></section>`).join('')}
 <h2>To do</h2><ol>${r.todo.map((x) => `<li><b>${esc(x.kind)}</b> ${esc(x.page)}${x.section ? ` section ${x.section} (${esc(x.block)}, ${Math.round(x.confidence * 100)} %)` : ''}: ${esc(x.detail)}${x.html ? `<pre>${esc(x.html)}</pre>` : ''}</li>`).join('')}</ol>
 </body></html>
 `
