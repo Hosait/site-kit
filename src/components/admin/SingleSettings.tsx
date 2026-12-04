@@ -7,7 +7,11 @@ import type { Payload, TypedUser } from 'payload'
  */
 export async function SingleSettings({ payload, user }: { payload: Payload; user?: TypedUser | null }) {
   if (!user) return null
-  const { docs, totalDocs } = await payload.find({ collection: 'site-settings', depth: 0, limit: 1, draft: true, select: { site: true }, overrideAccess: false, user })
+  const find = (draft: boolean) =>
+    payload.find({ collection: 'site-settings', depth: 0, limit: 1, draft, select: { site: true }, overrideAccess: false, user })
+  // Settings saved before drafts were turned on have no version yet, and a draft search does not see them.
+  const found = await find(true)
+  const { docs, totalDocs } = found.totalDocs ? found : await find(false)
   if (totalDocs === 1) redirect(`${payload.config.routes.admin}/collections/site-settings/${docs[0].id}`)
   return null
 }
