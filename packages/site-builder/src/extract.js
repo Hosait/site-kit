@@ -109,7 +109,13 @@ function articleOf($, $main) {
  * a machine can read: a short text that is a date, among the first texts of the main content.
  */
 function dateShown($, $main) {
-  for (const el of $main.find('*').toArray().filter((e) => !$(e).children().length).slice(0, 40)) {
+  // In document order, stopping at the 40th element without child elements.
+  const stack = $main.children().get().reverse()
+  for (let leaves = 0; stack.length && leaves < 40;) {
+    const el = stack.pop()
+    const kids = (el.children ?? []).filter((c) => c.type === 'tag')
+    if (kids.length) { for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]); continue }
+    leaves++
     const t = $(el).text().replace(/\s+/g, ' ').trim()
     const day = t && t.length <= 40 ? parseDate(t) : undefined
     if (day) return day
