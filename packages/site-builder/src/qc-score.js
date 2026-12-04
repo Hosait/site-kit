@@ -78,7 +78,8 @@ export function imageKey(src) {
  */
 export function matchImages(oldImages, newImages) {
   const keep = (i) => i.src && !i.src.startsWith('data:')
-  const olds = oldImages.filter(keep)
+  // A picture shown twice (a lazy image and its <noscript> copy) is one picture.
+  const olds = [...new Map(oldImages.filter(keep).map((i) => [i.src, i])).values()]
   const pool = newImages.filter(keep).map((i) => ({ src: i.src, key: imageKey(i.src), alt: norm(i.alt), used: false }))
   const missing = []
   for (const o of olds) {
@@ -91,47 +92,100 @@ export function matchImages(oldImages, newImages) {
   return { score: olds.length ? (olds.length - missing.length) / olds.length : 1, missing, spare: [...new Set(pool.filter((p) => !p.used).map((p) => p.src))] }
 }
 
-/** An image CDN address without its crop (rect, crop): the whole picture, at the size it asked for. */
+/**
+ * An image CDN address for the whole picture: without its crop (rect, crop) and the size the page
+ * asked for (a fallback src can ask for 800×1), at 640 wide when it set a size.
+ */
 export function uncropped(src) {
   try {
     const u = new URL(src)
-    for (const k of ['rect', 'crop']) u.searchParams.delete(k)
+    const sized = ['w', 'h', 'width', 'height'].some((k) => u.searchParams.has(k))
+    for (const k of ['rect', 'crop', 'w', 'h', 'width', 'height', 'fit']) u.searchParams.delete(k)
+    if (sized) u.searchParams.set('w', '640')
     return u.href
   } catch { return src }
 }
 
-/** Pictures this far apart or closer (bits of 64, see FINGERPRINT in qc.js) are the same picture. */
+/** Pictures this far apart or closer (bits of 64, see pictureDistance) are the same picture. */
 export const SAME_PICTURE = 10
 
 /**
- * Old images that are on the new page under another name: an old one counts as found when a spare
- * new one shows the same picture (fingerprints at most SAME_PICTURE bits apart). The old picture is
- * fingerprinted without its CDN crop (see uncropped), as the new site keeps the whole picture.
- * prints: address → 64 bits as a string of 0 and 1, or null when it could not be read.
+ * How far apart two pictures are, in bits of 64: each is a small grey copy { w, h, grey } (one byte
+ * per pixel, see THUMB in qc.js). One may be a crop of the other in another shape (an upright 3:4
+ * cut from a landscape photo): the smaller shape is slid across the larger picture and the closest
+ * place counts.
  */
-export function matchPictures(missing, spare, prints) {
-  const pool = spare.map((src) => ({ bits: prints.get(src), used: false })).filter((p) => p.bits)
+export function pictureDistance(a, b) {
+  return Math.min(cropDistance(a, b), cropDistance(b, a))
+}
+
+// b's whole frame against the windows of a in b's shape, as large as a allows, along the free axis.
+function cropDistance(a, b) {
+  const target = dhash(b, 0, 0, b.w, b.h)
+  const ratio = b.w / b.h
+  let ww = a.w
+  let wh = a.w / ratio
+  if (wh > a.h) { wh = a.h; ww = a.h * ratio }
+  const steps = 16
+  let best = Infinity
+  for (let i = 0; i <= steps; i++) best = Math.min(best, bitsApart(dhash(a, ((a.w - ww) * i) / steps, ((a.h - wh) * i) / steps, ww, wh), target))
+  return best
+}
+
+// A difference hash of a window: 9×8 cells of average grey, one bit per pair of neighbours.
+function dhash(img, x0, y0, ww, wh) {
+  const cell = (cx, cy) => {
+    const xa = Math.floor(x0 + (cx * ww) / 9)
+    const xb = Math.max(xa + 1, Math.floor(x0 + ((cx + 1) * ww) / 9))
+    const ya = Math.floor(y0 + (cy * wh) / 8)
+    const yb = Math.max(ya + 1, Math.floor(y0 + ((cy + 1) * wh) / 8))
+    let sum = 0
+    let n = 0
+    for (let y = ya; y < Math.min(yb, img.h); y++) for (let x = xa; x < Math.min(xb, img.w); x++) { sum += img.grey[y * img.w + x]; n++ }
+    return n ? sum / n : 0
+  }
+  const bits = []
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(cell(x, y) > cell(x + 1, y))
+  return bits
+}
+
+const bitsApart = (a, b) => a.reduce((d, bit, i) => d + (bit !== b[i] ? 1 : 0), 0)
+
+/**
+ * Old images that are on the new page under another name: an old one counts as found when a spare
+ * new one shows the same picture, whole or cropped (see pictureDistance). The old picture is read
+ * whole, without its CDN crop (see uncropped). thumbs: address → { w, h, grey }, or null when it
+ * could not be read.
+ */
+export function matchPictures(missing, spare, thumbs) {
+  const pool = spare.map((src) => ({ img: thumbs.get(src), used: false })).filter((p) => p.img)
   const found = []
   for (const src of missing) {
-    const bits = prints.get(uncropped(src))
-    if (!bits) continue
-    const hit = pool.find((p) => !p.used && distance(p.bits, bits) <= SAME_PICTURE)
+    const img = thumbs.get(uncropped(src))
+    if (!img) continue
+    const hit = pool.find((p) => !p.used && pictureDistance(p.img, img) <= SAME_PICTURE)
     if (hit) { hit.used = true; found.push(src) }
   }
   return found
 }
 
-const distance = (a, b) => {
-  if (a.length !== b.length) return Infinity
-  let d = 0
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++
-  return d
+/**
+ * Where a link really goes: an Outlook «safe link» as the address it wraps, and «https://https//x»
+ * (a scheme typed twice) as https://x.
+ */
+function realHref(href) {
+  let u
+  try { u = new URL(href) } catch { return href }
+  const wrapped = /(^|\.)safelinks\.protection\.outlook\.com$/i.test(u.hostname) && u.searchParams.get('url')
+  if (wrapped) return realHref(wrapped)
+  if ((u.hostname === 'https' || u.hostname === 'http') && u.pathname.startsWith('//')) return `${u.hostname}:${u.pathname}${u.search}${u.hash}`
+  return href
 }
 
 /** A link as a comparable key: site paths without trailing slash, other links as given. */
 function linkKey(href, origin) {
   let u
-  try { u = new URL(href) } catch { return null }
+  try { u = new URL(realHref(href)) } catch { return null }
   if (u.protocol === 'mailto:' || u.protocol === 'tel:') return u.href.toLowerCase()
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return null
   const host = u.hostname.replace(/^www\./, '')
@@ -140,27 +194,36 @@ function linkKey(href, origin) {
   return own ? `site:${p}` : `ext:${host}${p}`
 }
 
-/** A link to a document (PDF, Word, Excel …) as its file name, lower case; else null. */
+/**
+ * A link to a document (PDF, Word, Excel …) as its file name, lower case, without the id a CMS put
+ * in front when it was uploaded (a UUID, or 16 letters and digits, then _): uploaded again, the same
+ * file gets a new one. Else null.
+ */
 function documentName(href) {
   try {
-    const p = new URL(href).pathname
-    return DOCUMENT.test(p) ? decodeURIComponent(path.posix.basename(p)).toLowerCase() : null
+    const p = new URL(realHref(href)).pathname
+    if (!DOCUMENT.test(p)) return null
+    const name = decodeURIComponent(path.posix.basename(p))
+    const id = name.match(/^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[A-Za-z0-9_-]{16})_./i)
+    const upload = id && (id[1].includes('-') ? /^[0-9a-f-]{36}$/i.test(id[1]) : /[A-Z]/.test(id[1]) && /[a-z]/.test(id[1]) && /\d/.test(id[1]))
+    return (upload ? name.slice(id[1].length + 1) : name).toLowerCase()
   } catch { return null }
 }
 
 /**
  * Old links found on the new page. A link to the old site counts when the new page links to the
  * same path, or to where the new site moved it (moved: old path → new path); a link to a document
- * when the new page links to a document of the same file name.
+ * when the new page links to a document of the same file name. Links to the page itself (self: its
+ * old path, as «#» links are) are left out.
  */
-export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = new Map() }) {
+export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = new Map(), self }) {
   const have = new Set(newLinks.map((h) => linkKey(h, newOrigin)).filter(Boolean))
   const docs = new Set(newLinks.map(documentName).filter(Boolean))
   const missing = []
   let total = 0
   for (const href of new Set(oldLinks)) {
     const key = linkKey(href, oldOrigin)
-    if (!key) continue
+    if (!key || (self !== undefined && key === `site:${self.replace(/\/+$/, '') || '/'}`)) continue
     total++
     // A document the new site hosts itself (its own storage, under any address): the same file name.
     const doc = documentName(href)
