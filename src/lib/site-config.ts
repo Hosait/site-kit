@@ -39,6 +39,8 @@ export type SiteConfigInput = {
   forms: { retentionDays: number | null }
   /** «Beskriv endringen» in the visual editor (src/lib/ai-edit/). Off unless enabled; the model and key are set in env. */
   ai?: { enabled: boolean; monthlyBudgetUsd: number; perUserPerHour: number }
+  /** The site MCP at /api/mcp, for the editors' own AI tools with a personal key. Off unless enabled. */
+  mcp?: { enabled: boolean }
 }
 
 const KEY = /^[a-z][a-z0-9]*$/
@@ -84,5 +86,6 @@ export function checkSiteConfig(c: SiteConfigInput, stringLocales: readonly stri
     if (!(Number.isInteger(c.ai.perUserPerHour) && c.ai.perUserPerHour >= 1 && c.ai.perUserPerHour <= 200))
       problems.push('ai.perUserPerHour must be a whole number from 1 to 200')
   }
+  if (c.mcp && typeof c.mcp.enabled !== 'boolean') problems.push('mcp.enabled must be true or false')
   return problems
 }

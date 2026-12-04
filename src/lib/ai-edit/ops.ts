@@ -74,6 +74,11 @@ export function parsePatch(text: string, schema: object): { ok: true; patch: AiP
   } catch {
     return { ok: false, error: msg('AI-svaret var ikke gyldig JSON.') }
   }
+  return checkPatch(data, schema)
+}
+
+/** A patch already parsed (the model's JSON, or an AI tool's arguments over the site MCP), or why it is not one. */
+export function checkPatch(data: unknown, schema: object): { ok: true; patch: AiPatch } | { ok: false; error: string } {
   let check = compiled.get(schema)
   if (!check) compiled.set(schema, (check = ajv.compile(schema)))
   if (!check(data)) return { ok: false, error: msg('AI-svaret fulgte ikke formatet ({detail}).', { detail: `${check.errors?.[0]?.instancePath || '/'} ${check.errors?.[0]?.message ?? ''}` }) }

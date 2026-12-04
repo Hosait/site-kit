@@ -1,19 +1,13 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { addDataAndFileToRequest } from 'payload'
-import themeJson from '@site/theme.json'
 
-import { belongsToSite, canEditContent } from '@/access/siteAccess'
-import { pageBlocks } from '@/blocks/configs'
-import { canChangeAppearance } from '@/collections/Appearance'
+import { canEditContent } from '@/access/siteAccess'
+import { ADDABLE, BASE_THEME, EDITOR_CFG, loadDraftPage, saveApplied, styleFor } from '@/collections/editorial/aiSave'
 import type { Applied, Block } from '@/lib/ai-edit/apply'
 import { modelFor } from '@/lib/ai-edit/models'
-import { addableBlocks } from '@/lib/ai-edit/ops'
 import { propose, type Proposal } from '@/lib/ai-edit/propose'
 import { aiSettings, aiSetup, costUsd, limitProblem, monthStart } from '@/lib/ai-edit/usage'
-import { AI, isLocale, SINGLE_SITE, SITE_CONFIG } from '@/lib/sites'
-import { validateTheme } from '@/lib/theme'
-import { appearanceBody } from '@/lib/visual-editor/style'
-import { buildEditorConfig, translateEditorConfig } from '@/lib/visual-editor/schema'
+import { AI, isLocale, SITE_CONFIG } from '@/lib/sites'
 import type { User } from '@/payload-types'
 import { tr, type AdminLanguage, type Translate } from '@/lib/admin-i18n'
 
@@ -21,13 +15,6 @@ const reply = (status: number, body: Record<string, unknown>) => Response.json(b
 /** Errors in Payload's shape, so the editor's api.ts shows the message (and the reasons, if any). */
 const fail = (status: number, message: string, reasons: string[] = []) =>
   reply(status, { errors: [{ message, data: { errors: reasons.map((r) => ({ message: r })) } }] })
-
-const cfg = buildEditorConfig(pageBlocks)
-const addable = addableBlocks(cfg)
-// Block and field labels in each admin language: the model sees them, and the change list names them.
-const CFG: Record<AdminLanguage, typeof cfg> = { nb: cfg, en: translateEditorConfig(cfg, (nb: string) => tr(nb, 'en')) }
-// site/theme.json itself, not src/lib/site-theme.ts: that loads the Payload config, which loads this file.
-const BASE_THEME = validateTheme(themeJson)
 
 /**
  * POST /api/pages/:id/ai-edit with { request, locale }: «Beskriv endringen». The model proposes ops
@@ -53,8 +40,8 @@ export const aiEditEndpoint: Endpoint = {
     if (!Number.isInteger(id) || !isLocale(locale) || typeof request !== 'string') return fail(400, say('Mangler side, språk eller beskrivelse.'))
 
     // The page as this user may see it; the save below checks that they may change it.
-    const page = await req.payload.findByID({ collection: 'pages', id, draft: true, depth: 0, locale, overrideAccess: false, req }).catch(() => null)
-    if (!page || !belongsToSite(user, page.site, SINGLE_SITE)) return fail(404, say('Fant ikke siden.'))
+    const page = await loadDraftPage(req, user, id, locale)
+    if (!page) return fail(404, say('Fant ikke siden.'))
     const site = String(page.site ?? '')
 
     const now = new Date()
@@ -77,14 +64,13 @@ export const aiEditEndpoint: Endpoint = {
     const wait = limitProblem(settings, { lastHourByUser: lastHour.totalDocs, spentThisMonthUsd: spent })
     if (wait) return fail(429, say(wait))
 
-    const canStyle = canChangeAppearance(user, SINGLE_SITE)
-    const appearance = canStyle ? appearanceBody((await req.payload.findGlobal({ slug: 'appearance', draft: true, depth: 0, overrideAccess: true, req })) as unknown as Record<string, unknown>) : null
+    const { canStyle, appearance } = await styleFor(req, user)
 
     let result: Proposal
     try {
       result = await propose({
         model: modelFor(setup),
-        cfg: CFG[language],
+        cfg: EDITOR_CFG[language],
         language,
         layout: (page.layout ?? []) as Block[],
         request,
@@ -93,7 +79,7 @@ export const aiEditEndpoint: Endpoint = {
         canStyle,
         appearance,
         baseTheme: BASE_THEME,
-        addable,
+        addable: ADDABLE,
       })
     } catch (e) {
       await log(req, { user, site, id, locale, request, setup, outcome: 'failed', summary: (e as Error).message })
@@ -113,13 +99,10 @@ export const aiEditEndpoint: Endpoint = {
       return reply(200, { ok: true, summary, changes: [], pageChanged: false, styleBefore: null })
     }
 
-    const pageChanged = applied.changes.some((c) => c.kind !== 'style')
+    let pageChanged = false
     try {
       // Drafts only, with the user's own access; `via: 'ai'` marks the change log row.
-      if (pageChanged)
-        await req.payload.update({ collection: 'pages', id, locale, data: { layout: applied.layout as never }, draft: true, depth: 0, overrideAccess: false, context: { via: 'ai' }, req })
-      if (applied.appearance)
-        await req.payload.updateGlobal({ slug: 'appearance', data: applied.appearance as never, draft: true, depth: 0, overrideAccess: false, context: { via: 'ai' }, req })
+      pageChanged = (await saveApplied(req, { id, locale, applied, via: 'ai' })).pageChanged
     } catch (e) {
       await log(req, { ...base, outcome: 'failed', summary: (e as Error).message })
       return fail(422, say('Forslaget kunne ikke lagres: {reason}', { reason: say((e as Error).message) }))

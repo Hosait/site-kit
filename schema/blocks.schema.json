@@ -8858,7 +8858,15 @@
             "null"
           ],
           "enum": [
-            "ai"
+            "ai",
+            "mcp"
+          ]
+        },
+        "aiKey": {
+          "description": "The start of the key an AI tool used.",
+          "type": [
+            "string",
+            "null"
           ]
         },
         "updatedAt": {
@@ -8907,6 +8915,9 @@
           "type": "boolean"
         },
         "via": {
+          "type": "boolean"
+        },
+        "aiKey": {
           "type": "boolean"
         },
         "updatedAt": {
@@ -9080,6 +9091,107 @@
           "type": "boolean"
         },
         "costUsd": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ai-keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "AiKey",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "user": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "lastUsedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revoked": {
+          "description": "The key no longer works. This cannot be undone.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "expiresAt",
+        "updatedAt",
+        "createdAt"
+      ],
+      "description": "Personal keys that let your own AI tool read the site and save drafts. Everything it changes has to be approved and published by a person."
+    },
+    "ai-keys_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "boolean"
+        },
+        "user": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "boolean"
+        },
+        "hash": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "type": "boolean"
+        },
+        "lastUsedAt": {
+          "type": "boolean"
+        },
+        "revoked": {
           "type": "boolean"
         },
         "updatedAt": {
@@ -11020,6 +11132,32 @@
                     },
                     {
                       "$ref": "#/definitions/ai-requests"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "ai-keys"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/ai-keys"
                     }
                   ]
                 }

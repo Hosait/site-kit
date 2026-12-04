@@ -30,5 +30,5 @@ test('the search index is kept on every site: the admin search uses it, the swit
   assert.doesNotMatch(indexer, /FEATURES\.search/)
   const config = readFileSync('src/payload.config.ts', 'utf8')
   assert.match(config, /'\/components\/admin\/AdminSearch#AdminSearch'/)
-  assert.match(config, /endpoints: \[adminSearchEndpoint\]/)
+  assert.match(config, /endpoints: \[adminSearchEndpoint\b/)
 })

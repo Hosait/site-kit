@@ -4010,14 +4010,6 @@
           "notNull": false,
           "default": "'none'"
         },
-        "look": {
-          "name": "look",
-          "type": "enum_pages_blocks_facts_look",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'auto'"
-        },
         "section_space_top": {
           "name": "section_space_top",
           "type": "enum_pages_blocks_facts_section_space_top",
@@ -12339,18 +12331,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "hide_band": {
-          "name": "hide_band",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "contents": {
-          "name": "contents",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
         "back_link": {
           "name": "back_link",
           "type": "boolean",
@@ -17195,14 +17175,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
-        },
-        "look": {
-          "name": "look",
-          "type": "enum__pages_v_blocks_facts_look",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -25777,18 +25749,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_hide_band": {
-          "name": "version_hide_band",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_contents": {
-          "name": "version_contents",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_back_link": {
           "name": "version_back_link",
           "type": "boolean",
@@ -32842,14 +32802,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
-        },
-        "look": {
-          "name": "look",
-          "type": "enum_gsections_blocks_facts_look",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -45236,14 +45188,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
-        },
-        "look": {
-          "name": "look",
-          "type": "enum__gsections_v_blocks_facts_look",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -57907,14 +57851,6 @@
           "notNull": false,
           "default": "'none'"
         },
-        "look": {
-          "name": "look",
-          "type": "enum_page_templates_blocks_facts_look",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'auto'"
-        },
         "section_space_top": {
           "name": "section_space_top",
           "type": "enum_page_templates_blocks_facts_section_space_top",
@@ -70402,14 +70338,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
-        },
-        "look": {
-          "name": "look",
-          "type": "enum_section_presets_blocks_facts_look",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -84335,6 +84263,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "ai_key": {
+          "name": "ai_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -84679,6 +84613,157 @@
           "tableTo": "pages",
           "columnsFrom": [
             "page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ai_keys": {
+      "name": "ai_keys",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prefix": {
+          "name": "prefix",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hash": {
+          "name": "hash",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_used_at": {
+          "name": "last_used_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revoked": {
+          "name": "revoked",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ai_keys_user_idx": {
+          "name": "ai_keys_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_keys_hash_idx": {
+          "name": "ai_keys_hash_idx",
+          "columns": [
+            {
+              "expression": "hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_keys_updated_at_idx": {
+          "name": "ai_keys_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_keys_created_at_idx": {
+          "name": "ai_keys_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_keys_user_id_users_id_fk": {
+          "name": "ai_keys_user_id_users_id_fk",
+          "tableFrom": "ai_keys",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -87193,6 +87278,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "ai_keys_id": {
+          "name": "ai_keys_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "redirects_id": {
           "name": "redirects_id",
           "type": "integer",
@@ -87515,6 +87606,21 @@
           "columns": [
             {
               "expression": "ai_requests_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_ai_keys_id_idx": {
+          "name": "payload_locked_documents_rels_ai_keys_id_idx",
+          "columns": [
+            {
+              "expression": "ai_keys_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -87878,6 +87984,19 @@
           "tableTo": "ai_requests",
           "columnsFrom": [
             "ai_requests_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_ai_keys_fk": {
+          "name": "payload_locked_documents_rels_ai_keys_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "ai_keys",
+          "columnsFrom": [
+            "ai_keys_id"
           ],
           "columnsTo": [
             "id"
@@ -89369,13 +89488,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "blocks_facts": {
-          "name": "blocks_facts",
-          "type": "enum_appearance_blocks_facts",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
         "_status": {
           "name": "_status",
           "type": "enum_appearance_status",
@@ -90429,13 +90541,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_blocks_facts": {
-          "name": "version_blocks_facts",
-          "type": "enum__appearance_v_version_blocks_facts",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version__status": {
           "name": "version__status",
           "type": "enum__appearance_v_version_status",
@@ -90879,7 +90984,6 @@
         "image",
         "split",
         "panel",
-        "aside",
         "wordmark"
       ]
     },
@@ -91744,15 +91848,6 @@
         "tint",
         "dark",
         "brand"
-      ]
-    },
-    "public.enum_pages_blocks_facts_look": {
-      "name": "enum_pages_blocks_facts_look",
-      "schema": "public",
-      "values": [
-        "auto",
-        "box",
-        "row"
       ]
     },
     "public.enum_pages_blocks_facts_section_space_top": {
@@ -93668,7 +93763,6 @@
         "image",
         "split",
         "panel",
-        "aside",
         "wordmark"
       ]
     },
@@ -94533,15 +94627,6 @@
         "tint",
         "dark",
         "brand"
-      ]
-    },
-    "public.enum__pages_v_blocks_facts_look": {
-      "name": "enum__pages_v_blocks_facts_look",
-      "schema": "public",
-      "values": [
-        "auto",
-        "box",
-        "row"
       ]
     },
     "public.enum__pages_v_blocks_facts_section_space_top": {
@@ -96573,7 +96658,6 @@
         "image",
         "split",
         "panel",
-        "aside",
         "wordmark"
       ]
     },
@@ -97438,15 +97522,6 @@
         "tint",
         "dark",
         "brand"
-      ]
-    },
-    "public.enum_gsections_blocks_facts_look": {
-      "name": "enum_gsections_blocks_facts_look",
-      "schema": "public",
-      "values": [
-        "auto",
-        "box",
-        "row"
       ]
     },
     "public.enum_gsections_blocks_facts_section_space_top": {
@@ -99299,7 +99374,6 @@
         "image",
         "split",
         "panel",
-        "aside",
         "wordmark"
       ]
     },
@@ -100164,15 +100238,6 @@
         "tint",
         "dark",
         "brand"
-      ]
-    },
-    "public.enum__gsections_v_blocks_facts_look": {
-      "name": "enum__gsections_v_blocks_facts_look",
-      "schema": "public",
-      "values": [
-        "auto",
-        "box",
-        "row"
       ]
     },
     "public.enum__gsections_v_blocks_facts_section_space_top": {
@@ -102033,7 +102098,6 @@
         "image",
         "split",
         "panel",
-        "aside",
         "wordmark"
       ]
     },
@@ -102898,15 +102962,6 @@
         "tint",
         "dark",
         "brand"
-      ]
-    },
-    "public.enum_page_templates_blocks_facts_look": {
-      "name": "enum_page_templates_blocks_facts_look",
-      "schema": "public",
-      "values": [
-        "auto",
-        "box",
-        "row"
       ]
     },
     "public.enum_page_templates_blocks_facts_section_space_top": {
@@ -104804,7 +104859,6 @@
         "image",
         "split",
         "panel",
-        "aside",
         "wordmark"
       ]
     },
@@ -105669,15 +105723,6 @@
         "tint",
         "dark",
         "brand"
-      ]
-    },
-    "public.enum_section_presets_blocks_facts_look": {
-      "name": "enum_section_presets_blocks_facts_look",
-      "schema": "public",
-      "values": [
-        "auto",
-        "box",
-        "row"
       ]
     },
     "public.enum_section_presets_blocks_facts_section_space_top": {
@@ -107736,7 +107781,8 @@
       "name": "enum_content_audit_log_via",
       "schema": "public",
       "values": [
-        "ai"
+        "ai",
+        "mcp"
       ]
     },
     "public.enum_ai_requests_outcome": {
@@ -108148,14 +108194,6 @@
         "icons"
       ]
     },
-    "public.enum_appearance_blocks_facts": {
-      "name": "enum_appearance_blocks_facts",
-      "schema": "public",
-      "values": [
-        "box",
-        "row"
-      ]
-    },
     "public.enum_appearance_status": {
       "name": "enum_appearance_status",
       "schema": "public",
@@ -108505,14 +108543,6 @@
         "icons"
       ]
     },
-    "public.enum__appearance_v_version_blocks_facts": {
-      "name": "enum__appearance_v_version_blocks_facts",
-      "schema": "public",
-      "values": [
-        "box",
-        "row"
-      ]
-    },
     "public.enum__appearance_v_version_status": {
       "name": "enum__appearance_v_version_status",
       "schema": "public",
@@ -108558,6 +108588,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b489b44f-76c4-4b6c-b30f-cc58908074da",
+  "id": "5d790655-3e19-487c-a51b-d1efbe8b82d9",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

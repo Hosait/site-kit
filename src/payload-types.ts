@@ -82,6 +82,7 @@ export interface Config {
     users: User;
     'content-audit-log': ContentAuditLog;
     'ai-requests': AiRequest;
+    'ai-keys': AiKey;
     redirects: Redirect;
     comments: Comment;
     'plan-records': PlanRecord;
@@ -119,6 +120,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
     'ai-requests': AiRequestsSelect<false> | AiRequestsSelect<true>;
+    'ai-keys': AiKeysSelect<false> | AiKeysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     'plan-records': PlanRecordsSelect<false> | PlanRecordsSelect<true>;
@@ -2245,7 +2247,11 @@ export interface ContentAuditLog {
   /**
    * Empty when a person made the change themselves.
    */
-  via?: 'ai' | null;
+  via?: ('ai' | 'mcp') | null;
+  /**
+   * The start of the key an AI tool used.
+   */
+  aiKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2278,6 +2284,27 @@ export interface AiRequest {
   inputTokens?: number | null;
   outputTokens?: number | null;
   costUsd?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Personal keys that let your own AI tool read the site and save drafts. Everything it changes has to be approved and published by a person.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-keys".
+ */
+export interface AiKey {
+  id: number;
+  name: string;
+  user?: (number | null) | User;
+  prefix?: string | null;
+  hash?: string | null;
+  expiresAt: string;
+  lastUsedAt?: string | null;
+  /**
+   * The key no longer works. This cannot be undone.
+   */
+  revoked?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2662,6 +2689,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-requests';
         value: number | AiRequest;
+      } | null)
+    | ({
+        relationTo: 'ai-keys';
+        value: number | AiKey;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -4248,6 +4279,7 @@ export interface ContentAuditLogSelect<T extends boolean = true> {
   site?: T;
   changedFields?: T;
   via?: T;
+  aiKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4269,6 +4301,21 @@ export interface AiRequestsSelect<T extends boolean = true> {
   inputTokens?: T;
   outputTokens?: T;
   costUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-keys_select".
+ */
+export interface AiKeysSelect<T extends boolean = true> {
+  name?: T;
+  user?: T;
+  prefix?: T;
+  hash?: T;
+  expiresAt?: T;
+  lastUsedAt?: T;
+  revoked?: T;
   updatedAt?: T;
   createdAt?: T;
 }
