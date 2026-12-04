@@ -281,7 +281,8 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
       a.slug[locale] = slugOf(splitLang(p.path, locales).rest.split('/').filter(Boolean).at(-1) ?? a.ref)
       const $ = load(p.mainHtml ?? '')
       // The lead is the paragraph that says what the description says (often in the article's header).
-      const lead = p.description && $('p').toArray().find((x) => txt($, x) === clean(p.description))
+      // A lead is plain text, so a paragraph with a link stays in the text, where the link is kept.
+      const lead = p.description && $('p').toArray().find((x) => txt($, x) === clean(p.description) && !$(x).find('a[href]').length)
       if (lead) { (a.lead ??= {})[locale] = clean(p.description); $(lead).remove() }
       else if (canMeta && p.description) (a.meta ??= {})[locale] = { ...a.meta?.[locale], description: clean(p.description) }
       // Side content (related articles, share links) is the old site's, not the article's.
