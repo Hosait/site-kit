@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { ArticleItems } from '../../src/blocks/ArticleItems'
 import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
 import { pageBlocks } from '../../src/blocks/configs'
+import { ImageGridComponent } from '../../src/blocks/ImageGridComponent'
 import { LogoWallComponent } from '../../src/blocks/MoreComponents'
 import { TextImageComponent } from '../../src/blocks/TextImageComponent'
 import { t } from '../../src/lib/i18n'
@@ -77,6 +78,17 @@ test('cards: the logo look shows the whole image (contain), the photo look fills
   const logos = html(createElement(CardsComponent, { ...props, block: block('logo') as never }))
   assert.doesNotMatch(logos, /object-fit:cover/)
   assert.match(logos, /object-contain/)
+})
+
+test('image grid: icons are whole pictures, several in a row on phones too; photos keep one cropped shape', () => {
+  const block = (look?: string) => ({ blockType: 'imageGrid', columns: '3', ...(look ? { look } : {}), images: [1, 2, 3].map((n) => ({ id: String(n), image: logo(n).image })) })
+  const photos = html(createElement(ImageGridComponent, { ...props, block: block() as never }))
+  assert.match(photos, /aspect-\[4\/3\]/)
+  assert.match(photos, /object-fit:cover/)
+  assert.match(photos, /sm:grid-cols-2 lg:grid-cols-3/)
+  const icons = html(createElement(ImageGridComponent, { ...props, block: block('icons') as never }))
+  assert.doesNotMatch(icons, /object-fit:cover|aspect-\[4\/3\]/)
+  assert.match(icons, /class="grid gap-4 md:gap-6 grid-cols-3"/)
 })
 
 test('hero wordmark: the heading as a big wordmark, the first one an h1, any image under it', () => {

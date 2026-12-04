@@ -383,6 +383,27 @@ test('global sections are created before the pages that use them, and filled in 
   assert.equal((pageUpdate!.data as any).layout.at(-1).globalSection, section.id ?? payload.calls[at('create', 'globalSections')].id)
 })
 
+test('page templates are written after the pages, with their links resolved, in each language', async () => {
+  assert.ok(CONTENT_COLLECTIONS.indexOf('pageTemplates') > CONTENT_COLLECTIONS.indexOf('pages'), 'reset deletes them after the pages that started from them')
+  const p = plan()
+  p.pageTemplates = [{ ref: 'service', name: 'Tjenesteside', layout: inSiteLocales({ no: [{ blockType: 'cta', heading: 'Eksempeltekst', links: [{ link: { reference: { $pageLink: 'home' } } }] }], en: [{ blockType: 'cta', heading: 'Example text' }] }) }]
+  const payload = fakePayload()
+  await importPlan(payload, p, { baseDir: 'tests/fixtures', toLexical })
+  const created = payload.calls.findIndex((c) => c.op === 'create' && c.collection === 'pageTemplates')
+  const lastPage = payload.calls.map((c) => c.collection).lastIndexOf('pages')
+  assert.ok(created > lastPage, 'after the pages are filled in')
+  const t = payload.calls[created]
+  const pageId = payload.calls.find((c) => c.op === 'create' && c.collection === 'pages')!.id
+  assert.equal((t.data as any).name, 'Tjenesteside')
+  assert.equal((t.data as any).site, 'main')
+  assert.equal((t.data as any).layout[0].links[0].link.reference.value, pageId)
+  assert.equal(t.locale, L1)
+  if (L2) {
+    const english = payload.calls.find((c) => c.op === 'update' && c.collection === 'pageTemplates' && c.locale === L2)
+    assert.equal((english!.data as any).layout[0].heading, 'Example text')
+  }
+})
+
 test('a failed import removes the global sections it created, and reset deletes them after pages', async () => {
   assert.ok(CONTENT_COLLECTIONS.indexOf('globalSections') > CONTENT_COLLECTIONS.indexOf('pages'))
   const p = plan()

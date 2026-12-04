@@ -17,7 +17,6 @@ import type {
   FactsBlock,
   FullImageBlock,
   HeroBlock,
-  ImageGridBlock,
   Media,
   PeopleBlock,
   Person,
@@ -133,29 +132,6 @@ export function FullImageComponent({ block }: BlockProps<FullImageBlock>) {
         </figcaption>
       )}
     </figure>
-  )
-}
-
-export function ImageGridComponent({ block }: BlockProps<ImageGridBlock>) {
-  const cols = { '2': 'sm:grid-cols-2', '3': 'sm:grid-cols-2 lg:grid-cols-3', '4': 'sm:grid-cols-2 lg:grid-cols-4' }[block.columns ?? '3']
-  return (
-    <Section background={block.background}>
-      <div className="wrap-wide">
-        {block.heading && <h2 className="t-h3 mb-8">{block.heading}</h2>}
-        <ul className={cn('grid gap-4 md:gap-6', cols)}>
-          {(block.images ?? []).map((im, i) => (
-            <li key={im.id ?? i}>
-              <figure>
-                <div className="aspect-[4/3] overflow-hidden rounded-sm bg-muted">
-                  <Img media={im.image as Media} cover sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 50vw, 100vw" />
-                </div>
-                {im.caption && <figcaption className="t-small mt-2 text-ink/70">{im.caption}</figcaption>}
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Section>
   )
 }
 

@@ -117,6 +117,9 @@ export type ThemeTokens = {
   }
   /** A tinted text box beside an image (image-and-text «panel»): its inner space (kit: 2rem, 2.5rem from 48rem). */
   panel?: { padding?: string; paddingMobile?: string }
+  /** Text blocks: trimFirst takes away the space above a text's first heading or paragraph, for sites
+   * whose sections start with their text (kit: false, the heading keeps its space). */
+  text?: { trimFirst?: boolean }
   motion?: Motion
 }
 
@@ -167,6 +170,7 @@ export function tokenProblems(input: unknown): string[] {
   if (t.card?.shadow !== undefined && !Object.hasOwn(SHADOWS, t.card.shadow as string)) problems.push(`card.shadow must be ${Object.keys(SHADOWS).join(', ')}`)
   if (t.link?.underline !== undefined && typeof t.link.underline !== 'boolean') problems.push('link.underline must be true or false')
   if (t.link?.color !== undefined && t.link.color !== 'text') problems.push('link.color must be text')
+  if (t.text?.trimFirst !== undefined && typeof t.text.trimFirst !== 'boolean') problems.push('text.trimFirst must be true or false')
   const blocks = t.blocks as Record<string, unknown> | undefined
   for (const key of Object.keys(blocks ?? {})) {
     if (!Object.hasOwn(LOOKS, key)) {
@@ -287,6 +291,7 @@ export function tokensToCss(t: ThemeTokens): string {
   if (t.link?.underline !== undefined) base.push(`main a:not(.btn):not(.link-arrow){text-decoration:${t.link.underline ? 'underline' : 'none'};}`)
   // Links in running text only: buttons and icon links keep their own colours.
   if (t.link?.color === 'text') base.push('main :is(p,.prose-site) a:not(.btn):not(.link-arrow){color:inherit;}')
+  if (t.text?.trimFirst) base.push('.prose-site>:first-child{margin-top:0;}')
   if (t.motion === 'fade') base.push(FADE)
   return (vars.length ? `:root{${vars.join('')}}` : '') + base.join('') + (desktop.length ? `@media (min-width:48rem){${desktop.join('')}}` : '')
 }

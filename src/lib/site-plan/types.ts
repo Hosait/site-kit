@@ -39,6 +39,8 @@ export type SitePlan = {
   forms?: PlanForm[]
   /** Sections shown on several pages. A page uses one with a `globalSection` block; a global section cannot use another. */
   globalSections?: { ref: string; title: string; layout: Localized<PlanBlock[]> }[]
+  /** Page templates («Sidemaler»): sections a new page can start from. `site-builder map` makes one per layout the old site reuses. */
+  pageTemplates?: { ref: string; name: string; layout: Localized<PlanBlock[]> }[]
   pages: {
     ref: string
     parent?: string

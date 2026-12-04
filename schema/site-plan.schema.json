@@ -412,6 +412,43 @@
         }
       }
     },
+    "pageTemplates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "name",
+          "layout"
+        ],
+        "properties": {
+          "ref": {
+            "$ref": "#/definitions/ref"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "layout": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "no",
+                "en"
+              ]
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/block"
+              }
+            }
+          }
+        }
+      },
+      "description": "Page templates («Sidemaler»): sections a new page can start from. site-builder map makes one per layout the old site reuses."
+    },
     "pages": {
       "type": "array",
       "minItems": 1,

@@ -1332,6 +1332,17 @@
                 "photo",
                 "logo"
               ]
+            },
+            "imageGrid": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "photos",
+                "icons"
+              ]
             }
           },
           "required": []
@@ -1953,6 +1964,9 @@
                   "type": "boolean"
                 },
                 "cards": {
+                  "type": "boolean"
+                },
+                "imageGrid": {
                   "type": "boolean"
                 }
               }
@@ -12165,6 +12179,18 @@
             "brand"
           ]
         },
+        "look": {
+          "description": "«Site default» follows the choice for the whole site.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "photos",
+            "icons"
+          ]
+        },
         "section": {
           "$ref": "#/definitions/SectionSettings"
         },
@@ -16697,6 +16723,9 @@
           ]
         },
         "background": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "section": {
