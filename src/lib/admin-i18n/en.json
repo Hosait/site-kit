@@ -714,7 +714,7 @@
   "Send til godkjenning": "Send for approval",
   "Publiser": "Publish",
   "Henter siden …": "Loading the page…",
-  "Du kan se siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.": "You can view the page here, but your role cannot edit it. Approve or request changes in the form.",
+  "Du kan se og kommentere siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.": "You can see and comment on the page here, but your role cannot change it. Approve or ask for changes in the form.",
   "Forhåndsvisning": "Preview",
   "Siden": "Page",
   "Klikk på en seksjon for å velge den, og på en tekst for å skrive rett på siden.": "Click a section to select it, or a text to type straight onto the page.",
@@ -1249,5 +1249,16 @@
   "Menyen vises på alle sider. Endringer lagres som utkast; besøkende ser dem når du publiserer menyen.": "The menu shows on every page. Changes are saved as a draft; visitors see them when you publish the menu.",
   "Publiser menyen": "Publish the menu",
   "Alle innstillinger": "All settings",
-  "Meny": "Menu"
+  "Meny": "Menu",
+  "Kommentaren er lagret.": "The comment is saved.",
+  "Kunne ikke lagre kommentaren.": "Could not save the comment.",
+  "Svar til {name}": "Reply to {name}",
+  "Avbryt": "Cancel",
+  "Gjelder": "About",
+  "Send svar": "Send reply",
+  "Kommenter": "Comment",
+  "Løste ({n})": "Resolved ({n})",
+  "Kommenter seksjonen": "Comment on the section",
+  "{n} kommentarer på seksjon {i}": "{n} comments on section {i}",
+  "Kommentarer ({n})": "Comments ({n})"
 }

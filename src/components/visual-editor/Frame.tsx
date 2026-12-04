@@ -1,5 +1,5 @@
 'use client'
-import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, GripVertical, MessageSquare, MessageSquarePlus, Trash2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
@@ -43,7 +43,12 @@ type Props = {
   onFreeform: (block: number, item: number, place: Place) => void
   /** The user's role cannot change content (a reviewer): select and look, nothing more. */
   readOnly?: boolean
+  /** Open comment threads per section (useComments), shown as pins that open «Kommentarer». */
+  pins?: Record<number, number>
 }
+
+/** Opens «Kommentarer» about section `i` (Sidebar.tsx and CommentsPanel.tsx listen). */
+const talkAbout = (i: number) => window.dispatchEvent(new CustomEvent('vb:comments', { detail: i }))
 
 type Editing = { el: HTMLElement; block: number; leaf: TextLeaf; original: string }
 type Box = { i: number; top: number; left: number; width: number; height: number }
@@ -415,6 +420,9 @@ export function Frame(props: Props) {
               <button type="button" className={s.iconBtn} aria-label={t('Slett seksjonen')} title={t('Slett')} onClick={() => p.current.onRemove(sel.i)}>
                 <Trash2 size={18} aria-hidden />
               </button>
+              <button type="button" className={s.iconBtn} aria-label={t('Kommenter seksjonen')} title={t('Kommenter')} onClick={() => talkAbout(sel.i)}>
+                <MessageSquarePlus size={18} aria-hidden />
+              </button>
             </div>
           </div>
         )}
@@ -425,6 +433,21 @@ export function Frame(props: Props) {
             onChange={(item, place) => p.current.onFreeform(selected, item, place)}
           />
         )}
+        {!drag &&
+          boxes.map((b) =>
+            props.pins?.[b.i] ? (
+              <button
+                key={`pin-${b.i}`}
+                type="button"
+                className={s.pin}
+                style={{ top: b.top + 8, left: b.left + b.width - 8 }}
+                aria-label={t('{n} kommentarer på seksjon {i}', { n: props.pins[b.i], i: b.i + 1 })}
+                onClick={() => (p.current.onSelect(b.i), talkAbout(b.i))}
+              >
+                <MessageSquare size={16} aria-hidden /> {props.pins[b.i]}
+              </button>
+            ) : null,
+          )}
         {count === 0 && !drag && (
           <p className={s.empty}>{t('Siden er tom. Dra en seksjon hit fra biblioteket, eller klikk på en seksjon i biblioteket.')}</p>
         )}
