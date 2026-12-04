@@ -196,3 +196,14 @@ test('cards take the text outside them as their intro; pictures without a height
   const lazy = sectionsOf('<main><p>A <img data-src="/lazy.jpg" alt="l"></p><p>b</p></main>')
   assert.match(richHtml(lazy.$, lazy.sections[0].els, { oldOrigin: 'https://old.example' }), /src="https:\/\/old.example\/lazy.jpg"/)
 })
+
+test('a list of pictures with a title each makes cards, and the first card\'s title is not the section\'s heading', () => {
+  const card = (n) => `<div class="c"><a aria-label="Story ${n}" href="/stories/s${n}/"><img src="/s${n}.jpg" alt=""></a><div><h3><span>Story ${n} about a farmer</span></h3></div></div>`
+  const r = one(`<section><div class="grid">${[1, 2, 3].map(card).join('')}</div></section>`)
+  assert.equal(r.block.blockType, 'cards')
+  assert.equal(r.block.heading, undefined)
+  assert.deepEqual(r.block.items.map((i) => i.title), ['Story 1 about a farmer', 'Story 2 about a farmer', 'Story 3 about a farmer'])
+  assert.equal(r.block.items[0].link.url, '/stories/s1/')
+  const titled = one(`<section><h2>Our clients</h2><div class="grid">${[1, 2].map(card).join('')}</div></section>`)
+  assert.equal(titled.block.heading, 'Our clients')
+})

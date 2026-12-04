@@ -184,35 +184,38 @@ export function classify($, section, ctx) {
   }
   const items = el ? repeated($, el) : []
   if (items.length >= 2) {
+    // A heading inside one of the items is that item's title, not the section's.
+    const firstH = $all.find('h2, h3')[0]
+    const head = firstH && items.some((it) => it === firstH || $.contains(it, firstH)) ? '' : heading
     const texts = items.map((it) => txt($, $(it)))
     const short = (it) => (txt($, $(it).find('strong, b, h3, h4, .number, [class*=number], [class*=value]').first()) || txt($, $(it).children().first()))
     if (items.every((it) => NUMBER.test(short(it))) && texts.every((t) => t.length < 120)) {
-      return { block: withLook({ blockType: 'stats', ...(heading ? { heading } : {}), items: items.map((it) => { const v = short(it); return { value: v, label: clean(txt($, it).replace(v, '')) } }) }, lookFor('stats', ctx.items), ctx), confidence: 0.75, why: 'figures with labels' }
+      return { block: withLook({ blockType: 'stats', ...(head ? { heading: head } : {}), items: items.map((it) => { const v = short(it); return { value: v, label: clean(txt($, it).replace(v, '')) } }) }, lookFor('stats', ctx.items), ctx), confidence: 0.75, why: 'figures with labels' }
     }
     if (items.every((it) => YEAR.test(txt($, $(it))))) {
-      return { block: { blockType: 'timeline', ...(heading ? { heading } : {}), items: items.map((it) => { const t = txt($, $(it)); const year = YEAR.exec(t)[1]; const title = firstText($, it, 'h3, h4, strong') || t.replace(year, '').slice(0, 80); return { year, title, text: clean(t.replace(year, '').replace(title, '')) } }) }, confidence: 0.75, why: 'dated steps' }
+      return { block: { blockType: 'timeline', ...(head ? { heading: head } : {}), items: items.map((it) => { const t = txt($, $(it)); const year = YEAR.exec(t)[1]; const title = firstText($, it, 'h3, h4, strong') || t.replace(year, '').slice(0, 80); return { year, title, text: clean(t.replace(year, '').replace(title, '')) } }) }, confidence: 0.75, why: 'dated steps' }
     }
     const articleLinks = items.filter((it) => $(it).find('a[href]').toArray().some((a) => ctx.isArticle?.($(a).attr('href'))))
     if (articleLinks.length === items.length) {
       const look = lookFor('articleFeed', ctx.items, { noImages: items.every((it) => !$(it).find('img').length), columns: ctx.columns })
-      return { block: withLook({ blockType: 'articleFeed', ...(heading ? { heading } : {}), kind: 'all', limit: items.length }, look, ctx), confidence: 0.85, why: 'a list of articles' }
+      return { block: withLook({ blockType: 'articleFeed', ...(head ? { heading: head } : {}), kind: 'all', limit: items.length }, look, ctx), confidence: 0.85, why: 'a list of articles' }
     }
     // Quotes with author and role, side by side: the kit's testimonials block.
     if (items.every((it) => $(it).find('blockquote').length) && ctx.has('testimonials', ['items'])) {
       return {
-        block: { blockType: 'testimonials', ...(heading ? { heading } : {}), items: items.map((it) => { const cap = $(it).find('figcaption, cite, footer').first(); const parts = cap.children().toArray().map((c) => txt($, c)).filter(Boolean); const author = (parts[0] ?? txt($, cap)).replace(/^[–—-]\s*/, ''); return { quote: txt($, $(it).find('blockquote').first().clone().find('cite, footer').remove().end()), ...(author ? { author } : {}), ...(parts[1] ? { role: parts[1] } : {}) } }) },
+        block: { blockType: 'testimonials', ...(head ? { heading: head } : {}), items: items.map((it) => { const cap = $(it).find('figcaption, cite, footer').first(); const parts = cap.children().toArray().map((c) => txt($, c)).filter(Boolean); const author = (parts[0] ?? txt($, cap)).replace(/^[–—-]\s*/, ''); return { quote: txt($, $(it).find('blockquote').first().clone().find('cite, footer').remove().end()), ...(author ? { author } : {}), ...(parts[1] ? { role: parts[1] } : {}) } }) },
         confidence: 0.8, why: 'quotes side by side',
       }
     }
     const isDoc = (a) => { try { return DOCUMENT.test(new URL(String($(a).attr('href') ?? ''), 'http://x').pathname) } catch { return false } }
     const docLinks = items.map((it) => $(it).find('a').toArray().find(isDoc)).filter(Boolean)
     if (docLinks.length === items.length) {
-      return { block: { blockType: 'documents', ...(heading ? { heading } : {}), documents: docLinks.map((a) => ({ $document: ctx.document({ href: $(a).attr('href'), title: txt($, $(a)) }) })) }, confidence: 0.8, why: 'a list of documents' }
+      return { block: { blockType: 'documents', ...(head ? { heading: head } : {}), documents: docLinks.map((a) => ({ $document: ctx.document({ href: $(a).attr('href'), title: txt($, $(a)) }) })) }, confidence: 0.8, why: 'a list of documents' }
     }
     const person = (it) => $(it).find('a[href^="mailto:"], a[href^="tel:"]').length && $(it).find('img').length
     if (items.every(person)) {
       return {
-        block: { blockType: 'people', ...(heading ? { heading } : {}), people: items.map((it) => ({ $person: ctx.person({ name: firstText($, it, 'h3, h4, strong, b') || txt($, $(it)).split(' ').slice(0, 2).join(' '), role: firstText($, it, 'p, em, small'), email: String($(it).find('a[href^="mailto:"]').attr('href') ?? '').replace(/^mailto:/, ''), phone: /\d/.test(txt($, $(it).find('a[href^="tel:"]').first())) ? txt($, $(it).find('a[href^="tel:"]').first()) : String($(it).find('a[href^="tel:"]').attr('href') ?? '').replace(/^tel:/, ''), image: img($, it) }) })), layout: 'grid' },
+        block: { blockType: 'people', ...(head ? { heading: head } : {}), people: items.map((it) => ({ $person: ctx.person({ name: firstText($, it, 'h3, h4, strong, b') || txt($, $(it)).split(' ').slice(0, 2).join(' '), role: firstText($, it, 'p, em, small'), email: String($(it).find('a[href^="mailto:"]').attr('href') ?? '').replace(/^mailto:/, ''), phone: /\d/.test(txt($, $(it).find('a[href^="tel:"]').first())) ? txt($, $(it).find('a[href^="tel:"]').first()) : String($(it).find('a[href^="tel:"]').attr('href') ?? '').replace(/^tel:/, ''), image: img($, it) }) })), layout: 'grid' },
         confidence: 0.75, why: 'people with photo and e-mail or phone',
       }
     }
@@ -220,10 +223,10 @@ export function classify($, section, ctx) {
       // Small by its height when it has one: a lazy image without one is not taken for a logo.
       const small = (it) => { const h = Number($(it).find('img').attr('height')); return (h > 0 && h <= 120) || isLogo($, $(it).find('img').first()) }
       const blockType = items.length >= 4 && ctx.has('logoWall', ['logos']) && items.every(small) ? 'logoWall' : 'imageGrid'
-      if (blockType === 'logoWall') return { block: withLook({ blockType, ...(heading ? { heading } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, lookFor('logoWall', ctx.items), ctx), confidence: 0.8, why: 'a row of logos' }
+      if (blockType === 'logoWall') return { block: withLook({ blockType, ...(head ? { heading: head } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, lookFor('logoWall', ctx.items), ctx), confidence: 0.8, why: 'a row of logos' }
       // In a column, two or three across: four pictures make two rows of two, six two rows of three.
       const across = ctx.inColumn ? (items.length % 3 === 0 ? 3 : 2) : Math.min(4, Math.max(2, items.length))
-      return { block: withLook({ blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}) } }) }, lookFor('imageGrid', ctx.items), ctx), confidence: 0.8, why: 'images only' }
+      return { block: withLook({ blockType: 'imageGrid', ...(head ? { heading: head } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}) } }) }, lookFor('imageGrid', ctx.items), ctx), confidence: 0.8, why: 'images only' }
     }
     // Cards are alike: each starts its text with the same heading level.
     if (items.every((it) => $(it).find('h2, h3, h4').length && txt($, $(it)).length < 600) && new Set(items.map((it) => $(it).find('h2, h3, h4')[0].tagName)).size === 1) {
@@ -233,7 +236,7 @@ export function classify($, section, ctx) {
       const intro = ctx.has('cards', ['intro']) ? clean($all.find('p').toArray().filter((p) => !items.some((it) => it === p || $.contains(it, p))).map((p) => txt($, p)).join(' ')) : ''
       return {
         block: withLook({
-          blockType: 'cards', ...(heading ? { heading } : {}), ...(intro ? { intro } : {}), columns: String(Math.min(4, Math.max(2, items.length === 4 ? 4 : items.length % 3 === 0 ? 3 : 2))),
+          blockType: 'cards', ...(head ? { heading: head } : {}), ...(intro ? { intro } : {}), columns: String(Math.min(4, Math.max(2, items.length === 4 ? 4 : items.length % 3 === 0 ? 3 : 2))),
           items: items.map((it) => { const i = img($, it); const a = $(it).find('a[href]').last(); return { title: firstText($, it, 'h2, h3, h4'), text: txt($, $(it).find('p').first()), ...(i ? { image: { $media: mediaRef(i) } } : {}), ...(a.length ? { link: ctx.link(a.attr('href'), clean(a.text()) || firstText($, it, 'h2, h3, h4')) } : {}) } }),
         }, lookFor('cards', ctx.items, { logos }), ctx),
         confidence: 0.75, why: logos ? 'repeated items with a heading each; the images are logos, shown whole' : 'repeated items with a heading each',

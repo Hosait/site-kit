@@ -106,16 +106,17 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
   }
 
   if (look === 'gallery') {
-    // Each picture whole at its own shape (portraits stay portraits), centred in its column.
+    // Each picture whole at its own shape (portraits stay portraits), centred in its column and as
+    // wide as the column until it is 34rem tall. Title and «Read more» a little smaller than the text.
     return (
-      <ul className="grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-14 sm:grid-cols-2 lg:grid-cols-3">
         {docs.map((a) => (
-          <li key={a.id} className="group relative flex flex-col">
+          <li key={a.id} className="group relative flex flex-col text-[0.92em] leading-[1.2]">
             {a.heroImage && (
-              <Img media={a.heroImage as Media} sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 45vw, 100vw" className="mx-auto h-auto max-h-[26rem] w-auto max-w-full" />
+              <Img media={a.heroImage as Media} sizes="(min-width: 64rem) 28rem, (min-width: 40rem) 45vw, 100vw" className="mx-auto h-auto max-h-[34rem] w-auto max-w-full" />
             )}
             <h3 className="mt-4 font-normal">{title(a)}</h3>
-            <span className="mt-3 underline underline-offset-4" aria-hidden>
+            <span className="mt-4 underline underline-offset-4" aria-hidden>
               {s.readMore}
             </span>
           </li>
