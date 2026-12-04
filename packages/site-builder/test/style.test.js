@@ -290,15 +290,15 @@ test('share buttons, the title lift beside the picture and text panels become ar
   assert.equal(none.panel, undefined)
 })
 
-test('an article\'s share block and title column become article.titleInset, titleTopMobile, shareTop and shareTopMobile', () => {
+test('an article\'s share block and title column become article.titleInset, titleTopMobile, shareTop, shareTopMobile and textTop', () => {
   const page = (d, m) => ({ desktop: probe({ articleBox: d }), mobile: probe({ articleBox: m, width: 390 }) })
-  const d = { titleInset: 19, titleTop: null, shareTop: 54 }
-  const m = { titleInset: null, titleTop: 17, shareTop: 145 }
+  const d = { titleInset: 19, titleTop: null, shareTop: 54, textTop: 46 }
+  const m = { titleInset: null, titleTop: 17, shareTop: 145, textTop: 37 }
   // One page's title wraps differently: each measure is the most common on its own.
   const { tokens } = tokensFrom([page(d, m), page(d, m), page({ ...d, shareTop: 55 }, { ...m, shareTop: 150 })])
   assert.deepEqual(
-    { titleInset: tokens.article.titleInset, titleTopMobile: tokens.article.titleTopMobile, shareTop: tokens.article.shareTop, shareTopMobile: tokens.article.shareTopMobile },
-    { titleInset: '1.1875rem', titleTopMobile: '1.0625rem', shareTop: '3.375rem', shareTopMobile: '9.0625rem' },
+    { titleInset: tokens.article.titleInset, titleTopMobile: tokens.article.titleTopMobile, shareTop: tokens.article.shareTop, shareTopMobile: tokens.article.shareTopMobile, textTop: tokens.article.textTop, textTopMobile: tokens.article.textTopMobile },
+    { titleInset: '1.1875rem', titleTopMobile: '1.0625rem', shareTop: '3.375rem', shareTopMobile: '9.0625rem', textTop: '2.875rem', textTopMobile: '2.3125rem' },
   )
   // A title flush with its column adds nothing.
   const none = tokensFrom([page({ titleInset: 0, titleTop: null, shareTop: null }, null)]).tokens

@@ -101,8 +101,9 @@ export function ArticleAside({
           ))}
         </ul>
       </div>
-      {/* On wide screens the text starts in a row of its own, below the share links. */}
-      <div className="md:col-start-2 md:row-start-3">
+      {/* On wide screens the text starts in a row of its own, below the share links. The theme's
+          article.textTop replaces the grid's 2rem above it. */}
+      <div className="mt-[calc(var(--article-text-top-mobile,2rem)_-_2rem)] md:col-start-2 md:row-start-3 md:mt-[calc(var(--article-text-top,2rem)_-_2rem)]">
         <RichText data={article.content} site={site} locale={locale} />
       </div>
     </article>
