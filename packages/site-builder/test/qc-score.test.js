@@ -154,6 +154,15 @@ test('links to the page itself are left out; safe links and a scheme typed twice
   assert.deepEqual(merged.missing, ['https://www.old.example/videos/tag/gone/'])
 })
 
+test('a link to an old page that was already gone when crawled (404 or 410) is not a missing link', () => {
+  const r = matchLinks(
+    ['https://www.old.example/partners/fund/', 'https://www.old.example/news/a/', 'https://www.old.example/news/b/'],
+    ['https://new.example/news/a'],
+    { oldOrigin: 'https://www.old.example', newOrigin: 'https://new.example', dead: new Set(['/partners/fund']) },
+  )
+  assert.deepEqual([r.missing, r.score], [['https://www.old.example/news/b/'], 1 / 2])
+})
+
 test('meta: words of the title, the description, a share image and the canonical path', () => {
   const old = { title: 'About – Acme', description: 'We make things.', ogImage: 'https://o/og.jpg', canonical: 'https://old.example/about/' }
   assert.deepEqual(metaProblems(old, { title: 'About | Acme', description: 'We make things', ogImage: 'https://n/og.webp', canonical: 'https://new.example/about' }, { expectedPath: '/about' }), [])
