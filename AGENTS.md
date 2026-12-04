@@ -160,7 +160,8 @@ and `article.shareSize`/`shareSizeMobile`/`shareGap` size the round share button
 icons (never under 2.75rem); `article.titleInset` indents the title block in its column,
 `article.titleTopMobile` is the space between the picture and the title on phones, and
 `article.shareTop`/`shareTopMobile` the space above the share buttons (below the picture; on phones
-below the title block). `panel.padding`/`paddingMobile` is the inner space of a tinted text box
+below the title block), and `article.textTop`/`textTopMobile` the space above the text, below the
+share buttons. `panel.padding`/`paddingMobile` is the inner space of a tinted text box
 beside an image. `text.trimFirst: true` takes away the space above a text block's first heading or
 paragraph, for sites whose sections start with their text. A `textImage` takes `linksPlacement: "image"` (its links centred under the picture,
 which links to the first of them, like a report cover with «Download») and `imageOnMobile: "below"`

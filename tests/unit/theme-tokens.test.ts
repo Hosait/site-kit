@@ -152,9 +152,13 @@ test('the header bar, the logo and the space above an article are theme settings
   const header = { height: '4.0625rem', heightMobile: '3.8125rem', gutter: '1.125rem', gutterMobile: '1rem', logoHeight: '1.8125rem', logoHeightMobile: '1.8125rem' }
   assert.deepEqual(tokenProblems({ header, article: { top: '1.125rem', topMobile: '1rem' } }), [])
   assert.deepEqual(tokenProblems({ header: { height: '10vh' }, article: { top: 'auto' } } as never), ['header.height must be a px or rem length', 'article.top must be a px or rem length'])
-  const css = tokensToCss({ header, article: { top: '1.125rem', topMobile: '1rem', bottom: '15rem', bottomMobile: '6rem' } })
+  const css = tokensToCss({ header, article: { top: '1.125rem', topMobile: '1rem', bottom: '15rem', bottomMobile: '6rem', textTop: '2.875rem', textTopMobile: '2.3125rem' } })
   assert.match(css, /--header-h:4\.0625rem;--header-h-mobile:3\.8125rem;--header-gutter:1\.125rem;--header-gutter-mobile:1rem;--logo-h:1\.8125rem;--logo-h-mobile:1\.8125rem;/)
   assert.match(css, /--article-top:1\.125rem;--article-top-mobile:1rem;--article-bottom:15rem;--article-bottom-mobile:6rem;/)
+  // The space above the text, below the share links (aside layout).
+  assert.match(css, /--article-text-top:2\.875rem;--article-text-top-mobile:2\.3125rem;/)
+  assert.deepEqual(tokenProblems({ article: { textTop: 'auto' } } as never), ['article.textTop must be a px or rem length'])
+  assert.match(readFileSync('src/components/ArticleAside.tsx', 'utf8'), /var\(--article-text-top-mobile,2rem\)[\s\S]*var\(--article-text-top,2rem\)/)
   assert.doesNotMatch(tokensToCss({ header: { layout: 'menu' } }), /--header|--logo/)
   // The bar's defaults are the old 4rem/5rem (with its 1px line) and the page gutter.
   const globals = readFileSync('src/app/(frontend)/globals.css', 'utf8')
