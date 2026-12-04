@@ -69,6 +69,8 @@ function fakeBrowser(shots, probe = () => undefined) {
             async evaluate(fn, arg) {
               if (Array.isArray(arg)) return { height: spec().height, boxes: spec().boxes ?? [] }
               if (fn?.name === 'PROBE') return probe(url, viewport)
+              // A test image's bytes are its fingerprint.
+              if (fn?.name === 'FINGERPRINT') return Buffer.from(arg, 'base64').toString()
             },
             async screenshot(o) { const s = spec(); fs.writeFileSync(o.path, png(viewport.width > 500 ? 160 : 80, s.height, s.rects)) },
           }
@@ -80,6 +82,35 @@ function fakeBrowser(shots, probe = () => undefined) {
   return { calls, launchBrowser: async () => { calls.launched = true; return browser } }
 }
 const same = () => ({ height: 300, rects: [{ y: 40, h: 30 }], boxes: [{ text: 'Welcome', y: 40 }] })
+
+test('a picture under a new name counts, and a tag list sent to its list is merged, not failed', async () => {
+  const bits = '10'.repeat(32)
+  const blog = (title) => `<!doctype html><html lang="en"><head><title>${title}</title></head><body><main><h2>Blog</h2><p>All posts.</p><img src="/media/ta-terms-1280x853.webp" alt=""></main></body></html>`
+  const s = await newSite({
+    sitemapCount: 3,
+    extra: {
+      '/blog': { body: blog('Blog') },
+      '/blog/tag/kenya': { status: 301, headers: { location: '/blog' } },
+      '/cdn/Z8_untitled.png': { headers: { 'content-type': 'image/png' }, body: bits },
+      '/media/ta-terms-1280x853.webp': { headers: { 'content-type': 'image/webp' }, body: bits.replace(/^1010/, '0101') },
+    },
+  })
+  try {
+    const pages = [
+      ...OLD_PAGES,
+      { ...page('/blog', { title: 'Blog', h: ['Blog'], body: 'All posts.' }), images: [{ src: `${s.url}/cdn/Z8_untitled.png?rect=0,0,10,10`, alt: '' }] },
+      page('/blog/tag/kenya', { title: 'Posts tagged Kenya', h: ['Kenya'], body: 'Posts about Kenya.' }),
+    ]
+    const r = await qc(folder({ pages }), { newBase: s.url, allowPrivate: true, get: local, launchBrowser: fakeBrowser(same).launchBrowser })
+    const at = (p) => r.pages.find((x) => x.path === p)
+    assert.deepEqual(at('/blog').problems.filter((x) => x.kind === 'images'), [])
+    assert.equal(at('/blog').scores.images, 1)
+    assert.deepEqual([at('/blog/tag/kenya').merged, at('/blog/tag/kenya').pass], ['/blog', true])
+    assert.ok(r.notes.some((n) => n.includes('/blog/tag/kenya → /blog')), r.notes.join('\n'))
+    // The cropped old picture was compared whole.
+    assert.ok(s.requests.includes('/cdn/Z8_untitled.png'), s.requests.join(' '))
+  } finally { await s.close() }
+})
 
 test('a rebuild that matches in content and pixels passes', async () => {
   const s = await newSite()

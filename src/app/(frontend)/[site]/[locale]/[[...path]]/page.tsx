@@ -10,7 +10,7 @@ import { PageContents } from '@/components/PageContents'
 import { Shell } from '@/components/Shell'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { carriesPageTitle } from '@/blocks/VideoComponent'
-import { getAllRoutes, getAlternatePaths, getArticle, getPage, getRedirects } from '@/lib/data'
+import { getAllRoutes, getAlternatePaths, getArticle, getKindListings, getPage, getRedirects } from '@/lib/data'
 import { t } from '@/lib/i18n'
 import { getTheme } from '@/lib/site-theme'
 import { pageContents } from '@/lib/page-contents'
@@ -176,7 +176,15 @@ export default async function Page({ params }: { params: Params }) {
       ) : found.kind === 'page' ? (
         <RenderBlocks blocks={layout} {...blockProps} first={!band} />
       ) : (
-        <ArticleView article={found.doc} site={site} locale={loc} layout={theme.article?.layout} related={theme.article?.related} image={theme.article?.image} />
+        <ArticleView
+          article={found.doc}
+          site={site}
+          locale={loc}
+          layout={theme.article?.layout}
+          related={theme.article?.related}
+          image={theme.article?.image}
+          listPath={theme.article?.layout === 'aside' ? (await getKindListings(site, loc))[found.doc.kind ?? ''] : undefined}
+        />
       )}
       {jsonLd.map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />

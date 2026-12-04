@@ -6,6 +6,7 @@ import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
 
 import { load } from './html.js'
+import { DOCUMENT } from './signals.js'
 
 /** Words of a text or HTML fragment: lower case, letters and digits only. */
 export function words(textOrHtml) {
@@ -71,11 +72,14 @@ export function imageKey(src) {
   return name
 }
 
-/** Old images found on the new page, by file name (see imageKey) or by the same alt text. */
+/**
+ * Old images found on the new page, by file name (see imageKey) or by the same alt text. spare:
+ * the new page's images no old one matched, for matchPictures.
+ */
 export function matchImages(oldImages, newImages) {
   const keep = (i) => i.src && !i.src.startsWith('data:')
   const olds = oldImages.filter(keep)
-  const pool = newImages.filter(keep).map((i) => ({ key: imageKey(i.src), alt: norm(i.alt), used: false }))
+  const pool = newImages.filter(keep).map((i) => ({ src: i.src, key: imageKey(i.src), alt: norm(i.alt), used: false }))
   const missing = []
   for (const o of olds) {
     const key = imageKey(o.src)
@@ -84,7 +88,44 @@ export function matchImages(oldImages, newImages) {
     if (hit) hit.used = true
     else missing.push(o.src)
   }
-  return { score: olds.length ? (olds.length - missing.length) / olds.length : 1, missing }
+  return { score: olds.length ? (olds.length - missing.length) / olds.length : 1, missing, spare: [...new Set(pool.filter((p) => !p.used).map((p) => p.src))] }
+}
+
+/** An image CDN address without its crop (rect, crop): the whole picture, at the size it asked for. */
+export function uncropped(src) {
+  try {
+    const u = new URL(src)
+    for (const k of ['rect', 'crop']) u.searchParams.delete(k)
+    return u.href
+  } catch { return src }
+}
+
+/** Pictures this far apart or closer (bits of 64, see FINGERPRINT in qc.js) are the same picture. */
+export const SAME_PICTURE = 10
+
+/**
+ * Old images that are on the new page under another name: an old one counts as found when a spare
+ * new one shows the same picture (fingerprints at most SAME_PICTURE bits apart). The old picture is
+ * fingerprinted without its CDN crop (see uncropped), as the new site keeps the whole picture.
+ * prints: address → 64 bits as a string of 0 and 1, or null when it could not be read.
+ */
+export function matchPictures(missing, spare, prints) {
+  const pool = spare.map((src) => ({ bits: prints.get(src), used: false })).filter((p) => p.bits)
+  const found = []
+  for (const src of missing) {
+    const bits = prints.get(uncropped(src))
+    if (!bits) continue
+    const hit = pool.find((p) => !p.used && distance(p.bits, bits) <= SAME_PICTURE)
+    if (hit) { hit.used = true; found.push(src) }
+  }
+  return found
+}
+
+const distance = (a, b) => {
+  if (a.length !== b.length) return Infinity
+  let d = 0
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++
+  return d
 }
 
 /** A link as a comparable key: site paths without trailing slash, other links as given. */
@@ -99,18 +140,31 @@ function linkKey(href, origin) {
   return own ? `site:${p}` : `ext:${host}${p}`
 }
 
+/** A link to a document (PDF, Word, Excel …) as its file name, lower case; else null. */
+function documentName(href) {
+  try {
+    const p = new URL(href).pathname
+    return DOCUMENT.test(p) ? decodeURIComponent(path.posix.basename(p)).toLowerCase() : null
+  } catch { return null }
+}
+
 /**
  * Old links found on the new page. A link to the old site counts when the new page links to the
- * same path, or to where the new site moved it (moved: old path → new path).
+ * same path, or to where the new site moved it (moved: old path → new path); a link to a document
+ * when the new page links to a document of the same file name.
  */
 export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = new Map() }) {
   const have = new Set(newLinks.map((h) => linkKey(h, newOrigin)).filter(Boolean))
+  const docs = new Set(newLinks.map(documentName).filter(Boolean))
   const missing = []
   let total = 0
   for (const href of new Set(oldLinks)) {
     const key = linkKey(href, oldOrigin)
     if (!key) continue
     total++
+    // A document the new site hosts itself (its own storage, under any address): the same file name.
+    const doc = documentName(href)
+    if (doc && docs.has(doc)) continue
     if (key.startsWith('site:')) {
       const p = key.slice(5)
       const target = moved.get(p) ?? p

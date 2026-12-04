@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { PNG } from 'pngjs'
 
 import { png } from './png.js'
-import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, metaProblems, textSimilarity, visualScore, words } from '../src/qc-score.js'
+import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
 
 test('words come from text or HTML, lower case, letters and digits only', () => {
   assert.deepEqual(words('<p>Hello, <b>World</b> 2024!</p>'), ['hello', 'world', '2024'])
@@ -50,6 +50,22 @@ test('old images are found by file name or alt text, each new image once', () =>
   assert.deepEqual(r.missing, ['https://o/c/gone.jpg'])
   assert.equal(r.score, 2 / 3)
   assert.equal(matchImages([{ src: '/a/x.jpg' }, { src: '/b/x.jpg' }], [{ src: '/x.webp' }]).missing.length, 1)
+  // New images no old one matched are kept for comparing pictures.
+  assert.deepEqual(matchImages([{ src: 'https://o/gone.jpg' }], [{ src: 'https://n/renamed.webp' }]).spare, ['https://n/renamed.webp'])
+})
+
+test('an old picture under another name or cropped by its CDN is found by what it shows', () => {
+  const old = 'https://images.cdn.example/site/Z8Wx_Untitled.png?auto=compress&rect=450,0,900,1200&w=900&h=1200'
+  assert.equal(uncropped(old), 'https://images.cdn.example/site/Z8Wx_Untitled.png?auto=compress&w=900&h=1200')
+  const bits = (s) => s.repeat(64 / s.length)
+  const prints = new Map([
+    [uncropped(old), bits('10')],
+    ['https://n/ta-terms-1280x853.webp', bits('10').replace(/^1010/, '0101')], // 4 bits apart: the same picture
+    ['https://n/other.webp', bits('1100')],
+    ['https://o/unreadable.svg', null],
+  ])
+  assert.deepEqual(matchPictures([old, 'https://o/unreadable.svg'], ['https://n/other.webp', 'https://n/ta-terms-1280x853.webp'], prints), [old])
+  assert.deepEqual(matchPictures([old], ['https://n/other.webp'], prints), [])
 })
 
 test('links to the old site count when the new page links to the same or the moved path', () => {
@@ -61,6 +77,13 @@ test('links to the old site count when the new page links to the same or the mov
   )
   assert.deepEqual(r.missing, ['https://www.old.example/gone'])
   assert.equal(r.score, 4 / 5)
+  // A document now in the new site's own storage: the same file name under another address.
+  const docs = matchLinks(
+    ['https://cdn.example/site/Yb7A_ToR%20Kenya.pdf', 'https://cdn.example/site/report.pdf'],
+    ['https://storage.example/site/documents/yb7a_tor%20kenya.PDF', 'https://storage.example/site/documents/other.pdf'],
+    opts,
+  )
+  assert.deepEqual(docs.missing, ['https://cdn.example/site/report.pdf'])
 })
 
 test('meta: words of the title, the description, a share image and the canonical path', () => {

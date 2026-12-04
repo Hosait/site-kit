@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ArticleAside } from '../../src/components/ArticleAside'
 import { mergeAppearance } from '../../src/lib/appearance'
-import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
+import { kindListings } from '../../src/lib/links'
+import { DEFAULT_LOCALE, DEFAULT_SITE, localePath, SITES } from '../../src/lib/sites'
 import { tokenProblems } from '../../src/lib/theme-tokens'
 
 // The article picture's shape is a theme setting: at its own shape (the default, as before), or
@@ -40,4 +41,24 @@ test('the theme check takes natural or portrait, and «Utseende» sets it over t
   assert.ok(tokenProblems({ article: { image: 'square' } } as never).includes('article.image must be natural, portrait'))
   const merged = mergeAppearance({ article: { layout: 'aside' } } as never, { article: { image: 'portrait', layout: null } } as never)
   assert.deepEqual(merged.article, { layout: 'aside', image: 'portrait' })
+})
+
+test('the kind links to the page that lists that kind, else to the articles address', () => {
+  const listed = renderToStaticMarkup(createElement(ArticleAside, { article, site: DEFAULT_SITE, locale: DEFAULT_LOCALE, listPath: 'impact/meet-our-clients' }))
+  assert.match(listed, new RegExp(`<a href="/${DEFAULT_LOCALE}/impact/meet-our-clients">`))
+  assert.match(html(), new RegExp(`<a href="${localePath(DEFAULT_LOCALE, SITES[DEFAULT_SITE].articleBase[DEFAULT_LOCALE])}">`))
+})
+
+test('the page listing a kind: the full list (with pages) before a teaser, then the longest', () => {
+  const feed = (kind: string, extra = {}) => ({ blockType: 'articleFeed', kind, ...extra })
+  assert.deepEqual(
+    kindListings([
+      { path: 'home', layout: [feed('news', { limit: 4 })] },
+      { path: 'news', layout: [{ blockType: 'hero' }, feed('news', { limit: 10, paginate: true })] },
+      { path: 'impact/meet-our-clients', layout: [feed('story', { limit: 60, paginate: true })] },
+      { path: 'all', layout: [feed('all', { paginate: true })] },
+      { path: null, layout: [feed('event', { paginate: true })] },
+    ]),
+    { news: 'news', story: 'impact/meet-our-clients' },
+  )
 })

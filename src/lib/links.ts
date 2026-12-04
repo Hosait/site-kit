@@ -26,6 +26,23 @@ export function docPath(collection: 'pages' | 'articles', doc: Partial<Page & Ar
 }
 
 /**
+ * Siden som lister hver artikkeltype: en side med en artikkelliste av den typen, den hele listen
+ * (med sider) foran en smakebit, så den lengste. type → sidens sti.
+ */
+export function kindListings(pages: { path?: string | null; layout?: unknown }[]): Record<string, string> {
+  const best: Record<string, { path: string; score: number }> = {}
+  for (const page of pages) {
+    if (page.path === undefined || page.path === null || !Array.isArray(page.layout)) continue
+    for (const b of page.layout as { blockType?: string; kind?: string | null; paginate?: boolean | null; limit?: number | null }[]) {
+      if (b?.blockType !== 'articleFeed' || !b.kind || b.kind === 'all') continue
+      const score = (b.paginate ? 10_000 : 0) + (b.limit ?? 0)
+      if (!best[b.kind] || score > best[b.kind].score) best[b.kind] = { path: page.path, score }
+    }
+  }
+  return Object.fromEntries(Object.entries(best).map(([k, v]) => [k, v.path]))
+}
+
+/**
  * Gjør en CMS-lenke om til href. Interne lenker til et annet av våre nettsteder blir
  * absolutte i produksjon (se siteHref). Returnerer null når målet ikke finnes på språket.
  */

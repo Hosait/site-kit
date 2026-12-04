@@ -23,9 +23,22 @@ function shareLinks(url: string, title: string, locale: Locale) {
 /**
  * Article layout «aside»: the image (or the logo on ink when there is none) and share links on the
  * left; the kind and date, title and lead on the right, and the text on the right below the share links. `image` is the theme's article.image:
- * the picture at its own shape, or an upright 3:4 cut around its focal point.
+ * the picture at its own shape, or an upright 3:4 cut around its focal point. The kind links to the
+ * page that lists that kind (`listPath`, see getKindListings), else to the articles' address.
  */
-export function ArticleAside({ article, site, locale, image: shape }: { article: Article; site: SiteKey; locale: Locale; image?: ArticleImage }) {
+export function ArticleAside({
+  article,
+  site,
+  locale,
+  image: shape,
+  listPath,
+}: {
+  article: Article
+  site: SiteKey
+  locale: Locale
+  image?: ArticleImage
+  listPath?: string
+}) {
   const s = t(locale)
   const base = SITES[site].articleBase[locale]
   const kind = (SITE_CONFIG.articleKinds as Record<string, Record<string, string>>)[article.kind ?? '']?.[locale]
@@ -61,7 +74,7 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
         <p className="t-eyebrow">
           {kind && (
             <>
-              <a href={localePath(locale, base)}>{kind}</a>
+              <a href={localePath(locale, listPath ?? base)}>{kind}</a>
               {' | '}
             </>
           )}
