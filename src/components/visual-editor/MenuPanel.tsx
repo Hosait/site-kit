@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
 import { normalizeForSave, type EdField } from '@/lib/visual-editor/schema'
+import { AddToRelease } from '@/components/admin/releases/AddToRelease'
 
 import { FieldsForm, type FieldsCtx } from './Fields'
 import s from './editor.module.css'
@@ -103,6 +104,7 @@ export function MenuPanel({ fields, site, ctx, adminRoute, onSaved }: { fields: 
           <a className={s.btn} href={`${adminRoute}/collections/site-settings/${doc.id}`}>
             {t('Alle innstillinger')}
           </a>
+          <AddToRelease relationTo="site-settings" id={doc.id} title={t('Meny og innstillinger')} />
         </div>
       )}
     </div>

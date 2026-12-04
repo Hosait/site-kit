@@ -4,7 +4,10 @@
  * scripts and tests load it without, and Payload skips it during next build, so they exit.
  */
 import type { Config } from 'payload'
+import { createLocalReq } from 'payload'
 
+import { publishRelease } from '../collections/releases/publish'
+import { RELEASE_TASK } from '../lib/releases'
 import { FORMS } from '../lib/sites'
 import { pruneAuditLog } from './pruneAuditLog'
 import { pruneFormSubmissions } from './pruneFormSubmissions'
@@ -31,6 +34,28 @@ export const jobs: NonNullable<Config['jobs']> = {
       outputSchema: [{ name: 'deleted', type: 'number' }],
       handler: async ({ req }) => ({ output: { deleted: (await pruneAuditLog(req.payload)).deleted } }),
     },
+    {
+      // «Utgivelser» with a time (src/collections/Releases.ts), queued for that time.
+      slug: RELEASE_TASK,
+      inputSchema: [
+        { name: 'release', type: 'number', required: true },
+        { name: 'at', type: 'text' },
+      ],
+      outputSchema: [{ name: 'result', type: 'text' }],
+      handler: async ({ input, req }) => {
+        const release = await req.payload.findByID({ collection: 'releases', id: input.release, depth: 0, overrideAccess: true, req }).catch(() => null)
+        // Moved, cancelled or already published since this was queued: a newer job, or none, publishes it.
+        const due = release?.status === 'scheduled' && release.publishAt && new Date(release.publishAt).getTime() === new Date(String(input.at)).getTime()
+        if (!release || !due) return { output: { result: 'skipped' } }
+        // A request of its own, so the release is published in its own transaction, all or nothing.
+        const own = await createLocalReq({}, req.payload)
+        return { output: { result: (await publishRelease(own, release.id, 'nb')).message } }
+      },
+    },
   ],
-  autoRun: [{ cron: '0 */5 * * * *', queue: 'nightly' }],
+  // «default» is the queue of scheduled publishing: Payload's own «Planlegg publisering» and releases.
+  autoRun: [
+    { cron: '0 */5 * * * *', queue: 'nightly' },
+    { cron: '0 * * * * *', queue: 'default' },
+  ],
 }

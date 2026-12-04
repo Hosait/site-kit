@@ -216,6 +216,63 @@ test('comments are pinned on the page: write on a section, see the pin, resolve 
   }
 })
 
+test('a release publishes pages together, every language, all or nothing; a time plans it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the editor is checked on desktop')
+  test.setTimeout(180_000)
+  await signIn(page)
+  const stamp = Date.now()
+  const a = await draftPage(page, `utgivelse-a-${stamp}`)
+  const b = await draftPage(page, `utgivelse-b-${stamp}`)
+  const c = await draftPage(page, `utgivelse-c-${stamp}`)
+  // Page a has an English draft too: a release publishes every language.
+  expect((await page.request.patch(`/api/pages/${a}?locale=en&draft=true`, { data: { title: 'Release test in English' } })).ok()).toBeTruthy()
+  // A draft that cannot be published: a page needs a title.
+  const made = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}&draft=true`, { data: { slug: `utgivelse-uten-tittel-${stamp}`, site: DEFAULT_SITE, _status: 'draft' } })
+  expect(made.ok(), await made.text()).toBeTruthy()
+  const bad = ((await made.json()) as { doc: { id: number } }).doc.id
+  const releases: number[] = []
+  const live = async (id: number, locale: string = DEFAULT_LOCALE) => (await (await page.request.get(`/api/pages/${id}?depth=0&locale=${locale}`)).json()) as { _status?: string; title?: string }
+  try {
+    // «Legg i utgivelse» in the visual editor starts a release named after the page.
+    await page.goto(`/admin/visual/pages/${a}`)
+    await page.getByLabel('Legg i utgivelse').selectOption({ label: 'Ny utgivelse' })
+    const link = page.getByRole('link', { name: `I utgivelsen «Utgivelse: Visuell test utgivelse-a-${stamp}»` })
+    await expect(link).toBeVisible({ timeout: 30_000 })
+    const rid = Number((await link.getAttribute('href'))!.split('/').pop())
+    releases.push(rid)
+    const release = (await (await page.request.get(`/api/releases/${rid}?depth=0`)).json()) as { items: { relationTo: string; value: number }[]; status: string }
+    expect(release.status).toBe('open')
+    expect((await page.request.patch(`/api/releases/${rid}`, { data: { items: [...release.items, { relationTo: 'pages', value: b }] } })).ok()).toBeTruthy()
+
+    // The release lists both as unpublished, and publishes them together.
+    await page.goto(`/admin/collections/releases/${rid}`)
+    await expect(page.getByText('Upubliserte endringer')).toHaveCount(2, { timeout: 60_000 })
+    await page.getByRole('button', { name: 'Publiser utgivelsen nå' }).click()
+    await expect(page.getByText('Ingen endringer')).toHaveCount(2, { timeout: 60_000 })
+    expect(((await (await page.request.get(`/api/releases/${rid}?depth=0`)).json()) as { status: string }).status).toBe('published')
+    expect((await live(a))._status).toBe('published')
+    expect((await live(b))._status).toBe('published')
+    expect((await live(a, 'en')).title).toBe('Release test in English')
+
+    // All or nothing: one page that cannot be published, and none of the release is.
+    const failing = ((await (await page.request.post('/api/releases', { data: { title: `Feiler ${stamp}`, items: [{ relationTo: 'pages', value: c }, { relationTo: 'pages', value: bad }] } })).json()) as { doc: { id: number } }).doc.id
+    releases.push(failing)
+    const out = await page.request.post(`/api/releases/${failing}/publish`)
+    expect(out.status()).toBe(409)
+    expect(((await out.json()) as { message: string }).message).toContain('Ingenting ble publisert')
+    expect(((await (await page.request.get(`/api/releases/${failing}?depth=0`)).json()) as { status: string }).status).toBe('failed')
+    expect((await live(c))._status).toBe('draft')
+
+    // A time in the past is refused; a time ahead plans the release.
+    expect((await page.request.patch(`/api/releases/${failing}`, { data: { publishAt: new Date(Date.now() - 60_000).toISOString() } })).status()).toBe(400)
+    const planned = await page.request.patch(`/api/releases/${failing}`, { data: { publishAt: new Date(Date.now() + 86_400_000).toISOString() } })
+    expect(((await planned.json()) as { doc: { status: string } }).doc.status).toBe('scheduled')
+  } finally {
+    for (const id of releases) await page.request.delete(`/api/releases/${id}`)
+    for (const id of [a, b, c, bad]) await page.request.delete(`/api/pages/${id}`)
+  }
+})
+
 /* «Fri plassering» (Phase 9). In this file so its sign-ins never overlap the tests above:
    Payload rewrites a user's whole session list on each sign-in, so parallel sign-ins can drop one. */
 

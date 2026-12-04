@@ -4403,6 +4403,249 @@
         }
       }
     },
+    "releases": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Release",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "items": {
+          "description": "Pages, articles, menu and settings, and shared sections. Each keeps its own draft; the release publishes them together.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "relationTo": {
+                    "const": "pages"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/pages"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "relationTo"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "relationTo": {
+                    "const": "articles"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/articles"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "relationTo"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "relationTo": {
+                    "const": "site-settings"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/site-settings"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "relationTo"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "relationTo": {
+                    "const": "globalSections"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "$ref": "#/definitions/globalSections"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "relationTo"
+                ]
+              }
+            ]
+          }
+        },
+        "appearance": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "publishAt": {
+          "description": "Empty: publish when you want with «Publish release now». With a time, the release is published then.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "open",
+            "scheduled",
+            "published",
+            "failed"
+          ]
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publishedBy": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
+        "scheduledBy": {
+          "oneOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/definitions/users"
+            }
+          ]
+        },
+        "site": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "main"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "updatedAt",
+        "createdAt"
+      ],
+      "description": "Changes that go out together: a page, the menu and the settings published at once, now or at a set time."
+    },
+    "releases_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "boolean"
+        },
+        "appearance": {
+          "type": "boolean"
+        },
+        "publishAt": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": "boolean"
+        },
+        "publishedAt": {
+          "type": "boolean"
+        },
+        "publishedBy": {
+          "type": "boolean"
+        },
+        "scheduledBy": {
+          "type": "boolean"
+        },
+        "site": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
     "globalSections": {
       "type": "object",
       "additionalProperties": false,
@@ -10381,6 +10624,7 @@
                   "inline",
                   "prune-form-submissions",
                   "prune-audit-log",
+                  "publish-release",
                   "schedulePublish"
                 ]
               },
@@ -10449,6 +10693,7 @@
             "inline",
             "prune-form-submissions",
             "prune-audit-log",
+            "publish-release",
             "schedulePublish"
           ]
         },
@@ -10872,6 +11117,32 @@
                     },
                     {
                       "$ref": "#/definitions/media"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "releases"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/releases"
                     }
                   ]
                 }
@@ -19554,6 +19825,47 @@
         }
       },
       "required": [
+        "output"
+      ]
+    },
+    "TaskPublish-release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "release": {
+              "type": "number"
+            },
+            "at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "release"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "input",
         "output"
       ]
     },

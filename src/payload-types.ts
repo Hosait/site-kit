@@ -72,6 +72,7 @@ export interface Config {
     people: Person;
     documents: Document;
     media: Media;
+    releases: Release;
     globalSections: GlobalSection;
     pageTemplates: PageTemplate;
     sectionPresets: SectionPreset;
@@ -110,6 +111,7 @@ export interface Config {
     people: PeopleSelect<false> | PeopleSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    releases: ReleasesSelect<false> | ReleasesSelect<true>;
     globalSections: GlobalSectionsSelect<false> | GlobalSectionsSelect<true>;
     pageTemplates: PageTemplatesSelect<false> | PageTemplatesSelect<true>;
     sectionPresets: SectionPresetsSelect<false> | SectionPresetsSelect<true>;
@@ -169,6 +171,7 @@ export interface Config {
     tasks: {
       'prune-form-submissions': TaskPruneFormSubmissions;
       'prune-audit-log': TaskPruneAuditLog;
+      'publish-release': TaskPublishRelease;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -1996,50 +1999,48 @@ export interface PageTemplate {
   createdAt: string;
 }
 /**
- * Fonts for «Site appearance». Upload woff2 (or woff), max 1 MB per file, and select them under «Font files» there.
+ * Changes that go out together: a page, the menu and the settings published at once, now or at a set time.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-fonts".
+ * via the `definition` "releases".
  */
-export interface SiteFont {
+export interface Release {
   id: number;
+  title: string;
   /**
-   * For example «Untitled Serif, regular».
+   * Pages, articles, menu and settings, and shared sections. Each keeps its own draft; the release publishes them together.
    */
-  name?: string | null;
-  /**
-   * A font bought for print or Office often does not apply online. Check the license (web license, domain).
-   */
-  licensed?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions".
- */
-export interface FormSubmission {
-  id: number;
-  form: number | Form;
-  submissionData?:
-    | {
-        field: string;
-        value: string;
-        id?: string | null;
-      }[]
+  items?:
+    | (
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+        | {
+            relationTo: 'articles';
+            value: number | Article;
+          }
+        | {
+            relationTo: 'site-settings';
+            value: number | SiteSetting;
+          }
+        | {
+            relationTo: 'globalSections';
+            value: number | GlobalSection;
+          }
+      )[]
     | null;
-  site?: string | null;
-  locale?: string | null;
-  pagePath?: string | null;
+  appearance?: boolean | null;
+  /**
+   * Empty: publish when you want with «Publish release now». With a time, the release is published then.
+   */
+  publishAt?: string | null;
+  status?: ('open' | 'scheduled' | 'published' | 'failed') | null;
+  result?: string | null;
+  publishedAt?: string | null;
+  publishedBy?: (number | null) | User;
+  scheduledBy?: (number | null) | User;
+  site?: 'main' | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2213,6 +2214,54 @@ export interface SiteSetting {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Fonts for «Site appearance». Upload woff2 (or woff), max 1 MB per file, and select them under «Font files» there.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-fonts".
+ */
+export interface SiteFont {
+  id: number;
+  /**
+   * For example «Untitled Serif, regular».
+   */
+  name?: string | null;
+  /**
+   * A font bought for print or Office often does not apply online. Check the license (web license, domain).
+   */
+  licensed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  form: number | Form;
+  submissionData?:
+    | {
+        field: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  site?: string | null;
+  locale?: string | null;
+  pagePath?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Who changed what and when (field names only, not the content). The log cannot be edited; rows older than 730 days are deleted every night.
@@ -2574,7 +2623,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'prune-form-submissions' | 'prune-audit-log' | 'schedulePublish';
+        taskSlug: 'inline' | 'prune-form-submissions' | 'prune-audit-log' | 'publish-release' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -2607,7 +2656,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'prune-form-submissions' | 'prune-audit-log' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'prune-form-submissions' | 'prune-audit-log' | 'publish-release' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2649,6 +2698,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'releases';
+        value: number | Release;
       } | null)
     | ({
         relationTo: 'globalSections';
@@ -3823,6 +3876,24 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "releases_select".
+ */
+export interface ReleasesSelect<T extends boolean = true> {
+  title?: T;
+  items?: T;
+  appearance?: T;
+  publishAt?: T;
+  status?: T;
+  result?: T;
+  publishedAt?: T;
+  publishedBy?: T;
+  scheduledBy?: T;
+  site?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5395,6 +5466,19 @@ export interface TaskPruneAuditLog {
   input?: unknown;
   output: {
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPublish-release".
+ */
+export interface TaskPublishRelease {
+  input: {
+    release: number;
+    at?: string | null;
+  };
+  output: {
+    result?: string | null;
   };
 }
 /**
