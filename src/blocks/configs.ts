@@ -453,6 +453,7 @@ export const ChildPages: Block = {
         { label: 'To nivåer, gruppert', value: '2' },
       ],
     },
+    lookField('childPages'),
     columns,
     background,
   ],

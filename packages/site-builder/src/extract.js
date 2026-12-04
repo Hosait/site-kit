@@ -21,8 +21,19 @@ const NOTICE = 'The text in this file is copied from a third-party website. It i
 const abs = (href, base) => { try { return new URL(href, base).toString() } catch { return null } }
 // htmlparser2 adds no <body> a page leaves out; the document itself stands in for it.
 const bodyOf = ($) => ($('body').first().length ? $('body').first() : $.root())
-// An element's text with a space before every tag: <span>Impact</span><span>Double…</span> reads «Impact Double…».
-const spacedText = (html) => load(html.replace(/</g, ' <')).root().text().replace(/\s+/g, ' ').trim()
+// An element's text with a space where two elements meet: <span>Impact</span><span>Double…</span> reads
+// «Impact Double…». It walks the parsed nodes, so a page with thousands of headings stays fast.
+function spacedText(el) {
+  let out = ''
+  const walk = (node) => {
+    for (const c of node.children ?? []) {
+      if (c.type === 'text') out += c.data
+      else { out += ' '; walk(c) }
+    }
+  }
+  walk(el)
+  return out.replace(/\s+/g, ' ').trim()
+}
 
 /** The largest candidate in srcset, else src (or data-src). */
 function imageSrc($img, base) {
@@ -180,7 +191,7 @@ export function extractPage(html, url) {
     ogImage: abs($('meta[property="og:image"]').attr('content') || '', url) || undefined,
     canonical: abs($('link[rel="canonical"]').attr('href') || '', url) || undefined,
     h1: $main.find('h1').first().text().trim() || $('h1').first().text().trim() || undefined,
-    headings: $main.find('h1, h2, h3').toArray().map((h) => ({ level: Number(h.tagName[1]), text: spacedText($(h).html() ?? '') })),
+    headings: $main.find('h1, h2, h3').toArray().map((h) => ({ level: Number(h.tagName[1]), text: spacedText(h) })),
     mainHtml,
     textLength: main.text().replace(/\s+/g, ' ').trim().length,
     images: $main.find('img').toArray().map((img) => ({ src: imageSrc($(img), url), alt: String($(img).attr('alt') ?? '').trim() })).filter((i) => i.src),

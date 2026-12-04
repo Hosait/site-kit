@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ArticleItems } from '../../src/blocks/ArticleItems'
+import { ChildLinks } from '../../src/blocks/ChildPagesComponent'
 import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
 import { pageBlocks } from '../../src/blocks/configs'
 import { FactsComponent } from '../../src/blocks/FactsComponent'
@@ -220,4 +221,13 @@ test('hero «aside»: the picture on the left and the text beside it, in the art
   assert.match(out, /md:grid-cols-\[7fr_9fr\]/)
   assert.match(out, /<img[^>]*>.*<h1 class="t-h3 t-title[^"]*">Case<\/h1>/s)
   assert.doesNotMatch(out, /bg-tint/)
+})
+
+test('subpages «list»: the pages as links between lines, without pictures or headings, each a 44 px target', () => {
+  const page = (id: number, title: string) => ({ id, title, path: `/partners/${id}`, summary: 'Not shown in the list.', image: null, children: [] })
+  const html = renderToStaticMarkup(createElement(ChildLinks, { pages: [page(1, 'Our Investments'), page(2, 'Our Investors')], locale: DEFAULT_LOCALE }))
+  assert.doesNotMatch(html, /<h[1-6]|<img|Not shown/)
+  assert.equal(html.match(/<a [^>]*class="[^"]*min-h-11/g)?.length, 2)
+  assert.match(html, /href="\/[a-z]+\/partners\/1"[^>]*>Our Investments<\/a>/)
+  assert.deepEqual([...LOOKS.childPages], ['cards', 'list'])
 })

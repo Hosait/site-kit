@@ -32,7 +32,7 @@ test('valid tokens pass and become CSS', () => {
   assert.match(css, /@media \(min-width:48rem\)\{\.t-h2,\.prose-site h2\{font-size:3rem;\}\}$/)
   assert.match(css, /\.btn\{padding:0\.625rem 2rem;font-weight:700;text-transform:uppercase;\}/)
   assert.match(css, /\.kit-card\{border-radius:0px;box-shadow:0 4px/)
-  assert.match(css, /main a:not\(\.btn\):not\(\.link-arrow\)\{text-decoration:underline;\}/)
+  assert.match(css, /main a:not\(\.btn\):not\(\.link-arrow\):not\(\.no-underline\)\{text-decoration:underline;\}/)
 })
 
 test('a size without sizeMobile applies at every width', () => {
