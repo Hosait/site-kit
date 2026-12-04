@@ -10,7 +10,7 @@ import type { UploadedFonts } from '../site-fonts'
 
 /** The text styles each font choice covers. Body text always uses the text font. */
 export const FONT_ROLES = {
-  headings: { label: 'Overskrifter', keys: ['display', 'h2', 'h3', 'h4'] },
+  headings: { label: 'Overskrifter', keys: ['display', 'h2', 'h3', 'h4', 'h5'] },
   labels: { label: 'Liten tekst over overskrifter', keys: ['eyebrow'] },
   figures: { label: 'Nøkkeltall', keys: ['figure'] },
 } satisfies Record<string, { label: string; keys: TypeKey[] }>

@@ -32,7 +32,7 @@ export const PROBE = () => {
     return { size: px(cs.fontSize), lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight), weight: Number(cs.fontWeight) || 400, letterSpacing: cs.letterSpacing === 'normal' ? 0 : px(cs.letterSpacing), transform: cs.textTransform, family: stack[0] || null, generic: stack.find((f) => /^(ui-)?(serif|sans-serif|monospace)$/.test(f)) ?? null }
   }
   const type = {}
-  for (const [key, sel] of [['display', 'h1'], ['h2', 'h2'], ['h3', 'h3'], ['h4', 'h4']]) {
+  for (const [key, sel] of [['display', 'h1'], ['h2', 'h2'], ['h3', 'h3'], ['h4', 'h4'], ['h5', 'h5']]) {
     const els = [...root.querySelectorAll(sel)].filter((e) => visible(e) && !inFixed(e))
     if (els.length) type[key] = mode(els.map(text))
   }
@@ -358,7 +358,7 @@ export function fontRoles(families) {
   if (!text) return { roles: {}, keys: {} }
   const roles = { text }
   const keys = {}
-  for (const key of ['display', 'h2', 'h3', 'h4', 'figure', 'title']) {
+  for (const key of ['display', 'h2', 'h3', 'h4', 'h5', 'figure', 'title']) {
     const f = families[key]
     if (!f || f === text) continue
     let role = Object.keys(roles).find((r) => roles[r] === f)
@@ -421,7 +421,7 @@ export function spacingScale(paddings) {
 export function tokensFrom(measured) {
   const pick = (vp, f) => mostCommon(measured.map((m) => m[vp] && f(m[vp])))
   const typography = {}
-  for (const key of ['body', 'display', 'h2', 'h3', 'h4', 'figure', 'lead']) {
+  for (const key of ['body', 'display', 'h2', 'h3', 'h4', 'h5', 'figure', 'lead']) {
     const t = typeToken(pick('desktop', (p) => p.type[key]), pick('mobile', (p) => p.type[key]))
     if (t) typography[key] = t
   }
@@ -538,7 +538,7 @@ export function tokensFrom(measured) {
   const firsts = measured.flatMap((m) => (m.desktop?.sections ?? []).map((s) => s.firstGap)).filter((g) => typeof g === 'number')
   if (firsts.length >= 3 && firsts.filter((g) => g <= 1).length >= firsts.length * 0.7) tokens.text = { trimFirst: true }
   if (motionFrom(measured)) tokens.motion = 'fade'
-  const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
+  const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'h5', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
   if (titleStyle?.family) families.title = titleStyle.family
   const { roles, keys } = fontRoles(families)
   for (const [key, role] of Object.entries(keys)) if (typography[key]) typography[key].family = role
@@ -558,7 +558,7 @@ const toPx = (v) => (v ? parseFloat(v) * (String(v).endsWith('rem') ? 16 : 1) : 
  */
 export function designDiff(old, fresh) {
   const out = []
-  for (const key of ['display', 'h2', 'h3', 'h4', 'body', 'figure']) {
+  for (const key of ['display', 'h2', 'h3', 'h4', 'h5', 'body', 'figure']) {
     const a = old.typography?.[key]
     const b = fresh.typography?.[key]
     if (!a || !b) continue

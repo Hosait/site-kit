@@ -9,7 +9,7 @@
 
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 
-export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'lead', 'eyebrow', 'small', 'figure', 'title'] as const
+export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'h5', 'lead', 'eyebrow', 'small', 'figure', 'title'] as const
 export type TypeKey = (typeof TYPE_KEYS)[number]
 export const TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const
 type Transform = (typeof TRANSFORMS)[number]
@@ -228,6 +228,7 @@ const SELECTOR: Record<TypeKey, string> = {
   h2: '.t-h2,.prose-site h2',
   h3: '.t-h3,.prose-site h3',
   h4: '.t-h4,.prose-site h4',
+  h5: '.t-h5,.prose-site h5',
   lead: '.t-lead',
   eyebrow: '.t-eyebrow',
   small: '.t-small',

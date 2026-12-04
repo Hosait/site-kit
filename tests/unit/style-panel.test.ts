@@ -19,7 +19,7 @@ const base = validateTheme({
 
 test('a font choice sets every text style of its role, and leaves the others alone', () => {
   const draft = withFamily<AppearanceData>({ typography: { h2: { size: '2rem' } } }, 'headings', 'display')
-  for (const key of ['display', 'h2', 'h3', 'h4'] as const) assert.equal(draft.typography?.[key]?.family, 'display', key)
+  for (const key of ['display', 'h2', 'h3', 'h4', 'h5'] as const) assert.equal(draft.typography?.[key]?.family, 'display', key)
   assert.equal(draft.typography?.h2?.size, '2rem')
   assert.equal(draft.typography?.eyebrow, undefined)
   assert.equal(familyOf(mergeAppearance(base, draft), 'headings'), 'display')
