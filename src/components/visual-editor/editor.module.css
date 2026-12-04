@@ -143,6 +143,14 @@
   margin-top: 1.5rem;
 }
 
+/* «Godkjenn» / «Be om endringer» for reviewers (ReviewPanel.tsx). */
+.reviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 .panelTitle {
   margin: 0 0 0.5rem;
   font-size: 1rem;

@@ -143,6 +143,9 @@ async function route(req: NextRequest) {
     })
   }
 
+  // Payload's create view saves an empty page the moment it opens (pages autosave); «Ny side» asks for
+  // the title first (src/components/admin/new-page). Drawers create without this address.
+  if (pathname === '/admin/collections/pages/create') return NextResponse.redirect(publicUrl(req, '/admin/new-page'), 307)
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return nextInAdminLanguage(req)
 
   let site: SiteKey | null = siteFromHost(req.headers.get('x-forwarded-host') || req.headers.get('host'))

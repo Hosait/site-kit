@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone } from '@/access/anyone'
-import { authenticated } from '@/access/authenticated'
+import { editorsOnly } from '@/access/siteAccess'
 import { DEFAULT_LOCALE, LOCALE_CONFIG, LOCALES, SITE_CONFIG, SITE_OPTIONS } from '@/lib/sites'
 import { revalidateDoc, revalidateDocDelete } from '@/lib/revalidate'
 import { DOCUMENT_MIME_TYPES } from '@/lib/upload-types'
@@ -11,7 +11,7 @@ import { indexDoc, unindexDoc } from '@/lib/search/indexer'
 export const Documents: CollectionConfig = {
   slug: 'documents',
   labels: { singular: 'Dokument', plural: 'Dokumenter' },
-  access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
+  access: { read: anyone, create: editorsOnly, update: editorsOnly, delete: editorsOnly },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'docType', 'language', 'sites', 'updatedAt'],

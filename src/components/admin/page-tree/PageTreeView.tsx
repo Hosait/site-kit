@@ -39,7 +39,7 @@ export async function PageTreeView({ initPageResult, params, searchParams }: Adm
             <span aria-current="page">{t('Sidetre')}</span>
           </nav>
           {permissions?.collections?.pages?.create && (
-            <a className={s.create} href={`${admin}/collections/pages/create`}>
+            <a className={s.create} href={`${admin}/new-page`}>
               {t('Ny side')}
             </a>
           )}

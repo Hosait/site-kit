@@ -71,6 +71,8 @@ export const kitConfig: Config = {
         visualEditor: { Component: '/components/visual-editor/VisualEditorView#VisualEditorView', path: '/visual/pages/:id' },
         // «Sidetre»: pages as the site nests them, moved by drag or arrows (src/components/admin/page-tree).
         pageTree: { Component: '/components/admin/page-tree/PageTreeView#PageTreeView', path: '/page-tree' },
+        // «Ny side»: the title first, then the visual editor (src/components/admin/new-page).
+        newPage: { Component: '/components/admin/new-page/NewPageView#NewPageView', path: '/new-page' },
         ...(FEATURES.analytics === 'builtin'
           ? { analytics: { Component: '/components/analytics/admin/AnalyticsView#AnalyticsView', path: '/analytics' } }
           : {}),

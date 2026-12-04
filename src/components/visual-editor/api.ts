@@ -50,6 +50,14 @@ export const submitForReview = (id: number) =>
     body: JSON.stringify({ action: 'submit' }),
   })
 
+/** «Godkjenn» or «Be om endringer», with the reviewer's optional message to the one who sent the page. */
+export const reviewPage = (id: number, action: 'approve' | 'request-changes', message: string) =>
+  call<{ ok: boolean; workflow: string }>(`/api/pages/${id}/workflow`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action, message }),
+  })
+
 /** Uploads an image; the file name (without extension) is a starting alt text the editor can improve. */
 export function uploadMedia(file: File, locale: string): Promise<MediaDoc> {
   const form = new FormData()

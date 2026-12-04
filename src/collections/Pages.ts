@@ -181,7 +181,8 @@ export const Pages: CollectionConfig<'pages'> = {
           // where the page is. The three fields below stay for those who may not move pages there.
           name: 'placement',
           type: 'ui',
-          admin: { condition: byTree, components: { Field: '/components/admin/page-tree/PlacementField#PlacementField' } },
+          label: 'Plassering',
+          admin: { condition: byTree, disableListColumn: true, components: { Field: '/components/admin/page-tree/PlacementField#PlacementField' } },
         },
         {
           name: 'isHome',
