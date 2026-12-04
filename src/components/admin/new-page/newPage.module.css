@@ -1,0 +1,79 @@
+/* «Ny side» (NewPageView.tsx): the title first, then the visual editor. */
+
+.page {
+  padding-top: calc(var(--base) * 2);
+  padding-bottom: calc(var(--base) * 2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.4);
+  max-width: 32rem;
+}
+
+.form label {
+  margin-top: calc(var(--base) * 0.6);
+  font-weight: 600;
+}
+
+.form input,
+.form select {
+  min-height: 44px;
+  padding: 0 calc(var(--base) * 0.6);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s, 4px);
+  background: var(--theme-input-bg, var(--theme-elevation-0));
+  color: var(--theme-text);
+  font: inherit;
+}
+
+.form input:focus-visible,
+.form select:focus-visible,
+.actions a:focus-visible,
+.primary:focus-visible {
+  outline: 2px solid var(--theme-success-500);
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: calc(var(--base) * 0.4) 0 0;
+  color: var(--theme-elevation-650);
+}
+
+.error {
+  margin: 0;
+  color: var(--theme-error-600, #b42318);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base);
+  margin-top: var(--base);
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--theme-text);
+}
+
+.primary {
+  min-height: 44px;
+  padding: 0 var(--base);
+  border: 0;
+  border-radius: var(--style-radius-s, 4px);
+  background: var(--theme-elevation-1000);
+  color: var(--theme-elevation-0);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

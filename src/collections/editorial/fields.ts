@@ -16,6 +16,8 @@ export const editorialFields = (): Field[] => [
     // list column one status: published or not, with unpublished changes, and the approval state.
     name: '_status',
     type: 'select',
+    // Without a label Payload names the column after the field («_status») before it merges its own.
+    label: 'Status',
     // Empty: the merge adds these to Payload's own options (draft, published) instead of replacing them.
     options: [],
     admin: { components: { Cell: '/components/admin/ListCells#StatusCell' } },
@@ -41,6 +43,6 @@ export const editorialFields = (): Field[] => [
   {
     name: 'editorial',
     type: 'ui',
-    admin: { position: 'sidebar', components: { Field: '/components/admin/EditorialPanel#EditorialPanel' } },
+    admin: { position: 'sidebar', disableListColumn: true, components: { Field: '/components/admin/EditorialPanel#EditorialPanel' } },
   },
 ]

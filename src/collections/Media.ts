@@ -1,7 +1,7 @@
 import type { CollectionConfig, ImageSize } from 'payload'
 
 import { anyone } from '@/access/anyone'
-import { authenticated } from '@/access/authenticated'
+import { editorsOnly } from '@/access/siteAccess'
 import { publicFileURL } from '@/lib/file-url'
 import { MEDIA_MIME_TYPES } from '@/lib/upload-types'
 
@@ -22,7 +22,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Bilde/video', plural: 'Bilder og video' },
   folders: true,
-  access: { create: authenticated, delete: authenticated, read: anyone, update: authenticated },
+  access: { create: editorsOnly, delete: editorsOnly, read: anyone, update: editorsOnly },
   admin: {
     group: 'Innhold',
     defaultColumns: ['filename', 'alt', 'updatedAt'],

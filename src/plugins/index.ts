@@ -6,6 +6,7 @@ import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/
 import { s3Storage } from '@payloadcms/storage-s3'
 import type { Plugin } from 'payload'
 
+import { publishersOnly } from '@/access/siteAccess'
 import { hiddenUnless } from '@/lib/admin-nav'
 import { formRetentionFields } from '@/collections/formRetentionFields'
 import { ignoreClientCreatedAt, limitSubmissions } from '@/collections/formSubmissionHooks'
@@ -66,6 +67,8 @@ export const plugins: Plugin[] = [
     collections: ['pages', 'articles'],
     overrides: {
       labels: { singular: 'Omdirigering', plural: 'Omdirigeringer' },
+      // The plugin sets only read; hidden from the sidebar is not enough, the API would take any signed-in user.
+      access: { create: publishersOnly, update: publishersOnly, delete: publishersOnly },
       admin: { group: 'Innstillinger', hidden: hiddenUnless.publisher },
       // @ts-expect-error mapped fields don't resolve to the same type
       fields: ({ defaultFields }) => [
@@ -96,6 +99,8 @@ export const plugins: Plugin[] = [
     fields: { payment: false, state: false },
     formOverrides: {
       labels: { singular: 'Skjema', plural: 'Skjemaer' },
+      // The plugin sets only read; the rest would be open to every signed-in user, reviewers included.
+      access: { create: publishersOnly, update: publishersOnly, delete: publishersOnly },
       admin: { group: 'Skjemaer' },
       fields: ({ defaultFields }) => [
         ...defaultFields.map((field) =>
@@ -117,6 +122,8 @@ export const plugins: Plugin[] = [
     },
     formSubmissionOverrides: {
       labels: { singular: 'Innsending', plural: 'Innsendinger' },
+      // Visitors create (the plugin's default); deleting what they sent takes the publish right.
+      access: { delete: publishersOnly },
       hooks: { beforeValidate: [limitSubmissions], beforeChange: [ignoreClientCreatedAt] },
       admin: { group: 'Skjemaer', defaultColumns: ['form', 'site', 'pagePath', 'createdAt'] },
       // Hvor skjemaet ble sendt fra (siden, ikke besøket): til besøksanalysen.

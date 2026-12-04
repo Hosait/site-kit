@@ -57,6 +57,7 @@ import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '.
 import { EditHint as EditHint_f67486c03826b9649283c149e56daed2 } from '../../../components/visual-editor/EditHint'
 import { VisualEditorView as VisualEditorView_98eb8935459ca7224a0e103f92c506fd } from '../../../components/visual-editor/VisualEditorView'
 import { PageTreeView as PageTreeView_95a689e2f09e2570547e054a96267c49 } from '../../../components/admin/page-tree/PageTreeView'
+import { NewPageView as NewPageView_ff7da6d3073fc7d4c293da0ff3a7e73b } from '../../../components/admin/new-page/NewPageView'
 import { AnalyticsView as AnalyticsView_b7319719689282746bbc0f018d0eb02e } from '../../../components/analytics/admin/AnalyticsView'
 import { QuickActions as QuickActions_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
 import { ReviewWidget as ReviewWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
@@ -129,6 +130,7 @@ export const importMap = {
   "/components/visual-editor/EditHint#EditHint": EditHint_f67486c03826b9649283c149e56daed2,
   "/components/visual-editor/VisualEditorView#VisualEditorView": VisualEditorView_98eb8935459ca7224a0e103f92c506fd,
   "/components/admin/page-tree/PageTreeView#PageTreeView": PageTreeView_95a689e2f09e2570547e054a96267c49,
+  "/components/admin/new-page/NewPageView#NewPageView": NewPageView_ff7da6d3073fc7d4c293da0ff3a7e73b,
   "/components/analytics/admin/AnalyticsView#AnalyticsView": AnalyticsView_b7319719689282746bbc0f018d0eb02e,
   "/components/admin/dashboard/Widgets#QuickActions": QuickActions_0bd12baa2a29b975e60657f8d956a3f1,
   "/components/admin/dashboard/Widgets#ReviewWidget": ReviewWidget_0bd12baa2a29b975e60657f8d956a3f1,

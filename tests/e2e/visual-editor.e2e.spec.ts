@@ -151,8 +151,10 @@ test('pages open in the visual editor, from the list too, and all fields are one
     await expect(page.getByRole('link', { name: 'Visuell redigering' })).toBeVisible({ timeout: 60_000 })
     await page.waitForTimeout(1500)
     expect(page.url()).toContain('form=1')
-    // «Ny side»: Payload makes the draft at once, so the new page opens in the visual editor too.
+    // «Ny side»: the title first (admin-roles.e2e.spec.ts), then the new page opens in the visual editor too.
     await page.goto('/admin/collections/pages/create')
+    await page.getByLabel('Tittel').fill(`Ny ${slug}`)
+    await page.getByRole('button', { name: 'Lag siden' }).click()
     await page.waitForURL(/\/admin\/visual\/pages\/\d+$/, { timeout: 90_000 })
     created = Number(page.url().split('/').pop())
     await expect(page.getByLabel('Sidetittel')).toBeVisible({ timeout: 60_000 })

@@ -9,7 +9,7 @@ import { normalizeLayout, setAt, type EditorConfig, type Path } from '@/lib/visu
 
 import type { Theme } from '@/lib/theme'
 import type { Family } from '@/lib/theme-tokens'
-import { rolesThatEdit, rolesThatPublish } from '@/lib/editorial/roles'
+import { rolesThatEdit, rolesThatPublish, rolesThatReview } from '@/lib/editorial/roles'
 import { availableActions, stateOf, WORKFLOW_LABELS, type WorkflowState } from '@/lib/editorial/workflow'
 import { AddToRelease } from '@/components/admin/releases/AddToRelease'
 
@@ -20,6 +20,7 @@ import { Sidebar } from './Sidebar'
 import { StylePanel } from './StylePanel'
 import { AiPanel } from './AiPanel'
 import { CommentsPanel } from './CommentsPanel'
+import { ReviewPanel } from './ReviewPanel'
 import { useComments } from './useComments'
 import { STATUS_TEXT, type Status } from './status'
 import s from './editor.module.css'
@@ -321,22 +322,22 @@ export function VisualEditor(props: Props) {
           <span className={s.titleKicker}>{t('Visuell redigering')}</span>
           {title || t('Uten tittel')}
         </h1>
-        <div className={s.tools} role="group" aria-label={t('Angre og gjør om')}>
+        {canEdit && <div className={s.tools} role="group" aria-label={t('Angre og gjør om')}>
           <button type="button" className={s.iconBtn} aria-label={t('Angre')} title={t('Angre (Ctrl/Cmd+Z)')} disabled={!hist.past.length} onClick={doUndo}>
             <Undo2 size={18} aria-hidden />
           </button>
           <button type="button" className={s.iconBtn} aria-label={t('Gjør om')} title={t('Gjør om (Shift+Ctrl/Cmd+Z)')} disabled={!hist.future.length} onClick={doRedo}>
             <Redo2 size={18} aria-hidden />
           </button>
-        </div>
-        <div className={`${p.segments} ${s.modes}`} role="group" aria-label={t('Redigeringsmodus')}>
+        </div>}
+        {canEdit && <div className={`${p.segments} ${s.modes}`} role="group" aria-label={t('Redigeringsmodus')}>
           <button type="button" aria-pressed={simple} title={t('Færre valg: utseende, bakgrunn og bilder. Sider åpnes her.')} onClick={() => setMode(true)}>
             {t('Enkel')}
           </button>
           <button type="button" aria-pressed={!simple} title={t('Alle innstillinger. Sider åpnes i skjemaet.')} onClick={() => setMode(false)}>
             {t('Avansert')}
           </button>
-        </div>
+        </div>}
         <div className={s.tools} role="group" aria-label={t('Forhåndsvis som')}>
           <button type="button" className={s.iconBtn} aria-pressed={!mobile} aria-label={t('Stor skjerm')} title={t('Stor skjerm')} onClick={() => setMobile(false)}>
             <Monitor size={18} aria-hidden />
@@ -383,7 +384,7 @@ export function VisualEditor(props: Props) {
 
       <aside className={s.left} aria-label={t('Seksjoner')}>
         {!ready && <p className={s.hint}>{t('Henter siden …')}</p>}
-        {ready && !canEdit && <p className={s.hint}>{t('Du kan se og kommentere siden her, men rollen din kan ikke endre den. Godkjenn eller be om endringer i skjemaet.')}</p>}
+        {ready && !canEdit && <ReviewPanel id={id} workflow={workflow} canReview={rolesThatReview(role)} onChange={setWorkflow} />}
         {ready && !canEdit && <CommentsPanel comments={comments} layout={layout} config={config} selected={sel} onSelect={setSelected} />}
         {ready && canEdit && <Sidebar
           config={config}
@@ -474,7 +475,7 @@ export function VisualEditor(props: Props) {
               <label htmlFor={titleId}>{t('Sidetittel')}</label>
               <input
                 id={titleId}
-                type="text"
+                type="text" readOnly={!canEdit}
                 value={title}
                 onChange={(e) => {
                   titleRef.current = e.target.value
@@ -483,12 +484,12 @@ export function VisualEditor(props: Props) {
                 }}
               />
             </div>
-            <ul className={p.tips}>
+            {canEdit && <ul className={p.tips}>
               <li>{t('Klikk på en seksjon for å velge den, og på en tekst for å skrive rett på siden.')}</li>
               <li>{t('Dra seksjoner fra biblioteket inn på siden, og flytt dem med håndtaket eller pilene.')}</li>
               <li>{t('Slipp en bildefil oppå et bilde for å bytte det.')}</li>
               <li>{t('Endringer lagres som utkast. Besøkende ser dem først når du publiserer.')}</li>
-            </ul>
+            </ul>}
           </div>
         )}
       </aside>

@@ -81,3 +81,13 @@ test('deleting: editors only what was never published', () => {
   assert.deepEqual(run(deleteDraftContent, as('editor')), { _status: { not_equals: 'published' } })
   assert.equal(run(deleteDraftContent, as('reviewer')), false)
 })
+
+test('files: editing roles change pictures and documents, reviewers do not; forms, submissions and redirects take the publish right', async () => {
+  const { editorsOnly, publishersOnly } = await import('../../src/access/siteAccess')
+  for (const role of ['admin', 'publisher', 'editor']) assert.equal(run(editorsOnly, as(role)), true, role)
+  assert.equal(run(editorsOnly, as('reviewer')), false)
+  assert.equal(run(editorsOnly, null), false)
+  for (const role of ['admin', 'publisher']) assert.equal(run(publishersOnly, as(role)), true, role)
+  for (const role of ['editor', 'reviewer']) assert.equal(run(publishersOnly, as(role)), false, role)
+  assert.equal(run(publishersOnly, null), false)
+})

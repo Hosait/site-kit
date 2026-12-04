@@ -44,6 +44,12 @@ export function editorFilter(user: User | null, singleSite: boolean): boolean | 
   return siteMemberFilter(user, singleSite)
 }
 
+/** Pictures, documents and other files: every role that edits, never reviewers (they read, comment and approve). */
+export const editorsOnly: Access = ({ req: { user } }) => canEditContent(user as User | null)
+
+/** Forms (they send e-mail) and visitors' submissions: only those who publish change or delete them. */
+export const publishersOnly: Access = ({ req: { user } }) => canPublish(user as User | null)
+
 export const editorOfSite: Access = ({ req: { user } }) => editorFilter(user as User | null, SINGLE_SITE)
 
 /** Everyone with a role on the site, reviewers included. */

@@ -100,7 +100,7 @@ export async function QuickActions({ req, permissions }: WidgetServerProps) {
     ? (await req.payload.find({ collection: 'pages', where: { isHome: { equals: true } }, locale: localeOf(req), depth: 0, limit: 1, overrideAccess: false, user: req.user, req })).docs[0]
     : undefined
   const actions = [
-    can('pages') && { href: `${admin}/collections/pages/create`, label: t('Ny side'), primary: true },
+    can('pages') && { href: `${admin}/new-page`, label: t('Ny side'), primary: true },
     can('articles') && { href: `${admin}/collections/articles/create`, label: t('Ny artikkel') },
     can('media') && { href: `${admin}/collections/media/create`, label: t('Last opp bilde eller video') },
     home && { href: `${admin}/visual/pages/${home.id}`, label: t('Rediger forsiden') },
