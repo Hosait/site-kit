@@ -131,7 +131,7 @@ export default async function Page({ params }: { params: Params }) {
   // «Innholdsliste ved siden av teksten»: the headings in the page's text, listed beside it from the
   // first section that has one (the sections above stay full width). Two headings at least.
   const layout = found.kind === 'page' ? (found.doc.layout ?? []) : []
-  const contents = found.kind === 'page' && found.doc.contents ? pageContents(layout) : null
+  const contents = found.kind === 'page' && found.doc.contents ? pageContents(layout, { intro: Boolean(found.doc.contentsIntro) }) : null
   const listed = contents && contents.items.length >= 2 ? contents : null
   const blockProps = { site, locale: loc, pageId: found.doc.id, draft, looks: theme.blocks, h1Above: band ? bandText : undefined }
 

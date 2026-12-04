@@ -293,6 +293,15 @@ export const Pages: CollectionConfig<'pages'> = {
           },
         },
         {
+          name: 'contentsIntro',
+          type: 'checkbox',
+          label: 'Første seksjon med overskrift er en innledning',
+          admin: {
+            condition: (data) => Boolean(data?.contents),
+            description: 'Den står over innholdslisten i full bredde og er ikke med i listen. Listen starter med seksjonen etter.',
+          },
+        },
+        {
           name: 'backLink',
           type: 'checkbox',
           label: 'Lenke tilbake til siden over',
