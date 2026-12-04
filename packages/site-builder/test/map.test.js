@@ -111,6 +111,7 @@ test('an article keeps the old page\'s own title and description for search engi
   const pages = [
     story('a', '(Video) Our work | Acme', 'Our work', 'What we do, on film.'),
     story('b', 'Plain | Acme', 'Plain', undefined),
+    { ...page('/stories/c', { lang: 'en', title: 'Linked | Acme', main: '<article><h1>Linked</h1><p>Met the <a href="https://council.example/">Council</a> today.</p><p>The story.</p></article>', article: true, published: '2024-05-01', description: 'Met the Council today.' }), h1: 'Linked' },
     page('/x', { lang: 'en', title: 'X | Acme', main: '<p>x</p>' }),
   ]
   fs.writeFileSync(path.join(out, 'extract.json'), JSON.stringify({ version: 1, source: OLD + '/', pages, templates: [], nav: [], footer: { text: '', links: [] } }))
@@ -123,6 +124,10 @@ test('an article keeps the old page\'s own title and description for search engi
   assert.deepEqual(art('a').title, { en: 'Our work' })
   assert.deepEqual(art('a').meta, { en: { title: '(Video) Our work', description: 'What we do, on film.' } })
   assert.equal(art('b').meta, undefined)
+  // A first paragraph with a link is not made the (plain text) lead: it stays in the text with its link.
+  assert.equal(art('c').lead, undefined)
+  assert.match(art('c').contentHtml.en, /<a href="https:\/\/council\.example\/">Council<\/a>/)
+  assert.deepEqual(art('c').meta, { en: { description: 'Met the Council today.' } })
   // A kit without article meta keeps the old title as the article's.
   map(out, { planFile, blocksSchema: BLOCKS, planSchema: { ...withMeta, properties: { articles: { items: { properties: { kind: { enum: ['news'] } } } } } } })
   plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
