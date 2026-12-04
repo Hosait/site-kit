@@ -1350,5 +1350,21 @@
   "Publisert med endringer": "Published with changes",
   "til godkjenning": "awaiting approval",
   "godkjent": "approved",
-  "endringer ønskes": "changes requested"
+  "endringer ønskes": "changes requested",
+  "Forsiden": "The home page",
+  "Øverst, rett under forsiden": "At the top, right below the home page",
+  "Under «{parent}»": "Under «{parent}»",
+  "Flytt i sidetreet": "Move in the page tree",
+  "Gjør «{name}» til forside": "Make «{name}» the home page",
+  "Gjør til forside": "Make it the home page",
+  "Gjør «{name}» til forside …": "Making «{name}» the home page …",
+  "«{name}» er forsiden.": "«{name}» is the home page.",
+  "Kunne ikke gjøre siden til forside.": "Could not make the page the home page.",
+  "«{name}» blir forsiden, og «{old}» blir en vanlig side øverst. Adressene endres på nettstedet med en gang.": "«{name}» becomes the home page, and «{old}» an ordinary page at the top. The addresses change on the site at once.",
+  "Siden er allerede forsiden.": "The page is already the home page.",
+  "Flytt sidene under den først: forsiden har ingen sider under seg.": "Move the pages under it first: the home page has no pages under it.",
+  "Publiser siden og forsiden først: forsiden byttes på nettstedet med en gang.": "Publish the page and the home page first: the home page changes on the site at once.",
+  "Sider med lenker som ikke virker": "Pages with links that do not work",
+  "Artikler med lenker som ikke virker": "Articles with links that do not work",
+  "Meny eller bunntekst med lenker som ikke virker": "Menu or footer with links that do not work"
 }

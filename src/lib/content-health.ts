@@ -15,7 +15,45 @@ export type HealthCheck = {
    * loses its column — read `select` and test each document instead.
    */
   select?: Record<string, unknown>
-  missing?: (doc: Record<string, unknown>) => boolean
+  /** `targets`: what a link may point to, for the link checks (the widget reads it once). */
+  missing?: (doc: Record<string, unknown>, targets?: LinkTargets) => boolean
+  /** The check needs `targets`. */
+  links?: boolean
+}
+
+/** The published pages and articles and the documents, by id: what an internal link may point to. */
+export type LinkTargets = Record<'pages' | 'articles' | 'documents', Set<number>>
+export const LINK_COLLECTIONS = ['pages', 'articles', 'documents'] as const
+
+type Obj = Record<string, unknown>
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null
+
+const target = (ref: unknown): { relationTo: string; id: number } | null => {
+  if (!isObj(ref) || typeof ref.relationTo !== 'string') return null
+  const value = isObj(ref.value) ? ref.value.id : ref.value
+  return typeof value === 'number' ? { relationTo: ref.relationTo, id: value } : null
+}
+
+/**
+ * Every internal link in a document's data: link fields (src/fields/link.ts, `type: 'reference'`) and
+ * links in rich text (Lexical, `linkType: 'internal'`). Custom addresses are not followed.
+ */
+export function internalLinks(data: unknown): { relationTo: string; id: number }[] {
+  const found: { relationTo: string; id: number }[] = []
+  const walk = (value: unknown) => {
+    if (Array.isArray(value)) return value.forEach(walk)
+    if (!isObj(value)) return
+    const ref = value.type === 'reference' ? target(value.reference) : value.type === 'link' && isObj(value.fields) && value.fields.linkType === 'internal' ? target(value.fields.doc) : null
+    if (ref) found.push(ref)
+    Object.values(value).forEach(walk)
+  }
+  walk(data)
+  return found
+}
+
+function brokenLink(doc: Obj, targets?: LinkTargets): boolean {
+  if (!targets) return false
+  return internalLinks(doc).some((l) => l.relationTo in targets && !targets[l.relationTo as keyof LinkTargets].has(l.id))
 }
 
 const empty = (field: string): Where => ({ or: [{ [field]: { exists: false } }, { [field]: { equals: '' } }] })
@@ -27,6 +65,10 @@ export const HEALTH_CHECKS: HealthCheck[] = [
   { id: 'article-description', collection: 'articles', label: 'Artikler uten beskrivelse for søkemotorer', select: { meta: { description: true } }, missing: noDescription },
   { id: 'article-image', collection: 'articles', label: 'Artikler uten bilde', where: { heroImage: { exists: false } } },
   { id: 'page-title', collection: 'pages', label: 'Sider uten tittel', where: empty('title') },
+  // Links to a page, article or document that is gone or not published: visitors get «Fant ikke siden».
+  { id: 'page-links', collection: 'pages', label: 'Sider med lenker som ikke virker', select: { layout: true }, missing: brokenLink, links: true },
+  { id: 'article-links', collection: 'articles', label: 'Artikler med lenker som ikke virker', select: { content: true }, missing: brokenLink, links: true },
+  { id: 'settings-links', collection: 'site-settings', label: 'Meny eller bunntekst med lenker som ikke virker', missing: brokenLink, links: true },
 ]
 
 /** `where` as the admin's list view reads it from the address: where[or][0][alt][exists]=false. */

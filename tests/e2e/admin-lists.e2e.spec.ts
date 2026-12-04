@@ -2,7 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
-/** The admin's lists: one status column for pages and articles, and the media library as a grid. */
+/**
+ * The admin's lists (one status column, the media library as a grid), placing pages in the page tree
+ * instead of the form, and the content check for links that do not work.
+ */
 async function signIn(page: Page, email = process.env.DEV_ADMIN_EMAIL!, password = process.env.DEV_ADMIN_PASSWORD!) {
   test.skip(!email || !password, 'run pnpm tsx scripts/dev-admin.ts first')
   await page.goto('/admin/login')
@@ -75,4 +78,76 @@ test('the media library shows the pictures as a grid, and the table on request',
   await expect(page.locator('thead')).toBeVisible()
   await grid.click()
   await expect(body).toHaveCSS('display', 'grid')
+})
+
+test('those who may publish place pages in the tree: the form says where a page is, the tree makes a page the home page', async ({ page }) => {
+  await signIn(page)
+  const slug = `ny-forside-${Date.now()}`
+  const title = `Ny forside ${slug}`
+  const created = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}`, { data: { title, slug, site: DEFAULT_SITE, _status: 'published' } })
+  expect(created.ok()).toBeTruthy()
+  const id = ((await created.json()) as { doc: { id: number } }).doc.id
+  const homeOf = async () =>
+    ((await (await page.request.get(`/api/pages?where[isHome][equals]=true&where[site][equals]=${DEFAULT_SITE}&depth=0&limit=1&draft=true`)).json()) as { docs: { id: number }[] }).docs[0]?.id
+  const home = await homeOf()
+
+  try {
+    // The form: where the page is and a link to the tree, not the parent, order and home fields.
+    await page.goto(`/admin/collections/pages/${id}?form=1`)
+    await expect(page.getByText('Øverst, rett under forsiden')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('link', { name: 'Flytt i sidetreet' })).toBeVisible()
+    await expect(page.getByText('Overordnet side', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('Rekkefølge blant søsken', { exact: true })).toHaveCount(0)
+
+    // The tree asks first, then swaps; with unpublished changes on either page it says what to do instead.
+    await page.goto('/admin/page-tree')
+    await page.getByRole('button', { name: `Gjør «${title}» til forside` }).click()
+    await expect(page.getByText(/blir forsiden, og .* blir en vanlig side øverst/)).toBeVisible()
+    await page.getByRole('button', { name: 'Gjør til forside', exact: true }).click()
+    const done = page.getByText(`«${title}» er forsiden.`)
+    const refused = page.getByText('Publiser siden og forsiden først: forsiden byttes på nettstedet med en gang.')
+    await expect(done.or(refused)).toBeVisible({ timeout: 30_000 })
+    if (await done.isVisible()) {
+      expect(await homeOf()).toBe(id)
+      await expect(page.locator('li', { hasText: title }).getByText('Forside', { exact: true }).first()).toBeVisible()
+    } else {
+      expect(await homeOf()).toBe(home)
+    }
+  } finally {
+    // Back as it was: the old home page first, then the test page goes.
+    if (home && (await homeOf()) === id) await page.request.post(`/api/pages/tree-home?locale=${DEFAULT_LOCALE}`, { data: { id: home } })
+    await page.request.delete(`/api/pages/${id}`)
+  }
+  expect(await homeOf()).toBe(home)
+})
+
+test('the content check finds a page that links to a page visitors cannot open', async ({ page }) => {
+  await signIn(page)
+  const stamp = Date.now()
+  const target = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}&draft=true`, {
+    data: { title: `Lenkemål ${stamp}`, slug: `lenkemal-${stamp}`, site: DEFAULT_SITE, _status: 'draft' },
+  })
+  const targetId = ((await target.json()) as { doc: { id: number } }).doc.id
+  const linking = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}`, {
+    data: {
+      title: `Lenker ${stamp}`,
+      slug: `lenker-${stamp}`,
+      site: DEFAULT_SITE,
+      _status: 'published',
+      layout: [{ blockType: 'cards', items: [{ title: 'Kort', link: { type: 'reference', reference: { relationTo: 'pages', value: targetId }, label: 'Les' } }] }],
+    },
+  })
+  expect(linking.ok()).toBeTruthy()
+  const linkingId = ((await linking.json()) as { doc: { id: number } }).doc.id
+
+  try {
+    await page.goto('/admin')
+    const check = page.getByRole('link', { name: 'Sider med lenker som ikke virker' })
+    await expect(check).toBeVisible({ timeout: 30_000 })
+    await check.click()
+    await expect(page.locator('tbody tr', { hasText: `Lenker ${stamp}` })).toBeVisible({ timeout: 30_000 })
+  } finally {
+    await page.request.delete(`/api/pages/${linkingId}`)
+    await page.request.delete(`/api/pages/${targetId}`)
+  }
 })

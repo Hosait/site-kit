@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { canReview } from '@/access/siteAccess'
 import { tr, type Vars } from '@/lib/admin-i18n'
-import { checkHref, HEALTH_CHECKS, type HealthCheck } from '@/lib/content-health'
+import { checkHref, HEALTH_CHECKS, LINK_COLLECTIONS, type HealthCheck, type LinkTargets } from '@/lib/content-health'
 import { isWorkflowState, WORKFLOW_LABELS } from '@/lib/editorial/workflow'
 import { checklist, type ChecklistInput } from '@/lib/move/checklist'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/sites'
@@ -169,22 +169,39 @@ export async function SubmissionsWidget({ req, permissions }: WidgetServerProps)
   )
 }
 
+/**
+ * What an internal link may point to: the published pages and articles and the documents. Only ids,
+ * read past access rules so a link is not reported broken because the editor cannot open its target.
+ */
+async function linkTargets(req: PayloadRequest): Promise<LinkTargets> {
+  const ids = async (collection: (typeof LINK_COLLECTIONS)[number]) => {
+    const where: Where | undefined = collection === 'documents' ? undefined : { _status: { equals: 'published' } }
+    const { docs } = await req.payload.find({ collection, where, select: { updatedAt: true }, depth: 0, pagination: false, overrideAccess: true, req })
+    return new Set(docs.map((d) => d.id as number))
+  }
+  const [pages, articles, documents] = await Promise.all(LINK_COLLECTIONS.map(ids))
+  return { pages, articles, documents }
+}
+
 /** How many documents a check finds, and the admin list of them. */
-async function runCheck(req: PayloadRequest, check: HealthCheck) {
+async function runCheck(req: PayloadRequest, check: HealthCheck, targets: () => Promise<LinkTargets>) {
   const base = { collection: check.collection, locale: localeOf(req), overrideAccess: false, user: req.user, req } as const
   if (!check.missing) {
     const { totalDocs } = await req.payload.count({ ...base, where: check.where })
     return { check, n: totalDocs, href: checkHref(adminOf(req), check) }
   }
   const { docs } = await req.payload.find({ ...base, where: check.where, select: check.select, depth: 0, pagination: false })
-  const ids = (docs as unknown as Record<string, unknown>[]).filter(check.missing).map((d) => d.id as number | string)
+  const known = check.links ? await targets() : { pages: new Set<number>(), articles: new Set<number>(), documents: new Set<number>() }
+  const ids = (docs as unknown as Record<string, unknown>[]).filter((d) => check.missing!(d, known)).map((d) => d.id as number | string)
   return { check, n: ids.length, href: checkHref(adminOf(req), check, ids) }
 }
 
 export async function HealthWidget({ req, permissions }: WidgetServerProps) {
   const { t } = textFor(req)
   const checks = HEALTH_CHECKS.filter((c) => permissions?.collections?.[c.collection]?.read)
-  const counted = await Promise.all(checks.map((check) => runCheck(req, check)))
+  let read: Promise<LinkTargets> | undefined
+  const targets = () => (read ??= linkTargets(req))
+  const counted = await Promise.all(checks.map((check) => runCheck(req, check, targets)))
   const open = counted.filter((c) => c.n > 0)
   return (
     <Card title={t('Innholdssjekk')} sub={t('Det som mangler for søkemotorer og universell utforming.')}>

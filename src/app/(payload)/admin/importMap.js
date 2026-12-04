@@ -33,6 +33,7 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { PlacementField as PlacementField_0b645a09a7327613c0b291fd4648b84e } from '../../../components/admin/page-tree/PlacementField'
 import { AddressCell as AddressCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { WorkflowCell as WorkflowCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { EditorialPanel as EditorialPanel_29991eab6d30e0273ca21263c97b37f3 } from '../../../components/admin/EditorialPanel'
@@ -103,6 +104,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "/components/admin/page-tree/PlacementField#PlacementField": PlacementField_0b645a09a7327613c0b291fd4648b84e,
   "/components/admin/ListCells#AddressCell": AddressCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/ListCells#WorkflowCell": WorkflowCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/EditorialPanel#EditorialPanel": EditorialPanel_29991eab6d30e0273ca21263c97b37f3,

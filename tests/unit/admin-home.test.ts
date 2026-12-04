@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import { dashboardLayout } from '../../src/lib/admin-dashboard'
 import { hiddenUnless, inNavOrder } from '../../src/lib/admin-nav'
-import { checkHref, HEALTH_CHECKS, whereQuery } from '../../src/lib/content-health'
+import { checkHref, HEALTH_CHECKS, internalLinks, whereQuery, type LinkTargets } from '../../src/lib/content-health'
 
 const as = (role?: string) => ({ user: role ? { role } : null })
 const slugs = (role?: string) => dashboardLayout(role).map((w) => w.widgetSlug)
@@ -55,4 +55,27 @@ test('a description check tests each document and links to the ids it found', ()
   assert.equal(check.missing!({}), true)
   assert.equal(check.missing!({ meta: { description: 'Om oss' } }), false)
   assert.equal(decodeURIComponent(checkHref('/admin', check, [3, 7])), '/admin/collections/pages?where[id][in][0]=3&where[id][in][1]=7')
+})
+
+test('a link check finds links to pages, articles and documents that are gone or not published', () => {
+  const targets: LinkTargets = { pages: new Set([1, 2]), articles: new Set([5]), documents: new Set([8]) }
+  const button = (relationTo: string, value: unknown) => ({ link: { type: 'reference', reference: { relationTo, value }, label: 'Les mer' } })
+  const inText = (relationTo: string, value: unknown) => ({
+    richText: { root: { children: [{ type: 'paragraph', children: [{ type: 'link', fields: { linkType: 'internal', doc: { relationTo, value } } }] }] } },
+  })
+  // Both kinds of link, an id or a populated document.
+  assert.deepEqual(internalLinks({ layout: [button('pages', 1), inText('documents', { id: 8, title: 'Rapport' })] }), [
+    { relationTo: 'pages', id: 1 },
+    { relationTo: 'documents', id: 8 },
+  ])
+  // Custom addresses and empty references are not checked.
+  assert.deepEqual(internalLinks({ link: { type: 'custom', url: '/om-oss' }, other: { type: 'reference', reference: null } }), [])
+
+  const pages = HEALTH_CHECKS.find((c) => c.id === 'page-links')!
+  assert.equal(pages.missing!({ layout: [button('pages', 2), inText('articles', 5)] }, targets), false)
+  assert.equal(pages.missing!({ layout: [button('pages', 3)] }, targets), true)
+  assert.equal(pages.missing!({ layout: [inText('documents', 9)] }, targets), true)
+  // The menu and footer are checked too.
+  const settings = HEALTH_CHECKS.find((c) => c.id === 'settings-links')!
+  assert.equal(settings.missing!({ nav: [{ link: { type: 'reference', reference: { relationTo: 'articles', value: 6 } } }] }, targets), true)
 })

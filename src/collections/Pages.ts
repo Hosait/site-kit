@@ -1,11 +1,11 @@
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig, Condition, Where } from 'payload'
 import { APIError } from 'payload'
 
-import { canCreateContent, deleteDraftContent, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
+import { canCreateContent, canPublish, deleteDraftContent, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
 import { deleteComments, guardPublish, guardUnpublish, workflowOnChange } from '@/collections/editorial/hooks'
 import { editorialFields } from '@/collections/editorial/fields'
 import { aiEditEndpoint } from '@/collections/editorial/aiEdit'
-import { pageTreeEndpoint } from './pageTree'
+import { pageHomeEndpoint, pageTreeEndpoint } from './pageTree'
 import { workflowEndpoint } from '@/collections/editorial/endpoint'
 import { pageLayoutBlocks } from '@/blocks/layouts'
 import { seoTab } from '@/fields/seo'
@@ -18,6 +18,10 @@ import { previewUrl } from '@/lib/preview'
 import type { Page } from '@/payload-types'
 import { DEFAULT_LOCALE } from '@/lib/sites'
 import { msg } from '@/lib/admin-i18n'
+
+// Who places pages in «Sidetre» instead of the form: those who may publish (moving changes live addresses).
+const byTree: Condition = (_data, _sibling, { user }) => canPublish(user as Parameters<typeof canPublish>[0])
+const notByTree: Condition = (data, sibling, ctx) => !byTree(data, sibling, ctx)
 
 /**
  * Sider er hierarkiske: `path` (f.eks. `om-oss/kontakt`) bygges av forelderens sti + egen slug,
@@ -172,16 +176,24 @@ export const Pages: CollectionConfig<'pages'> = {
       admin: { position: 'sidebar' },
       fields: [
         {
+          // Those who may publish place pages in «Sidetre» (drag, arrows, «Gjør til forside»); here they see
+          // where the page is. The three fields below stay for those who may not move pages there.
+          name: 'placement',
+          type: 'ui',
+          admin: { condition: byTree, components: { Field: '/components/admin/page-tree/PlacementField#PlacementField' } },
+        },
+        {
           name: 'isHome',
           type: 'checkbox',
           label: 'Forside',
+          admin: { condition: notByTree },
         },
         {
           name: 'parent',
           type: 'relationship',
           relationTo: 'pages',
           label: 'Overordnet side',
-          admin: { condition: (data) => !data?.isHome },
+          admin: { condition: (data, sibling, ctx) => notByTree(data, sibling, ctx) && !data?.isHome },
           filterOptions: ({ data, id }): Where => ({
             and: [{ site: { equals: data?.site } }, ...(id ? [{ id: { not_equals: id } } as Where] : [])],
           }),
@@ -190,7 +202,7 @@ export const Pages: CollectionConfig<'pages'> = {
           name: 'order',
           type: 'number',
           label: 'Rekkefølge blant søsken',
-          admin: { description: 'Lavest først. Tomt = alfabetisk.' },
+          admin: { description: 'Lavest først. Tomt = alfabetisk.', condition: notByTree },
         },
         {
           name: 'slug',
@@ -288,7 +300,7 @@ export const Pages: CollectionConfig<'pages'> = {
     },
     ...editorialFields(),
   ],
-  endpoints: [workflowEndpoint('pages'), aiEditEndpoint, pageTreeEndpoint],
+  endpoints: [workflowEndpoint('pages'), aiEditEndpoint, pageTreeEndpoint, pageHomeEndpoint],
   hooks: {
     beforeChange: [guardPublish, workflowOnChange, startFromTemplate, expandPresets, computePath],
     afterChange: [guardUnpublish, resaveChildren, revalidateDoc, indexDoc],
