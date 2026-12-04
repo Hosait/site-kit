@@ -68,19 +68,22 @@ export interface Config {
   blocks: {};
   collections: {
     pages: Page;
-    globalSections: GlobalSection;
-    pageTemplates: PageTemplate;
-    sectionPresets: SectionPreset;
     articles: Article;
     people: Person;
     documents: Document;
     media: Media;
+    globalSections: GlobalSection;
+    pageTemplates: PageTemplate;
+    sectionPresets: SectionPreset;
     'site-fonts': SiteFont;
+    forms: Form;
+    'form-submissions': FormSubmission;
     'site-settings': SiteSetting;
     users: User;
-    comments: Comment;
     'content-audit-log': ContentAuditLog;
     'ai-requests': AiRequest;
+    redirects: Redirect;
+    comments: Comment;
     'plan-records': PlanRecord;
     'search-index': SearchIndex;
     'analytics-events': AnalyticsEvent;
@@ -88,9 +91,6 @@ export interface Config {
     'analytics-salts': AnalyticsSalt;
     'consent-log': ConsentLog;
     'audit-log': AuditLog;
-    redirects: Redirect;
-    forms: Form;
-    'form-submissions': FormSubmission;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-folders': FolderInterface;
@@ -105,19 +105,22 @@ export interface Config {
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
-    globalSections: GlobalSectionsSelect<false> | GlobalSectionsSelect<true>;
-    pageTemplates: PageTemplatesSelect<false> | PageTemplatesSelect<true>;
-    sectionPresets: SectionPresetsSelect<false> | SectionPresetsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    globalSections: GlobalSectionsSelect<false> | GlobalSectionsSelect<true>;
+    pageTemplates: PageTemplatesSelect<false> | PageTemplatesSelect<true>;
+    sectionPresets: SectionPresetsSelect<false> | SectionPresetsSelect<true>;
     'site-fonts': SiteFontsSelect<false> | SiteFontsSelect<true>;
+    forms: FormsSelect<false> | FormsSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
-    comments: CommentsSelect<false> | CommentsSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
     'ai-requests': AiRequestsSelect<false> | AiRequestsSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    comments: CommentsSelect<false> | CommentsSelect<true>;
     'plan-records': PlanRecordsSelect<false> | PlanRecordsSelect<true>;
     'search-index': SearchIndexSelect<false> | SearchIndexSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
@@ -125,9 +128,6 @@ export interface Config {
     'analytics-salts': AnalyticsSaltsSelect<false> | AnalyticsSaltsSelect<true>;
     'consent-log': ConsentLogSelect<false> | ConsentLogSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
-    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
-    forms: FormsSelect<false> | FormsSelect<true>;
-    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
@@ -151,6 +151,12 @@ export interface Config {
   };
   locale: 'no' | 'en';
   widgets: {
+    'work-actions': WorkActionsWidget;
+    'work-review': WorkReviewWidget;
+    'work-drafts': WorkDraftsWidget;
+    'work-submissions': WorkSubmissionsWidget;
+    'content-health': ContentHealthWidget;
+    'recent-changes': RecentChangesWidget;
     collections: CollectionsWidget;
   };
   user: User;
@@ -1998,6 +2004,26 @@ export interface SiteFont {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  form: number | Form;
+  submissionData?:
+    | {
+        field: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  site?: string | null;
+  locale?: string | null;
+  pagePath?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
@@ -2167,30 +2193,6 @@ export interface SiteSetting {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "comments".
- */
-export interface Comment {
-  id: number;
-  doc:
-    | {
-        relationTo: 'pages';
-        value: number | Page;
-      }
-    | {
-        relationTo: 'articles';
-        value: number | Article;
-      };
-  blockId?: string | null;
-  author?: (number | null) | User;
-  text: string;
-  parent?: (number | null) | Comment;
-  resolved?: boolean | null;
-  site?: 'main' | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Who changed what and when (field names only, not the content). The log cannot be edited; rows older than 730 days are deleted every night.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2256,6 +2258,61 @@ export interface AiRequest {
   inputTokens?: number | null;
   outputTokens?: number | null;
   costUsd?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * Empty = applies to all sites.
+   */
+  site?: 'main' | null;
+  /**
+   * Old path, e.g. /en/career/test
+   */
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  permanent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments".
+ */
+export interface Comment {
+  id: number;
+  doc:
+    | {
+        relationTo: 'pages';
+        value: number | Page;
+      }
+    | {
+        relationTo: 'articles';
+        value: number | Article;
+      };
+  blockId?: string | null;
+  author?: (number | null) | User;
+  text: string;
+  parent?: (number | null) | Comment;
+  resolved?: boolean | null;
+  site?: 'main' | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2403,57 +2460,6 @@ export interface AuditLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects".
- */
-export interface Redirect {
-  id: number;
-  /**
-   * Empty = applies to all sites.
-   */
-  site?: 'main' | null;
-  /**
-   * Old path, e.g. /en/career/test
-   */
-  from: string;
-  to?: {
-    type?: ('reference' | 'custom') | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  permanent?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions".
- */
-export interface FormSubmission {
-  id: number;
-  form: number | Form;
-  submissionData?:
-    | {
-        field: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  site?: string | null;
-  locale?: string | null;
-  pagePath?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -2582,18 +2588,6 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
-        relationTo: 'globalSections';
-        value: number | GlobalSection;
-      } | null)
-    | ({
-        relationTo: 'pageTemplates';
-        value: number | PageTemplate;
-      } | null)
-    | ({
-        relationTo: 'sectionPresets';
-        value: number | SectionPreset;
-      } | null)
-    | ({
         relationTo: 'articles';
         value: number | Article;
       } | null)
@@ -2610,8 +2604,28 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'globalSections';
+        value: number | GlobalSection;
+      } | null)
+    | ({
+        relationTo: 'pageTemplates';
+        value: number | PageTemplate;
+      } | null)
+    | ({
+        relationTo: 'sectionPresets';
+        value: number | SectionPreset;
+      } | null)
+    | ({
         relationTo: 'site-fonts';
         value: number | SiteFont;
+      } | null)
+    | ({
+        relationTo: 'forms';
+        value: number | Form;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: number | FormSubmission;
       } | null)
     | ({
         relationTo: 'site-settings';
@@ -2622,16 +2636,20 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
-        relationTo: 'comments';
-        value: number | Comment;
-      } | null)
-    | ({
         relationTo: 'content-audit-log';
         value: number | ContentAuditLog;
       } | null)
     | ({
         relationTo: 'ai-requests';
         value: number | AiRequest;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'comments';
+        value: number | Comment;
       } | null)
     | ({
         relationTo: 'plan-records';
@@ -2660,18 +2678,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'audit-log';
         value: number | AuditLog;
-      } | null)
-    | ({
-        relationTo: 'redirects';
-        value: number | Redirect;
-      } | null)
-    | ({
-        relationTo: 'forms';
-        value: number | Form;
-      } | null)
-    | ({
-        relationTo: 'form-submissions';
-        value: number | FormSubmission;
       } | null)
     | ({
         relationTo: 'payload-folders';
@@ -3610,151 +3616,6 @@ export interface PresetBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "globalSections_select".
- */
-export interface GlobalSectionsSelect<T extends boolean = true> {
-  title?: T;
-  layout?:
-    | T
-    | {
-        hero?: T | HeroBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        textImage?: T | TextImageBlockSelect<T>;
-        columns?: T | ColumnsBlockSelect<T>;
-        fullImage?: T | FullImageBlockSelect<T>;
-        imageGrid?: T | ImageGridBlockSelect<T>;
-        cards?: T | CardsBlockSelect<T>;
-        childPages?: T | ChildPagesBlockSelect<T>;
-        cta?: T | CallToActionBlockSelect<T>;
-        quote?: T | QuoteBlockSelect<T>;
-        stats?: T | StatsBlockSelect<T>;
-        facts?: T | FactsBlockSelect<T>;
-        articleFeed?: T | ArticleFeedBlockSelect<T>;
-        people?: T | PeopleBlockSelect<T>;
-        documents?: T | DocumentsBlockSelect<T>;
-        timeline?: T | TimelineBlockSelect<T>;
-        accordion?: T | AccordionBlockSelect<T>;
-        video?: T | VideoBlockSelect<T>;
-        embed?: T | EmbedBlockSelect<T>;
-        formBlock?: T | FormBlockSelect<T>;
-        tabs?: T | TabsBlockSelect<T>;
-        pricing?: T | PricingBlockSelect<T>;
-        logoWall?: T | LogoWallBlockSelect<T>;
-        testimonials?: T | TestimonialsBlockSelect<T>;
-        carousel?: T | CarouselBlockSelect<T>;
-        table?: T | TableBlockSelect<T>;
-        contactCard?: T | ContactCardBlockSelect<T>;
-        newsletter?: T | NewsletterBlockSelect<T>;
-        iconFeatures?: T | IconFeaturesBlockSelect<T>;
-        banner?: T | BannerBlockSelect<T>;
-        buttonGroup?: T | ButtonGroupBlockSelect<T>;
-        divider?: T | DividerBlockSelect<T>;
-        freeform?: T | FreeformBlockSelect<T>;
-      };
-  site?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pageTemplates_select".
- */
-export interface PageTemplatesSelect<T extends boolean = true> {
-  name?: T;
-  layout?:
-    | T
-    | {
-        hero?: T | HeroBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        textImage?: T | TextImageBlockSelect<T>;
-        columns?: T | ColumnsBlockSelect<T>;
-        fullImage?: T | FullImageBlockSelect<T>;
-        imageGrid?: T | ImageGridBlockSelect<T>;
-        cards?: T | CardsBlockSelect<T>;
-        childPages?: T | ChildPagesBlockSelect<T>;
-        cta?: T | CallToActionBlockSelect<T>;
-        quote?: T | QuoteBlockSelect<T>;
-        stats?: T | StatsBlockSelect<T>;
-        facts?: T | FactsBlockSelect<T>;
-        articleFeed?: T | ArticleFeedBlockSelect<T>;
-        people?: T | PeopleBlockSelect<T>;
-        documents?: T | DocumentsBlockSelect<T>;
-        timeline?: T | TimelineBlockSelect<T>;
-        accordion?: T | AccordionBlockSelect<T>;
-        video?: T | VideoBlockSelect<T>;
-        embed?: T | EmbedBlockSelect<T>;
-        formBlock?: T | FormBlockSelect<T>;
-        tabs?: T | TabsBlockSelect<T>;
-        pricing?: T | PricingBlockSelect<T>;
-        logoWall?: T | LogoWallBlockSelect<T>;
-        testimonials?: T | TestimonialsBlockSelect<T>;
-        carousel?: T | CarouselBlockSelect<T>;
-        table?: T | TableBlockSelect<T>;
-        contactCard?: T | ContactCardBlockSelect<T>;
-        newsletter?: T | NewsletterBlockSelect<T>;
-        iconFeatures?: T | IconFeaturesBlockSelect<T>;
-        banner?: T | BannerBlockSelect<T>;
-        buttonGroup?: T | ButtonGroupBlockSelect<T>;
-        divider?: T | DividerBlockSelect<T>;
-        globalSection?: T | GlobalSectionBlockSelect<T>;
-        freeform?: T | FreeformBlockSelect<T>;
-      };
-  site?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sectionPresets_select".
- */
-export interface SectionPresetsSelect<T extends boolean = true> {
-  name?: T;
-  description?: T;
-  block?:
-    | T
-    | {
-        hero?: T | HeroBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        textImage?: T | TextImageBlockSelect<T>;
-        columns?: T | ColumnsBlockSelect<T>;
-        fullImage?: T | FullImageBlockSelect<T>;
-        imageGrid?: T | ImageGridBlockSelect<T>;
-        cards?: T | CardsBlockSelect<T>;
-        childPages?: T | ChildPagesBlockSelect<T>;
-        cta?: T | CallToActionBlockSelect<T>;
-        quote?: T | QuoteBlockSelect<T>;
-        stats?: T | StatsBlockSelect<T>;
-        facts?: T | FactsBlockSelect<T>;
-        articleFeed?: T | ArticleFeedBlockSelect<T>;
-        people?: T | PeopleBlockSelect<T>;
-        documents?: T | DocumentsBlockSelect<T>;
-        timeline?: T | TimelineBlockSelect<T>;
-        accordion?: T | AccordionBlockSelect<T>;
-        video?: T | VideoBlockSelect<T>;
-        embed?: T | EmbedBlockSelect<T>;
-        formBlock?: T | FormBlockSelect<T>;
-        tabs?: T | TabsBlockSelect<T>;
-        pricing?: T | PricingBlockSelect<T>;
-        logoWall?: T | LogoWallBlockSelect<T>;
-        testimonials?: T | TestimonialsBlockSelect<T>;
-        carousel?: T | CarouselBlockSelect<T>;
-        table?: T | TableBlockSelect<T>;
-        contactCard?: T | ContactCardBlockSelect<T>;
-        newsletter?: T | NewsletterBlockSelect<T>;
-        iconFeatures?: T | IconFeaturesBlockSelect<T>;
-        banner?: T | BannerBlockSelect<T>;
-        buttonGroup?: T | ButtonGroupBlockSelect<T>;
-        divider?: T | DividerBlockSelect<T>;
-        globalSection?: T | GlobalSectionBlockSelect<T>;
-        freeform?: T | FreeformBlockSelect<T>;
-      };
-  site?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles_select".
  */
 export interface ArticlesSelect<T extends boolean = true> {
@@ -3910,6 +3771,151 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "globalSections_select".
+ */
+export interface GlobalSectionsSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
+    | T
+    | {
+        hero?: T | HeroBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        textImage?: T | TextImageBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+        fullImage?: T | FullImageBlockSelect<T>;
+        imageGrid?: T | ImageGridBlockSelect<T>;
+        cards?: T | CardsBlockSelect<T>;
+        childPages?: T | ChildPagesBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        facts?: T | FactsBlockSelect<T>;
+        articleFeed?: T | ArticleFeedBlockSelect<T>;
+        people?: T | PeopleBlockSelect<T>;
+        documents?: T | DocumentsBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        video?: T | VideoBlockSelect<T>;
+        embed?: T | EmbedBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        tabs?: T | TabsBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
+        logoWall?: T | LogoWallBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        carousel?: T | CarouselBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        contactCard?: T | ContactCardBlockSelect<T>;
+        newsletter?: T | NewsletterBlockSelect<T>;
+        iconFeatures?: T | IconFeaturesBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        buttonGroup?: T | ButtonGroupBlockSelect<T>;
+        divider?: T | DividerBlockSelect<T>;
+        freeform?: T | FreeformBlockSelect<T>;
+      };
+  site?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pageTemplates_select".
+ */
+export interface PageTemplatesSelect<T extends boolean = true> {
+  name?: T;
+  layout?:
+    | T
+    | {
+        hero?: T | HeroBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        textImage?: T | TextImageBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+        fullImage?: T | FullImageBlockSelect<T>;
+        imageGrid?: T | ImageGridBlockSelect<T>;
+        cards?: T | CardsBlockSelect<T>;
+        childPages?: T | ChildPagesBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        facts?: T | FactsBlockSelect<T>;
+        articleFeed?: T | ArticleFeedBlockSelect<T>;
+        people?: T | PeopleBlockSelect<T>;
+        documents?: T | DocumentsBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        video?: T | VideoBlockSelect<T>;
+        embed?: T | EmbedBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        tabs?: T | TabsBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
+        logoWall?: T | LogoWallBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        carousel?: T | CarouselBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        contactCard?: T | ContactCardBlockSelect<T>;
+        newsletter?: T | NewsletterBlockSelect<T>;
+        iconFeatures?: T | IconFeaturesBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        buttonGroup?: T | ButtonGroupBlockSelect<T>;
+        divider?: T | DividerBlockSelect<T>;
+        globalSection?: T | GlobalSectionBlockSelect<T>;
+        freeform?: T | FreeformBlockSelect<T>;
+      };
+  site?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sectionPresets_select".
+ */
+export interface SectionPresetsSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  block?:
+    | T
+    | {
+        hero?: T | HeroBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        textImage?: T | TextImageBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+        fullImage?: T | FullImageBlockSelect<T>;
+        imageGrid?: T | ImageGridBlockSelect<T>;
+        cards?: T | CardsBlockSelect<T>;
+        childPages?: T | ChildPagesBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        facts?: T | FactsBlockSelect<T>;
+        articleFeed?: T | ArticleFeedBlockSelect<T>;
+        people?: T | PeopleBlockSelect<T>;
+        documents?: T | DocumentsBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        video?: T | VideoBlockSelect<T>;
+        embed?: T | EmbedBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        tabs?: T | TabsBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
+        logoWall?: T | LogoWallBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        carousel?: T | CarouselBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        contactCard?: T | ContactCardBlockSelect<T>;
+        newsletter?: T | NewsletterBlockSelect<T>;
+        iconFeatures?: T | IconFeaturesBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        buttonGroup?: T | ButtonGroupBlockSelect<T>;
+        divider?: T | DividerBlockSelect<T>;
+        globalSection?: T | GlobalSectionBlockSelect<T>;
+        freeform?: T | FreeformBlockSelect<T>;
+      };
+  site?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-fonts_select".
  */
 export interface SiteFontsSelect<T extends boolean = true> {
@@ -3926,324 +3932,6 @@ export interface SiteFontsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings_select".
- */
-export interface SiteSettingsSelect<T extends boolean = true> {
-  site?: T;
-  nav?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        children?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-              id?: T;
-            };
-        id?: T;
-      };
-  contactLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  footerSection?: T;
-  footerText?: T;
-  footerColumns?:
-    | T
-    | {
-        heading?: T;
-        text?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-              id?: T;
-            };
-        id?: T;
-      };
-  copyright?: T;
-  legal?: T;
-  legalLinks?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  legalName?: T;
-  orgNumber?: T;
-  phone?: T;
-  email?: T;
-  address?:
-    | T
-    | {
-        street?: T;
-        postalCode?: T;
-        city?: T;
-        country?: T;
-      };
-  social?:
-    | T
-    | {
-        network?: T;
-        url?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  role?: T;
-  sites?: T;
-  analyticsAccess?: T;
-  simpleMode?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "comments_select".
- */
-export interface CommentsSelect<T extends boolean = true> {
-  doc?: T;
-  blockId?: T;
-  author?: T;
-  text?: T;
-  parent?: T;
-  resolved?: T;
-  site?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "content-audit-log_select".
- */
-export interface ContentAuditLogSelect<T extends boolean = true> {
-  user?: T;
-  actor?: T;
-  operation?: T;
-  collection?: T;
-  docId?: T;
-  docTitle?: T;
-  site?: T;
-  changedFields?: T;
-  via?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ai-requests_select".
- */
-export interface AiRequestsSelect<T extends boolean = true> {
-  user?: T;
-  actor?: T;
-  site?: T;
-  page?: T;
-  locale?: T;
-  request?: T;
-  outcome?: T;
-  summary?: T;
-  changes?: T;
-  model?: T;
-  inputTokens?: T;
-  outputTokens?: T;
-  costUsd?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "plan-records_select".
- */
-export interface PlanRecordsSelect<T extends boolean = true> {
-  target?: T;
-  ref?: T;
-  doc?: T;
-  hash?: T;
-  fileHash?: T;
-  docUpdatedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search-index_select".
- */
-export interface SearchIndexSelect<T extends boolean = true> {
-  key?: T;
-  kind?: T;
-  docId?: T;
-  locale?: T;
-  site?: T;
-  sites?: T;
-  title?: T;
-  summary?: T;
-  body?: T;
-  path?: T;
-  image?: T;
-  date?: T;
-  extra?: T;
-  source?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "analytics-events_select".
- */
-export interface AnalyticsEventsSelect<T extends boolean = true> {
-  site?: T;
-  locale?: T;
-  type?: T;
-  path?: T;
-  pageKind?: T;
-  pageId?: T;
-  docId?: T;
-  label?: T;
-  value?: T;
-  visitor?: T;
-  session?: T;
-  consent?: T;
-  isNew?: T;
-  channel?: T;
-  source?: T;
-  medium?: T;
-  campaign?: T;
-  country?: T;
-  device?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "analytics-daily_select".
- */
-export interface AnalyticsDailySelect<T extends boolean = true> {
-  day?: T;
-  site?: T;
-  locale?: T;
-  dimension?: T;
-  key?: T;
-  visitors?: T;
-  sessions?: T;
-  pageviews?: T;
-  conversions?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "analytics-salts_select".
- */
-export interface AnalyticsSaltsSelect<T extends boolean = true> {
-  day?: T;
-  salt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "consent-log_select".
- */
-export interface ConsentLogSelect<T extends boolean = true> {
-  consentId?: T;
-  action?: T;
-  statistics?: T;
-  version?: T;
-  site?: T;
-  locale?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audit-log_select".
- */
-export interface AuditLogSelect<T extends boolean = true> {
-  user?: T;
-  action?: T;
-  details?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects_select".
- */
-export interface RedirectsSelect<T extends boolean = true> {
-  site?: T;
-  from?: T;
-  to?:
-    | T
-    | {
-        type?: T;
-        reference?: T;
-        url?: T;
-      };
-  permanent?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4386,6 +4074,324 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
   site?: T;
   locale?: T;
   pagePath?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  site?: T;
+  nav?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        children?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  contactLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  footerSection?: T;
+  footerText?: T;
+  footerColumns?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  copyright?: T;
+  legal?: T;
+  legalLinks?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  legalName?: T;
+  orgNumber?: T;
+  phone?: T;
+  email?: T;
+  address?:
+    | T
+    | {
+        street?: T;
+        postalCode?: T;
+        city?: T;
+        country?: T;
+      };
+  social?:
+    | T
+    | {
+        network?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  sites?: T;
+  analyticsAccess?: T;
+  simpleMode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-audit-log_select".
+ */
+export interface ContentAuditLogSelect<T extends boolean = true> {
+  user?: T;
+  actor?: T;
+  operation?: T;
+  collection?: T;
+  docId?: T;
+  docTitle?: T;
+  site?: T;
+  changedFields?: T;
+  via?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-requests_select".
+ */
+export interface AiRequestsSelect<T extends boolean = true> {
+  user?: T;
+  actor?: T;
+  site?: T;
+  page?: T;
+  locale?: T;
+  request?: T;
+  outcome?: T;
+  summary?: T;
+  changes?: T;
+  model?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  costUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  site?: T;
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  permanent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments_select".
+ */
+export interface CommentsSelect<T extends boolean = true> {
+  doc?: T;
+  blockId?: T;
+  author?: T;
+  text?: T;
+  parent?: T;
+  resolved?: T;
+  site?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-records_select".
+ */
+export interface PlanRecordsSelect<T extends boolean = true> {
+  target?: T;
+  ref?: T;
+  doc?: T;
+  hash?: T;
+  fileHash?: T;
+  docUpdatedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-index_select".
+ */
+export interface SearchIndexSelect<T extends boolean = true> {
+  key?: T;
+  kind?: T;
+  docId?: T;
+  locale?: T;
+  site?: T;
+  sites?: T;
+  title?: T;
+  summary?: T;
+  body?: T;
+  path?: T;
+  image?: T;
+  date?: T;
+  extra?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events_select".
+ */
+export interface AnalyticsEventsSelect<T extends boolean = true> {
+  site?: T;
+  locale?: T;
+  type?: T;
+  path?: T;
+  pageKind?: T;
+  pageId?: T;
+  docId?: T;
+  label?: T;
+  value?: T;
+  visitor?: T;
+  session?: T;
+  consent?: T;
+  isNew?: T;
+  channel?: T;
+  source?: T;
+  medium?: T;
+  campaign?: T;
+  country?: T;
+  device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-daily_select".
+ */
+export interface AnalyticsDailySelect<T extends boolean = true> {
+  day?: T;
+  site?: T;
+  locale?: T;
+  dimension?: T;
+  key?: T;
+  visitors?: T;
+  sessions?: T;
+  pageviews?: T;
+  conversions?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-salts_select".
+ */
+export interface AnalyticsSaltsSelect<T extends boolean = true> {
+  day?: T;
+  salt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consent-log_select".
+ */
+export interface ConsentLogSelect<T extends boolean = true> {
+  consentId?: T;
+  action?: T;
+  statistics?: T;
+  version?: T;
+  site?: T;
+  locale?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log_select".
+ */
+export interface AuditLogSelect<T extends boolean = true> {
+  user?: T;
+  action?: T;
+  details?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5083,6 +5089,66 @@ export interface PayloadJobsStatsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-actions_widget".
+ */
+export interface WorkActionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-review_widget".
+ */
+export interface WorkReviewWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-drafts_widget".
+ */
+export interface WorkDraftsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-submissions_widget".
+ */
+export interface WorkSubmissionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-health_widget".
+ */
+export interface ContentHealthWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recent-changes_widget".
+ */
+export interface RecentChangesWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -5125,12 +5191,12 @@ export interface TaskSchedulePublish {
           value: number | Page;
         } | null)
       | ({
-          relationTo: 'globalSections';
-          value: number | GlobalSection;
-        } | null)
-      | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'globalSections';
+          value: number | GlobalSection;
         } | null);
     global?: string | null;
     user?: {

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { authenticated } from '@/access/authenticated'
 import { canCreateContent, editorOfSite } from '@/access/siteAccess'
 import { pageBlocks } from '@/blocks/configs'
@@ -21,7 +22,8 @@ export const PageTemplates: CollectionConfig<'pageTemplates'> = {
   admin: {
     defaultColumns: ['name', ...siteColumn(), 'updatedAt'],
     description: 'Ferdige sideoppsett. Velg en mal når du lager en ny side, så får siden en kopi av seksjonene.',
-    group: 'Innhold',
+    group: 'Utforming',
+    hidden: hiddenUnless.editor,
     listSearchableFields: ['name'],
     useAsTitle: 'name',
   },

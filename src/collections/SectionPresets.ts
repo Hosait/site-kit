@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { authenticated } from '@/access/authenticated'
 import { canCreateContent, editorOfSite } from '@/access/siteAccess'
 import { pageBlocks } from '@/blocks/configs'
@@ -23,7 +24,8 @@ export const SectionPresets: CollectionConfig<'sectionPresets'> = {
   admin: {
     defaultColumns: ['name', ...siteColumn(), 'updatedAt'],
     description: 'En seksjon du bruker ofte. Sett den inn på en side med «Sett inn lagret seksjon».',
-    group: 'Innhold',
+    group: 'Utforming',
+    hidden: hiddenUnless.editor,
     listSearchableFields: ['name'],
     useAsTitle: 'name',
   },

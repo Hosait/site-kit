@@ -14,7 +14,7 @@ export const AiRequests: CollectionConfig = {
   labels: { singular: 'AI-forslag', plural: 'AI-forslag' },
   access: { read: adminOnly, create: nobody, update: nobody, delete: nobody },
   admin: {
-    group: 'Administrasjon',
+    group: 'Innstillinger',
     useAsTitle: 'request',
     defaultColumns: ['createdAt', 'actor', 'request', 'outcome', 'costUsd'],
     description: 'Forslag fra «Beskriv endringen» i den visuelle redigeringen: hvem som ba om hva, hva som ble lagret som utkast, og hva det kostet.',

@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { anyone } from '@/access/anyone'
 import { adminOnly, editorOfSite } from '@/access/siteAccess'
 import { link } from '@/fields/link'
@@ -18,7 +19,7 @@ export const SiteSettings: CollectionConfig = {
   slug: 'site-settings',
   labels: { singular: 'Nettstedsinnstillinger', plural: 'Nettstedsinnstillinger' },
   access: { read: anyone, create: adminOnly, delete: adminOnly, update: editorOfSite },
-  admin: { useAsTitle: 'site', group: 'Nettsted', defaultColumns: ['site', 'updatedAt'] },
+  admin: { useAsTitle: 'site', group: 'Innstillinger', hidden: hiddenUnless.editor, defaultColumns: ['site', 'updatedAt'] },
   fields: withRowLabels([
     siteField({ unique: true, admin: {} }),
     {

@@ -47,6 +47,12 @@ import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '.
 import { EditHint as EditHint_f67486c03826b9649283c149e56daed2 } from '../../../components/visual-editor/EditHint'
 import { VisualEditorView as VisualEditorView_98eb8935459ca7224a0e103f92c506fd } from '../../../components/visual-editor/VisualEditorView'
 import { AnalyticsView as AnalyticsView_b7319719689282746bbc0f018d0eb02e } from '../../../components/analytics/admin/AnalyticsView'
+import { QuickActions as QuickActions_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
+import { ReviewWidget as ReviewWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
+import { DraftsWidget as DraftsWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
+import { SubmissionsWidget as SubmissionsWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
+import { HealthWidget as HealthWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
+import { ChangesWidget as ChangesWidget_0bd12baa2a29b975e60657f8d956a3f1 } from '../../../components/admin/dashboard/Widgets'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -101,6 +107,12 @@ export const importMap = {
   "/components/visual-editor/EditHint#EditHint": EditHint_f67486c03826b9649283c149e56daed2,
   "/components/visual-editor/VisualEditorView#VisualEditorView": VisualEditorView_98eb8935459ca7224a0e103f92c506fd,
   "/components/analytics/admin/AnalyticsView#AnalyticsView": AnalyticsView_b7319719689282746bbc0f018d0eb02e,
+  "/components/admin/dashboard/Widgets#QuickActions": QuickActions_0bd12baa2a29b975e60657f8d956a3f1,
+  "/components/admin/dashboard/Widgets#ReviewWidget": ReviewWidget_0bd12baa2a29b975e60657f8d956a3f1,
+  "/components/admin/dashboard/Widgets#DraftsWidget": DraftsWidget_0bd12baa2a29b975e60657f8d956a3f1,
+  "/components/admin/dashboard/Widgets#SubmissionsWidget": SubmissionsWidget_0bd12baa2a29b975e60657f8d956a3f1,
+  "/components/admin/dashboard/Widgets#HealthWidget": HealthWidget_0bd12baa2a29b975e60657f8d956a3f1,
+  "/components/admin/dashboard/Widgets#ChangesWidget": ChangesWidget_0bd12baa2a29b975e60657f8d956a3f1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

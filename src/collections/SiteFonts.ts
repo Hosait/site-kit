@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { canChangeAppearance } from '@/collections/Appearance'
 import { fontUploadProblems } from '@/lib/site-fonts'
 import { SINGLE_SITE } from '@/lib/sites'
@@ -32,7 +33,8 @@ export const SiteFonts: CollectionConfig = {
   labels: { singular: 'Skriftfil', plural: 'Skriftfiler' },
   access: { read: () => true, create: mayChange, update: mayChange, delete: mayChange },
   admin: {
-    group: 'Nettsted',
+    group: 'Utforming',
+    hidden: hiddenUnless.admin,
     defaultColumns: ['filename', 'name', 'updatedAt'],
     description: 'Skrifter for «Utseende for nettstedet». Last opp woff2 (eller woff), høyst 1 MB per fil, og velg dem under «Skriftfiler» der.',
   },

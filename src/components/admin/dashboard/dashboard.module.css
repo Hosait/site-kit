@@ -1,0 +1,115 @@
+/* Dashboard widgets (Widgets.tsx): cards in Payload's own colours, tap targets of 44 px. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.75);
+  height: 100%;
+  padding: var(--base);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 4px);
+  background: var(--theme-elevation-0);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.sub,
+.empty,
+.meta {
+  margin: 0;
+  color: var(--theme-elevation-600);
+}
+
+.meta {
+  font-size: 0.85rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: calc(var(--base) * 0.4) 0;
+  border-top: 1px solid var(--theme-elevation-100);
+}
+
+.list li:first-child {
+  border-top: 0;
+}
+
+.list li.row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base);
+}
+
+.link {
+  color: var(--theme-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+}
+
+.count {
+  min-width: 2.25em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--theme-warning-100);
+  color: var(--theme-warning-900);
+  font-weight: 600;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.5);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--base);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s, 4px);
+  color: var(--theme-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.action:hover,
+.action:focus-visible {
+  background: var(--theme-elevation-50);
+}
+
+.primary {
+  border-color: transparent;
+  background: var(--theme-elevation-1000);
+  color: var(--theme-elevation-0);
+}
+
+.primary:hover,
+.primary:focus-visible {
+  background: var(--theme-elevation-800);
+}
+
+.footer {
+  margin: auto 0 0;
+}

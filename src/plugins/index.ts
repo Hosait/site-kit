@@ -6,6 +6,7 @@ import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/
 import { s3Storage } from '@payloadcms/storage-s3'
 import type { Plugin } from 'payload'
 
+import { hiddenUnless } from '@/lib/admin-nav'
 import { formRetentionFields } from '@/collections/formRetentionFields'
 import { ignoreClientCreatedAt, limitSubmissions } from '@/collections/formSubmissionHooks'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
@@ -65,7 +66,7 @@ export const plugins: Plugin[] = [
     collections: ['pages', 'articles'],
     overrides: {
       labels: { singular: 'Omdirigering', plural: 'Omdirigeringer' },
-      admin: { group: 'Nettsted' },
+      admin: { group: 'Innstillinger', hidden: hiddenUnless.publisher },
       // @ts-expect-error mapped fields don't resolve to the same type
       fields: ({ defaultFields }) => [
         {
@@ -95,7 +96,7 @@ export const plugins: Plugin[] = [
     fields: { payment: false, state: false },
     formOverrides: {
       labels: { singular: 'Skjema', plural: 'Skjemaer' },
-      admin: { group: 'Skjema' },
+      admin: { group: 'Skjemaer' },
       fields: ({ defaultFields }) => [
         ...defaultFields.map((field) =>
           'name' in field && field.name === 'confirmationMessage'
@@ -117,7 +118,7 @@ export const plugins: Plugin[] = [
     formSubmissionOverrides: {
       labels: { singular: 'Innsending', plural: 'Innsendinger' },
       hooks: { beforeValidate: [limitSubmissions], beforeChange: [ignoreClientCreatedAt] },
-      admin: { group: 'Skjema', defaultColumns: ['form', 'site', 'pagePath', 'createdAt'] },
+      admin: { group: 'Skjemaer', defaultColumns: ['form', 'site', 'pagePath', 'createdAt'] },
       // Hvor skjemaet ble sendt fra (siden, ikke besøket): til besøksanalysen.
       fields: ({ defaultFields }) => [
         ...defaultFields,
