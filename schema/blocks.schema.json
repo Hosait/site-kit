@@ -12523,6 +12523,40 @@
         "blockType"
       ]
     },
+    "TextVideoBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blockName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blockType": {
+          "const": "textVideo"
+        }
+      },
+      "required": [
+        "blockType",
+        "url"
+      ]
+    },
     "ContentBlock": {
       "type": "object",
       "additionalProperties": false,
