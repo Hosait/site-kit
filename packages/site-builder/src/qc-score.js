@@ -185,8 +185,9 @@ export function matchPictures(missing, spare, thumbs) {
 }
 
 /**
- * Where a link really goes: an Outlook «safe link» as the address it wraps, and «https://https//x»
- * (a scheme typed twice) as https://x.
+ * Where a link really goes: an Outlook «safe link» as the address it wraps, «https://https//x»
+ * (a scheme typed twice) as https://x, and «www.x.no» typed without https:// (which a browser reads
+ * as a path on the page's own site) as https://www.x.no.
  */
 function realHref(href) {
   let u
@@ -194,6 +195,8 @@ function realHref(href) {
   const wrapped = /(^|\.)safelinks\.protection\.outlook\.com$/i.test(u.hostname) && u.searchParams.get('url')
   if (wrapped) return realHref(wrapped)
   if ((u.hostname === 'https' || u.hostname === 'http') && u.pathname.startsWith('//')) return `${u.hostname}:${u.pathname}${u.search}${u.hash}`
+  const typed = u.pathname.match(/\/(www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+)\/?$/i)
+  if (typed) return `https://${typed[1]}`
   return href
 }
 
@@ -229,16 +232,19 @@ function documentName(href) {
  * Old links found on the new page. A link to the old site counts when the new page links to the
  * same path, or to where the new site moved it (moved: old path → new path); a link to a document
  * when the new page links to a document of the same file name. Links to the page itself (self: its
- * old path, as «#» links are) are left out.
+ * old path, as «#» links are) are left out, and so are links to old pages that now go to it (tag
+ * lists merged into this list).
  */
 export function matchLinks(oldLinks, newLinks, { oldOrigin, newOrigin, moved = new Map(), self }) {
   const have = new Set(newLinks.map((h) => linkKey(h, newOrigin)).filter(Boolean))
   const docs = new Set(newLinks.map(documentName).filter(Boolean))
+  const own = self === undefined ? undefined : self.replace(/\/+$/, '') || '/'
+  const ownNew = own && (moved.get(own) ?? own)
   const missing = []
   let total = 0
   for (const href of new Set(oldLinks)) {
     const key = linkKey(href, oldOrigin)
-    if (!key || (self !== undefined && key === `site:${self.replace(/\/+$/, '') || '/'}`)) continue
+    if (!key || (own && (key === `site:${own}` || (key.startsWith('site:') && moved.get(key.slice(5)) === ownNew)))) continue
     total++
     // A document the new site hosts itself (its own storage, under any address): the same file name.
     const doc = documentName(href)

@@ -204,7 +204,7 @@ test('the page-title band takes its padding from the theme, with the kit\'s 2.5r
   assert.deepEqual(tokenProblems({ titleBand: { padding: '4.5rem', paddingMobile: '4.0625rem' } }), [])
   assert.deepEqual(tokenProblems({ titleBand: { padding: '10%' } } as never), ['titleBand.padding must be a px or rem length'])
   assert.match(tokensToCss({ titleBand: { padding: '4.5rem', paddingMobile: '4.0625rem' } }), /--title-band-pad:4\.5rem;--title-band-pad-mobile:4\.0625rem;/)
-  assert.match(readFileSync('src/app/(frontend)/[site]/[locale]/[[...path]]/page.tsx', 'utf8'), /py-\[var\(--title-band-pad-mobile,2\.5rem\)\] text-center md:py-\[var\(--title-band-pad,3\.5rem\)\]/)
+  assert.match(readFileSync('src/components/TitleBand.tsx', 'utf8'), /py-\[var\(--title-band-pad-mobile,2\.5rem\)\] text-center md:py-\[var\(--title-band-pad,3\.5rem\)\]/)
 })
 
 test('text.trimFirst takes the space above the first element of a text block; without it the heading keeps its space', () => {

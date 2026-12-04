@@ -145,6 +145,13 @@ test('links to the page itself are left out; safe links and a scheme typed twice
     opts,
   )
   assert.deepEqual([r.missing, r.score], [[], 1])
+  // A tag list merged into this list now goes to this page; «www.x.no» without https:// is that site.
+  const merged = matchLinks(
+    ['https://www.old.example/videos/tag/kenya/', 'https://www.old.example/videos/www.partner.no', 'https://www.old.example/videos/tag/gone/'],
+    ['https://www.partner.no'],
+    { oldOrigin: 'https://www.old.example', newOrigin: 'https://new.example', self: '/videos/', moved: new Map([['/videos', '/en/videos'], ['/videos/tag/kenya', '/en/videos']]) },
+  )
+  assert.deepEqual(merged.missing, ['https://www.old.example/videos/tag/gone/'])
 })
 
 test('meta: words of the title, the description, a share image and the canonical path', () => {

@@ -5,6 +5,7 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
 import { ArticleView } from '@/components/ArticleView'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { TitleBand } from '@/components/TitleBand'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PageContents } from '@/components/PageContents'
 import { Shell } from '@/components/Shell'
@@ -138,11 +139,7 @@ export default async function Page({ params }: { params: Params }) {
     <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }} draft={draft}>
       {draft && <LivePreviewListener />}
       {band ? (
-        <div className="site-title-band bg-muted py-[var(--title-band-pad-mobile,2.5rem)] text-center md:py-[var(--title-band-pad,3.5rem)]">
-          <div className="wrap-wide">
-            <h1 className="t-display">{bandText}</h1>
-          </div>
-        </div>
+        <TitleBand text={bandText} href={crumbs[0]?.href} />
       ) : (
         // A theme with the band has no breadcrumbs, also on a page without the band.
         theme.pageTitle !== 'band' && crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} locale={loc} home={localePath(loc, '')} />
