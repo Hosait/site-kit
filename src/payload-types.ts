@@ -262,24 +262,24 @@ export interface Page {
   isHome?: boolean | null;
   parent?: (number | null) | Page;
   /**
+   * Lowest first. Empty = alphabetical.
+   */
+  order?: number | null;
+  /**
    * Last part of the address. Generated from the title if empty.
    */
   slug?: string | null;
   path?: string | null;
-  /**
-   * Overrides the address, e.g. to keep an address from the old site. Without a leading /.
-   */
-  pathOverride?: string | null;
-  /**
-   * Lowest first. Empty = alphabetical.
-   */
-  order?: number | null;
   /**
    * Used when the page is displayed as a card. Empty = first image on the page.
    */
   cardImage?: (number | null) | Media;
   summary?: string | null;
   hideFromNav?: boolean | null;
+  /**
+   * Overrides the address, e.g. to keep an address from the old site. Without a leading /.
+   */
+  pathOverride?: string | null;
   /**
    * When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.
    */
@@ -2051,6 +2051,7 @@ export interface Release {
 export interface SiteSetting {
   id: number;
   site: 'main';
+  title?: string | null;
   nav?:
     | {
         link?: {
@@ -2886,13 +2887,13 @@ export interface PagesSelect<T extends boolean = true> {
   template?: T;
   isHome?: T;
   parent?: T;
+  order?: T;
   slug?: T;
   path?: T;
-  pathOverride?: T;
-  order?: T;
   cardImage?: T;
   summary?: T;
   hideFromNav?: T;
+  pathOverride?: T;
   bandTitle?: T;
   hideBand?: T;
   contents?: T;
@@ -4209,6 +4210,7 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   site?: T;
+  title?: T;
   nav?:
     | T
     | {

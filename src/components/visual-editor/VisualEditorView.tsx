@@ -17,6 +17,7 @@ import { sectionFromQuery } from '@/lib/visual-editor/edit-on-page'
 import type { User } from '@/payload-types'
 import * as siteFonts from '@site/fonts'
 
+import { TabTitle } from '../admin/TabTitle'
 import { VisualEditor, type Swatch } from './VisualEditor'
 
 /** Section backgrounds as the visitor sees them (globals.css `.bg-section-*`, colours from the latest theme draft). */
@@ -59,25 +60,29 @@ export async function VisualEditorView({ initPageResult, params, searchParams }:
   const fontSlots: Family[] = ['text', ...('displayFont' in siteFonts ? (['display'] as const) : []), ...('accentFont' in siteFonts ? (['accent'] as const) : [])]
 
   return (
-    <VisualEditor
-      id={Number(id)}
-      site={String(page.site ?? DEFAULT_SITE)}
-      role={String((req.user as { role?: unknown }).role ?? '')}
-      locale={locale?.code ?? ''}
-      config={translateEditorConfig(buildEditorConfig(pageBlocks, menuFields), t)}
-      previewSrc={previewUrl('pages', page, locale?.code)}
-      formHref={`${adminRoute}/collections/pages/${id}?form=1`}
-      listHref={`${adminRoute}/collections/pages`}
-      swatches={swatches((await getTheme(true)).colors, t)}
-      titles={titles}
-      userId={user.id}
-      simpleMode={Boolean(user.simpleMode)}
-      canStyle={canChangeAppearance(user, SINGLE_SITE)}
-      baseTheme={BASE_THEME}
-      fontSlots={fontSlots}
-      appearanceHref={`${adminRoute}/globals/appearance`}
-      ai={ai && { provider: ai.label }}
-      initialSection={sectionFromQuery(searchParams?.section)}
-    />
+    <>
+      {/* The page's name in the browser tab, as Payload's own document views have it. */}
+      <TabTitle title={`${page.title || t('Uten tittel')} – ${t('Visuell redigering')}${req.payload.config.admin.meta?.titleSuffix ?? ''}`} />
+      <VisualEditor
+        id={Number(id)}
+        site={String(page.site ?? DEFAULT_SITE)}
+        role={String((req.user as { role?: unknown }).role ?? '')}
+        locale={locale?.code ?? ''}
+        config={translateEditorConfig(buildEditorConfig(pageBlocks, menuFields), t)}
+        previewSrc={previewUrl('pages', page, locale?.code)}
+        formHref={`${adminRoute}/collections/pages/${id}?form=1`}
+        listHref={`${adminRoute}/collections/pages`}
+        swatches={swatches((await getTheme(true)).colors, t)}
+        titles={titles}
+        userId={user.id}
+        simpleMode={Boolean(user.simpleMode)}
+        canStyle={canChangeAppearance(user, SINGLE_SITE)}
+        baseTheme={BASE_THEME}
+        fontSlots={fontSlots}
+        appearanceHref={`${adminRoute}/globals/appearance`}
+        ai={ai && { provider: ai.label }}
+        initialSection={sectionFromQuery(searchParams?.section)}
+      />
+    </>
   )
 }

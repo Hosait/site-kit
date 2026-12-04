@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test, type Page } from '@playwright/test'
 
+import { SITE_CONFIG, SITE_OPTIONS } from '../../src/lib/sites'
+
 // Read as a file: Playwright loads specs as ES modules, which import JSON only with an attribute.
 const EN: Record<string, string> = JSON.parse(readFileSync('src/lib/admin-i18n/en.json', 'utf8'))
 const english = (nb: string): string | undefined => EN[nb]
@@ -32,17 +34,35 @@ for (const language of ['nb', 'en'] as const) {
     await expect(page.getByRole('heading', { name: t('Testinnhold') })).toBeVisible()
     await expect(page.getByRole('link', { name: t('Sider'), exact: true }).first()).toBeVisible()
 
-    // The page form: a new page opens in the visual editor; «Alle felt» there opens the form, with a
-    // field label and the block picker's groups.
+    // «Erstatt alt» asks for a typed word before it can run (only opened and cancelled here).
+    await page.getByRole('button', { name: t('Erstatt alt'), exact: true }).click()
+    const replace = page.getByRole('button', { name: t('Erstatt alt innhold') })
+    await expect(replace).toBeDisabled()
+    await page.getByLabel(t('Skriv {word} for å bekrefte').replace('{word}', t('ERSTATT'))).fill(t('ERSTATT'))
+    await expect(replace).toBeEnabled()
+    await page.getByRole('button', { name: t('Avbryt'), exact: true }).click()
+    await expect(replace).toBeHidden()
+
+    // The page form: a new page opens in the visual editor (its name in the browser tab); «Alle felt»
+    // there opens the form, with a field label, the sidebar in groups and the block picker's groups.
     await page.goto('/admin/collections/pages/create')
     await page.waitForURL(/\/admin\/visual\/pages\/\d+$/, { timeout: 60_000 })
     const created = page.url().split('/').pop()
+    await expect(page).toHaveTitle(`${t('Uten tittel')} – ${t('Visuell redigering')}${SITE_CONFIG.admin.titleSuffix}`)
     await page.getByRole('link', { name: t('Alle felt') }).click()
     await page.waitForURL(/\?form=1$/)
     await expect(page.getByRole('textbox', { name: new RegExp(`^${t('Tittel')}`) })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(t('Adresse og plassering'), { exact: true })).toBeVisible()
+    await expect(page.getByText(t('Avansert'), { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('textbox', { name: t('Tekst i båndet') })).toBeHidden()
     await page.getByRole('button', { name: new RegExp(`${t('Seksjon')}$`, 'i') }).first().click()
     await expect(page.getByText(t('Topp og tekst'), { exact: true }).first()).toBeVisible()
     await page.request.delete(`/api/pages/${created}`)
+
+    // The settings open by the site's name, not its key (`main`).
+    await page.goto('/admin/collections/site-settings')
+    await page.waitForURL(/\/collections\/site-settings\/\d+$/, { timeout: 30_000 })
+    await expect(page.getByRole('heading', { level: 1, name: SITE_OPTIONS[0].label })).toBeVisible()
 
     // A server-rendered view: the analytics page's heading, tabs and the filter's options.
     await page.goto('/admin/analytics')
