@@ -107,7 +107,11 @@ export function uncropped(src) {
 }
 
 /** Pictures this far apart or closer (bits of 64, see pictureDistance) are the same picture. */
-export const SAME_PICTURE = 10
+export const SAME_PICTURE = 6
+
+// Neighbouring cells closer than this in grey (of 255) are a tie, not a difference: in the white
+// around a logo, resizing and compression alone tip such pairs either way.
+const FLAT = 2
 
 /**
  * How far apart two pictures are, in bits of 64: each is a small grey copy { w, h, grey } (one byte
@@ -132,7 +136,7 @@ function cropDistance(a, b) {
   return best
 }
 
-// A difference hash of a window: 9×8 cells of average grey, one bit per pair of neighbours.
+// A difference hash of a window: 9×8 cells of average grey, one difference per pair of neighbours.
 function dhash(img, x0, y0, ww, wh) {
   const cell = (cx, cy) => {
     const xa = Math.floor(x0 + (cx * ww) / 9)
@@ -144,12 +148,13 @@ function dhash(img, x0, y0, ww, wh) {
     for (let y = ya; y < Math.min(yb, img.h); y++) for (let x = xa; x < Math.min(xb, img.w); x++) { sum += img.grey[y * img.w + x]; n++ }
     return n ? sum / n : 0
   }
-  const bits = []
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(cell(x, y) > cell(x + 1, y))
-  return bits
+  const diffs = []
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) diffs.push(cell(x, y) - cell(x + 1, y))
+  return diffs
 }
 
-const bitsApart = (a, b) => a.reduce((d, bit, i) => d + (bit !== b[i] ? 1 : 0), 0)
+// The bits (left brighter than right) that differ, leaving out those that differ only by a tie.
+const bitsApart = (a, b) => a.reduce((d, da, i) => d + ((da > 0) !== (b[i] > 0) && Math.abs(da - b[i]) > FLAT ? 1 : 0), 0)
 
 /**
  * Old images that are on the new page under another name: an old one counts as found when a spare
