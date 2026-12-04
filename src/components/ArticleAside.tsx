@@ -48,7 +48,7 @@ export function ArticleAside({
   const zoom = shape === 'portrait' && image?.width && image.height ? Math.max(1, image.width / image.height / 0.75) : 1
   const sizes = `(min-width: 48rem) ${Math.round(40 * zoom)}vw, ${Math.round(100 * zoom)}vw`
   return (
-    <article className="wrap-wide grid gap-x-8 gap-y-8 pb-12 pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pt-[var(--article-top,3rem)]">
+    <article className="wrap-wide grid gap-x-8 gap-y-8 pb-[var(--article-bottom-mobile,3rem)] pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pb-[var(--article-bottom,3rem)] md:pt-[var(--article-top,3rem)]">
       <div>
         {image ? (
           <figure>
