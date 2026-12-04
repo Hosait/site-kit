@@ -225,7 +225,7 @@ export function classify($, section, ctx) {
   if (imgs.length === 1) {
     const imgFirst = $all.find('*').toArray().findIndex((e) => e.tagName === 'img') < $all.find('*').toArray().findIndex((e) => /^(h[1-6]|p)$/.test(e.tagName))
     const textEls = $all.clone().find('img, picture, figure').remove().end().toArray()
-    return { block: { blockType: 'textImage', ...(heading ? { heading } : {}), image: { $media: mediaRef(imgs[0]) }, imagePosition: imgFirst ? 'left' : 'right', richText: { $html: richHtml($, textEls, ctx).replace(heading ? new RegExp(`<h[23]>${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h[23]>`) : /^$/, '') } }, confidence: 0.7, why: 'text with one image' }
+    return { block: { blockType: 'textImage', ...(heading ? { heading } : {}), image: { $media: mediaRef(imgs[0]) }, imagePosition: imgFirst ? 'left' : 'right', ...(imgFirst ? {} : { imageOnMobile: 'below' }), richText: { $html: richHtml($, textEls, ctx).replace(heading ? new RegExp(`<h[23]>${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h[23]>`) : /^$/, '') } }, confidence: 0.7, why: 'text with one image' }
   }
   if (!textLen) return { block: null, confidence: 0.3, why: 'nothing readable (decoration or something drawn by script)' }
   const plain = $all.find('*').toArray().filter((e) => !['script', 'style', 'noscript', 'template'].includes(e.tagName)).every((e) => /^(h[1-6]|p|ul|ol|li|a|strong|em|b|i|br|span|div|blockquote|small|sup|sub|hr|table|thead|tbody|tr|td|th|caption|figure|figcaption|img|picture|source|section|article|dl|dt|dd)$/.test(e.tagName))

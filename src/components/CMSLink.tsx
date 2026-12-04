@@ -13,6 +13,8 @@ type Props = {
   children?: ReactNode
   /** Overstyr utseende fra CMS-et. */
   appearance?: LinkValue['appearance'] | 'plain'
+  /** A second way to the same place (a picture beside its own text link): skipped by keyboard and screen readers. */
+  decorative?: boolean
 }
 
 const APPEARANCE: Record<string, string> = {
@@ -22,22 +24,23 @@ const APPEARANCE: Record<string, string> = {
   plain: '',
 }
 
-export function CMSLink({ link, site, locale, className, children, appearance }: Props) {
+export function CMSLink({ link, site, locale, className, children, appearance, decorative }: Props) {
   const href = resolveLink(link, site, locale)
   if (!href) return null
   const look = APPEARANCE[appearance ?? link?.appearance ?? 'plain'] ?? ''
   const content = children ?? linkLabel(link)
   const newTab = link?.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
+  const extra = decorative ? { ...newTab, tabIndex: -1, 'aria-hidden': true } : newTab
 
   if (isExternal(href) || href.startsWith('mailto:') || href.startsWith('tel:')) {
     return (
-      <a href={href} className={cn(look, className)} {...newTab}>
+      <a href={href} className={cn(look, className)} {...extra}>
         {content}
       </a>
     )
   }
   return (
-    <Link href={href} className={cn(look, className)} {...newTab}>
+    <Link href={href} className={cn(look, className)} {...extra}>
       {content}
     </Link>
   )

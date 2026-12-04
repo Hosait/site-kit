@@ -32,7 +32,7 @@ test('cta: social links are round, named icon links that open safely', () => {
   assert.match(h, /<a[^>]*href="https:\/\/linkedin.com\/company\/x"[^>]*aria-label="LinkedIn"/)
   assert.match(h, /aria-label="X"/)
   assert.match(h, /rel="noopener noreferrer"/)
-  assert.match(h, /size-11 [^"]*rounded-full/)
+  assert.match(h, /size-\[max\(2\.75rem,var\(--share-size-mobile,2\.75rem\)\)\] [^"]*rounded-full/) // at least 44 px, the share buttons' size
   assert.equal((h.match(/<svg/g) ?? []).length, 2)
 })
 

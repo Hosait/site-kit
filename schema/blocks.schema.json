@@ -11408,7 +11408,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -11735,6 +11736,26 @@
             "brand"
           ]
         },
+        "linksPlacement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "text",
+            "image"
+          ]
+        },
+        "imageOnMobile": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "above",
+            "below"
+          ]
+        },
         "links": {
           "type": [
             "array",
@@ -11840,7 +11861,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -12463,7 +12485,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -12815,7 +12838,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -14030,7 +14054,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -15327,7 +15352,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -16067,7 +16093,8 @@
                     "enum": [
                       "primary",
                       "secondary",
-                      "text"
+                      "text",
+                      "plain"
                     ]
                   }
                 },
@@ -16396,6 +16423,12 @@
           "type": "boolean"
         },
         "background": {
+          "type": "boolean"
+        },
+        "linksPlacement": {
+          "type": "boolean"
+        },
+        "imageOnMobile": {
           "type": "boolean"
         },
         "links": {

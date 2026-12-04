@@ -307,7 +307,7 @@ export interface HeroBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         id?: string | null;
       }[]
@@ -613,6 +613,8 @@ export interface TextImageBlock {
   imagePosition?: ('left' | 'right') | null;
   layout?: ('split' | 'feature' | 'panel') | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
+  linksPlacement?: ('text' | 'image') | null;
+  imageOnMobile?: ('above' | 'below') | null;
   links?:
     | {
         link?: {
@@ -629,7 +631,7 @@ export interface TextImageBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         id?: string | null;
       }[]
@@ -813,7 +815,7 @@ export interface CallToActionBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         id?: string | null;
       }[]
@@ -1048,7 +1050,7 @@ export interface StatsBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         id?: string | null;
       }[]
@@ -1347,7 +1349,7 @@ export interface PricingBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         id?: string | null;
       }[]
@@ -1645,7 +1647,7 @@ export interface ButtonGroupBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         id?: string | null;
       }[]
@@ -1823,7 +1825,7 @@ export interface FreeformBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          appearance?: ('primary' | 'secondary' | 'text') | null;
+          appearance?: ('primary' | 'secondary' | 'text' | 'plain') | null;
         };
         shapeColor?: ('tint' | 'muted' | 'brand' | 'dark') | null;
         shapeRadius?: ('none' | 'rounded' | 'circle') | null;
@@ -2855,6 +2857,8 @@ export interface TextImageBlockSelect<T extends boolean = true> {
   imagePosition?: T;
   layout?: T;
   background?: T;
+  linksPlacement?: T;
+  imageOnMobile?: T;
   links?:
     | T
     | {

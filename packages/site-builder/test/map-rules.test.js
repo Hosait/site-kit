@@ -81,6 +81,10 @@ test('text with one image, a video, a map, and what becomes a gap', () => {
   const ti = one('<div><img src="/office.jpg" alt="Office"><h2>Who we are</h2><p>A small team in Bergen that builds websites for others.</p></div>')
   assert.equal(ti.block.blockType, 'textImage')
   assert.equal(ti.block.imagePosition, 'left')
+  assert.equal(ti.block.imageOnMobile, undefined) // the picture first, on phones too
+  // The text first in the page: the picture on the right, and below the text on phones.
+  const right = one('<div><h2>Report</h2><p>Our yearly report on what the investments achieved.</p><img src="/cover.jpg" alt="Cover"></div>')
+  assert.deepEqual([right.block.imagePosition, right.block.imageOnMobile], ['right', 'below'])
   assert.equal(one('<div><iframe src="https://www.youtube.com/embed/x"></iframe></div>').block.blockType, 'video')
   assert.equal(one('<div><iframe src="https://www.google.com/maps/embed?pb=1"></iframe></div>').block.provider, 'google-maps')
   assert.equal(one('<div><form><input name="q"></form></div>').block, null)

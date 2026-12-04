@@ -18,7 +18,6 @@ import {
   PeopleComponent,
   QuoteComponent,
   StatsComponent,
-  TextImageComponent,
   TimelineComponent,
 } from './components'
 import { customComponents } from '@site/blocks/custom/components'
@@ -27,6 +26,7 @@ import { FormBlock } from './Form/Component'
 import { CarouselComponent } from './CarouselComponent'
 import { ColumnsComponent } from './ColumnsComponent'
 import { FreeformComponent } from './FreeformComponent'
+import { TextImageComponent } from './TextImageComponent'
 import { ContactCardComponent } from './ContactCardComponent'
 import { EmbedComponent } from './EmbedComponent'
 import {

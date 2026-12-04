@@ -1110,5 +1110,11 @@
   "Søket virket ikke ({error}).": "The search did not work ({error}).",
   "{n} treff": "{n} found",
   "Ingen treff for «{q}».": "Nothing found for «{q}».",
-  "Logg inn for å søke.": "Sign in to search."
+  "Logg inn for å søke.": "Sign in to search.",
+  "Lenkene": "Links",
+  "Under teksten": "Below the text",
+  "Under bildet (bildet lenker dit også)": "Below the picture (the picture links there too)",
+  "Bildet på mobil": "Picture on phones",
+  "Over teksten": "Above the text",
+  "Tekstlenke": "Text link"
 }

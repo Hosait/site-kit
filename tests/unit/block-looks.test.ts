@@ -5,9 +5,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ArticleItems } from '../../src/blocks/ArticleItems'
-import { CardsComponent, HeroComponent, StatsComponent, TextImageComponent } from '../../src/blocks/components'
+import { CardsComponent, HeroComponent, StatsComponent } from '../../src/blocks/components'
 import { pageBlocks } from '../../src/blocks/configs'
 import { LogoWallComponent } from '../../src/blocks/MoreComponents'
+import { TextImageComponent } from '../../src/blocks/TextImageComponent'
 import { t } from '../../src/lib/i18n'
 import { LOOKS, resolveLook } from '../../src/lib/looks'
 import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
@@ -152,4 +153,17 @@ test('text and image: the panel layout puts the text in a tinted box beside the 
   assert.match(panel, /bg-muted[^"]*p-\[var\(--panel-pad-mobile,2rem\)\][\s\S]*Rapport/)
   const split = html(createElement(TextImageComponent, { ...props, block: { ...(block as object), layout: 'split' } as never }))
   assert.doesNotMatch(split, /bg-muted/)
+})
+
+test('text and image: links under the picture (which links there too, out of the tab order), the picture below the text on phones', () => {
+  const links = [{ link: { type: 'custom', url: 'https://example.com/report.pdf', label: 'Last ned rapporten', appearance: 'plain' } }]
+  const block = { blockType: 'textImage', heading: 'Rapport', image: logo(1).image, imagePosition: 'right', layout: 'panel', links } as never
+  const inText = html(createElement(TextImageComponent, { ...props, block }))
+  assert.equal((inText.match(/report\.pdf/g) ?? []).length, 1) // under the text, as before
+  assert.match(inText, /items-start/) // the panel's picture is level with the box's top
+  assert.match(inText, /\[&amp;_\.prose-site&gt;:first-child\]:mt-0|\[&_\.prose-site>:first-child\]:mt-0/)
+  const under = html(createElement(TextImageComponent, { ...props, block: { ...(block as object), linksPlacement: 'image', imageOnMobile: 'below' } as never }))
+  assert.match(under, /<a href="https:\/\/example\.com\/report\.pdf"[^>]*tabindex="-1"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<img/)
+  assert.match(under, /<p class="[^"]*justify-center[^"]*"><a href="https:\/\/example\.com\/report\.pdf"[^>]*>Last ned rapporten<\/a><\/p>/)
+  assert.match(under, /class="order-2 md:order-2"[\s\S]*class="order-1 md:order-1/) // picture below on phones, right from 48rem
 })

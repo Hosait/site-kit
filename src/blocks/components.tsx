@@ -23,7 +23,6 @@ import type {
   Person,
   QuoteBlock,
   StatsBlock,
-  TextImageBlock,
   TimelineBlock,
 } from '@/payload-types'
 import { cn } from '@/utilities/ui'
@@ -110,29 +109,6 @@ export function ContentComponent({ block, site, locale }: BlockProps<ContentBloc
     <Section background={block.background}>
       <div className={cn(block.width === 'wide' ? 'wrap' : 'wrap-text', block.align === 'center' && 'text-center')}>
         <RichText data={block.richText} site={site} locale={locale} className={cn(block.align === 'center' && 'mx-auto')} />
-      </div>
-    </Section>
-  )
-}
-
-/* ---------- Tekst og bilde ---------- */
-
-export function TextImageComponent({ block, site, locale }: BlockProps<TextImageBlock>) {
-  const imageRight = block.imagePosition === 'right'
-  const feature = block.layout === 'feature'
-  const panel = block.layout === 'panel' // the text in a tinted box beside the image
-  return (
-    <Section background={block.background}>
-      <div className={cn('grid items-center gap-8 md:gap-12', feature ? 'wrap-wide md:grid-cols-[1.2fr_1fr]' : panel ? 'wrap-wide md:grid-cols-[1.5fr_1fr]' : 'wrap md:grid-cols-2')}>
-        <div className={cn('overflow-hidden', feature || panel ? 'rounded-sm' : 'rounded-2xl', imageRight && 'md:order-2')}>
-          <Img media={block.image as Media} sizes={feature ? '(min-width: 48rem) 55vw, 100vw' : '(min-width: 48rem) 36rem, 100vw'} className="w-full" />
-        </div>
-        <div className={cn(imageRight && 'md:order-1', panel && 'self-stretch bg-muted p-[var(--panel-pad-mobile,2rem)] md:p-[var(--panel-pad,2.5rem)]')}>
-          {block.eyebrow && <p className="t-eyebrow mb-3 text-brand-text">{block.eyebrow}</p>}
-          {block.heading && <h2 className={cn(feature ? 't-display' : 't-h2', 'mb-6')}>{block.heading}</h2>}
-          <RichText data={block.richText} site={site} locale={locale} className={cn(feature && 'prose-lg [&_p]:t-lead')} />
-          <LinkRow links={block.links} site={site} locale={locale} className="mt-6" />
-        </div>
       </div>
     </Section>
   )

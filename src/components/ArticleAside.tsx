@@ -54,8 +54,10 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
           </div>
         )}
       </div>
-      {/* article.titleLift raises the block above the picture's middle: a bottom margin twice the lift. */}
-      <header className="self-center md:mb-[calc(2*var(--article-title-lift,0rem))]">
+      {/* article.titleLift raises the block above the picture's middle: a bottom margin twice the lift.
+          The grid puts 2rem between rows: the theme's spaces above the title (phones) and the share
+          buttons replace it. */}
+      <header className="mt-[calc(var(--article-title-top-mobile,2rem)_-_2rem)] self-center md:mb-[calc(2*var(--article-title-lift,0rem))] md:mt-0 md:pl-[var(--article-title-inset,0rem)]">
         <p className="t-eyebrow">
           {kind && (
             <>
@@ -68,7 +70,7 @@ export function ArticleAside({ article, site, locale, image: shape }: { article:
         <h1 className="t-h3 t-title mt-4">{article.title}</h1>
         {article.lead && <p className="t-lead mt-6 text-brand-text">{article.lead}</p>}
       </header>
-      <div>
+      <div className="mt-[calc(var(--article-share-top-mobile,2rem)_-_2rem)] md:mt-[calc(var(--article-share-top,2rem)_-_2rem)]">
         <p className="t-eyebrow">{s.share}</p>
         <ul className="mt-2 flex gap-[var(--share-gap,0.25rem)]">
           {shareLinks(url, article.title, locale).map((l) => (
