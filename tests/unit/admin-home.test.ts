@@ -33,7 +33,10 @@ test('each role sees only what it can use in the sidebar', () => {
 test('the dashboard starts with the work each role has', () => {
   assert.deepEqual(slugs('editor'), ['work-actions', 'work-review', 'work-drafts', 'content-health', 'work-submissions', 'collections'])
   assert.deepEqual(slugs('reviewer'), ['work-review', 'collections'])
-  assert.deepEqual(slugs('admin').slice(-2), ['recent-changes', 'collections'])
+  // Before the site is served on its own domain, the move checklist is part of the work.
+  assert.deepEqual(slugs('admin').slice(-3), ['recent-changes', 'move-checklist', 'collections'])
+  assert.ok(slugs('publisher').includes('move-checklist'))
+  assert.ok(!slugs('editor').includes('move-checklist'))
   assert.deepEqual(slugs(undefined), ['collections'])
 })
 

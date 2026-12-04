@@ -142,11 +142,13 @@ export interface Config {
   globals: {
     'analytics-settings': AnalyticsSetting;
     appearance: Appearance;
+    'move-checklist': MoveChecklist;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'analytics-settings': AnalyticsSettingsSelect<false> | AnalyticsSettingsSelect<true>;
     appearance: AppearanceSelect<false> | AppearanceSelect<true>;
+    'move-checklist': MoveChecklistSelect<false> | MoveChecklistSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'no' | 'en';
@@ -157,6 +159,7 @@ export interface Config {
     'work-submissions': WorkSubmissionsWidget;
     'content-health': ContentHealthWidget;
     'recent-changes': RecentChangesWidget;
+    'move-checklist': MoveChecklistWidget;
     collections: CollectionsWidget;
   };
   user: User;
@@ -4851,6 +4854,103 @@ export interface Appearance {
   createdAt?: string | null;
 }
 /**
+ * What has to be done before and after the domain moves to Hosait.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "move-checklist".
+ */
+export interface MoveChecklist {
+  id: number;
+  /**
+   * Without www, for example company.com.
+   */
+  domain?: string | null;
+  /**
+   * The records Hosait shows under Settings → Domains. They go in the e-mail and are used to check that the domain points the right way.
+   */
+  targets?:
+    | {
+        name: '@' | 'www';
+        type: 'A' | 'AAAA' | 'CNAME' | 'ALIAS';
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * As it should read in the e-mail, for example “Tuesday 12 January at 09:00”.
+   */
+  when?: string | null;
+  /**
+   * Name and phone, at the end of the e-mail.
+   */
+  contact?: string | null;
+  /**
+   * What you do yourself. Tick and save.
+   */
+  done?: {
+    /**
+     * Before the switch
+     */
+    hosaitDomain?: boolean | null;
+    /**
+     * Before the switch
+     */
+    qualityChecks?: boolean | null;
+    /**
+     * Before the switch
+     */
+    redirects?: boolean | null;
+    /**
+     * Before the switch
+     */
+    forms?: boolean | null;
+    /**
+     * Before the switch
+     */
+    backup?: boolean | null;
+    /**
+     * Before the switch
+     */
+    access?: boolean | null;
+    /**
+     * Before the switch
+     */
+    dnsOrdered?: boolean | null;
+    /**
+     * After the switch
+     */
+    launchOnDomain?: boolean | null;
+    /**
+     * After the switch
+     */
+    sitemap?: boolean | null;
+    /**
+     * After the switch
+     */
+    oldHosting?: boolean | null;
+  };
+  baseline?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastCheck?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -5084,6 +5184,42 @@ export interface AppearanceSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "move-checklist_select".
+ */
+export interface MoveChecklistSelect<T extends boolean = true> {
+  domain?: T;
+  targets?:
+    | T
+    | {
+        name?: T;
+        type?: T;
+        value?: T;
+        id?: T;
+      };
+  when?: T;
+  contact?: T;
+  done?:
+    | T
+    | {
+        hosaitDomain?: T;
+        qualityChecks?: T;
+        redirects?: T;
+        forms?: T;
+        backup?: T;
+        access?: T;
+        dnsOrdered?: T;
+        launchOnDomain?: T;
+        sitemap?: T;
+        oldHosting?: T;
+      };
+  baseline?: T;
+  lastCheck?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -5147,6 +5283,16 @@ export interface ContentHealthWidget {
  * via the `definition` "recent-changes_widget".
  */
 export interface RecentChangesWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "move-checklist_widget".
+ */
+export interface MoveChecklistWidget {
   data?: {
     [k: string]: unknown;
   };

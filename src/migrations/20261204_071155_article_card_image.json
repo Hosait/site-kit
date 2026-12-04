@@ -85618,6 +85618,24 @@
           "primaryKey": false,
           "notNull": false
         },
+        "gsections_id": {
+          "name": "gsections_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "page_templates_id": {
+          "name": "page_templates_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "section_presets_id": {
+          "name": "section_presets_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "articles_id": {
           "name": "articles_id",
           "type": "integer",
@@ -85642,38 +85660,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "gsections_id": {
-          "name": "gsections_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "page_templates_id": {
-          "name": "page_templates_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "section_presets_id": {
-          "name": "section_presets_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "site_fonts_id": {
           "name": "site_fonts_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "forms_id": {
-          "name": "forms_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "form_submissions_id": {
-          "name": "form_submissions_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -85690,6 +85678,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "comments_id": {
+          "name": "comments_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "content_audit_log_id": {
           "name": "content_audit_log_id",
           "type": "integer",
@@ -85698,18 +85692,6 @@
         },
         "ai_requests_id": {
           "name": "ai_requests_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "redirects_id": {
-          "name": "redirects_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "comments_id": {
-          "name": "comments_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -85752,6 +85734,24 @@
         },
         "audit_log_id": {
           "name": "audit_log_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "redirects_id": {
+          "name": "redirects_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "forms_id": {
+          "name": "forms_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "form_submissions_id": {
+          "name": "form_submissions_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -85824,6 +85824,51 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_gsections_id_idx": {
+          "name": "payload_locked_documents_rels_gsections_id_idx",
+          "columns": [
+            {
+              "expression": "gsections_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_page_templates_id_idx": {
+          "name": "payload_locked_documents_rels_page_templates_id_idx",
+          "columns": [
+            {
+              "expression": "page_templates_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_section_presets_id_idx": {
+          "name": "payload_locked_documents_rels_section_presets_id_idx",
+          "columns": [
+            {
+              "expression": "section_presets_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_articles_id_idx": {
           "name": "payload_locked_documents_rels_articles_id_idx",
           "columns": [
@@ -85884,86 +85929,11 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_gsections_id_idx": {
-          "name": "payload_locked_documents_rels_gsections_id_idx",
-          "columns": [
-            {
-              "expression": "gsections_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_page_templates_id_idx": {
-          "name": "payload_locked_documents_rels_page_templates_id_idx",
-          "columns": [
-            {
-              "expression": "page_templates_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_section_presets_id_idx": {
-          "name": "payload_locked_documents_rels_section_presets_id_idx",
-          "columns": [
-            {
-              "expression": "section_presets_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_site_fonts_id_idx": {
           "name": "payload_locked_documents_rels_site_fonts_id_idx",
           "columns": [
             {
               "expression": "site_fonts_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_forms_id_idx": {
-          "name": "payload_locked_documents_rels_forms_id_idx",
-          "columns": [
-            {
-              "expression": "forms_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_form_submissions_id_idx": {
-          "name": "payload_locked_documents_rels_form_submissions_id_idx",
-          "columns": [
-            {
-              "expression": "form_submissions_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -86004,6 +85974,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_comments_id_idx": {
+          "name": "payload_locked_documents_rels_comments_id_idx",
+          "columns": [
+            {
+              "expression": "comments_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_content_audit_log_id_idx": {
           "name": "payload_locked_documents_rels_content_audit_log_id_idx",
           "columns": [
@@ -86024,36 +86009,6 @@
           "columns": [
             {
               "expression": "ai_requests_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_redirects_id_idx": {
-          "name": "payload_locked_documents_rels_redirects_id_idx",
-          "columns": [
-            {
-              "expression": "redirects_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_comments_id_idx": {
-          "name": "payload_locked_documents_rels_comments_id_idx",
-          "columns": [
-            {
-              "expression": "comments_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -86169,6 +86124,51 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_redirects_id_idx": {
+          "name": "payload_locked_documents_rels_redirects_id_idx",
+          "columns": [
+            {
+              "expression": "redirects_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_forms_id_idx": {
+          "name": "payload_locked_documents_rels_forms_id_idx",
+          "columns": [
+            {
+              "expression": "forms_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_form_submissions_id_idx": {
+          "name": "payload_locked_documents_rels_form_submissions_id_idx",
+          "columns": [
+            {
+              "expression": "form_submissions_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_payload_folders_id_idx": {
           "name": "payload_locked_documents_rels_payload_folders_id_idx",
           "columns": [
@@ -86205,6 +86205,45 @@
           "tableTo": "pages",
           "columnsFrom": [
             "pages_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_global_sections_fk": {
+          "name": "payload_locked_documents_rels_global_sections_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "gsections",
+          "columnsFrom": [
+            "gsections_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_page_templates_fk": {
+          "name": "payload_locked_documents_rels_page_templates_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "page_templates",
+          "columnsFrom": [
+            "page_templates_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_section_presets_fk": {
+          "name": "payload_locked_documents_rels_section_presets_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "section_presets",
+          "columnsFrom": [
+            "section_presets_id"
           ],
           "columnsTo": [
             "id"
@@ -86264,77 +86303,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_global_sections_fk": {
-          "name": "payload_locked_documents_rels_global_sections_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "gsections",
-          "columnsFrom": [
-            "gsections_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_page_templates_fk": {
-          "name": "payload_locked_documents_rels_page_templates_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "page_templates",
-          "columnsFrom": [
-            "page_templates_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_section_presets_fk": {
-          "name": "payload_locked_documents_rels_section_presets_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "section_presets",
-          "columnsFrom": [
-            "section_presets_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
         "payload_locked_documents_rels_site_fonts_fk": {
           "name": "payload_locked_documents_rels_site_fonts_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "site_fonts",
           "columnsFrom": [
             "site_fonts_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_forms_fk": {
-          "name": "payload_locked_documents_rels_forms_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "forms",
-          "columnsFrom": [
-            "forms_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_form_submissions_fk": {
-          "name": "payload_locked_documents_rels_form_submissions_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "form_submissions",
-          "columnsFrom": [
-            "form_submissions_id"
           ],
           "columnsTo": [
             "id"
@@ -86368,6 +86342,19 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
+        "payload_locked_documents_rels_comments_fk": {
+          "name": "payload_locked_documents_rels_comments_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "comments",
+          "columnsFrom": [
+            "comments_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
         "payload_locked_documents_rels_content_audit_log_fk": {
           "name": "payload_locked_documents_rels_content_audit_log_fk",
           "tableFrom": "payload_locked_documents_rels",
@@ -86387,32 +86374,6 @@
           "tableTo": "ai_requests",
           "columnsFrom": [
             "ai_requests_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_redirects_fk": {
-          "name": "payload_locked_documents_rels_redirects_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "redirects",
-          "columnsFrom": [
-            "redirects_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_comments_fk": {
-          "name": "payload_locked_documents_rels_comments_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "comments",
-          "columnsFrom": [
-            "comments_id"
           ],
           "columnsTo": [
             "id"
@@ -86504,6 +86465,45 @@
           "tableTo": "audit_log",
           "columnsFrom": [
             "audit_log_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_redirects_fk": {
+          "name": "payload_locked_documents_rels_redirects_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "redirects",
+          "columnsFrom": [
+            "redirects_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_forms_fk": {
+          "name": "payload_locked_documents_rels_forms_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "forms",
+          "columnsFrom": [
+            "forms_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_form_submissions_fk": {
+          "name": "payload_locked_documents_rels_form_submissions_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "form_submissions",
+          "columnsFrom": [
+            "form_submissions_id"
           ],
           "columnsTo": [
             "id"
@@ -89096,6 +89096,223 @@
         },
         "stats": {
           "name": "stats",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.move_checklist_targets": {
+      "name": "move_checklist_targets",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "enum_move_checklist_targets_name",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "enum_move_checklist_targets_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "move_checklist_targets_order_idx": {
+          "name": "move_checklist_targets_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "move_checklist_targets_parent_id_idx": {
+          "name": "move_checklist_targets_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "move_checklist_targets_parent_id_fk": {
+          "name": "move_checklist_targets_parent_id_fk",
+          "tableFrom": "move_checklist_targets",
+          "tableTo": "move_checklist",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.move_checklist": {
+      "name": "move_checklist",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "domain": {
+          "name": "domain",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "when": {
+          "name": "when",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact": {
+          "name": "contact",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_hosait_domain": {
+          "name": "done_hosait_domain",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_quality_checks": {
+          "name": "done_quality_checks",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_redirects": {
+          "name": "done_redirects",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_forms": {
+          "name": "done_forms",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_backup": {
+          "name": "done_backup",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_access": {
+          "name": "done_access",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_dns_ordered": {
+          "name": "done_dns_ordered",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_launch_on_domain": {
+          "name": "done_launch_on_domain",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_sitemap": {
+          "name": "done_sitemap",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "done_old_hosting": {
+          "name": "done_old_hosting",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "baseline": {
+          "name": "baseline",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_check": {
+          "name": "last_check",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
@@ -94695,114 +94912,6 @@
       "values": [
         "no",
         "en"
-      ]
-    },
-    "public.enum_articles_site": {
-      "name": "enum_articles_site",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum_articles_kind": {
-      "name": "enum_articles_kind",
-      "schema": "public",
-      "values": [
-        "news",
-        "blog"
-      ]
-    },
-    "public.enum_articles_workflow": {
-      "name": "enum_articles_workflow",
-      "schema": "public",
-      "values": [
-        "draft",
-        "in-review",
-        "approved",
-        "changes-requested"
-      ]
-    },
-    "public.enum_articles_status": {
-      "name": "enum_articles_status",
-      "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
-    },
-    "public.enum__articles_v_version_site": {
-      "name": "enum__articles_v_version_site",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum__articles_v_version_kind": {
-      "name": "enum__articles_v_version_kind",
-      "schema": "public",
-      "values": [
-        "news",
-        "blog"
-      ]
-    },
-    "public.enum__articles_v_version_workflow": {
-      "name": "enum__articles_v_version_workflow",
-      "schema": "public",
-      "values": [
-        "draft",
-        "in-review",
-        "approved",
-        "changes-requested"
-      ]
-    },
-    "public.enum__articles_v_version_status": {
-      "name": "enum__articles_v_version_status",
-      "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
-    },
-    "public.enum__articles_v_published_locale": {
-      "name": "enum__articles_v_published_locale",
-      "schema": "public",
-      "values": [
-        "no",
-        "en"
-      ]
-    },
-    "public.enum_people_site": {
-      "name": "enum_people_site",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum_documents_sites": {
-      "name": "enum_documents_sites",
-      "schema": "public",
-      "values": [
-        "main"
-      ]
-    },
-    "public.enum_documents_doc_type": {
-      "name": "enum_documents_doc_type",
-      "schema": "public",
-      "values": [
-        "brochure",
-        "datasheet",
-        "manual",
-        "certificate",
-        "other"
-      ]
-    },
-    "public.enum_documents_language": {
-      "name": "enum_documents_language",
-      "schema": "public",
-      "values": [
-        "no",
-        "en",
-        "multi"
       ]
     },
     "public.enum_gsections_blocks_hero_links_link_type": {
@@ -105767,21 +105876,112 @@
         "main"
       ]
     },
-    "public.enum_forms_confirmation_type": {
-      "name": "enum_forms_confirmation_type",
+    "public.enum_articles_site": {
+      "name": "enum_articles_site",
       "schema": "public",
       "values": [
-        "message",
-        "redirect"
+        "main"
       ]
     },
-    "public.enum_forms_retention": {
-      "name": "enum_forms_retention",
+    "public.enum_articles_kind": {
+      "name": "enum_articles_kind",
       "schema": "public",
       "values": [
-        "default",
-        "days",
-        "keep"
+        "news",
+        "blog"
+      ]
+    },
+    "public.enum_articles_workflow": {
+      "name": "enum_articles_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
+      ]
+    },
+    "public.enum_articles_status": {
+      "name": "enum_articles_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "published"
+      ]
+    },
+    "public.enum__articles_v_version_site": {
+      "name": "enum__articles_v_version_site",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
+    "public.enum__articles_v_version_kind": {
+      "name": "enum__articles_v_version_kind",
+      "schema": "public",
+      "values": [
+        "news",
+        "blog"
+      ]
+    },
+    "public.enum__articles_v_version_workflow": {
+      "name": "enum__articles_v_version_workflow",
+      "schema": "public",
+      "values": [
+        "draft",
+        "in-review",
+        "approved",
+        "changes-requested"
+      ]
+    },
+    "public.enum__articles_v_version_status": {
+      "name": "enum__articles_v_version_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "published"
+      ]
+    },
+    "public.enum__articles_v_published_locale": {
+      "name": "enum__articles_v_published_locale",
+      "schema": "public",
+      "values": [
+        "no",
+        "en"
+      ]
+    },
+    "public.enum_people_site": {
+      "name": "enum_people_site",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
+    "public.enum_documents_sites": {
+      "name": "enum_documents_sites",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
+    "public.enum_documents_doc_type": {
+      "name": "enum_documents_doc_type",
+      "schema": "public",
+      "values": [
+        "brochure",
+        "datasheet",
+        "manual",
+        "certificate",
+        "other"
+      ]
+    },
+    "public.enum_documents_language": {
+      "name": "enum_documents_language",
+      "schema": "public",
+      "values": [
+        "no",
+        "en",
+        "multi"
       ]
     },
     "public.enum_site_settings_nav_children_link_type": {
@@ -105858,6 +106058,13 @@
         "reviewer"
       ]
     },
+    "public.enum_comments_site": {
+      "name": "enum_comments_site",
+      "schema": "public",
+      "values": [
+        "main"
+      ]
+    },
     "public.enum_content_audit_log_operation": {
       "name": "enum_content_audit_log_operation",
       "schema": "public",
@@ -105901,11 +106108,21 @@
         "custom"
       ]
     },
-    "public.enum_comments_site": {
-      "name": "enum_comments_site",
+    "public.enum_forms_confirmation_type": {
+      "name": "enum_forms_confirmation_type",
       "schema": "public",
       "values": [
-        "main"
+        "message",
+        "redirect"
+      ]
+    },
+    "public.enum_forms_retention": {
+      "name": "enum_forms_retention",
+      "schema": "public",
+      "values": [
+        "default",
+        "days",
+        "keep"
       ]
     },
     "public.enum_payload_jobs_log_task_slug": {
@@ -106648,6 +106865,24 @@
       "values": [
         "no",
         "en"
+      ]
+    },
+    "public.enum_move_checklist_targets_name": {
+      "name": "enum_move_checklist_targets_name",
+      "schema": "public",
+      "values": [
+        "@",
+        "www"
+      ]
+    },
+    "public.enum_move_checklist_targets_type": {
+      "name": "enum_move_checklist_targets_type",
+      "schema": "public",
+      "values": [
+        "A",
+        "AAAA",
+        "CNAME",
+        "ALIAS"
       ]
     }
   },

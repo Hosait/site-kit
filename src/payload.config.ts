@@ -16,6 +16,7 @@ import { ContentAuditLog } from './collections/ContentAuditLog'
 import { withAudit } from './collections/editorial/audit'
 import { AnalyticsDaily, AnalyticsEvents, AnalyticsSalts, AnalyticsSettings, AuditLog, ConsentLog } from './collections/Analytics'
 import { Appearance } from './collections/Appearance'
+import { MoveChecklist } from './collections/MoveChecklist'
 import { SiteFonts } from './collections/SiteFonts'
 import { jobs } from './jobs'
 import { migrations } from './migrations'
@@ -114,7 +115,7 @@ export const kitConfig: Config = {
     ConsentLog,
     AuditLog,
   ],
-  globals: [AnalyticsSettings, Appearance],
+  globals: [AnalyticsSettings, Appearance, MoveChecklist],
   // /api/admin-search: the search in the admin's top bar.
   endpoints: [adminSearchEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
