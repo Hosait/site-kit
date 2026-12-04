@@ -82,6 +82,7 @@ export interface Config {
     users: User;
     'content-audit-log': ContentAuditLog;
     'ai-requests': AiRequest;
+    'ai-keys': AiKey;
     redirects: Redirect;
     comments: Comment;
     'plan-records': PlanRecord;
@@ -119,6 +120,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
     'ai-requests': AiRequestsSelect<false> | AiRequestsSelect<true>;
+    'ai-keys': AiKeysSelect<false> | AiKeysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     'plan-records': PlanRecordsSelect<false> | PlanRecordsSelect<true>;
@@ -279,6 +281,14 @@ export interface Page {
    * When the page title shows in a gray band at the top: the text there. Empty = the title of the top-level page.
    */
   bandTitle?: string | null;
+  /**
+   * When the page title is otherwise shown in a grey band at the top: not on this page.
+   */
+  hideBand?: boolean | null;
+  /**
+   * The headings in the text (Heading 2) as links: beside the text on large screens, in a strip at the top on smaller ones.
+   */
+  contents?: boolean | null;
   backLink?: boolean | null;
   workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
   submittedBy?: (number | null) | User;
@@ -291,7 +301,7 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
-  variant?: ('text' | 'image' | 'split' | 'panel' | 'wordmark') | null;
+  variant?: ('text' | 'image' | 'split' | 'panel' | 'aside' | 'wordmark') | null;
   eyebrow?: string | null;
   /**
    * Shown in blue, e.g. «WE BUILD A BRIGHTER».
@@ -530,7 +540,7 @@ export interface User {
    */
   analyticsAccess?: boolean | null;
   /**
-   * Opens pages in the visual editor, with fewer options (appearance, background and images). Can also be toggled at the top of the visual editor («Simple» / «Advanced»). The form is always one click away («Open form»).
+   * Fewer options in the visual editor (appearance, background and images). Can also be toggled at the top of the editor («Simple» / «Advanced»). The form is always one click away («All fields»).
    */
   simpleMode?: boolean | null;
   updatedAt: string;
@@ -1107,6 +1117,10 @@ export interface FactsBlock {
       }[]
     | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
+  /**
+   * «Site default» follows the choice for the whole site.
+   */
+  look?: ('auto' | 'box' | 'row') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -2233,7 +2247,11 @@ export interface ContentAuditLog {
   /**
    * Empty when a person made the change themselves.
    */
-  via?: 'ai' | null;
+  via?: ('ai' | 'mcp') | null;
+  /**
+   * The start of the key an AI tool used.
+   */
+  aiKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2266,6 +2284,27 @@ export interface AiRequest {
   inputTokens?: number | null;
   outputTokens?: number | null;
   costUsd?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Personal keys that let your own AI tool read the site and save drafts. Everything it changes has to be approved and published by a person.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-keys".
+ */
+export interface AiKey {
+  id: number;
+  name: string;
+  user?: (number | null) | User;
+  prefix?: string | null;
+  hash?: string | null;
+  expiresAt: string;
+  lastUsedAt?: string | null;
+  /**
+   * The key no longer works. This cannot be undone.
+   */
+  revoked?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2652,6 +2691,10 @@ export interface PayloadLockedDocument {
         value: number | AiRequest;
       } | null)
     | ({
+        relationTo: 'ai-keys';
+        value: number | AiKey;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -2798,6 +2841,8 @@ export interface PagesSelect<T extends boolean = true> {
   summary?: T;
   hideFromNav?: T;
   bandTitle?: T;
+  hideBand?: T;
+  contents?: T;
   backLink?: T;
   workflow?: T;
   submittedBy?: T;
@@ -3135,6 +3180,7 @@ export interface FactsBlockSelect<T extends boolean = true> {
         id?: T;
       };
   background?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -4233,6 +4279,7 @@ export interface ContentAuditLogSelect<T extends boolean = true> {
   site?: T;
   changedFields?: T;
   via?: T;
+  aiKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4254,6 +4301,21 @@ export interface AiRequestsSelect<T extends boolean = true> {
   inputTokens?: T;
   outputTokens?: T;
   costUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-keys_select".
+ */
+export interface AiKeysSelect<T extends boolean = true> {
+  name?: T;
+  user?: T;
+  prefix?: T;
+  hash?: T;
+  expiresAt?: T;
+  lastUsedAt?: T;
+  revoked?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4850,6 +4912,10 @@ export interface Appearance {
      * Empty: the kit default.
      */
     imageGrid?: ('photos' | 'icons') | null;
+    /**
+     * Empty: the kit default.
+     */
+    facts?: ('box' | 'row') | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5178,6 +5244,7 @@ export interface AppearanceSelect<T extends boolean = true> {
         logoWall?: T;
         cards?: T;
         imageGrid?: T;
+        facts?: T;
       };
   _status?: T;
   updatedAt?: T;

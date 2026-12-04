@@ -104,6 +104,31 @@ function articleOf($, $main) {
   return { ...(article ? { article } : {}), ...(day ? { published: day } : {}) }
 }
 
+/**
+ * An «In this page» list: a nav in the main content with two links or more, all to places on this
+ * page (`#part` or the page's own address with one), most of them named as the page's h2 headings
+ * (the kit's contents list is made from those). A run of plain links in the text is a list inside
+ * the page, not one beside it, and is left to the text.
+ */
+function inPageNav($, $main, url) {
+  const here = new URL(url).pathname.replace(/\/$/, '')
+  const toHere = (href) => {
+    try {
+      const u = new URL(href, url)
+      return u.hash.length > 1 && u.pathname.replace(/\/$/, '') === here
+    } catch {
+      return false
+    }
+  }
+  const norm = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase()
+  const h2s = new Set($main.find('h2').toArray().map((h) => norm($(h).text())))
+  return $main.find('nav, [role=navigation]').toArray().some((g) => {
+    const links = $(g).find('a[href]').toArray()
+    if (links.length < 2 || !links.every((a) => toHere(String($(a).attr('href'))))) return false
+    return links.filter((a) => h2s.has(norm($(a).text()))).length * 2 >= links.length
+  })
+}
+
 /** @param {string} html @param {string} url */
 export function extractPage(html, url) {
   const $ = load(html)
@@ -129,6 +154,8 @@ export function extractPage(html, url) {
     textLength: main.text().replace(/\s+/g, ' ').trim().length,
     images: $main.find('img').toArray().map((img) => ({ src: imageSrc($(img), url), alt: String($(img).attr('alt') ?? '').trim() })).filter((i) => i.src),
     links: [...new Set(links($, $main, url).map((l) => l.href))],
+    // An «In this page» list: a nav in the main content whose links all go to places on the page.
+    ...(inPageNav($, $main, url) ? { inPageNav: true } : {}),
     template: tpl.id,
     // The main content's sections as element signatures, for describing the template.
     outline: tpl.outline,

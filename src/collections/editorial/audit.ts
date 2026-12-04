@@ -12,12 +12,15 @@ type Row = {
   changedFields: string[]
 }
 
+const via = (c: Record<string, unknown>) =>
+  c.via === 'ai' ? { via: 'ai' as const } : c.via === 'mcp' ? { via: 'mcp' as const, aiKey: typeof c.aiKey === 'string' ? c.aiKey : null } : {}
+
 async function write(req: Parameters<CollectionAfterChangeHook>[0]['req'], row: Row) {
   // Same request and transaction as the change: a change is saved together with its row or not at all.
   await req.payload.create({
     collection: 'content-audit-log',
-    // `via: 'ai'`: saved by «Beskriv endringen» (src/collections/editorial/aiEdit.ts) for this user.
-    data: { ...row, user: req.user?.id ?? null, actor: req.user?.email ?? 'system', ...(req.context.via === 'ai' ? { via: 'ai' as const } : {}) },
+    // `via`: saved by «Beskriv endringen» (aiEdit.ts) or by an AI tool with this user's key (src/collections/mcp/).
+    data: { ...row, user: req.user?.id ?? null, actor: req.user?.email ?? 'system', ...via(req.context) },
     overrideAccess: true,
     req,
   })

@@ -130,6 +130,24 @@ test('an article gets a list picture when the old list shows another crop or pho
   assert.equal(art('b').cardImage, undefined)
 })
 
+test('a page with an «In this page» list gets the contents list, in kits that have it', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'map-contents-'))
+  const pages = [
+    { ...page('/case', { lang: 'en', title: 'Case | Acme', main: '<h2>Background</h2><p>Some text.</p><h2>Results</h2><p>More.</p>' }), inPageNav: true },
+    page('/other', { lang: 'en', title: 'Other | Acme', main: '<h2>Other</h2><p>Text.</p>' }),
+  ]
+  fs.writeFileSync(path.join(out, 'extract.json'), JSON.stringify({ version: 1, source: OLD + '/', pages, templates: [], nav: [], footer: { text: '', links: [] } }))
+  fs.writeFileSync(path.join(out, 'inventory.json'), JSON.stringify({ version: 1, source: OLD + '/', pages: [] }))
+  const schema = (props) => ({ definitions: { text: { propertyNames: { enum: ['en'] } } }, properties: { pages: { items: { properties: props } } } })
+  const planFile = path.join(out, 'plan.json')
+  const ofPage = (slug) => JSON.parse(fs.readFileSync(planFile, 'utf8')).pages.find((p) => p.slug?.en === slug)
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: schema({ contents: {} }) })
+  assert.equal(ofPage('case').contents, true)
+  assert.equal(ofPage('other').contents, undefined)
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: schema({}) })
+  assert.equal(ofPage('case').contents, undefined)
+})
+
 test('the same picture at another size or format is the same picture; another crop is not', () => {
   assert.ok(samePicture('https://i.example/p.jpg?w=640&h=480', 'https://i.example/p.jpg?w=1400&fm=webp'))
   assert.ok(samePicture('https://acme.no/wp-content/uploads/p-300x200.jpg', 'https://acme.no/wp-content/uploads/p.jpg'))

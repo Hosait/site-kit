@@ -1,5 +1,6 @@
 'use client'
 
+import { DefaultCell, useConfig } from '@payloadcms/ui'
 import type { DefaultCellComponentProps } from 'payload'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
@@ -17,4 +18,14 @@ export function AddressCell({ cellData }: DefaultCellComponentProps) {
 export function WorkflowCell({ cellData }: DefaultCellComponentProps) {
   const { t } = useAdminText()
   return isWorkflowState(cellData) && cellData !== 'draft' ? <span>{t(WORKFLOW_LABELS[cellData])}</span> : null
+}
+
+/**
+ * A page's title in the list links to the visual editor, where pages are edited; «Alle felt» there
+ * opens the form. Pickers (onClick) and the trash keep Payload's own behaviour.
+ */
+export function PageTitleCell(props: DefaultCellComponentProps) {
+  const { config } = useConfig()
+  const visual = props.link && !props.onClick && props.viewType !== 'trash' && props.rowData?.id != null
+  return <DefaultCell {...props} linkURL={visual ? `${config.routes.admin}/visual/pages/${props.rowData.id}` : props.linkURL} />
 }

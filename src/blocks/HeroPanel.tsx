@@ -37,3 +37,21 @@ export function HeroPanel({
     </section>
   )
 }
+
+/**
+ * Hero «aside» («Bilde til venstre, tekst ved siden av»): the article layout's columns and spaces
+ * (ArticleAside), so a page like a case study starts as the site's articles do.
+ */
+export function HeroAside({ block, media, H, site, locale, isFirst }: { block: HeroBlock; media: Media; H: 'h1' | 'h2'; site: SiteKey; locale: Locale; isFirst?: boolean }) {
+  return (
+    <section className="wrap-wide grid gap-x-8 gap-y-8 pb-6 pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pt-[var(--article-top,3rem)]">
+      <Img media={media} priority={isFirst} sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
+      <div className="self-center">
+        <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} className="mb-4" />
+        {block.heading && <H className={cn('t-h3 t-title', alignClass(block.align))}>{block.heading}</H>}
+        {block.text && <p className={cn('t-lead mt-6', alignClass(block.align))}>{block.text}</p>}
+        <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />
+      </div>
+    </section>
+  )
+}

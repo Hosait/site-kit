@@ -24,7 +24,7 @@ export function TextImageComponent({ block, site, locale }: BlockProps<TextImage
   )
   return (
     <Section background={block.background}>
-      <div className={cn('grid gap-8 md:gap-12', panel ? 'items-start' : 'items-center', feature ? 'wrap-wide md:grid-cols-[1.2fr_1fr]' : panel ? 'wrap-wide md:grid-cols-[1.5fr_1fr]' : 'wrap md:grid-cols-2')}>
+      <div className={cn('ti-grid grid gap-8 md:gap-12', panel ? 'items-start' : 'items-center', feature ? 'wrap-wide md:grid-cols-[1.2fr_1fr]' : panel ? 'wrap-wide md:grid-cols-[1.5fr_1fr]' : 'wrap md:grid-cols-2')}>
         <div className={cn(imageBelow ? 'order-2' : 'order-1', imageRight ? 'md:order-2' : 'md:order-1')}>
           <div className={cn('overflow-hidden', feature || panel ? 'rounded-sm' : 'rounded-2xl')}>
             {underImage ? (

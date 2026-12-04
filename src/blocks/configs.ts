@@ -53,6 +53,7 @@ export const Hero: Block = {
         { label: 'Stort bilde med tekst over', value: 'image' },
         { label: 'Tekst og bilde side om side', value: 'split' },
         { label: 'Bilde til venstre, tekst i farget felt', value: 'panel' },
+        { label: 'Bilde til venstre, tekst ved siden av (som artikler)', value: 'aside' },
         { label: 'Stort navnetrekk (ordmerke), bilde under', value: 'wordmark' },
       ],
     },
@@ -476,6 +477,7 @@ export const Facts: Block = {
         },
       ],
     },
+    lookField('facts'),
     background,
   ],
 }

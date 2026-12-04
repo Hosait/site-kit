@@ -27,36 +27,48 @@ export const workflowEndpoint = (slug: Slug): Endpoint => ({
     if (!user) return reply(401, { error: msg('Logg inn for å fortsette.') })
     await addDataAndFileToRequest(req)
     const { action, message } = (req.data ?? {}) as { action?: unknown; message?: unknown }
-    if (!isWorkflowAction(action)) return reply(400, { error: msg('Ukjent handling.') })
-    const id = Number(req.routeParams?.id)
-    if (!Number.isInteger(id)) return reply(400, { error: msg('Mangler dokument.') })
-
-    const doc = await req.payload.findByID({ collection: slug, id, draft: true, depth: 0, overrideAccess: true, req }).catch(() => null)
-    if (!doc || !belongsToSite(user, doc.site, SINGLE_SITE)) return reply(404, { error: msg('Fant ikke dokumentet.') })
-
-    const step = transition(stateOf(doc.workflow), action, { edit: canEditContent(user), review: canReview(user) })
-    if (!step.ok) return reply(step.reason === 'not-allowed' ? 403 : 409, { error: step.message })
-
-    const note = typeof message === 'string' ? message.trim().slice(0, 2000) : ''
-    const submitter = typeof doc.submittedBy === 'object' ? doc.submittedBy?.id : doc.submittedBy
-    await req.payload.update({
-      collection: slug,
-      id,
-      data: { workflow: step.to, ...(action === 'submit' ? { submittedBy: user.id } : {}) },
-      draft: true,
-      depth: 0,
-      overrideAccess: true,
-      context: { workflowTransition: true },
-      req,
-    })
-    if (note) {
-      await req.payload.create({ collection: 'comments', data: { doc: { relationTo: slug, value: id }, text: note }, overrideAccess: true, req })
-    }
-
-    const target = { collection: slug, id, title: doc.title ?? String(id), site: doc.site }
-    let notified = 0
-    if (action === 'submit') notified = (await emailReviewers(req.payload, target, user)).sent
-    else if (await emailRequester(req.payload, target, submitter, action === 'approve', user, note)) notified = 1
-    return reply(200, { ok: true, workflow: step.to, notified })
+    const out = await runWorkflow(req, user, slug, Number(req.routeParams?.id), action, message)
+    return reply(out.status, out.body)
   },
 })
+
+/** A workflow step for `user` (also the site MCP's submit_for_approval): the HTTP status and the reply. */
+export async function runWorkflow(
+  req: PayloadRequest,
+  user: User,
+  slug: Slug,
+  id: number,
+  action: unknown,
+  message: unknown,
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  if (!isWorkflowAction(action)) return { status: 400, body: { error: msg('Ukjent handling.') } }
+  if (!Number.isInteger(id)) return { status: 400, body: { error: msg('Mangler dokument.') } }
+
+  const doc = await req.payload.findByID({ collection: slug, id, draft: true, depth: 0, overrideAccess: true, req }).catch(() => null)
+  if (!doc || !belongsToSite(user, doc.site, SINGLE_SITE)) return { status: 404, body: { error: msg('Fant ikke dokumentet.') } }
+
+  const step = transition(stateOf(doc.workflow), action, { edit: canEditContent(user), review: canReview(user) })
+  if (!step.ok) return { status: step.reason === 'not-allowed' ? 403 : 409, body: { error: step.message } }
+
+  const note = typeof message === 'string' ? message.trim().slice(0, 2000) : ''
+  const submitter = typeof doc.submittedBy === 'object' ? doc.submittedBy?.id : doc.submittedBy
+  await req.payload.update({
+    collection: slug,
+    id,
+    data: { workflow: step.to, ...(action === 'submit' ? { submittedBy: user.id } : {}) },
+    draft: true,
+    depth: 0,
+    overrideAccess: true,
+    context: { workflowTransition: true },
+    req,
+  })
+  if (note) {
+    await req.payload.create({ collection: 'comments', data: { doc: { relationTo: slug, value: id }, text: note }, overrideAccess: true, req })
+  }
+
+  const target = { collection: slug, id, title: doc.title ?? String(id), site: doc.site }
+  let notified = 0
+  if (action === 'submit') notified = (await emailReviewers(req.payload, target, user)).sent
+  else if (await emailRequester(req.payload, target, submitter, action === 'approve', user, note)) notified = 1
+  return { status: 200, body: { ok: true, workflow: step.to, notified } }
+}

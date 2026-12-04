@@ -169,7 +169,7 @@ export function AdminSearch() {
                 <li key={`${h.kind}:${h.id}`}>
                   <Link
                     data-hit
-                    href={`${admin}/collections/${COLLECTION[h.kind]}/${h.id}`}
+                    href={h.kind === 'page' ? `${admin}/visual/pages/${h.id}` : `${admin}/collections/${COLLECTION[h.kind]}/${h.id}`}
                     onClick={() => close(false)}
                     style={{ display: 'block', minHeight: 44, padding: '0.5rem 0.625rem', borderRadius: 'var(--style-radius-s)', color: 'var(--theme-text)', textDecoration: 'none' }}
                     className="admin-search-hit"

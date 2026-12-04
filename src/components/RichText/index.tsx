@@ -1,4 +1,10 @@
-import type { DefaultNodeTypes, DefaultTypedEditorState, SerializedLinkNode, SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type {
+  DefaultNodeTypes,
+  DefaultTypedEditorState,
+  SerializedHeadingNode,
+  SerializedLinkNode,
+  SerializedUploadNode,
+} from '@payloadcms/richtext-lexical'
 import {
   type JSXConvertersFunction,
   LinkJSXConverter,
@@ -7,6 +13,7 @@ import {
 
 import { Img } from '@/components/Img'
 import { docPath } from '@/lib/links'
+import { headingId, nodeText } from '@/lib/page-contents'
 import { isSiteKey, siteHref, type Locale, type SiteKey } from '@/lib/sites'
 import type { Document, Media } from '@/payload-types'
 import { cn } from '@/utilities/ui'
@@ -36,6 +43,12 @@ export function RichText({ data, site, locale, className, prose = true }: Props)
   const converters: JSXConvertersFunction<DefaultNodeTypes> = ({ defaultConverters }) => ({
     ...defaultConverters,
     ...LinkJSXConverter({ internalDocToHref }),
+    // h2 gets an anchor from its text, for links to it and the page's contents list (page-contents.ts).
+    heading: ({ node, nodesToJSX }) => {
+      const Tag = (node as SerializedHeadingNode).tag
+      const id = Tag === 'h2' ? headingId(nodeText(node as never).trim()) || undefined : undefined
+      return <Tag id={id}>{nodesToJSX({ nodes: node.children })}</Tag>
+    },
     upload: ({ node }) => {
       const value = (node as SerializedUploadNode).value
       if (!value || typeof value !== 'object') return null

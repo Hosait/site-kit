@@ -36,7 +36,8 @@ function describe(fields: EdField[], prefix: string, indent: string): string[] {
   return out
 }
 
-function catalogue(cfg: EditorConfig, addable: readonly string[]): string {
+/** The section types, their fields and paths: in the model's system prompt, and in the site MCP's get_site_info. */
+export function catalogue(cfg: EditorConfig, addable: readonly string[]): string {
   const blocks = cfg.library.map((slug) => {
     const def = cfg.blocks[slug]
     const { description } = catalogEntry(slug)

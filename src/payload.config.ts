@@ -10,7 +10,9 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
 import { Articles } from './collections/Articles'
 import { Comments } from './collections/Comments'
+import { AiKeys } from './collections/AiKeys'
 import { AiRequests } from './collections/AiRequests'
+import { mcpEndpoints } from './collections/mcp/endpoint'
 import { PlanRecords } from './collections/PlanRecords'
 import { ContentAuditLog } from './collections/ContentAuditLog'
 import { withAudit } from './collections/editorial/audit'
@@ -107,6 +109,7 @@ export const kitConfig: Config = {
     Comments,
     ContentAuditLog,
     AiRequests,
+    AiKeys,
     PlanRecords,
     SearchIndex,
     AnalyticsEvents,
@@ -116,8 +119,8 @@ export const kitConfig: Config = {
     AuditLog,
   ],
   globals: [AnalyticsSettings, Appearance, MoveChecklist],
-  // /api/admin-search: the search in the admin's top bar.
-  endpoints: [adminSearchEndpoint],
+  // /api/admin-search: the search in the admin's top bar. /api/mcp: the site MCP for editors' own AI tools.
+  endpoints: [adminSearchEndpoint, ...mcpEndpoints],
   cors: [getServerSideURL()].filter(Boolean),
   // navOrder sorts the sidebar by task (src/lib/admin-nav.ts), plugin collections included.
   // adminLanguages last, so it also gives English text to labels the kit sets in plugin overrides.

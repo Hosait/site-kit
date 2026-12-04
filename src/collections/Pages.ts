@@ -131,7 +131,7 @@ export const Pages: CollectionConfig<'pages'> = {
     preview: (data, { locale }) => previewUrl('pages', data, locale),
   },
   fields: [
-    { name: 'title', type: 'text', label: 'Tittel', required: true, localized: true },
+    { name: 'title', type: 'text', label: 'Tittel', required: true, localized: true, admin: { components: { Cell: '/components/admin/ListCells#PageTitleCell' } } },
     {
       type: 'tabs',
       tabs: [
@@ -247,6 +247,24 @@ export const Pages: CollectionConfig<'pages'> = {
       admin: {
         position: 'sidebar',
         description: 'Når sidetittelen vises i et grått bånd øverst: teksten der. Tomt = tittelen på toppsiden.',
+      },
+    },
+    {
+      name: 'hideBand',
+      type: 'checkbox',
+      label: 'Uten bånd øverst',
+      admin: {
+        position: 'sidebar',
+        description: 'Når sidetittelen ellers vises i et grått bånd øverst: ikke på denne siden.',
+      },
+    },
+    {
+      name: 'contents',
+      type: 'checkbox',
+      label: 'Innholdsliste ved siden av teksten',
+      admin: {
+        position: 'sidebar',
+        description: 'Overskriftene i teksten (Overskrift 2) som lenker: ved siden av teksten på store skjermer, i en stripe øverst på mindre.',
       },
     },
     {
