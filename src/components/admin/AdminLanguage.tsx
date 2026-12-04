@@ -12,8 +12,9 @@ const HIDE_CONTENT_LANGUAGE = '.app-header__localizer,.app-header__localizer-spa
 /**
  * The admin language in one click from the top bar: the same setting as «Språk» on the account
  * page. A site with one content language gets no content-language menu, since it offers nothing.
+ * On a phone it sits in the ☰ menu instead (`place: 'menu'`, custom.scss), so the top bar fits.
  */
-export function AdminLanguage({ oneContentLanguage = false }: { oneContentLanguage?: boolean }) {
+export function AdminLanguage({ oneContentLanguage = false, place = 'header' }: { oneContentLanguage?: boolean; place?: 'header' | 'menu' }) {
   const { i18n, switchLanguage } = useTranslation()
   const { t } = useAdminText()
   const other = i18n.language === 'en' ? 'nb' : 'en'
@@ -22,6 +23,7 @@ export function AdminLanguage({ oneContentLanguage = false }: { oneContentLangua
       {oneContentLanguage ? <style>{HIDE_CONTENT_LANGUAGE}</style> : null}
       <button
         type="button"
+        className={`admin-action admin-action--${place}`}
         aria-label={t('Bytt språket i administrasjonen til {language}', { language: NAMES[other] })}
         onClick={() => void switchLanguage?.(other)}
         style={{

@@ -128,6 +128,7 @@ export function AdminSearch() {
         type="button"
         aria-expanded={open}
         aria-controls={open ? `${id}-panel` : undefined}
+        aria-label={t('Søk')}
         title={t('Søk i innholdet (Ctrl K)')}
         onClick={() => (open ? close() : setOpen(true))}
         style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', minHeight: 44, minWidth: 44, padding: '0 0.75rem', background: 'none', border: '1px solid var(--theme-elevation-150)', borderRadius: 'var(--style-radius-s)', color: 'var(--theme-text)', font: 'inherit', cursor: 'pointer' }}
@@ -136,7 +137,7 @@ export function AdminSearch() {
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
-        <span>{t('Søk')}</span>
+        <span className="admin-action__label">{t('Søk')}</span>
       </button>
       {open && (
         <div

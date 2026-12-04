@@ -361,6 +361,27 @@
   }
 }
 
+/* Phones: a shorter top bar, and no preview-size switch (the phone is the preview). */
+@media (max-width: 40rem) {
+  .root {
+    grid-template-rows: auto 60vh auto auto;
+  }
+
+  .top {
+    gap: 0.25rem 0.5rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .titleKicker,
+  .previewSize {
+    display: none;
+  }
+
+  .status {
+    min-width: 0;
+  }
+}
+
 /* An open comment thread on a section (Frame.tsx): a pin at its top right that opens «Kommentarer». */
 .pin {
   position: absolute;

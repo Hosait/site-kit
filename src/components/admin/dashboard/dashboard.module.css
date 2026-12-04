@@ -48,6 +48,17 @@
   border-top: 0;
 }
 
+/* The whole row is the link's tap target (44 px or more), not just its line of text. */
+.list li {
+  position: relative;
+}
+
+.list .link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .list li.row {
   flex-direction: row;
   align-items: center;
@@ -112,4 +123,10 @@
 
 .footer {
   margin: auto 0 0;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

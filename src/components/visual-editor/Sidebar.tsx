@@ -1,6 +1,6 @@
 'use client'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useAdminText } from '@/lib/admin-i18n/client'
 import { rowSummary } from '@/lib/row-summary'
@@ -43,10 +43,21 @@ type Props = {
   comments: Comments
 }
 
+/** On a phone the panels sit below the preview: opening one brings the tab row up, so the panel shows. */
+function bringUp(row: HTMLElement | null) {
+  if (!row || row.getBoundingClientRect().top < window.innerHeight * 0.5) return
+  row.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
 export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved, canPublish, comments }: Props) {
   const [over, setOver] = useState<number | null>(null)
   // The outline first once the page has sections; adding sections is the other tab.
   const [tab, setTab] = useState<Tab>(layout.length > 0 ? 'outline' : 'add')
+  const tablist = useRef<HTMLDivElement>(null)
+  const open = (next: Tab) => {
+    setTab(next)
+    bringUp(tablist.current)
+  }
   const { t } = useAdminText()
   const tabs: { id: Tab; label: string }[] = [
     { id: 'outline', label: t('Seksjoner ({n})', { n: layout.length }) },
@@ -57,8 +68,8 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
   // A click on the site menu in the preview (Frame.tsx) opens the «Meny» tab; a comment pin or
   // «Kommenter» on a section opens «Kommentarer».
   useEffect(() => {
-    const menu = () => setTab('menu')
-    const talk = () => setTab('comments')
+    const menu = () => (setTab('menu'), bringUp(tablist.current))
+    const talk = () => (setTab('comments'), bringUp(tablist.current))
     window.addEventListener('vb:menu', menu)
     window.addEventListener('vb:comments', talk)
     return () => {
@@ -68,7 +79,7 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
   }, [])
   return (
     <>
-      <div role="tablist" aria-label={t('Venstre panel')} className={p.tabs}>
+      <div ref={tablist} role="tablist" aria-label={t('Venstre panel')} className={p.tabs}>
         {tabs.map((x) => (
           <button
             key={x.id}
@@ -79,7 +90,7 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
             aria-controls={`vb-${x.id}`}
             tabIndex={tab === x.id ? 0 : -1}
             className={p.tab}
-            onClick={() => setTab(x.id)}
+            onClick={() => open(x.id)}
             onKeyDown={(e) => {
               if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
               const i = tabs.findIndex((x) => x.id === tab) + (e.key === 'ArrowRight' ? 1 : -1)
