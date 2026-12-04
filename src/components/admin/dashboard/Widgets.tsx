@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { canReview } from '@/access/siteAccess'
 import { tr, type Vars } from '@/lib/admin-i18n'
+import { hiddenInSimpleMode } from '@/lib/admin-nav'
 import { checkHref, HEALTH_CHECKS, LINK_COLLECTIONS, type HealthCheck, type LinkTargets } from '@/lib/content-health'
 import { isWorkflowState, WORKFLOW_LABELS } from '@/lib/editorial/workflow'
 import { checklist, type ChecklistInput } from '@/lib/move/checklist'
@@ -18,7 +19,8 @@ import s from './dashboard.module.css'
  * for admins, the latest changes. Each query runs with the user's own access.
  */
 type Doc = { id: number | string; title?: string | null; updatedAt: string; workflow?: string | null }
-type Item = { href: string; title: string; meta: string }
+// No href: the target is hidden from this user (in «Enkel»), so the title is not a link.
+type Item = { href?: string; title: string; meta: string }
 
 const DAY = 86_400_000
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY).toISOString()
@@ -75,10 +77,14 @@ function Items({ items, empty }: { items: Item[]; empty: string }) {
     <ul className={s.list}>
       {items.map((i, n) => (
         // A page can be listed twice (two content checks), so its address alone is not a unique key.
-        <li key={`${i.href}:${n}`}>
-          <a href={i.href} className={s.link}>
-            {i.title}
-          </a>
+        <li key={`${i.href ?? i.title}:${n}`}>
+          {i.href ? (
+            <a href={i.href} className={s.link}>
+              {i.title}
+            </a>
+          ) : (
+            <span>{i.title}</span>
+          )}
           <span className={s.meta}>{i.meta}</span>
         </li>
       ))}
@@ -229,13 +235,15 @@ export async function ChangesWidget({ req, permissions }: WidgetServerProps) {
   if (!permissions?.collections?.[slug]?.read) return <Card title={t('Siste endringer')}>{t('Bare for administratorer.')}</Card>
   const operations: Record<string, string> = { create: t('Opprettet'), update: t('Endret'), publish: t('Publisert'), unpublish: t('Avpublisert'), delete: t('Slettet') }
   const { docs } = await req.payload.find({ collection: slug, sort: '-createdAt', limit: 6, depth: 0, overrideAccess: false, user: req.user, req })
+  // «Enkel» hides the change log and some collections; their links would lead back to the dashboard.
+  const opens = (collection: string) => !hiddenInSimpleMode({ user: req.user }, collection)
   const items = (docs as unknown as { id: number; createdAt: string; actor?: string; operation?: string; docTitle?: string; collection: string; docId: string }[]).map((d) => ({
-    href: d.operation === 'delete' ? `${adminOf(req)}/collections/${slug}/${d.id}` : `${adminOf(req)}/collections/${d.collection}/${d.docId}`,
+    href: d.operation === 'delete' ? (opens(slug) ? `${adminOf(req)}/collections/${slug}/${d.id}` : undefined) : opens(d.collection) ? `${adminOf(req)}/collections/${d.collection}/${d.docId}` : undefined,
     title: d.docTitle || t('Uten tittel'),
     meta: [d.operation ? (operations[d.operation] ?? d.operation) : '', d.actor, ago(d.createdAt, language)].filter(Boolean).join(' · '),
   }))
   return (
-    <Card title={t('Siste endringer')} footer={<a href={`${adminOf(req)}/collections/${slug}`}>{t('Hele endringsloggen')}</a>}>
+    <Card title={t('Siste endringer')} footer={opens(slug) ? <a href={`${adminOf(req)}/collections/${slug}`}>{t('Hele endringsloggen')}</a> : undefined}>
       <Items items={items} empty={t('Ingen endringer ennå.')} />
     </Card>
   )
@@ -243,6 +251,8 @@ export async function ChangesWidget({ req, permissions }: WidgetServerProps) {
 
 /** «Flytteliste»: how much of the move is left, and the next step. For those who may read it (admins, publishers). */
 export async function MoveWidget({ req }: WidgetServerProps) {
+  // «Enkel» hides the move checklist, so the widget would link to a page the user cannot open.
+  if (hiddenInSimpleMode({ user: req.user }, 'move-checklist')) return null
   const { t } = textFor(req)
   const doc = (await req.payload.findGlobal({ slug: 'move-checklist', depth: 0, overrideAccess: false, user: req.user, req }).catch(() => null)) as
     | ({ targets?: ChecklistInput['targets'] | null; done?: ChecklistInput['done'] | null; baseline?: ChecklistInput['baseline']; lastCheck?: Pick<ChecklistInput, 'report' | 'targetAddresses' | 'https'> | null } & Record<string, unknown>)

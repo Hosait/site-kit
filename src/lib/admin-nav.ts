@@ -53,6 +53,9 @@ export const ADVANCED_ONLY = [
   'move-checklist',
 ] as const
 
+/** Whether «Enkel» hides this collection or global from the user, so links to it would lead back to the dashboard. */
+export const hiddenInSimpleMode = (who: Who, slug: string) => inSimpleMode(who) && (ADVANCED_ONLY as readonly string[]).includes(slug)
+
 type Hidden = boolean | ((who: Who) => boolean) | undefined
 const orSimple = (hidden: Hidden) => (who: Who) => (typeof hidden === 'function' ? hidden(who) : Boolean(hidden)) || inSimpleMode(who)
 const simpler = <T extends { slug: string; admin?: { hidden?: unknown } }>(entity: T): T =>

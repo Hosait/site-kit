@@ -185,6 +185,10 @@ test('«Enkel» in the top bar gives the whole admin fewer choices, and keeps wh
     await expect(mode).toHaveAttribute('aria-checked', 'true', { timeout: 30_000 })
     await expect(auditLog).toHaveCount(0)
     await expect(page.locator('#nav-pages')).toBeVisible()
+    // Nor does the dashboard link to what «Enkel» hides: it would lead straight back here.
+    await expect(page.getByText('Siste endringer', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('link', { name: 'Hele endringsloggen' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Åpne flyttelisten' })).toHaveCount(0)
 
     // The form without «Avansert» and «Seksjonsoppsett»; saving keeps what they hold.
     await page.goto(`/admin/collections/pages/${id}?form=1`)
@@ -208,6 +212,9 @@ test('«Enkel» in the top bar gives the whole admin fewer choices, and keeps wh
     await expect(mode).toHaveAttribute('aria-checked', 'false', { timeout: 30_000 })
     await expect(page.getByText('Avansert', { exact: true })).toBeVisible()
     await expect(auditLog).toHaveCount(1)
+    await page.goto('/admin')
+    await expect(page.getByRole('link', { name: 'Hele endringsloggen' })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('link', { name: 'Åpne flyttelisten' })).toBeVisible()
   } finally {
     await setMode(Boolean(me.simpleMode))
     await page.request.delete(`/api/pages/${id}`)
