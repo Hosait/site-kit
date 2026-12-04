@@ -4,7 +4,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo'
 import type { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
-import type { Plugin } from 'payload'
+import type { Field, Plugin } from 'payload'
 
 import { publishersOnly } from '@/access/siteAccess'
 import { hiddenUnless } from '@/lib/admin-nav'
@@ -136,4 +136,39 @@ export const plugins: Plugin[] = [
     },
   }),
   ...storage,
+  quietColumns,
 ]
+
+const noColumn = <F extends Field>(field: F): F => ({ ...field, admin: { ...field.admin, disableListColumn: true } })
+// Upload fields from Payload and the storage plugin: file addresses, storage keys and every picture size.
+const UPLOAD_TECHNICAL = ['url', 'thumbnailURL', 'prefix', '_objectKey', 'sizes']
+
+/** A field and its subfields without the ones a list column has nothing to show for: display-only fields with no cell of their own. */
+function quiet(field: Field): Field {
+  if (field.type === 'ui') return field.admin?.components?.Cell ? field : noColumn(field)
+  if (field.type === 'tabs') return { ...field, tabs: field.tabs.map((tab) => ({ ...tab, fields: tab.fields.map(quiet) })) }
+  if ('fields' in field && Array.isArray(field.fields)) return { ...field, fields: field.fields.map(quiet) } as Field
+  return field
+}
+
+/**
+ * Keeps technical fields out of the lists' «Kolonner» picker: the upload fields (files' addresses,
+ * storage keys, picture sizes), display-only fields such as the SEO preview, and a form submission's
+ * raw answers. Last among the plugins, so the fields the others add are there. Payload adds its own
+ * upload fields when it sanitizes the config, after the plugins; a field of the same name here is
+ * merged into Payload's (mergeBaseFields), so `thumbnailURL` is named here to turn its column off.
+ */
+function quietColumns(config: Parameters<Plugin>[0]): ReturnType<Plugin> {
+  return {
+    ...config,
+    collections: config.collections?.map((collection) => {
+      let fields = collection.fields.map(quiet)
+      if (collection.slug === 'form-submissions') fields = fields.map((f) => ('name' in f && f.name === 'submissionData' ? noColumn(f) : f))
+      if (collection.upload) {
+        fields = fields.map((f) => ('name' in f && UPLOAD_TECHNICAL.includes(f.name) ? noColumn(f) : f))
+        if (!fields.some((f) => 'name' in f && f.name === 'thumbnailURL')) fields.push(noColumn({ name: 'thumbnailURL', type: 'text' }))
+      }
+      return { ...collection, fields }
+    }),
+  }
+}

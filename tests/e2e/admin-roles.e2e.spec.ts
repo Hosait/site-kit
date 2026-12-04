@@ -4,7 +4,8 @@ import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
 /**
  * The admin by role: what reviewers may not change, the lists' status column, «Ny side» asking for the
- * title first, approving a page in the visual editor, the menu's approval and the read-only appearance.
+ * title first, approving a page in the visual editor, the menu's approval and the read-only appearance,
+ * and the polish: column pickers, sort buttons and the account page.
  */
 async function signIn(page: Page, email = process.env.DEV_ADMIN_EMAIL!, password = process.env.DEV_ADMIN_PASSWORD!) {
   test.skip(!email || !password, 'run pnpm tsx scripts/dev-admin.ts first')
@@ -188,6 +189,40 @@ test('editors send the menu for approval instead of publishing it, a reviewer ap
     await expect(page.getByRole('note')).toContainText('Lagre gir et utkast', { timeout: 60_000 })
   } finally {
     await e.done()
+    await r.done()
+  }
+})
+
+test('the column pickers offer no technical fields, sort buttons have names, and the account page has no Payload words', async ({ page, browser }) => {
+  test.setTimeout(180_000)
+  await signIn(page)
+  const picker = async (path: string, known: string, technical: RegExp) => {
+    await page.goto(path)
+    await page.getByRole('button', { name: 'Kolonner' }).click({ timeout: 30_000 })
+    await expect(page.getByRole('button', { name: known, exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: technical })).toHaveCount(0)
+  }
+  await picker('/admin/collections/media?view=table', 'Filnavn', /^(Prefix|_object Key|URL|Thumbnail URL)$|^Sizes >/)
+  await picker('/admin/collections/documents', 'Tittel', /^(Prefix|_object Key|URL|Thumbnail URL)$/)
+  await picker('/admin/collections/pages', 'Tittel', /^SEO > (Overview|Preview)$/)
+  await picker('/admin/collections/form-submissions', 'Nettsted', /^Submission Data$/)
+  // Payload put the { nb, en } label straight into the sort buttons' names.
+  await page.goto('/admin/collections/pages')
+  await expect(page.getByRole('button', { name: 'Sorter: Stigende' }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('button[aria-label*="object Object"]')).toHaveCount(0)
+
+  // The account page: no «Tving opplåsing» on one's own account, and no «Payload» in the settings' heading.
+  await page.goto('/admin/account')
+  await expect(page.getByRole('heading', { name: 'Innstillinger for administrasjonen' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Tving opplåsing' })).toHaveCount(0)
+  const r = await member(page, browser)
+  try {
+    // An admin still unlocks others; a reviewer may not unlock anyone.
+    const id = ((await (await r.page.request.get('/api/users/me')).json()) as { user: { id: number; email: string } }).user
+    await page.goto(`/admin/collections/users/${id.id}`)
+    await expect(page.getByRole('button', { name: 'Tving opplåsing' })).toBeVisible({ timeout: 30_000 })
+    expect((await r.page.request.post('/api/users/unlock', { data: { email: id.email } })).status()).toBe(403)
+  } finally {
     await r.done()
   }
 })

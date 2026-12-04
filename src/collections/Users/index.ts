@@ -19,6 +19,9 @@ export const Users: CollectionConfig = {
     read: authenticated,
     // Brukere kan endre seg selv; bare admin kan endre andre.
     update: ({ req: { user }, id }) => isAdmin(user as User | null) || user?.id === id,
+    // Unlocking an account after failed sign-ins is the admins' (Payload's default is anyone signed in), and never
+    // their own: the account page offered «Tving opplåsing» to everyone. The unlock endpoint asks without an id.
+    unlock: ({ req: { user }, id }) => isAdmin(user as User | null) && String(id ?? '') !== String(user?.id),
   },
   admin: {
     defaultColumns: ['name', 'email', 'role', 'sites'],
