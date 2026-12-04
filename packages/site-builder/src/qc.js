@@ -69,7 +69,7 @@ export function scorePage(oldPage, newPage, { thresholds, moved, oldOrigin, newO
     text: textSimilarity(oldPage.mainHtml ?? '', newPage.mainHtml ?? ''),
     headings: headingScore(oldPage.headings ?? [], newPage.headings ?? []),
     images: matchImages(oldPage.images ?? [], newPage.images ?? []),
-    links: matchLinks(oldPage.links ?? [], newPage.links ?? [], { oldOrigin, newOrigin, moved }),
+    links: matchLinks(oldPage.links ?? [], newPage.links ?? [], { oldOrigin, newOrigin, moved, self: oldPage.path }),
   }
   const problems = []
   if (scores.text < thresholds.text) problems.push({ kind: 'text', detail: `${pct(scores.text)} of the words match (needs ${pct(thresholds.text)})` })
@@ -77,7 +77,7 @@ export function scorePage(oldPage, newPage, { thresholds, moved, oldOrigin, newO
   if (scores.images.score < thresholds.images) problems.push({ kind: 'images', detail: `${scores.images.missing.length} not found: ${scores.images.missing.slice(0, 5).join(', ')}` })
   if (scores.links.score < thresholds.links) problems.push({ kind: 'links', detail: `${scores.links.missing.length} not found: ${scores.links.missing.slice(0, 5).join(', ')}` })
   for (const m of metaProblems(oldPage, newPage, { expectedPath })) problems.push({ kind: 'meta', detail: m })
-  const pictures = scores.images.missing.length && scores.images.spare.length ? { missing: scores.images.missing, spare: scores.images.spare, of: (oldPage.images ?? []).filter((i) => i.src && !i.src.startsWith('data:')).length } : undefined
+  const pictures = scores.images.missing.length && scores.images.spare.length ? { missing: scores.images.missing, spare: scores.images.spare, of: new Set((oldPage.images ?? []).map((i) => i.src).filter((src) => src && !src.startsWith('data:'))).size } : undefined
   return { scores: { text: scores.text, headings: scores.headings.score, images: scores.images.score, links: scores.links.score }, problems, ...(pictures ? { pictures } : {}) }
 }
 
@@ -99,31 +99,29 @@ export function mergedPages(lands) {
   return merged
 }
 
-// Run in the page: a 64-bit fingerprint of an image (its bytes, base64), 9×8 grey cells, one bit per
-// pair of neighbours. A copy resized or saved in another format gets (nearly) the same bits.
-const FINGERPRINT = async (b64) => {
+// Run in the page: a small grey copy of an image (its bytes, base64), 96 pixels on its longer side,
+// one byte per pixel (see pictureDistance). null when the browser cannot draw it.
+const THUMB = async (b64) => {
   try {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
     const bmp = await createImageBitmap(new Blob([bytes]))
-    const canvas = new OffscreenCanvas(72, 64)
+    const scale = 96 / Math.max(bmp.width, bmp.height)
+    const w = Math.max(1, Math.round(bmp.width * scale))
+    const h = Math.max(1, Math.round(bmp.height * scale))
+    const canvas = new OffscreenCanvas(w, h)
     const g = canvas.getContext('2d')
     g.imageSmoothingQuality = 'high'
-    g.drawImage(bmp, 0, 0, 72, 64)
-    const d = g.getImageData(0, 0, 72, 64).data
-    const cell = (cx, cy) => {
-      let sum = 0
-      for (let y = cy * 8; y < cy * 8 + 8; y++) for (let x = cx * 8; x < cx * 8 + 8; x++) { const i = (y * 72 + x) * 4; sum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 }
-      return sum
-    }
-    let bits = ''
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += cell(x, y) > cell(x + 1, y) ? '1' : '0'
-    return bits
+    g.drawImage(bmp, 0, 0, w, h)
+    const d = g.getImageData(0, 0, w, h).data
+    let grey = ''
+    for (let i = 0; i < d.length; i += 4) grey += String.fromCharCode(Math.round(d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114))
+    return { w, h, grey: btoa(grey) }
   } catch { return null }
 }
 
-/** Fingerprints of the images at these addresses (see FINGERPRINT), null where one cannot be read. */
-async function fingerprints(urls, { opened, get, allowPrivate, newOrigin, deadline }) {
-  const prints = new Map()
+/** Small grey copies of the images at these addresses (see THUMB), null where one cannot be read. */
+async function thumbnails(urls, { opened, get, allowPrivate, newOrigin, deadline }) {
+  const thumbs = new Map()
   await withGuardedPage(opened.browser, { width: 200, height: 200 }, { guard: opened.guard, timeoutMs: PAGE_TIMEOUT_MS }, async (page) => {
     const bytes = await pool(urls, async (u) => {
       if (Date.now() >= deadline) return null
@@ -132,9 +130,12 @@ async function fingerprints(urls, { opened, get, allowPrivate, newOrigin, deadli
         return r.status === 200 && !r.truncated ? r.body : null
       } catch { return null }
     })
-    for (const [i, u] of urls.entries()) prints.set(u, bytes[i] ? await page.evaluate(FINGERPRINT, bytes[i].toString('base64')) : null)
+    for (const [i, u] of urls.entries()) {
+      const t = bytes[i] ? await page.evaluate(THUMB, bytes[i].toString('base64')) : null
+      thumbs.set(u, t ? { w: t.w, h: t.h, grey: Buffer.from(t.grey, 'base64') } : null)
+    }
   })
-  return prints
+  return thumbs
 }
 
 /** Requests a page in full (permanent redirects already resolved by check()). */
@@ -259,7 +260,7 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   if (mergedList.length) notes.push(`${mergedList.length} old pages now go to the list they belong to and were not compared (for example ${mergedList[0].path} → ${mergedList[0].merged}): check that this is what was agreed.`)
 
   // 2b. Old images not found by name or alt text: compared by what they show, so a picture the new
-  // site renamed, resized or shows uncropped still counts.
+  // site renamed, resized, shows uncropped or cut to another shape still counts.
   const unsure = pages.filter((p) => p.pictures)
   if (unsure.length && !over()) {
     const opened = await openBrowser({ origin: newOrigin, allowPrivate, launchBrowser, lookup })
@@ -267,9 +268,9 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
     else {
       try {
         const urls = [...new Set(unsure.flatMap((p) => [...p.pictures.missing.map(uncropped), ...p.pictures.spare]))]
-        const prints = await fingerprints(urls, { opened, get, allowPrivate, newOrigin, deadline })
+        const thumbs = await thumbnails(urls, { opened, get, allowPrivate, newOrigin, deadline })
         for (const p of unsure) {
-          const found = matchPictures(p.pictures.missing, p.pictures.spare, prints)
+          const found = matchPictures(p.pictures.missing, p.pictures.spare, thumbs)
           if (!found.length) continue
           const missing = p.pictures.missing.filter((src) => !found.includes(src))
           p.scores.images = (p.pictures.of - missing.length) / p.pictures.of

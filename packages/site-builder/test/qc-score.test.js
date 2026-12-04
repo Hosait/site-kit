@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { PNG } from 'pngjs'
 
 import { png } from './png.js'
-import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
+import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
 
 test('words come from text or HTML, lower case, letters and digits only', () => {
   assert.deepEqual(words('<p>Hello, <b>World</b> 2024!</p>'), ['hello', 'world', '2024'])
@@ -54,18 +54,44 @@ test('old images are found by file name or alt text, each new image once', () =>
   assert.deepEqual(matchImages([{ src: 'https://o/gone.jpg' }], [{ src: 'https://n/renamed.webp' }]).spare, ['https://n/renamed.webp'])
 })
 
+// A test picture: smooth shapes from a seed, w × h grey pixels; crop() cuts a window out of it.
+function picture(seed, w = 96, h = 72) {
+  const grey = new Uint8Array(w * h)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) grey[y * w + x] = 128 + 60 * Math.sin((x * (seed % 5 + 2)) / 13 + seed) + 60 * Math.cos((y * (seed % 3 + 2)) / 11 + seed * 2)
+  return { w, h, grey }
+}
+const crop = (img, x0, y0, w, h) => {
+  const grey = new Uint8Array(w * h)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) grey[y * w + x] = img.grey[(y0 + y) * img.w + x0 + x]
+  return { w, h, grey }
+}
+
+test('the same picture, whole or cut to another shape, is close; another picture is not', () => {
+  const photo = picture(1)
+  assert.equal(pictureDistance(photo, photo), 0)
+  // An upright 3:4 cut from a 4:3 photo, either way round.
+  assert.ok(pictureDistance(photo, crop(photo, 30, 0, 54, 72)) <= 10)
+  assert.ok(pictureDistance(crop(photo, 0, 0, 54, 72), photo) <= 10)
+  assert.ok(pictureDistance(photo, picture(2)) > 10)
+  assert.ok(pictureDistance(photo, crop(picture(3), 10, 0, 54, 72)) > 10)
+})
+
 test('an old picture under another name or cropped by its CDN is found by what it shows', () => {
-  const old = 'https://images.cdn.example/site/Z8Wx_Untitled.png?auto=compress&rect=450,0,900,1200&w=900&h=1200'
-  assert.equal(uncropped(old), 'https://images.cdn.example/site/Z8Wx_Untitled.png?auto=compress&w=900&h=1200')
-  const bits = (s) => s.repeat(64 / s.length)
-  const prints = new Map([
-    [uncropped(old), bits('10')],
-    ['https://n/ta-terms-1280x853.webp', bits('10').replace(/^1010/, '0101')], // 4 bits apart: the same picture
-    ['https://n/other.webp', bits('1100')],
+  const old = 'https://images.cdn.example/site/Z8Wx_Untitled.png?auto=compress&rect=450,0,900,1200&w=900&h=1200&fit=max'
+  // The whole picture, at a size worth comparing (a fallback src can ask for 800×1).
+  assert.equal(uncropped(old), 'https://images.cdn.example/site/Z8Wx_Untitled.png?auto=compress&w=640')
+  assert.equal(uncropped('https://o/a.jpg'), 'https://o/a.jpg')
+  const photo = picture(1)
+  const thumbs = new Map([
+    [uncropped(old), photo],
+    ['https://n/ta-terms-1280x1707.webp', crop(photo, 20, 0, 54, 72)],
+    ['https://n/other.webp', picture(2)],
     ['https://o/unreadable.svg', null],
   ])
-  assert.deepEqual(matchPictures([old, 'https://o/unreadable.svg'], ['https://n/other.webp', 'https://n/ta-terms-1280x853.webp'], prints), [old])
-  assert.deepEqual(matchPictures([old], ['https://n/other.webp'], prints), [])
+  assert.deepEqual(matchPictures([old, 'https://o/unreadable.svg'], ['https://n/other.webp', 'https://n/ta-terms-1280x1707.webp'], thumbs), [old])
+  assert.deepEqual(matchPictures([old], ['https://n/other.webp'], thumbs), [])
+  // A picture shown twice on the old page (a lazy image and its <noscript> copy) is one picture.
+  assert.deepEqual(matchImages([{ src: 'https://o/a.jpg' }, { src: 'https://o/a.jpg' }], [{ src: 'https://n/a.webp' }]).score, 1)
 })
 
 test('links to the old site count when the new page links to the same or the moved path', () => {
@@ -84,6 +110,23 @@ test('links to the old site count when the new page links to the same or the mov
     opts,
   )
   assert.deepEqual(docs.missing, ['https://cdn.example/site/report.pdf'])
+  // Uploaded again: a new id in front of the same file name.
+  const again = matchLinks(
+    ['https://cdn.example/site/f66260c4-730e-4b90-b277-8398d3542c1d_Social+Report+1Q2019.pdf', 'https://cdn.example/site/Yb7AUOm3zw0SWR90_ToR.pdf', 'https://cdn.example/site/annual-report-20_2024.pdf'],
+    ['https://storage.example/documents/a628eb6d-e477-4fcd-92e8-aac2084ffa92_Social%2BReport%2B1Q2019.pdf', 'https://storage.example/documents/Ffrk0_k9cSM5wxP__ToR.pdf', 'https://storage.example/documents/annual-report-21_2024.pdf'],
+    opts,
+  )
+  assert.deepEqual(again.missing, ['https://cdn.example/site/annual-report-20_2024.pdf'])
+})
+
+test('links to the page itself are left out; safe links and a scheme typed twice count as where they go', () => {
+  const opts = { oldOrigin: 'https://www.old.example', newOrigin: 'https://new.example', self: '/news/a/' }
+  const r = matchLinks(
+    ['https://www.old.example/news/a/#', 'https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fpartner.example%2Fx&data=1', 'https://https//press.example/story'],
+    ['https://partner.example/x', 'https://press.example/story'],
+    opts,
+  )
+  assert.deepEqual([r.missing, r.score], [[], 1])
 })
 
 test('meta: words of the title, the description, a share image and the canonical path', () => {
