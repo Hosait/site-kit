@@ -26,7 +26,7 @@
 .views > * {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 calc(var(--base) * 0.75);
   border-radius: var(--style-radius-s, 3px);
   color: var(--theme-text);

@@ -31,18 +31,19 @@ test('the admin search finds a page by its title and by its text, and opens it f
   expect(await dialog.locator('a[data-hit] span').first().evaluate((s) => getComputedStyle(s).whiteSpace)).toBe('normal')
   expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
 
-  // By its title; the arrow key reaches the hit, and Enter opens the page's form.
+  // By its title; the arrow key reaches the hit, and Enter opens the page in the visual editor.
   await box.fill('Rådgivning')
   const hit = dialog.getByRole('link', { name: /Rådgivning/ }).first()
   await expect(hit).toBeVisible({ timeout: 30_000 })
-  await expect(hit).toHaveAttribute('href', /\/admin\/collections\/pages\/\d+$/)
+  await expect(hit).toHaveAttribute('href', /\/admin\/visual\/pages\/\d+$/)
   await box.press('ArrowDown')
   await expect(hit).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/admin\/collections\/pages\/\d+/)
-  await expect(page.getByRole('textbox', { name: /^Tittel/ })).toHaveValue('Rådgivning', { timeout: 30_000 })
+  await expect(page).toHaveURL(/\/admin\/visual\/pages\/\d+/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Rådgivning', { timeout: 30_000 })
 
-  // Ctrl K opens it from anywhere (retried until the top bar has hydrated); Esc closes it.
+  // Ctrl K opens it from any page with the top bar (retried until it has hydrated); Esc closes it.
+  await page.goBack()
   await expect(async () => {
     await page.keyboard.press('Control+k')
     await expect(dialog).toBeVisible({ timeout: 1000 })

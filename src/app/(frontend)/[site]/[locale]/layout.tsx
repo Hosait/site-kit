@@ -69,7 +69,8 @@ export default async function SiteLayout({ children, params }: { children: React
             <Suspense fallback={null}>
               <Tracker site={key} locale={loc} withoutConsent={stats.basicWithoutConsent} />
             </Suspense>
-            <ConsentBanner site={key} locale={loc} strings={t(loc)} policyHref={siteHref(DEFAULT_SITE, key, localePath(loc, LOCALE_CONFIG[loc].cookiePolicyPath))} />
+            {/* Not in a preview (draft mode), where it would cover the page being edited. */}
+            {!draft && <ConsentBanner site={key} locale={loc} strings={t(loc)} policyHref={siteHref(DEFAULT_SITE, key, localePath(loc, LOCALE_CONFIG[loc].cookiePolicyPath))} />}
           </>
         )}
       </body>

@@ -52,6 +52,26 @@ function blockLabels(entity: unknown, label: (value: unknown, fallback: string) 
 const idOf = (v: { id: number } | number | null | undefined) => (typeof v === 'object' && v ? v.id : v)
 const nameOf = (a: Comment['author']) => (typeof a === 'object' && a ? a.name || a.email || null : null)
 
+/**
+ * Scrolls to the panel. Payload draws the fields it passes on the way only as they come into view,
+ * which pushes the panel down: follow it until the page stops growing.
+ */
+function jumpToPanel() {
+  const here = document.getElementById('editorial-panel')
+  if (!here) return
+  let height = -1
+  let tries = 0
+  const step = () => {
+    here.scrollIntoView({ block: 'start' })
+    const now = document.documentElement.scrollHeight
+    if ((now !== height || tries < 4) && tries++ < 20) {
+      height = now
+      setTimeout(step, 150)
+    } else here.focus({ preventScroll: true })
+  }
+  step()
+}
+
 export function EditorialPanel() {
   const { id, collectionSlug } = useDocumentInfo()
   const { user } = useAuth()
@@ -69,6 +89,15 @@ export function EditorialPanel() {
   const [replyTo, setReplyTo] = useState<number | null>(null)
   const [showResolved, setShowResolved] = useState(false)
   const [busy, setBusy] = useState(false)
+  // On a phone the sidebar comes after the whole form: a button at the bottom of the screen jumps
+  // here while the panel is out of sight (custom.scss shows it only on narrow screens).
+  const [inView, setInView] = useState(true)
+  const watch = useCallback((el: HTMLElement | null) => {
+    if (!el) return
+    const seen = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting))
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [])
 
   // «id:blockType|id:blockType»: a string, so typing in other fields does not redraw the panel.
   const sectionKey = useFormFields(([fields]) => {
@@ -171,7 +200,16 @@ export function EditorialPanel() {
   )
 
   return (
-    <section aria-label={t('Godkjenning og kommentarer')}>
+    <section ref={watch} id="editorial-panel" tabIndex={-1} aria-label={t('Godkjenning og kommentarer')}>
+      {!inView && (
+        <button
+          type="button"
+          className="editorial-jump"
+          onClick={jumpToPanel}
+        >
+          {t('Godkjenning')} · {t(WORKFLOW_LABELS[state])}
+        </button>
+      )}
       <div style={box}>
         <h4 style={{ margin: '0 0 8px' }}>{t('Godkjenning')}</h4>
         <p role="status" style={{ margin: '0 0 8px' }}>

@@ -65,7 +65,12 @@ export const kitConfig: Config = {
       // The search index serves the admin's search on every site, and the visitors' where features.search is on.
       // Maintenance (admins only) goes below the content, so the dashboard starts with the editors' work.
       afterDashboard: ['/components/admin/SeedPanel#SeedPanel', '/components/admin/SearchPanel#SearchPanel'],
-      afterNavLinks: FEATURES.analytics === 'builtin' ? ['/components/analytics/admin/AnalyticsNav#AnalyticsNav'] : [],
+      // On a phone the language and «Enkel» switches move from the top bar into the ☰ menu (custom.scss).
+      afterNavLinks: [
+        ...(FEATURES.analytics === 'builtin' ? ['/components/analytics/admin/AnalyticsNav#AnalyticsNav'] : []),
+        { path: '/components/admin/AdminLanguage#AdminLanguage', clientProps: { place: 'menu' } },
+        { path: '/components/admin/AdminMode#AdminMode', clientProps: { advancedOnly: [...ADVANCED_ONLY], place: 'menu' } },
+      ],
       views: {
         // «Visuell redigering»: the simple editor for pages (src/components/visual-editor).
         visualEditor: { Component: '/components/visual-editor/VisualEditorView#VisualEditorView', path: '/visual/pages/:id' },

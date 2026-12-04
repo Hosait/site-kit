@@ -10,7 +10,7 @@ import { useAdminText } from '@/lib/admin-i18n/client'
  * fields in the forms, fewer settings in the visual editor). The same setting as «Enkel» / «Avansert»
  * in the visual editor and «Enkel modus» on the account page.
  */
-export function AdminMode({ advancedOnly }: { advancedOnly: string[] }) {
+export function AdminMode({ advancedOnly, place = 'header' }: { advancedOnly: string[]; place?: 'header' | 'menu' }) {
   const { t } = useAdminText()
   const { config } = useConfig()
   const { user } = useAuth<{ id: number | string; simpleMode?: boolean | null }>()
@@ -41,6 +41,7 @@ export function AdminMode({ advancedOnly }: { advancedOnly: string[] }) {
     <button
       type="button"
       role="switch"
+      className={`admin-action admin-action--${place}`}
       aria-checked={simple}
       disabled={busy}
       onClick={() => void toggle()}

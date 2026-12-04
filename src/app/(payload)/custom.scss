@@ -1,0 +1,302 @@
+// The admin on a phone and other touch screens: everything fits the width, controls are at least
+// 44 px, and fields are at 16 px so iOS does not zoom in when one gets focus.
+
+// The jump to «Godkjenning» at the bottom of a phone's screen (EditorialPanel).
+.editorial-jump {
+  display: none;
+}
+
+// The language and «Enkel» switches have a copy in the ☰ menu, shown only on a phone (AdminLanguage, AdminMode).
+.admin-action--menu {
+  display: none !important;
+}
+
+@media (pointer: coarse) {
+  html body input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], [type='file']),
+  html body textarea,
+  html body select,
+  html body [contenteditable='true'] {
+    font-size: 16px !important;
+  }
+
+  // ☰ keeps its 22 px look; the padding makes the target 44 px.
+  .nav-toggler {
+    box-sizing: content-box;
+    width: 22px;
+    height: 22px;
+    padding: 11px;
+  }
+
+  .app-header__account {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-header__localizer .popup-button,
+  .app-header__localizer-spacing,
+  .btn,
+  .popup-button,
+  .doc-tab,
+  .search-filter__input,
+  .nav__link,
+  .step-nav a {
+    min-height: 44px;
+  }
+
+  .tabs-field__tab-button,
+  .pill,
+  .blocks-field__header-action,
+  .array-field__header-action,
+  .collapsible__toggle-wrap,
+  .collapsible__toggle,
+  .nav-group__toggle,
+  .rs__control,
+  .radio-input,
+  .field-type input:not([type='checkbox'], [type='radio'], .rs__input) {
+    min-height: 44px;
+  }
+
+  .btn,
+  .nav__mobile-close,
+  .field-type .clear-indicator,
+  .field-type .dropdown-indicator,
+  .live-preview-toggler,
+  .preview-btn,
+  .paginator__page,
+  .clickable-arrow,
+  .array-actions__button,
+  .nav__log-out {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // Payload keeps its own buttons here on one line; the same for links that look like buttons.
+  .doc-controls__controls .btn {
+    white-space: nowrap;
+  }
+
+  .live-preview-toggler,
+  .preview-btn,
+  .paginator__page,
+  .clickable-arrow,
+  .array-actions__button,
+  .nav__log-out {
+    width: auto;
+    height: auto;
+  }
+
+  // The home crumb keeps its 16 px icon; the padding makes the target 44 px.
+  .step-nav .step-nav__home {
+    box-sizing: content-box;
+    padding: 14px;
+  }
+
+  .btn,
+  .nav__mobile-close,
+  .field-type .clear-indicator,
+  .field-type .dropdown-indicator,
+  .live-preview-toggler,
+  .preview-btn,
+  .paginator__page,
+  .clickable-arrow,
+  .popup-button,
+  .array-actions__button,
+  .nav__log-out {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .radio-input {
+    display: flex;
+    align-items: center;
+  }
+
+  // A list row's title: the link fills the cell, so it is as tall as the row.
+  .table td > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  // Payload's checkboxes in lists and forms: a 44 px target around the 20 px box.
+  .checkbox-input__input {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-action--header {
+    display: none !important;
+  }
+
+  .admin-action--menu {
+    display: inline-flex !important;
+    align-items: center;
+    margin-top: 0.75rem;
+  }
+
+  .admin-action__label {
+    display: none;
+  }
+
+  .editorial-jump {
+    position: fixed;
+    right: var(--base);
+    bottom: var(--base);
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--base);
+    border: 0;
+    border-radius: 22px;
+    background: var(--theme-text);
+    color: var(--theme-bg);
+    font: inherit;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+  }
+
+  // The top bar: the crumbs shrink to the last two, cut short with «…», so the buttons fit.
+  .app-header__step-nav-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .app-header__actions-wrapper {
+    flex-shrink: 0;
+    margin-right: calc(var(--base) / 2);
+  }
+
+  // Payload places the content-language menu over a spacer left of the account button, 44 px on touch.
+  @media (pointer: coarse) {
+    .app-header__localizer.localizer {
+      right: 64px;
+    }
+  }
+
+  .step-nav {
+    min-width: 0;
+
+    > :not(:nth-last-child(-n + 3)) {
+      display: none !important;
+    }
+
+    > * {
+      flex-shrink: 0;
+    }
+
+    > :last-child {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    // The dashboard's layout menu in the crumbs keeps its arrow beside the name.
+    .rs__control {
+      flex-wrap: nowrap;
+    }
+  }
+
+  // The document's status and dates wrap below each other instead of running off the edge.
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    width: 100%;
+    row-gap: calc(var(--base) / 4);
+
+    &::after {
+      display: none;
+    }
+  }
+
+  // Tabs in a form («Utseende for nettstedet» and others) wrap to more rows, each row inside the margins.
+  .tabs-field__tabs {
+    flex-wrap: wrap;
+    column-gap: calc(var(--base) / 2);
+    padding-inline: var(--gutter-h);
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  // The dashboard's collection tiles two by two; they are also in the ☰ menu.
+  .collections__card-list {
+    --cols: 2 !important;
+
+    .card {
+      min-height: 0;
+      padding: calc(var(--base) / 2);
+    }
+  }
+
+  // Lists: each row a card, the title first and the other columns after it, with no sideways
+  // scrolling. The media grid (MediaViewToggle, a CSS module class on the list) has its own layout.
+  .collection-list:not([class*='-module__']) .table {
+    overflow: visible;
+
+    table,
+    tbody {
+      display: block;
+      width: 100%;
+    }
+
+    thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 calc(var(--base) / 2);
+    }
+
+    thead th {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 calc(var(--base) * 0.75);
+      padding: calc(var(--base) / 4) 0;
+      border-top: 1px solid var(--theme-elevation-150);
+    }
+
+    tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    tbody td {
+      color: var(--theme-elevation-650);
+      font-size: 0.9em;
+    }
+
+    // The first column after the checkbox is the title.
+    tbody td.cell-_select + td,
+    tbody td:first-child:not(.cell-_select) {
+      flex: 1 1 calc(100% - 4rem);
+      color: var(--theme-text);
+      font-size: 1em;
+      font-weight: 600;
+    }
+  }
+}

@@ -338,7 +338,7 @@ export function VisualEditor(props: Props) {
             {t('Avansert')}
           </button>
         </div>}
-        <div className={s.tools} role="group" aria-label={t('Forhåndsvis som')}>
+        <div className={`${s.tools} ${s.previewSize}`} role="group" aria-label={t('Forhåndsvis som')}>
           <button type="button" className={s.iconBtn} aria-pressed={!mobile} aria-label={t('Stor skjerm')} title={t('Stor skjerm')} onClick={() => setMobile(false)}>
             <Monitor size={18} aria-hidden />
           </button>
@@ -486,8 +486,8 @@ export function VisualEditor(props: Props) {
             </div>
             {canEdit && <ul className={p.tips}>
               <li>{t('Klikk på en seksjon for å velge den, og på en tekst for å skrive rett på siden.')}</li>
-              <li>{t('Dra seksjoner fra biblioteket inn på siden, og flytt dem med håndtaket eller pilene.')}</li>
-              <li>{t('Slipp en bildefil oppå et bilde for å bytte det.')}</li>
+              <li className={p.dragTip}>{t('Dra seksjoner fra biblioteket inn på siden, og flytt dem med håndtaket eller pilene.')}</li>
+              <li className={p.dragTip}>{t('Slipp en bildefil oppå et bilde for å bytte det.')}</li>
               <li>{t('Endringer lagres som utkast. Besøkende ser dem først når du publiserer.')}</li>
             </ul>}
           </div>
