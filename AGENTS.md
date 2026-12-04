@@ -86,6 +86,9 @@ and could read enough, and after yellow only with `--accepted-scope`.
     pnpm site-builder report  --out .site-builder/www.example.com
 
 Read `report.md` with the customer. `extract.json` holds every page's content and its template.
+Pages with the same structure share a template: `report.md` lists each one with its role (home
+page, article or page), where its pages live (`/tjenester/*`), its sections and an example. Show
+the customer the templates, not every page: a site of 200 pages often has fewer than ten.
 
 ## 3. Ask the intake questions
 
@@ -129,7 +132,7 @@ look-alike's @fontsource package and load it from `node_modules`. Ask the user w
 or is over 1 MB.
 **Block looks.** Some blocks can be drawn more than one way; `blocks` in `site/theme.json` sets the
 site's look for each: `stats` (`ruled`, `boxed`, `plain`), `articleFeed` (`cards`, `list`,
-`editorial`, `featured` one large beside a list, `row` four in a row, `table` dates and headlines), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`). A block left at «Nettstedets
+`editorial`, `featured` one large beside a list, `row` four in a row, `table` dates and headlines), `logoWall` (`row`, `tiles`), `cards` (`photo`, `logo`), `imageGrid` (`photos`, `icons`: whole pictures that stay several in a row on phones, for goal icons or badges). A block left at «Nettstedets
 standard» takes it; an editor can pick another per block. Logos go in a `logoWall` or in `cards`
 with the `logo` look, never cropped. A hero whose old page has a big name and no photo on top is
 `variant: "wordmark"`, with the heading taken from the old page, never written new.
@@ -153,7 +156,8 @@ icons (never under 2.75rem); `article.titleInset` indents the title block in its
 `article.titleTopMobile` is the space between the picture and the title on phones, and
 `article.shareTop`/`shareTopMobile` the space above the share buttons (below the picture; on phones
 below the title block). `panel.padding`/`paddingMobile` is the inner space of a tinted text box
-beside an image. A `textImage` takes `linksPlacement: "image"` (its links centred under the picture,
+beside an image. `text.trimFirst: true` takes away the space above a text block's first heading or
+paragraph, for sites whose sections start with their text. A `textImage` takes `linksPlacement: "image"` (its links centred under the picture,
 which links to the first of them, like a report cover with «Download») and `imageOnMobile: "below"`
 (the text first on phones, as the old page has it when its text comes first); a link's `appearance`
 can be `plain`, a link like those in running text. Articles
@@ -189,6 +193,13 @@ Start from the rules: `pnpm site-builder map --out .site-builder/<host>` writes
 `seed/site-plan.draft.json` and a todo list (`map.json`; `map.html` to review it). Work through
 the todo list only: the sections the rules placed with low confidence (each with its HTML), the
 gaps, and the notes on images, documents, menus and article addresses. Do not map everything again.
+`map.html` groups the blocks by template: review one example of each, since the other pages of a
+template were mapped by the same rules. Each layout that two or more pages share also becomes a
+page template under `pageTemplates` (`{ "ref", "name", "layout" }`, «Sidemaler» in the admin): its
+first page's sections with «Eksempeltekst» / "Example text" in place of the words, so editors start
+new pages of that kind the same way. Give each a name the customer uses («Tjenesteside»), and
+remove those nobody will make more of. `qa:launch` flags a published page that still has the
+example text.
 With `style.json` in the folder, the rules also set each block's `look` from the old site's measured
 sections (framed figures are `boxed`, a featured article beside a list `editorial`, logos on tiles
 `tiles`, logo images in cards `logo`), so keep those; when most blocks of a kind share a look, move

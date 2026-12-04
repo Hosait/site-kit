@@ -87,13 +87,22 @@ export const PROBE = () => {
       filled: [cs, inner].some((c) => c && c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent'),
       images: imgs.length >= best.length,
       grey: imgs.length > 0 && imgs.every((i) => grey(i) || (i.parentElement && grey(i.parentElement))),
+      // Small pictures (icons, badges): drawn at most 240 px wide.
+      small: imgs.length >= best.length && imgs.every((i) => { const w = i.getBoundingClientRect().width; return w > 0 && w <= 240 }),
     }
   }
 
   // Sections: the children of main (or of its single wrapper), with their spacing and background.
   let box = root
   while (box.children.length === 1 && box.firstElementChild.children.length) box = box.firstElementChild
-  const sections = [...box.children].filter(visible).slice(0, 60).map((el) => {
+  // A wrapper around the page's sections gives its sections (as sectionsOf in map-rules.js).
+  const sectionsIn = (el) => {
+    let inner = el
+    while (inner.children.length === 1) inner = inner.firstElementChild
+    const kids = [...inner.children]
+    return kids.filter((k) => k.tagName === 'SECTION').length >= 2 ? kids.filter(visible) : [el]
+  }
+  const sections = [...box.children].filter(visible).flatMap(sectionsIn).slice(0, 60).map((el) => {
     const cs = getComputedStyle(el)
     const first = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null
     const r = el.getBoundingClientRect()
@@ -109,6 +118,8 @@ export const PROBE = () => {
       fullWidth: r.width >= W - 2,
       innerWidth: inner ? Math.round(inner.getBoundingClientRect().width) : null,
       heading: (el.querySelector('h1, h2, h3')?.textContent ?? '').trim().slice(0, 120),
+      // The space above the section's first heading or paragraph, when it starts its box.
+      firstGap: (() => { const f = el.querySelector('h2, h3, h4, p'); return f && !f.previousElementSibling ? px(getComputedStyle(f).marginTop) : null })(),
       items: itemsOf(el),
       // Columns by where the section's headings start: two for a featured article beside a list.
       columns: new Set([...el.querySelectorAll('h2, h3, h4')].filter(visible).map((h) => Math.round(h.getBoundingClientRect().left / 8))).size,
@@ -442,6 +453,9 @@ export function tokensFrom(measured) {
   if (Object.keys(article).length) tokens.article = { ...tokens.article, ...article }
   const panel = pick('desktop', (p) => p.panel), panelMobile = pick('mobile', (p) => p.panel)
   if (inRange(panel, 4, 96)) tokens.panel = { padding: rem(panel), ...(inRange(panelMobile, 4, 64) ? { paddingMobile: rem(panelMobile) } : {}) }
+  // Sections that start with their text, without space above it: text blocks do the same.
+  const firsts = measured.flatMap((m) => (m.desktop?.sections ?? []).map((s) => s.firstGap)).filter((g) => typeof g === 'number')
+  if (firsts.length >= 3 && firsts.filter((g) => g <= 1).length >= firsts.length * 0.7) tokens.text = { trimFirst: true }
   if (motionFrom(measured)) tokens.motion = 'fade'
   const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
   if (titleStyle?.family) families.title = titleStyle.family

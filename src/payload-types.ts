@@ -728,6 +728,10 @@ export interface ImageGridBlock {
       }[]
     | null;
   background?: ('none' | 'muted' | 'tint' | 'dark' | 'brand') | null;
+  /**
+   * «Site default» follows the choice for the whole site.
+   */
+  look?: ('auto' | 'photos' | 'icons') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -2961,6 +2965,7 @@ export interface ImageGridBlockSelect<T extends boolean = true> {
         id?: T;
       };
   background?: T;
+  look?: T;
   section?: T | SectionSettingsSelect<T>;
   id?: T;
   blockName?: T;
@@ -4833,6 +4838,10 @@ export interface Appearance {
      * Empty: the kit default.
      */
     cards?: ('photo' | 'logo') | null;
+    /**
+     * Empty: the kit default.
+     */
+    imageGrid?: ('photos' | 'icons') | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5063,6 +5072,7 @@ export interface AppearanceSelect<T extends boolean = true> {
         articleFeed?: T;
         logoWall?: T;
         cards?: T;
+        imageGrid?: T;
       };
   _status?: T;
   updatedAt?: T;

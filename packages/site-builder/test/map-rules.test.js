@@ -150,3 +150,60 @@ test('a very large h1 with no photo is a wordmark hero, its heading from the pag
   assert.equal(one(html, looks({ first: true, displayPx: 48 })).block.variant, 'text')
   assert.equal(one(html, ctx({ first: true, displayPx: 160 })).block.variant, 'text') // an older kit
 })
+
+// Sections side by side (as on www.ablernordic.com/impact): a page whose sections sit in a wrapper,
+// a video shown as its YouTube picture, columns that hold different things, and cards with an intro.
+test('a wrapper of sections beside a top band gives its sections', () => {
+  const { sections } = sectionsOf('<main><section class="band"><h1>Our impact</h1></section><div><div class="stack"><section><h2>A</h2><p>a</p></section><section><h2>B</h2><p>b</p></section><section><h2>C</h2><p>c</p></section></div></div></main>')
+  assert.equal(sections.length, 4)
+})
+
+test('a YouTube picture is a video that loads on click, with the text under it and its tags', () => {
+  const r = one('<div><div class="relative"><img src="https://i.ytimg.com/vi/Yh3SOX2evB4/hqdefault.jpg" alt=""><button></button></div><h3>Mercy’s story</h3><a href="/videos/tag/kenya/">Kenya</a><a href="/videos/tag/women/">women</a></div>', ctx({ has: (slug) => slug === 'video' }))
+  assert.deepEqual(r.block, { blockType: 'video', url: 'https://www.youtube.com/watch?v=Yh3SOX2evB4', poster: { $media: 'm1' }, richText: { $html: '<h3>Mercy’s story</h3>' }, tags: 'Kenya, women' })
+  // A heading above the picture is the block's heading.
+  const above = one('<div><h2>Watch</h2><img src="https://img.youtube.com/vi/Yh3SOX2evB4/0.jpg"></div>', ctx({ has: () => true }))
+  assert.equal(above.block.heading, 'Watch')
+  assert.equal(above.block.richText, undefined)
+})
+
+test('different things side by side are columns, each with its own block; text beside one picture stays text and image', () => {
+  const c = ctx({ has: (slug) => ['columns', 'video'].includes(slug) })
+  const pics = '<div class="grid"><div><img data-src="/a.jpg"></div><div><img data-src="/b.jpg"></div><div><img data-src="/c.jpg"></div><div><img data-src="/d.jpg"></div></div>'
+  const r = one(`<section><div class="row"><div class="col">${pics}</div><div class="col"><h2>From investment to everyday life</h2><p>This report looks at what happens beyond the investment.</p><p>More text.</p></div></div></section>`, c)
+  assert.equal(r.block.blockType, 'columns')
+  assert.equal(r.block.layout, '1-1')
+  assert.deepEqual(r.block.columns.map((col) => col.blocks[0].blockType), ['imageGrid', 'content'])
+  assert.equal(r.block.columns[0].blocks[0].columns, '2') // four pictures in a column: two rows of two
+  assert.deepEqual(c.mediaCalls.map((m) => m.src), ['/a.jpg', '/b.jpg', '/c.jpg', '/d.jpg']) // lazy images by data-src
+  const video = one('<section><div class="row"><div class="col"><img src="https://i.ytimg.com/vi/Yh3SOX2evB4/hqdefault.jpg"><h3>Mercy</h3></div><div class="col"><h2>Watch</h2><p>Out in the field.</p></div></div></section>', c)
+  assert.deepEqual(video.block.columns.map((col) => col.blocks[0].blockType), ['video', 'content'])
+  const report = one('<section><div class="row"><div class="col"><h2>Report</h2><p>Our yearly report on what the investments achieved.</p></div><div class="col"><p><img src="/cover.jpg"></p></div></div></section>', c)
+  assert.equal(report.block.blockType, 'textImage')
+  assert.doesNotMatch(report.block.richText.$html, /<p><\/p>/)
+  // Without a columns block in the kit, nothing changes.
+  assert.notEqual(one(`<section><div class="row"><div class="col">${pics}</div><div class="col"><h2>T</h2><p>Text.</p></div></div></section>`).block.blockType, 'columns')
+})
+
+test('cards take the text outside them as their intro; pictures without a height are not logos; a broken link breaks nothing', () => {
+  const r = one('<section><h2>Stories</h2><p>Behind every outcome is a person.</p><ul><li><h3>Ruth</h3></li><li><h3>Jahira</h3></li></ul></section>', ctx({ has: (slug) => slug === 'cards' }))
+  assert.equal(r.block.blockType, 'cards')
+  assert.equal(r.block.intro, 'Behind every outcome is a person.')
+  const grid = one('<div><div class="g"><img src="/a.jpg"></div><div class="g"><img src="/b.jpg"></div><div class="g"><img src="/c.jpg"></div><div class="g"><img src="/d.jpg"></div></div>', ctx({ has: (slug) => slug === 'logoWall' }))
+  assert.equal(grid.block.blockType, 'imageGrid')
+  assert.equal(lookFor('imageGrid', { small: true }), 'icons')
+  assert.doesNotThrow(() => one('<ul><li><a href="http://">A</a></li><li><a href="http://">B</a></li></ul>'))
+  const lazy = sectionsOf('<main><p>A <img data-src="/lazy.jpg" alt="l"></p><p>b</p></main>')
+  assert.match(richHtml(lazy.$, lazy.sections[0].els, { oldOrigin: 'https://old.example' }), /src="https:\/\/old.example\/lazy.jpg"/)
+})
+
+test('a list of pictures with a title each makes cards, and the first card\'s title is not the section\'s heading', () => {
+  const card = (n) => `<div class="c"><a aria-label="Story ${n}" href="/stories/s${n}/"><img src="/s${n}.jpg" alt=""></a><div><h3><span>Story ${n} about a farmer</span></h3></div></div>`
+  const r = one(`<section><div class="grid">${[1, 2, 3].map(card).join('')}</div></section>`)
+  assert.equal(r.block.blockType, 'cards')
+  assert.equal(r.block.heading, undefined)
+  assert.deepEqual(r.block.items.map((i) => i.title), ['Story 1 about a farmer', 'Story 2 about a farmer', 'Story 3 about a farmer'])
+  assert.equal(r.block.items[0].link.url, '/stories/s1/')
+  const titled = one(`<section><h2>Our clients</h2><div class="grid">${[1, 2].map(card).join('')}</div></section>`)
+  assert.equal(titled.block.heading, 'Our clients')
+})

@@ -304,3 +304,10 @@ test('an article\'s share block and title column become article.titleInset, titl
   const none = tokensFrom([page({ titleInset: 0, titleTop: null, shareTop: null }, null)]).tokens
   assert.equal(none.article?.titleInset, undefined)
 })
+
+test('sections that start with their text, without space above it, make text blocks do the same', () => {
+  const page = (gaps) => ({ desktop: probe({ sections: gaps.map((firstGap) => ({ tag: 'section', paddingTop: 0, paddingBottom: 0, firstGap })) }), mobile: mobile() })
+  assert.deepEqual(tokensFrom([page([0, 0, 0, null])]).tokens.text, { trimFirst: true })
+  assert.equal(tokensFrom([page([0, 32, 32])]).tokens.text, undefined)
+  assert.equal(tokensFrom([page([0, 0])]).tokens.text, undefined) // too few to tell
+})

@@ -1549,6 +1549,14 @@
           "notNull": false,
           "default": "'none'"
         },
+        "look": {
+          "name": "look",
+          "type": "enum_pages_blocks_image_grid_look",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "section_space_top": {
           "name": "section_space_top",
           "type": "enum_pages_blocks_image_grid_section_space_top",
@@ -14628,6 +14636,14 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
+        },
+        "look": {
+          "name": "look",
+          "type": "enum__pages_v_blocks_image_grid_look",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -30258,6 +30274,14 @@
           "notNull": false,
           "default": "'none'"
         },
+        "look": {
+          "name": "look",
+          "type": "enum_gsections_blocks_image_grid_look",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "section_space_top": {
           "name": "section_space_top",
           "type": "enum_gsections_blocks_image_grid_section_space_top",
@@ -42557,6 +42581,14 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
+        },
+        "look": {
+          "name": "look",
+          "type": "enum__gsections_v_blocks_image_grid_look",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -55290,6 +55322,14 @@
           "notNull": false,
           "default": "'none'"
         },
+        "look": {
+          "name": "look",
+          "type": "enum_page_templates_blocks_image_grid_look",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "section_space_top": {
           "name": "section_space_top",
           "type": "enum_page_templates_blocks_image_grid_section_space_top",
@@ -67769,6 +67809,14 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'none'"
+        },
+        "look": {
+          "name": "look",
+          "type": "enum_section_presets_blocks_image_grid_look",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "section_space_top": {
           "name": "section_space_top",
@@ -89174,6 +89222,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "blocks_image_grid": {
+          "name": "blocks_image_grid",
+          "type": "enum_appearance_blocks_image_grid",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
         "_status": {
           "name": "_status",
           "type": "enum_appearance_status",
@@ -90216,6 +90271,13 @@
         "version_blocks_cards": {
           "name": "version_blocks_cards",
           "type": "enum__appearance_v_version_blocks_cards",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_blocks_image_grid": {
+          "name": "version_blocks_image_grid",
+          "type": "enum__appearance_v_version_blocks_image_grid",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
@@ -107948,6 +108010,76 @@
       "values": [
         "no",
         "en"
+      ]
+    },
+    "public.enum_pages_blocks_image_grid_look": {
+      "name": "enum_pages_blocks_image_grid_look",
+      "schema": "public",
+      "values": [
+        "auto",
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum__pages_v_blocks_image_grid_look": {
+      "name": "enum__pages_v_blocks_image_grid_look",
+      "schema": "public",
+      "values": [
+        "auto",
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum_gsections_blocks_image_grid_look": {
+      "name": "enum_gsections_blocks_image_grid_look",
+      "schema": "public",
+      "values": [
+        "auto",
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum__gsections_v_blocks_image_grid_look": {
+      "name": "enum__gsections_v_blocks_image_grid_look",
+      "schema": "public",
+      "values": [
+        "auto",
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum_page_templates_blocks_image_grid_look": {
+      "name": "enum_page_templates_blocks_image_grid_look",
+      "schema": "public",
+      "values": [
+        "auto",
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum_section_presets_blocks_image_grid_look": {
+      "name": "enum_section_presets_blocks_image_grid_look",
+      "schema": "public",
+      "values": [
+        "auto",
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum_appearance_blocks_image_grid": {
+      "name": "enum_appearance_blocks_image_grid",
+      "schema": "public",
+      "values": [
+        "photos",
+        "icons"
+      ]
+    },
+    "public.enum__appearance_v_version_blocks_image_grid": {
+      "name": "enum__appearance_v_version_blocks_image_grid",
+      "schema": "public",
+      "values": [
+        "photos",
+        "icons"
       ]
     }
   },

@@ -197,3 +197,12 @@ test('extract keeps hreflang alternates and marks articles with their date', () 
   assert.equal(plain.article, undefined)
   assert.equal(plain.published, '2023-02-03')
 })
+
+test('a picture keeps only its <img>: <source>, srcset and sizes are left out, so a long list of pictures fits', () => {
+  const set = 'https://img.example/photo.jpg?w=100 100w,'.repeat(40)
+  const card = (i) => `<div><a href="/s/${i}"><picture><source type="image/webp" srcset="${set}"><img src="/img/${i}.jpg" srcset="${set}" sizes="100vw" alt=""></picture></a><h3>Story ${i}</h3></div>`
+  const p = extractPage(shell(`<main>${Array.from({ length: 60 }, (_, i) => card(i)).join('')}</main>`), 'https://acme.no/stories')
+  assert.match(p.mainHtml, /Story 59/)
+  assert.doesNotMatch(p.mainHtml, /<source|srcset|sizes=/)
+  assert.match(p.mainHtml, /src="\/img\/0\.jpg"/)
+})
