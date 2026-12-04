@@ -133,7 +133,7 @@ export default async function Page({ params }: { params: Params }) {
   const layout = found.kind === 'page' ? (found.doc.layout ?? []) : []
   const contents = found.kind === 'page' && found.doc.contents ? pageContents(layout) : null
   const listed = contents && contents.items.length >= 2 ? contents : null
-  const blockProps = { site, locale: loc, pageId: found.doc.id, draft, looks: theme.blocks }
+  const blockProps = { site, locale: loc, pageId: found.doc.id, draft, looks: theme.blocks, h1Above: band ? bandText : undefined }
 
   return (
     <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }} draft={draft}>

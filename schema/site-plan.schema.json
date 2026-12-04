@@ -598,6 +598,27 @@
           "lead": {
             "$ref": "#/definitions/text"
           },
+          "meta": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "no",
+                "en"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "contentHtml": {
             "$ref": "#/definitions/text"
           }

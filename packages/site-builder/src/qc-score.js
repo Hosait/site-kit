@@ -30,7 +30,33 @@ export function textSimilarity(a, b) {
   return (2 * common) / (wa.length + wb.length)
 }
 
+/**
+ * The part of an HTML fragment a visitor sees without opening anything: no content of closed
+ * <details> (the summary stays), closed dialogs, hidden elements or templates.
+ */
+export function shownHtml(html) {
+  if (!html || !/<(details|dialog|template)|\shidden/i.test(html)) return html ?? ''
+  const $ = load(html)
+  $('template, [hidden], dialog:not([open])').remove()
+  $('details:not([open])').each((_, d) => { $(d).children().not('summary').remove() })
+  return $.root().html() ?? ''
+}
+
 const norm = (s) => words(s).join(' ')
+
+/**
+ * x with two neighbours joined where only the joined text is in y: an old <h2> of two spans
+ * («Our impact» «Double bottom line») that the new page shows as a heading and a line.
+ */
+function joinSplit(x, y) {
+  const inY = new Set(y)
+  const out = []
+  for (let j = 0; j < x.length; j++) {
+    const two = j + 1 < x.length ? `${x[j]} ${x[j + 1]}` : ''
+    if (two && inY.has(two) && !inY.has(x[j])) { out.push(two); j++ } else out.push(x[j])
+  }
+  return out
+}
 
 /** Longest common subsequence of two string lists, as the matched pairs of indexes. */
 function lcs(a, b) {
@@ -48,16 +74,22 @@ function lcs(a, b) {
 
 /**
  * Headings in order, by text (levels may differ: the kit gives the first section the h1).
+ * When the old page had no h1, a new h1 with text of its own is not extra: a page needs one for
+ * screen readers (a wordmark, say). A heading split in two (or two joined) is matched by its text.
  * Score: matched / the longer list; missing are old headings not found in order.
  */
 export function headingScore(oldHeadings, newHeadings) {
-  const a = oldHeadings.map((h) => norm(h.text)).filter(Boolean)
-  const b = newHeadings.map((h) => norm(h.text)).filter(Boolean)
+  const oldH1 = oldHeadings.some((h) => h.level === 1)
+  let a = oldHeadings.map((h) => norm(h.text)).filter(Boolean)
+  const inA = new Set(a)
+  let b = newHeadings.filter((h) => oldH1 || h.level !== 1 || inA.has(norm(h.text))).map((h) => norm(h.text)).filter(Boolean)
+  b = joinSplit(b, a)
+  a = joinSplit(a, b)
   if (!a.length && !b.length) return { score: 1, missing: [], extra: [] }
   const pairs = lcs(a, b)
-  const inA = new Set(pairs.map(([i]) => i))
-  const inB = new Set(pairs.map(([, j]) => j))
-  return { score: pairs.length / Math.max(a.length, b.length), missing: a.filter((_, i) => !inA.has(i)), extra: b.filter((_, j) => !inB.has(j)) }
+  const matchedA = new Set(pairs.map(([i]) => i))
+  const matchedB = new Set(pairs.map(([, j]) => j))
+  return { score: pairs.length / Math.max(a.length, b.length), missing: a.filter((_, i) => !matchedA.has(i)), extra: b.filter((_, j) => !matchedB.has(j)) }
 }
 
 /**

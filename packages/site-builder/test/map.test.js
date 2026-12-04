@@ -105,6 +105,31 @@ test('map writes a plan: translations paired, the tree, articles, menus, footer 
   for (const f of ['map.json', 'map.html']) assert.ok(fs.existsSync(path.join(out, f)), f)
 })
 
+test('an article keeps the old page\'s own title and description for search engines', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'map-meta-'))
+  const story = (slug, title, h1, description) => ({ ...page(`/stories/${slug}`, { lang: 'en', title, main: `<article><h1>${h1}</h1><p>The story.</p></article>`, article: true, published: '2024-05-01', description }), h1 })
+  const pages = [
+    story('a', '(Video) Our work | Acme', 'Our work', 'What we do, on film.'),
+    story('b', 'Plain | Acme', 'Plain', undefined),
+    page('/x', { lang: 'en', title: 'X | Acme', main: '<p>x</p>' }),
+  ]
+  fs.writeFileSync(path.join(out, 'extract.json'), JSON.stringify({ version: 1, source: OLD + '/', pages, templates: [], nav: [], footer: { text: '', links: [] } }))
+  fs.writeFileSync(path.join(out, 'inventory.json'), JSON.stringify({ version: 1, source: OLD + '/', pages: [] }))
+  const withMeta = { definitions: { text: { propertyNames: { enum: ['en'] } } }, properties: { articles: { items: { properties: { kind: { enum: ['news'] }, meta: {} } } } } }
+  const planFile = path.join(out, 'plan.json')
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: withMeta })
+  let plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
+  const art = (slug) => plan.articles.find((a) => a.slug.en === slug)
+  assert.deepEqual(art('a').title, { en: 'Our work' })
+  assert.deepEqual(art('a').meta, { en: { title: '(Video) Our work', description: 'What we do, on film.' } })
+  assert.equal(art('b').meta, undefined)
+  // A kit without article meta keeps the old title as the article's.
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: { ...withMeta, properties: { articles: { items: { properties: { kind: { enum: ['news'] } } } } } } })
+  plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
+  assert.deepEqual(art('a').title, { en: '(Video) Our work' })
+  assert.equal(art('a').meta, undefined)
+})
+
 test('an article gets a list picture when the old list shows another crop or photo than its page', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'map-card-'))
   const IMG = 'https://img.example/nm'

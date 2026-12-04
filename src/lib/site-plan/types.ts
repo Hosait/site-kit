@@ -72,6 +72,8 @@ export type SitePlan = {
     title: Localized<string>
     slug?: Localized<string>
     lead?: Localized<string>
+    /** The title and description search engines show, when the old page had its own. */
+    meta?: Localized<{ title?: string; description?: string }>
     contentHtml?: Localized<string>
   }[]
   settings: {

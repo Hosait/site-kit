@@ -36,8 +36,10 @@ export type BlockProps<T> = { block: T; site: SiteKey; locale: Locale; isFirst?:
 
 /* ---------- Hero ---------- */
 
-export function HeroComponent({ block, site, locale, isFirst }: BlockProps<HeroBlock>) {
-  const H = isFirst ? 'h1' : 'h2'
+// h1Above: the page's h1 drawn above (the title band); a heading that repeats it keeps its look but is no heading.
+export function HeroComponent({ block, site, locale, isFirst, h1Above }: BlockProps<HeroBlock> & { h1Above?: string }) {
+  const repeats = Boolean(h1Above && block.heading && block.heading.trim().toLowerCase() === h1Above.trim().toLowerCase())
+  const H = isFirst ? 'h1' : repeats ? 'p' : 'h2'
   const media = block.media as Media | null
 
   if (block.variant === 'image' && media) {

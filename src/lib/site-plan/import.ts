@@ -341,14 +341,14 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         heroImage: a.heroImage ? ids.media.get(a.heroImage) : undefined,
         cardImage: a.cardImage ? ids.media.get(a.cardImage) : undefined,
         _status: 'published',
-        ...localeData(a, DEFAULT_LOCALE, ['title', 'slug', 'lead']),
+        ...localeData(a, DEFAULT_LOCALE, ['title', 'slug', 'lead', 'meta']),
         content: contentHtml ? await html(contentHtml) : undefined,
       }
       const doc = await put('articles', d, data)
       articleIds.set(a.ref, doc.id)
       for (const l of others) {
         const c = a.contentHtml?.[l]
-        const ld = { ...localeData(a, l, ['title', 'slug', 'lead']), content: c ? await html(c) : undefined }
+        const ld = { ...localeData(a, l, ['title', 'slug', 'lead', 'meta']), content: c ? await html(c) : undefined }
         if (Object.values(ld).some((v) => v !== undefined)) await payload.update({ collection: 'articles', id: doc.id, locale: l, data: ld as never, context: ctx })
       }
       await rec.record(d, doc.id)

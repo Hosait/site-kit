@@ -260,6 +260,8 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   const articles = []
   // A list picture only when the kit's plan has the field (older kits do not).
   const canCard = Boolean(planSchema?.properties?.articles?.items?.properties?.cardImage)
+  // The old title and description for search engines, when the kit's plan has article meta.
+  const canMeta = Boolean(planSchema?.properties?.articles?.items?.properties?.meta)
   const usedArticle = new Set()
   const articleGroups = [...groups.values()].filter(isArticleGroup)
   const canToArticle = Boolean(planSchema?.properties?.redirects?.items?.properties?.toArticle)
@@ -269,11 +271,19 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     const a = { ref: makeRef(g.rest.split('/').filter(Boolean).at(-1) ?? any.title, usedArticle, 'article'), kind: kinds.includes(typeOf(any)?.kind) ? typeOf(any).kind : /\/(blog|blogg)\//.test(any.path) && kinds.includes('blog') ? 'blog' : kinds.includes('news') ? 'news' : kinds[0], publishedAt: dateOf(any), title: {}, slug: {}, contentHtml: {} }
     for (const [locale, p] of Object.entries(g.byLocale)) {
       a.title[locale] = titleOf(p) || clean(p.h1)
+      // «(Video) Our work» over an h1 «Our work»: the article is called what its h1 says, and
+      // search engines keep the longer title.
+      const h1 = clean(p.h1)
+      if (canMeta && h1 && a.title[locale] !== h1 && a.title[locale].includes(h1)) {
+        (a.meta ??= {})[locale] = { title: a.title[locale] }
+        a.title[locale] = h1
+      }
       a.slug[locale] = slugOf(splitLang(p.path, locales).rest.split('/').filter(Boolean).at(-1) ?? a.ref)
       const $ = load(p.mainHtml ?? '')
       // The lead is the paragraph that says what the description says (often in the article's header).
       const lead = p.description && $('p').toArray().find((x) => txt($, x) === clean(p.description))
       if (lead) { (a.lead ??= {})[locale] = clean(p.description); $(lead).remove() }
+      else if (canMeta && p.description) (a.meta ??= {})[locale] = { ...a.meta?.[locale], description: clean(p.description) }
       // Side content (related articles, share links) is the old site's, not the article's.
       $('h1, time, nav, header, aside').remove()
       // The first image is the article's hero image, in every language.
