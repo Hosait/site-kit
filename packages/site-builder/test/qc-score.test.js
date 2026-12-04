@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { PNG } from 'pngjs'
 
 import { png } from './png.js'
-import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
+import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, SAME_PICTURE, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
 
 test('words come from text or HTML, lower case, letters and digits only', () => {
   assert.deepEqual(words('<p>Hello, <b>World</b> 2024!</p>'), ['hello', 'world', '2024'])
@@ -73,10 +73,22 @@ test('the same picture, whole or cut to another shape, is close; another picture
   const photo = picture(1)
   assert.equal(pictureDistance(photo, photo), 0)
   // An upright 3:4 cut from a 4:3 photo, either way round.
-  assert.ok(pictureDistance(photo, crop(photo, 30, 0, 54, 72)) <= 10)
-  assert.ok(pictureDistance(crop(photo, 0, 0, 54, 72), photo) <= 10)
-  assert.ok(pictureDistance(photo, picture(2)) > 10)
-  assert.ok(pictureDistance(photo, crop(picture(3), 10, 0, 54, 72)) > 10)
+  assert.ok(pictureDistance(photo, crop(photo, 30, 0, 54, 72)) <= SAME_PICTURE)
+  assert.ok(pictureDistance(crop(photo, 0, 0, 54, 72), photo) <= SAME_PICTURE)
+  assert.ok(pictureDistance(photo, picture(2)) > SAME_PICTURE)
+  assert.ok(pictureDistance(photo, crop(picture(3), 10, 0, 54, 72)) > SAME_PICTURE)
+})
+
+test('a pale logo on white is the same logo after a resize tips its white a grey level', () => {
+  const logo = (x0, y0) => {
+    const grey = new Uint8Array(96 * 54).fill(255)
+    for (let y = y0; y < y0 + 14; y++) for (let x = x0; x < x0 + 60; x++) if ((x >> 2) % 2) grey[y * 96 + x] = 170
+    return { w: 96, h: 54, grey }
+  }
+  const caspian = logo(10, 20)
+  const resized = { ...caspian, grey: caspian.grey.map((g, i) => (g === 255 && (i * 7919) % 3 === 0 ? 254 : g)) }
+  assert.ok(pictureDistance(caspian, resized) <= SAME_PICTURE)
+  assert.ok(pictureDistance(caspian, logo(30, 32)) > SAME_PICTURE)
 })
 
 test('an old picture under another name or cropped by its CDN is found by what it shows', () => {
