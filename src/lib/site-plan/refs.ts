@@ -45,6 +45,8 @@ export function findMissingRefs(plan: SitePlan): string[] {
   for (const cols of Object.values(plan.settings.footer ?? {})) for (const col of cols ?? []) for (const l of col.links ?? []) needPage(l.page)
   for (const links of Object.values(plan.settings.legalLinks ?? {})) for (const l of links ?? []) needPage(l.page)
   for (const r of plan.redirects ?? []) needPage(r.toPage)
+  const articles = new Set((plan.articles ?? []).map((a) => a.ref))
+  for (const r of plan.redirects ?? []) if (r.toArticle && !articles.has(r.toArticle)) missing.add(`article "${r.toArticle}"`)
   const fs = plan.settings.footerSection
   if (fs && !globalSections.has(fs)) missing.add(`globalSection "${fs}"`)
   return [...missing]
@@ -98,4 +100,32 @@ export function localeData<T extends Record<string, unknown>>(item: T, locale: L
     out[f] = isLocalized(v) && f !== 'address' ? (v as Record<string, unknown>)[locale] : v
   }
   return out
+}
+
+// A placeholder address for a document link while the HTML becomes rich text (never a real host).
+const DOC_LINK = 'https://document.invalid/'
+
+/**
+ * Links in plan HTML to a plan document's source address (the PDF on the old site) get a
+ * placeholder for that document, so documentLinks can make them links to the uploaded document.
+ */
+export function markDocumentLinks(html: string, bySource: Map<string, number>): string {
+  if (!bySource.size) return html
+  return html.replace(/(<a\b[^>]*?\bhref=")([^"]*)(")/g, (m, a: string, href: string, b: string) => {
+    const id = bySource.get(href.replace(/&amp;/g, '&'))
+    return id === undefined ? m : `${a}${DOC_LINK}${id}${b}`
+  })
+}
+
+/** Rich text links with markDocumentLinks's placeholder become internal links to that document. */
+export function documentLinks(node: unknown): void {
+  if (!node || typeof node !== 'object') return
+  const n = node as { type?: string; fields?: Record<string, unknown>; children?: unknown[]; root?: unknown }
+  const url = n.fields?.url
+  if ((n.type === 'link' || n.type === 'autolink') && typeof url === 'string' && url.startsWith(DOC_LINK)) {
+    const { url: _url, ...rest } = n.fields!
+    n.fields = { ...rest, linkType: 'internal', doc: { relationTo: 'documents', value: Number(url.slice(DOC_LINK.length)) } }
+  }
+  if (n.root) documentLinks(n.root)
+  for (const c of n.children ?? []) documentLinks(c)
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-import { findMissingRefs, localeData, orderPages, resolveValue } from '../../src/lib/site-plan/refs'
+import { documentLinks, findMissingRefs, localeData, markDocumentLinks, orderPages, resolveValue } from '../../src/lib/site-plan/refs'
 
 const plan = () => JSON.parse(readFileSync('tests/fixtures/plan-minimal.json', 'utf8'))
 
@@ -91,4 +91,23 @@ test('an article\'s list picture (cardImage) must be one of the plan\'s media', 
   const p = plan()
   p.articles = [{ ref: 'story', kind: 'news', publishedAt: '2024-05-01', title: { no: 'Sak' }, cardImage: 'no-such-picture' }]
   assert.deepEqual(findMissingRefs(p), ['media "no-such-picture"'])
+})
+
+test('a link in the text to a document\'s old address becomes a link to the uploaded document', () => {
+  const src = 'https://cdn.example/f/Report+2024.pdf?x=1&y=2'
+  const html = markDocumentLinks(`<p><a class="x" href="https://cdn.example/f/Report+2024.pdf?x=1&amp;y=2">Report</a> <a href="https://other.example/a.pdf">Other</a></p>`, new Map([[src, 7]]))
+  assert.equal(html, '<p><a class="x" href="https://document.invalid/7">Report</a> <a href="https://other.example/a.pdf">Other</a></p>')
+  const link = (url: string) => ({ type: 'link', fields: { linkType: 'custom', url, newTab: false }, children: [] })
+  const state = { root: { children: [{ type: 'paragraph', children: [link('https://document.invalid/7'), link('https://other.example/a.pdf')] }] } }
+  documentLinks(state)
+  assert.deepEqual(state.root.children[0].children.map((l) => l.fields), [
+    { linkType: 'internal', newTab: false, doc: { relationTo: 'documents', value: 7 } },
+    { linkType: 'custom', url: 'https://other.example/a.pdf', newTab: false },
+  ])
+})
+
+test('a redirect to an article names an article of the plan', () => {
+  const p = plan()
+  p.redirects = [{ from: '/old-story', toArticle: 'ghost' }]
+  assert.deepEqual(findMissingRefs(p), ['article "ghost"'])
 })

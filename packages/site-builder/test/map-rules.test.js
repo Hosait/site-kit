@@ -220,3 +220,21 @@ test('a list of pictures with a title each makes cards, and the first card\'s ti
   const titled = one(`<section><h2>Our clients</h2><div class="grid">${[1, 2].map(card).join('')}</div></section>`)
   assert.equal(titled.block.heading, 'Our clients')
 })
+
+test('lists under headings of their own in one section are a block each; known names are people', () => {
+  const card = (name, role) => `<div class="card"><h3>${name}</h3><p>${role}</p><button aria-label="More"></button></div>`
+  const html = `<section><div class="wrap"><div class="prose"><h3>The Board</h3></div><div class="cols">${card('Anders Misund', 'Chair')}${card('Oliver Siem', 'Member')}</div>`
+    + `<div class="prose"><h3>Management</h3></div><div class="cols">${card('Ole Sandsbraaten', 'CFO')}${card('Marlene Hormes', 'CEO')}</div><div class="prose"><h3>Steering Committee</h3></div></div></section>`
+  const known = new Set(['anders misund', 'oliver siem', 'ole sandsbraaten', 'marlene hormes'])
+  const r = one(html, ctx({ has: () => true, knownPerson: (n) => known.has(n.toLowerCase()) }))
+  assert.deepEqual([r.block, ...r.after].map((b) => [b.blockType, b.heading ?? null, b.people?.map((p) => p.$person) ?? null]), [
+    ['people', 'The Board', ['p-anders', 'p-oliver']],
+    ['people', 'Management', ['p-ole', 'p-marlene']],
+    ['content', null, null],
+  ])
+  assert.match(r.why, /people the CMS lists/)
+  // Without the CMS, three cards or more of a name and a role are people, to check.
+  const three = `<div class="cols">${card('Kari Nordmann', 'Daglig leder')}${card('Ola Nordmann', 'Rådgiver')}${card('Per de Vries', 'Rådgiver')}</div>`
+  const guess = one(`<section><h2>Ansatte</h2>${three}</section>`, ctx({ has: () => true }))
+  assert.deepEqual([guess.block.blockType, guess.confidence], ['people', 0.6])
+})

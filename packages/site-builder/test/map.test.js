@@ -155,3 +155,36 @@ test('the same picture at another size or format is the same picture; another cr
   assert.ok(!samePicture('https://i.example/p.jpg', 'https://i.example/q.jpg'))
   assert.ok(!samePicture('https://i.example/p.jpg', ''))
 })
+
+test('map follows content.json: articles of their kind, tag lists as redirects, linked PDFs as documents, CMS people', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'map-content-'))
+  const pages = [
+    page('/', { lang: 'en', title: 'Home', main: '<h2>Hi</h2><p>Text.</p>' }),
+    page('/videos', { lang: 'en', title: 'Videos', main: '<h2>Videos</h2><p>All.</p>' }),
+    page('/videos/tag/india', { lang: 'en', title: 'India', main: '<h2>India</h2><p>Some.</p>' }),
+    page('/impact/stories/ruth', { lang: 'en', title: 'Ruth', main: '<img src="https://acme.cdn.example/img/r.jpg" alt="Ruth"><p>Her story. <a href="https://acme.cdn.example/files/123e4567-e89b-12d3-a456-426614174000_Impact+Report+2024.pdf">here</a> and <a href="https://other.example/x.pdf">theirs</a>.</p>' }),
+    page('/team', { lang: 'en', title: 'Team', main: '<section><h2>Board</h2><div><div class="c"><h3>Anders Misund</h3><p>Chair</p></div><div class="c"><h3>Oliver Siem</h3><p>Member</p></div></div></section><p>End.</p>' }),
+  ]
+  // The old site keeps its files on a CDN of its own: its pictures come from there, so its PDFs there are the site's.
+  fs.writeFileSync(path.join(out, 'extract.json'), JSON.stringify({ version: 1, source: OLD + '/', pages, templates: [], nav: [], footer: { text: '', links: [] } }))
+  fs.writeFileSync(path.join(out, 'inventory.json'), JSON.stringify({ version: 1, source: OLD + '/', pages: [] }))
+  fs.writeFileSync(path.join(out, 'content.json'), JSON.stringify({
+    types: [{ id: 'story', target: 'article', kind: 'story' }, { id: 'tag', target: 'taxonomy', listing: '/videos' }, { id: 'pages', target: 'page' }],
+    pages: { '/': { type: 'pages' }, '/videos': { type: 'pages' }, '/team': { type: 'pages' }, '/videos/tag/india': { type: 'tag' }, '/impact/stories/ruth': { type: 'story', date: '2018-04-01' } },
+    people: [{ name: 'Anders Misund', role: 'Chair of the Board', bio: 'Long career.' }, { name: 'Oliver Siem', role: 'Board member' }, { name: 'Left Already', role: 'Gone' }],
+  }))
+  const planSchema = { definitions: { text: { propertyNames: { enum: ['en'] } } }, properties: { articles: { items: { properties: { kind: { enum: ['news', 'story'] } } } }, documents: { items: { properties: { docType: { enum: ['report', 'other'] } } } }, redirects: { items: { properties: { toArticle: {} } } } } }
+  const blocksSchema = { definitions: { ...BLOCKS.definitions, PeopleBlock: { properties: { blockType: { const: 'people' }, heading: {}, people: {}, layout: {} } } } }
+  const planFile = path.join(out, 'plan.json')
+  const r = map(out, { planFile, blocksSchema, planSchema, defaultLocale: 'en' })
+  const plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
+  assert.deepEqual(plan.articles.map((a) => [a.slug.en, a.kind, a.publishedAt]), [['ruth', 'story', '2018-04-01']])
+  assert.ok(!plan.pages.some((p) => p.slug?.en === 'india'))
+  assert.deepEqual(plan.redirects.filter((x) => !x.toPage || x.from.includes('tag')), [
+    { from: '/impact/stories/ruth', toArticle: 'ruth', permanent: true },
+    { from: '/videos/tag/india', toPage: 'videos', permanent: true },
+  ])
+  assert.deepEqual(plan.documents.map((d) => [d.source, d.title.en, d.docType]), [['https://acme.cdn.example/files/123e4567-e89b-12d3-a456-426614174000_Impact+Report+2024.pdf', 'Impact Report 2024', 'report']])
+  assert.deepEqual(plan.people.map((x) => [x.name, x.role.en, x.bio?.en ?? null]), [['Anders Misund', 'Chair', 'Long career.'], ['Oliver Siem', 'Member', null]])
+  assert.ok(r.todo.some((t) => t.kind === 'people' && /1 people in the CMS are on no people block: Left Already/.test(t.detail)))
+})

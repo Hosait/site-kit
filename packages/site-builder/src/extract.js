@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { language, load, title } from './html.js'
+import { language, load, parseDate, title } from './html.js'
 import { describeTemplates } from './templates.js'
 
 // Page chrome: never the main content. Inside the main content only code, forms, navigation and
@@ -105,6 +105,25 @@ function articleOf($, $main) {
 }
 
 /**
+ * The date an article shows near its top («23 April 2024», «23.04.2024»), for pages that give none
+ * a machine can read: a short text that is a date, among the first texts of the main content.
+ */
+function dateShown($, $main) {
+  // In document order, stopping at the 40th element without child elements.
+  const stack = $main.children().get().reverse()
+  for (let leaves = 0; stack.length && leaves < 40;) {
+    const el = stack.pop()
+    const kids = (el.children ?? []).filter((c) => c.type === 'tag')
+    if (kids.length) { for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]); continue }
+    leaves++
+    const t = $(el).text().replace(/\s+/g, ' ').trim()
+    const day = t && t.length <= 40 ? parseDate(t) : undefined
+    if (day) return day
+  }
+  return undefined
+}
+
+/**
  * An «In this page» list: a nav in the main content with two links or more, all to places on this
  * page (`#part` or the page's own address with one), most of them named as the page's h2 headings
  * (the kit's contents list is made from those). A run of plain links in the text is a list inside
@@ -140,6 +159,8 @@ export function extractPage(html, url) {
   main.find(DROP_IN_MAIN).remove()
   main.find('*').each((_, el) => { for (const name of Object.keys(el.attribs || {})) if (DROP_ATTR.test(name)) $(el).removeAttr(name) })
   const mainHtml = ($.html(main) || '').slice(0, MAX_MAIN)
+  const art = articleOf($, $main)
+  const shown = art.published ? undefined : dateShown($, $main)
   return {
     url,
     path: new URL(url).pathname,
@@ -160,7 +181,9 @@ export function extractPage(html, url) {
     // The main content's sections as element signatures, for describing the template.
     outline: tpl.outline,
     // An article: JSON-LD Article/NewsArticle/BlogPosting, and its publishing date when the page gives one.
-    ...articleOf($, $main),
+    ...art,
+    // The date the page shows, when it has none in its markup (content uses it to find articles).
+    ...(!art.published && shown ? { dateShown: shown } : {}),
     // The same page in other languages (hreflang), so map can pair translations.
     alternates: $('link[rel="alternate"][hreflang]').toArray().map((l) => ({ lang: String($(l).attr('hreflang')).toLowerCase(), href: abs(String($(l).attr('href') ?? ''), url) })).filter((a) => a.href && a.lang !== 'x-default'),
     nav: navEl.length ? links($, navEl, url) : [],

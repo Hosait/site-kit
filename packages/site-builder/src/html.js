@@ -103,3 +103,30 @@ export function language(value) {
 
 /** The page title, cut at MAX_TITLE characters. */
 export const title = ($) => $('title').first().text().trim().slice(0, MAX_TITLE)
+
+// Month names in English and Norwegian, long and short («sept.» and «okt.» too).
+const MONTHS = [/^jan/, /^feb/, /^mar/, /^apr/, /^(may|mai)/, /^jun/, /^jul/, /^aug/, /^sep/, /^o[ck]t/, /^nov/, /^de[cs]/]
+const monthOf = (word) => MONTHS.findIndex((re) => re.test(word.toLowerCase())) + 1
+const ymd = (y, m, d) => {
+  const date = new Date(Date.UTC(y, m - 1, d))
+  return y >= 1990 && y <= 2100 && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : undefined
+}
+
+/**
+ * A date as YYYY-MM-DD from how pages and CMSs write one: 2024-04-23 (also with a time),
+ * «April 23, 2024», «23 April 2024», «23. april 2024» and 23.04.2024 (day first; 04/23/2024
+ * where the first number cannot be a month). Undefined when the text holds no whole date.
+ * @param {unknown} text
+ */
+export function parseDate(text) {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim()
+  let m = /\b(\d{4})-(\d{2})-(\d{2})/.exec(s)
+  if (m) return ymd(+m[1], +m[2], +m[3])
+  m = /\b([A-Za-zæøåÆØÅ]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b/.exec(s)
+  if (m && monthOf(m[1])) return ymd(+m[3], monthOf(m[1]), +m[2])
+  m = /\b(\d{1,2})\.? ([A-Za-zæøåÆØÅ]{3,9})\.? (\d{4})\b/.exec(s)
+  if (m && monthOf(m[2])) return ymd(+m[3], monthOf(m[2]), +m[1])
+  m = /\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/.exec(s)
+  if (m) return +m[2] > 12 ? ymd(+m[3], +m[1], +m[2]) : ymd(+m[3], +m[2], +m[1])
+  return undefined
+}

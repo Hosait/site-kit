@@ -6,9 +6,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { contentModel } from './content.js'
 import { classify, richHtml, sectionsOf, txt } from './map-rules.js'
 import { load } from './html.js'
 import { imageKey } from './qc-score.js'
+import { DOCUMENT } from './signals.js'
 import { describeTemplates, exampleLayout } from './templates.js'
 
 export const TODO_BELOW = 0.7
@@ -29,6 +31,13 @@ export const samePicture = (a, b) => {
   } catch {
     return false
   }
+}
+
+/** A document's kind from its title and file name: report, policy, framework or other. */
+export function docTypeOf(text, types = ['other']) {
+  const guess = /report|rapport|annual|årsrapport|impact|quarter|kvartal|\b[1-4]q|\bq[1-4]/i.test(text) ? 'report' : /polic(y|ies)|retningslinj|guideline/i.test(text) ? 'policy' : /framework|rammeverk/i.test(text) ? 'framework' : 'other'
+  // Only the site's own kinds (site/config.ts documentTypes, stamped in the plan schema); else its last.
+  return types.includes(guess) ? guess : types.at(-1)
 }
 
 /** A URL slug from an old path segment: lower case letters, digits and -. */
@@ -74,6 +83,14 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   const extracted = readJson(path.join(out, 'extract.json'))
   const inventory = readJson(path.join(out, 'inventory.json'))
   const style = fs.existsSync(path.join(out, 'style.json')) ? readJson(path.join(out, 'style.json')) : null
+  const kinds = planSchema?.properties?.articles?.items?.properties?.kind?.enum ?? ['news']
+  // What each page is (content.json, checked by a person), else the same model from the pages alone.
+  const model = fs.existsSync(path.join(out, 'content.json')) ? readJson(path.join(out, 'content.json')) : contentModel(extracted.pages, new Map(), { kinds })
+  const docTypes = planSchema?.properties?.documents?.items?.properties?.docType?.enum ?? ['other']
+  const typeById = new Map(model.types.map((t) => [t.id, t]))
+  const typeOf = (p) => typeById.get(model.pages[trimPath(p.path)]?.type)
+  const dateOf = (p) => model.pages[trimPath(p.path)]?.date ?? p.published
+  const knownPeople = new Map((model.people ?? []).map((x) => [x.name.toLowerCase(), x]))
   const blocks = kitBlocks(blocksSchema)
   const { list: locales, def } = localesOf(planSchema, defaultLocale)
   const oldOrigin = new URL(inventory.source).origin
@@ -120,12 +137,14 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     return t || clean(p.h1)
   }
 
-  // Articles (JSON-LD Article with a date) go to `articles`, the rest are pages.
-  const isArticleGroup = (g) => Object.values(g.byLocale).some((p) => p.article && p.published)
+  // Articles (a content type that is articles, or JSON-LD Article, with a date) go to `articles`;
+  // tag and category lists become redirects to their list; the rest are pages.
+  const isArticleGroup = (g) => Object.values(g.byLocale).some((p) => (typeOf(p)?.target === 'article' || p.article) && dateOf(p))
+  const isTaxonomy = (g) => Object.values(g.byLocale).every((p) => typeOf(p)?.target === 'taxonomy')
   const articlePaths = new Set([...groups.values()].filter(isArticleGroup).flatMap((g) => Object.values(g.byLocale).map((p) => trimPath(p.path))))
   const pageRefByPath = new Map()
   const plans = []
-  for (const g of [...groups.values()].filter((g) => !isArticleGroup(g)).sort((a, b) => a.rest.split('/').length - b.rest.split('/').length || a.rest.localeCompare(b.rest))) {
+  for (const g of [...groups.values()].filter((g) => !isArticleGroup(g) && !isTaxonomy(g)).sort((a, b) => a.rest.split('/').length - b.rest.split('/').length || a.rest.localeCompare(b.rest))) {
     const any = g.byLocale[def] ?? Object.values(g.byLocale)[0]
     const isHome = g.rest === '/'
     const last = g.rest.split('/').filter(Boolean).at(-1)
@@ -158,18 +177,22 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
       const ref = u.origin === oldOrigin ? pageRefByPath.get(trimPath(u.pathname)) : undefined
       return ref ? { type: 'reference', reference: { $pageLink: ref }, label: clean(label) || 'Les mer' } : { type: 'custom', url: u.href, label: clean(label) || 'Les mer' }
     },
+    /** The CMS's record of a person by name (content.json), with the role and bio the page may hide. */
+    knownPerson: (name) => knownPeople.get(clean(name).toLowerCase()),
     person({ name, role, email, phone, image }) {
       const key = (email || name).toLowerCase()
       if (!people.has(key)) {
         const ref = makeRef(name, used.person, 'person')
         const imageRef = image?.src ? this.media(image.src, image.alt || name) : undefined
-        people.set(key, { ref, name, ...(role ? { role: { [def]: role } } : {}), ...(email ? { email } : {}), ...(phone ? { phone } : {}), ...(imageRef ? { image: imageRef } : {}) })
+        const known = knownPeople.get(clean(name).toLowerCase())
+        role ||= known?.role
+        people.set(key, { ref, name, ...(role ? { role: { [def]: role } } : {}), ...(known?.bio ? { bio: { [def]: known.bio } } : {}), ...(email ? { email } : {}), ...(phone ? { phone } : {}), ...(imageRef ? { image: imageRef } : {}) })
       }
       return people.get(key).ref
     },
     document({ href, title }) {
       const abs = new URL(String(href), p.url).href
-      if (!documents.has(abs)) documents.set(abs, { ref: makeRef(title || abs.split('/').pop(), used.document, 'document'), source: abs, title: { [def]: clean(title) || abs.split('/').pop() }, docType: 'other' })
+      if (!documents.has(abs)) documents.set(abs, { ref: makeRef(title || abs.split('/').pop(), used.document, 'document'), source: abs, title: { [def]: clean(title) || abs.split('/').pop() }, docType: docTypeOf(`${title} ${abs}`, docTypes) })
       if (!/\.pdf(\?|$)/i.test(abs)) todo.push({ page: p.path, kind: 'document', detail: `${abs}: Office files, zip and DWG cannot be imported from a URL; download it into seed/media/` })
       return documents.get(abs).ref
     },
@@ -231,13 +254,15 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
 
   // Articles: title, date, slug, lead (the description, when the page shows it) and the text.
   const articles = []
-  const kinds = planSchema?.properties?.articles?.items?.properties?.kind?.enum ?? ['news']
   // A list picture only when the kit's plan has the field (older kits do not).
   const canCard = Boolean(planSchema?.properties?.articles?.items?.properties?.cardImage)
   const usedArticle = new Set()
-  for (const g of [...groups.values()].filter(isArticleGroup)) {
+  const articleGroups = [...groups.values()].filter(isArticleGroup)
+  const canToArticle = Boolean(planSchema?.properties?.redirects?.items?.properties?.toArticle)
+  const articleRedirects = []
+  for (const g of articleGroups) {
     const any = g.byLocale[def] ?? Object.values(g.byLocale)[0]
-    const a = { ref: makeRef(g.rest.split('/').filter(Boolean).at(-1) ?? any.title, usedArticle, 'article'), kind: /\/(blog|blogg)\//.test(any.path) && kinds.includes('blog') ? 'blog' : kinds.includes('news') ? 'news' : kinds[0], publishedAt: any.published, title: {}, slug: {}, contentHtml: {} }
+    const a = { ref: makeRef(g.rest.split('/').filter(Boolean).at(-1) ?? any.title, usedArticle, 'article'), kind: kinds.includes(typeOf(any)?.kind) ? typeOf(any).kind : /\/(blog|blogg)\//.test(any.path) && kinds.includes('blog') ? 'blog' : kinds.includes('news') ? 'news' : kinds[0], publishedAt: dateOf(any), title: {}, slug: {}, contentHtml: {} }
     for (const [locale, p] of Object.entries(g.byLocale)) {
       a.title[locale] = titleOf(p) || clean(p.h1)
       a.slug[locale] = slugOf(splitLang(p.path, locales).rest.split('/').filter(Boolean).at(-1) ?? a.ref)
@@ -262,8 +287,10 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
         if (!samePicture(card.src, heroSrc)) a.cardImage = ctxFor(card.p, card.p.template).media(card.src, card.alt)
       }
       a.contentHtml[locale] = richHtml($, ($('main').length ? $('main') : $.root()).children().toArray(), { oldOrigin })
-      // The kit's article address is /<language>/<news or blog section>/<slug>: an old address elsewhere needs a redirect by hand.
-      if (!/\/(news|nyheter|blog|blogg|aktuelt|artikler|articles)\/[^/]+$/.test(trimPath(p.path))) todo.push({ page: p.path, kind: 'redirect', detail: `article «${a.title[locale]}»: check its new address and add a redirect with toUrl` })
+      // The kit's article address is /<language>/<news section>/<slug>: the old one redirects to the
+      // article (kits whose plans have toArticle; the site skips a redirect to the same address).
+      if (canToArticle) articleRedirects.push({ from: trimPath(p.path), toArticle: a.ref, permanent: true })
+      else if (!/\/(news|nyheter|blog|blogg|aktuelt|artikler|articles)\/[^/]+$/.test(trimPath(p.path))) todo.push({ page: p.path, kind: 'redirect', detail: `article «${a.title[locale]}»: check its new address and add a redirect with toUrl` })
     }
     if (!a.title[def]) { a.title[def] = Object.values(a.title)[0]; todo.push({ page: g.rest, kind: 'language', detail: `article without a «${def}» version: its title was copied` }) }
     articles.push(a)
@@ -311,8 +338,8 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     for (let pg = planByRef.get(ref); pg && !pg.isHome; pg = pg.parent ? planByRef.get(pg.parent) : null) segs.unshift(pg.slug?.[locale] ?? pg.slug?.[def] ?? pg.ref)
     return '/' + segs.join('/')
   }
-  const redirects = []
-  const seen = new Set()
+  const redirects = [...articleRedirects]
+  const seen = new Set(articleRedirects.map((r) => r.from))
   for (const p of extracted.pages) {
     const from = trimPath(p.path)
     const ref = pageRefByPath.get(from)
@@ -325,6 +352,38 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     if (from === trimPath(`/${locale}${chain}`) || (locales.length === 1 && from === chain)) continue
     redirects.push({ from, toPage: ref, permanent: true })
   }
+  // Tag and category lists go to the list they belong to (content.json's listing), or are noted.
+  for (const g of [...groups.values()].filter(isTaxonomy)) {
+    for (const p of Object.values(g.byLocale)) {
+      const from = trimPath(p.path)
+      const to = pageRefByPath.get(trimPath(typeOf(p)?.listing ?? '/'))
+      if (to && !seen.has(from)) { seen.add(from); redirects.push({ from, toPage: to, permanent: true }) }
+      else if (!to) todo.push({ page: p.path, kind: 'redirect', detail: `a ${typeOf(p)?.id ?? 'tag'} list: no page at ${typeOf(p)?.listing} to send it to; add a redirect by hand` })
+    }
+  }
+
+  // Documents: every link in the text to a document file on the old site or the host it keeps its
+  // files on becomes a plan document; the import links the text to the uploaded file.
+  const siteOf = (host) => host.split('.').slice(-2).join('.')
+  const ownSites = new Set([new URL(oldOrigin).hostname, ...[...media.keys()].map((u) => new URL(u).hostname)].map(siteOf))
+  const linkTitle = (label, href) => {
+    const file = decodeURIComponent(new URL(href).pathname.split('/').pop() ?? '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/^[0-9a-f-]{20,}_/i, '').replace(/[+_]+/g, ' ')
+    return clean(label).split(' ').length >= 2 && !/^(download|last ned|les mer|read more|click here|klikk her|here|her|pdf)$/i.test(clean(label)) ? clean(label) : clean(file)
+  }
+  const docsIn = (html, p) => {
+    for (const m of String(html).matchAll(/<a\b[^>]*?\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      let u
+      try { u = new URL(m[1].replace(/&amp;/g, '&'), p.url) } catch { continue }
+      if (!['http:', 'https:'].includes(u.protocol) || !DOCUMENT.test(u.pathname) || !ownSites.has(siteOf(u.hostname))) continue
+      ctxFor(p, p.template).document({ href: u.href, title: linkTitle(m[2].replace(/<[^>]*>/g, ' '), u.href) })
+    }
+  }
+  for (const { g, page } of plans) for (const [locale, l] of Object.entries(page.layout)) { const p = g.byLocale[locale] ?? Object.values(g.byLocale)[0]; JSON.stringify(l).replace(/"\$html":"((?:[^"\\]|\\.)*)"/g, (_m, h) => docsIn(JSON.parse(`"${h}"`), p)) }
+  articles.forEach((a, i) => Object.entries(a.contentHtml).forEach(([locale, h]) => docsIn(h, articleGroups[i].byLocale[locale] ?? Object.values(articleGroups[i].byLocale)[0])))
+  // People the CMS lists that no page's people block shows.
+  const placed = new Set([...people.values()].map((x) => x.name.toLowerCase()))
+  const unplaced = [...knownPeople.values()].filter((x) => !placed.has(x.name.toLowerCase()))
+  if (unplaced.length) todo.push({ page: unplaced[0].page ?? '*', kind: 'people', detail: `${unplaced.length} people in the CMS are on no people block: ${unplaced.slice(0, 5).map((x) => x.name).join(', ')}${unplaced.length > 5 ? ' …' : ''}` })
 
   // Page templates («Sidemaler»): each layout two or more pages share becomes one, from its first
   // page's sections with example text, so editors start new pages of that kind the same way.

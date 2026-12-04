@@ -90,6 +90,6 @@ export type SitePlan = {
     email?: string
     address?: { street?: string; postalCode?: string; city?: string; country?: string }
   }
-  redirects?: { from: string; toPage?: string; toUrl?: string; permanent?: boolean }[]
+  redirects?: { from: string; toPage?: string; toArticle?: string; toUrl?: string; permanent?: boolean }[]
   gaps?: { sourceUrl: string; section: string; reason: string }[]
 }
