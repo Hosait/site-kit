@@ -35,7 +35,10 @@ export function findMissingRefs(plan: SitePlan): string[] {
     needPage(p.parent)
     needMedia(p.cardImage)
   }
-  for (const a of plan.articles ?? []) needMedia(a.heroImage)
+  for (const a of plan.articles ?? []) {
+    needMedia(a.heroImage)
+    needMedia(a.cardImage)
+  }
   for (const person of plan.people ?? []) needMedia(person.image)
   for (const items of Object.values(plan.settings.nav)) for (const i of items ?? []) needPage(i.page)
   for (const c of Object.values(plan.settings.contact ?? {})) needPage(c?.page)

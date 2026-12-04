@@ -159,6 +159,16 @@ test('article feed gallery: three in a row, each picture whole at its own shape,
   assert.ok(gallery.includes(t(DEFAULT_LOCALE).readMore))
 })
 
+test('article feeds show the list picture («Bilde i oversikter») when the article has one, else the main picture', () => {
+  const withCard = { ...article(1), cardImage: logo(9).image }
+  for (const look of ['cards', 'gallery', 'featured', 'row', 'editorial'] as const) {
+    const h = html(createElement(ArticleItems, { ...props, docs: [withCard, article(2)] as never, look }))
+    assert.match(h, /\/media\/l9\.png/, look)
+    assert.doesNotMatch(h, /\/media\/l1\.png/, look)
+    assert.match(h, /\/media\/l2\.png/, look)
+  }
+})
+
 test('text and image: the panel layout puts the text in a tinted box beside the image', () => {
   const block = { blockType: 'textImage', heading: 'Rapport', image: logo(1).image, imagePosition: 'right', layout: 'panel' } as never
   const panel = html(createElement(TextImageComponent, { ...props, block }))
