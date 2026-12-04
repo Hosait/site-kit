@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { canCreateContent, editorOfSite } from '@/access/siteAccess'
 import { pageBlocks } from '@/blocks/configs'
-import { siteField } from '@/fields/site'
+import { siteColumn, siteField } from '@/fields/site'
 
 /**
  * Sidemaler: en ferdig oppsatt rekke seksjoner. Velges en mal på en ny side («Start fra sidemal»),
@@ -19,7 +19,7 @@ export const PageTemplates: CollectionConfig<'pageTemplates'> = {
     update: editorOfSite,
   },
   admin: {
-    defaultColumns: ['name', 'site', 'updatedAt'],
+    defaultColumns: ['name', ...siteColumn(), 'updatedAt'],
     description: 'Ferdige sideoppsett. Velg en mal når du lager en ny side, så får siden en kopi av seksjonene.',
     group: 'Innhold',
     listSearchableFields: ['name'],

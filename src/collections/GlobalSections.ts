@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { canCreateContent, deleteDraftContent, publishedOrLoggedIn, updateDraftContent } from '@/access/siteAccess'
 import { guardPublish, guardUnpublish } from '@/collections/editorial/hooks'
 import { reusableBlocks } from '@/blocks/layouts'
-import { siteField } from '@/fields/site'
+import { siteColumn, siteField } from '@/fields/site'
 import { revalidateDoc, revalidateDocDelete } from '@/lib/revalidate'
 
 /**
@@ -23,7 +23,7 @@ export const GlobalSections: CollectionConfig<'globalSections'> = {
     update: updateDraftContent,
   },
   admin: {
-    defaultColumns: ['title', 'site', '_status', 'updatedAt'],
+    defaultColumns: ['title', ...siteColumn(), '_status', 'updatedAt'],
     description: 'Seksjoner som vises på flere sider, for eksempel en kontaktseksjon. Endre dem her, så endres alle sidene som bruker dem.',
     group: 'Innhold',
     listSearchableFields: ['title'],

@@ -18,7 +18,7 @@ export const editorialFields = (): Field[] => [
     index: true,
     options: WORKFLOW_STATES.map((value) => ({ value, label: WORKFLOW_LABELS[value] })),
     access: { create: nobody, update: nobody },
-    admin: { hidden: true },
+    admin: { hidden: true, components: { Cell: '/components/admin/ListCells#WorkflowCell' } },
   },
   {
     name: 'submittedBy',

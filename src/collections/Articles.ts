@@ -7,7 +7,7 @@ import { editorialFields } from '@/collections/editorial/fields'
 import { workflowEndpoint } from '@/collections/editorial/endpoint'
 import { richTextEditor } from '@/fields/richText'
 import { seoTab } from '@/fields/seo'
-import { siteField } from '@/fields/site'
+import { siteColumn, siteField } from '@/fields/site'
 import { previewUrl } from '@/lib/preview'
 import { revalidateDoc, revalidateDocDelete } from '@/lib/revalidate'
 import { indexDoc, unindexDoc } from '@/lib/search/indexer'
@@ -58,9 +58,12 @@ export const Articles: CollectionConfig<'articles'> = {
     read: publishedOrLoggedIn,
     update: updateDraftContent,
   },
+  // Newest first: the oldest articles (from 2018) came first before.
+  defaultSort: '-publishedAt',
   defaultPopulate: { title: true, slug: true, site: true, kind: true, publishedAt: true, lead: true, heroImage: true },
   admin: {
-    defaultColumns: ['title', 'site', 'kind', 'publishedAt', '_status', 'workflow'],
+    defaultColumns: ['title', ...siteColumn(), 'kind', 'publishedAt', '_status', 'workflow'],
+    pagination: { defaultLimit: 25 },
     listSearchableFields: ['title', 'slug'],
     useAsTitle: 'title',
     group: 'Innhold',

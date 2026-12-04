@@ -3,6 +3,7 @@ import type { CollectionConfig, Field } from 'payload'
 import { anyone } from '@/access/anyone'
 import { adminOnly, editorOfSite } from '@/access/siteAccess'
 import { link } from '@/fields/link'
+import { withRowLabels } from '@/fields/rowLabels'
 import { siteField } from '@/fields/site'
 import { revalidateDoc } from '@/lib/revalidate'
 import { SITE_CONFIG } from '@/lib/sites'
@@ -18,7 +19,7 @@ export const SiteSettings: CollectionConfig = {
   labels: { singular: 'Nettstedsinnstillinger', plural: 'Nettstedsinnstillinger' },
   access: { read: anyone, create: adminOnly, delete: adminOnly, update: editorOfSite },
   admin: { useAsTitle: 'site', group: 'Nettsted', defaultColumns: ['site', 'updatedAt'] },
-  fields: [
+  fields: withRowLabels([
     siteField({ unique: true, admin: {} }),
     {
       type: 'tabs',
@@ -132,6 +133,6 @@ export const SiteSettings: CollectionConfig = {
         },
       ],
     },
-  ],
+  ]),
   hooks: { afterChange: [revalidateDoc] },
 }
