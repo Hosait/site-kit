@@ -11,7 +11,7 @@ export type LinkValue = {
     | null
   url?: string | null
   label?: string | null
-  appearance?: 'primary' | 'secondary' | 'text' | null
+  appearance?: 'primary' | 'secondary' | 'text' | 'plain' | null
 }
 
 /** Offentlig sti for en side eller artikkel, uten domene. */

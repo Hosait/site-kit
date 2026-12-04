@@ -47,14 +47,15 @@ export function SocialLinks({ links, className }: { links?: SocialLink[] | null;
   )
   if (shown.length === 0) return null
   return (
-    <ul className={cn('flex flex-wrap gap-2', className)}>
+    // The same size as an article's share buttons (theme article.shareSize), never under 2.75rem.
+    <ul className={cn('flex flex-wrap gap-[var(--share-gap,0.5rem)]', className)}>
       {shown.map((l, i) => (
         <li key={l.id ?? i}>
           <a
             href={l.url}
             aria-label={SOCIAL_NETWORKS[l.network]}
             rel="noopener noreferrer"
-            className="flex size-11 items-center justify-center rounded-full bg-ink text-white no-underline transition-transform hover:scale-105"
+            className="flex size-[max(2.75rem,var(--share-size-mobile,2.75rem))] items-center justify-center rounded-full bg-ink text-white no-underline transition-transform hover:scale-105 md:size-[max(2.75rem,var(--share-size,2.75rem))]"
           >
             {ICONS[l.network]}
           </a>

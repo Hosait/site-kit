@@ -164,6 +164,34 @@ export const PROBE = () => {
     const pic = [...root.querySelectorAll('img')].map((i) => i.getBoundingClientRect()).find((r) => r.height > bottom - top && (r.right <= hr.left || r.left >= hr.right) && r.top < top && r.bottom > bottom)
     if (pic) titleLift = Math.round((pic.top + pic.bottom) / 2 - (top + bottom) / 2)
   }
+  // An article's share buttons (links to a network's share page, or buttons named after a network:
+  // not links to the site's own profiles) and its title column beside or below the picture: the
+  // title's indent in its column, and the spaces above the title (stacked) and the buttons.
+  const NETWORK = [['linkedin', /linkedin/i], ['facebook', /facebook/i], ['x', /twitter|\/\/x\.com|^x$/i], ['email', /^mailto:|e-?mail/i]]
+  const networkOf = (el) => NETWORK.find(([, re]) => re.test(el.getAttribute('href') ?? '') || re.test(el.getAttribute('aria-label') ?? ''))?.[0]
+  const shareButtons = [...document.querySelectorAll('a[href], button')].filter((el) => !el.closest('header, footer, nav') && visible(el) && networkOf(el) &&
+    (el.tagName === 'BUTTON' || /share|sharer|intent\/tweet|^mailto:/i.test(el.getAttribute('href') ?? '')))
+  let articleBox = null
+  if (h1 && shareButtons.length >= 2) {
+    const hr = h1.getBoundingClientRect()
+    const pic = [...root.querySelectorAll('img')].filter(visible).map((i) => i.getBoundingClientRect()).find((r) => r.width >= 200 && r.top < hr.top)
+    let col = h1
+    while (col.parentElement && col.parentElement !== document.body && !col.parentElement.querySelector('img')) col = col.parentElement
+    const cr = col.getBoundingClientRect()
+    const texts = [...col.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent ?? '').trim() && visible(e)).map((e) => e.getBoundingClientRect())
+    // The share block: the nearest container of the first button that also holds its label («Share»).
+    let block = shareButtons[0]
+    for (let i = 0; i < 5 && block.parentElement && !(block.textContent ?? '').trim(); i++) block = block.parentElement
+    const br = block.getBoundingClientRect()
+    const beside = pic && pic.right <= hr.left
+    const stacked = pic && !beside && pic.bottom <= hr.top + 1
+    const textTop = Math.min(...texts.map((r) => r.top)), textBottom = Math.max(...texts.map((r) => r.bottom))
+    articleBox = {
+      titleInset: beside ? Math.round(hr.left - cr.left) : null,
+      titleTop: stacked && texts.length ? Math.round(textTop - pic.bottom) : null,
+      shareTop: beside && br.top > pic.bottom ? Math.round(br.top - pic.bottom) : stacked && texts.length && br.top > textBottom ? Math.round(br.top - textBottom) : null,
+    }
+  }
   // A tinted text box beside or above a picture: its inner space.
   const tinted = (el) => !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(el).backgroundColor)
   const panelBox = [...root.querySelectorAll('h2, h3')].slice(0, 200).map((hd) => { let b = hd.parentElement; while (b && b !== document.body && !tinted(b)) b = b.parentElement; return b }).find((b) => {
@@ -193,6 +221,7 @@ export const PROBE = () => {
     linkInText: link ? getComputedStyle(link).color === getComputedStyle(link.parentElement).color : null,
     share,
     titleLift,
+    articleBox,
     panel,
     header: header ? {
       height: Math.round(header.getBoundingClientRect().height),
@@ -404,6 +433,12 @@ export function tokensFrom(measured) {
   if (inRange(share?.gap, 0, 48)) article.shareGap = rem(share.gap)
   const lift = pick('desktop', (p) => p.titleLift)
   if (inRange(lift, 4, 240)) article.titleLift = rem(lift)
+  // Each on its own: pages differ by a pixel here and there.
+  const box = (vp, key) => pick(vp, (p) => p.articleBox?.[key] ?? null)
+  if (inRange(box('desktop', 'titleInset'), 4, 96)) article.titleInset = rem(box('desktop', 'titleInset'))
+  if (inRange(box('mobile', 'titleTop'), 0, 96)) article.titleTopMobile = rem(box('mobile', 'titleTop'))
+  if (inRange(box('desktop', 'shareTop'), 0, 240)) article.shareTop = rem(box('desktop', 'shareTop'))
+  if (inRange(box('mobile', 'shareTop'), 0, 240)) article.shareTopMobile = rem(box('mobile', 'shareTop'))
   if (Object.keys(article).length) tokens.article = { ...tokens.article, ...article }
   const panel = pick('desktop', (p) => p.panel), panelMobile = pick('mobile', (p) => p.panel)
   if (inRange(panel, 4, 96)) tokens.panel = { padding: rem(panel), ...(inRange(panelMobile, 4, 64) ? { paddingMobile: rem(panelMobile) } : {}) }

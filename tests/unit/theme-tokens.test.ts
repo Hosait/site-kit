@@ -185,7 +185,19 @@ test('share buttons, the title lift beside the picture and text panels take thei
   // A share button never gets smaller than a 44 px tap target, whatever the theme says.
   assert.match(aside, /size-\[max\(2\.75rem,var\(--share-size-mobile,2\.75rem\)\)\].*md:size-\[max\(2\.75rem,var\(--share-size,2\.75rem\)\)\]/)
   assert.match(aside, /md:mb-\[calc\(2\*var\(--article-title-lift,0rem\)\)\]/)
-  assert.match(readFileSync('src/blocks/components.tsx', 'utf8'), /p-\[var\(--panel-pad-mobile,2rem\)\] md:p-\[var\(--panel-pad,2\.5rem\)\]/)
+  assert.match(readFileSync('src/blocks/TextImageComponent.tsx', 'utf8'), /p-\[var\(--panel-pad-mobile,2rem\)\] md:p-\[var\(--panel-pad,2\.5rem\)\]/)
+})
+
+test('an article\'s title inset and the spaces above the title (phones) and the share buttons come from the theme; follow-us icons share their size', () => {
+  const t = { article: { titleInset: '1.125rem', titleTopMobile: '1rem', shareTop: '3.375rem', shareTopMobile: '9.0625rem' } }
+  assert.deepEqual(tokenProblems(t), [])
+  assert.deepEqual(tokenProblems({ article: { shareTop: 'auto' } } as never), ['article.shareTop must be a px or rem length'])
+  assert.match(tokensToCss(t), /--article-title-inset:1\.125rem;--article-title-top-mobile:1rem;--article-share-top:3\.375rem;--article-share-top-mobile:9\.0625rem;/)
+  const aside = readFileSync('src/components/ArticleAside.tsx', 'utf8')
+  // The grid's 2rem between rows is replaced, so the kit's look is unchanged without the tokens.
+  assert.match(aside, /mt-\[calc\(var\(--article-title-top-mobile,2rem\)_-_2rem\)\].*md:mt-0 md:pl-\[var\(--article-title-inset,0rem\)\]/)
+  assert.match(aside, /mt-\[calc\(var\(--article-share-top-mobile,2rem\)_-_2rem\)\] md:mt-\[calc\(var\(--article-share-top,2rem\)_-_2rem\)\]/)
+  assert.match(readFileSync('src/blocks/extras.tsx', 'utf8'), /size-\[max\(2\.75rem,var\(--share-size-mobile,2\.75rem\)\)\].*md:size-\[max\(2\.75rem,var\(--share-size,2\.75rem\)\)\]/)
 })
 
 test('the page-title band takes its padding from the theme, with the kit\'s 2.5rem and 3.5rem as fallbacks', () => {

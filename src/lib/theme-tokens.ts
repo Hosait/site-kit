@@ -96,8 +96,25 @@ export type ThemeTokens = {
   titleBand?: { padding?: string; paddingMobile?: string }
   /** top / topMobile: the space between the header and an article's first content (kit: 3rem/2rem aside, 5rem/2.5rem stacked).
    * titleLift: in the aside layout, how far above the picture's middle the title block's middle sits (kit: 0, centred).
-   * shareSize / shareSizeMobile / shareGap: the round share buttons and the space between them (kit: 2.75rem, 0.25rem; never under 2.75rem). */
-  article?: { layout?: ArticleLayout; related?: ArticleRelated; image?: ArticleImage; top?: string; topMobile?: string; titleLift?: string; shareSize?: string; shareSizeMobile?: string; shareGap?: string }
+   * shareSize / shareSizeMobile / shareGap: the round share buttons, and the «follow us» icons, and the space between them (kit: 2.75rem, 0.25rem; never under 2.75rem).
+   * titleInset: the title block's indent in its column (from 48rem; kit: 0).
+   * titleTopMobile: the space between the picture and the title below it on phones (kit: 2rem).
+   * shareTop / shareTopMobile: the space above the share buttons: below the picture, on phones below the title block (kit: 2rem). */
+  article?: {
+    layout?: ArticleLayout
+    related?: ArticleRelated
+    image?: ArticleImage
+    top?: string
+    topMobile?: string
+    titleLift?: string
+    titleInset?: string
+    titleTopMobile?: string
+    shareTop?: string
+    shareTopMobile?: string
+    shareSize?: string
+    shareSizeMobile?: string
+    shareGap?: string
+  }
   /** A tinted text box beside an image (image-and-text «panel»): its inner space (kit: 2rem, 2.5rem from 48rem). */
   panel?: { padding?: string; paddingMobile?: string }
   motion?: Motion
@@ -139,7 +156,7 @@ export function tokenProblems(input: unknown): string[] {
   }
   checkLengths(t.containers, ['text', 'content', 'wide', 'gutter', 'gutterMobile'], LENGTH, 'containers', problems)
   checkLengths(t.header, ['height', 'heightMobile', 'gutter', 'gutterMobile', 'logoHeight', 'logoHeightMobile'], LENGTH, 'header', problems)
-  checkLengths(t.article, ['top', 'topMobile', 'titleLift', 'shareSize', 'shareSizeMobile', 'shareGap'], LENGTH, 'article', problems)
+  checkLengths(t.article, ['top', 'topMobile', 'titleLift', 'titleInset', 'titleTopMobile', 'shareTop', 'shareTopMobile', 'shareSize', 'shareSizeMobile', 'shareGap'], LENGTH, 'article', problems)
   checkLengths(t.panel, ['padding', 'paddingMobile'], LENGTH, 'panel', problems)
   checkLengths(t.titleBand, ['padding', 'paddingMobile'], LENGTH, 'titleBand', problems)
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
@@ -244,6 +261,10 @@ export function tokensToCss(t: ThemeTokens): string {
   if (t.article?.top) vars.push(`--article-top:${t.article.top};`)
   if (t.article?.topMobile) vars.push(`--article-top-mobile:${t.article.topMobile};`)
   if (t.article?.titleLift) vars.push(`--article-title-lift:${t.article.titleLift};`)
+  if (t.article?.titleInset) vars.push(`--article-title-inset:${t.article.titleInset};`)
+  if (t.article?.titleTopMobile) vars.push(`--article-title-top-mobile:${t.article.titleTopMobile};`)
+  if (t.article?.shareTop) vars.push(`--article-share-top:${t.article.shareTop};`)
+  if (t.article?.shareTopMobile) vars.push(`--article-share-top-mobile:${t.article.shareTopMobile};`)
   if (t.article?.shareSize) vars.push(`--share-size:${t.article.shareSize};`)
   if (t.article?.shareSizeMobile) vars.push(`--share-size-mobile:${t.article.shareSizeMobile};`)
   if (t.article?.shareGap) vars.push(`--share-gap:${t.article.shareGap};`)

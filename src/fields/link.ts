@@ -70,6 +70,7 @@ export const link = ({ name = 'link', label, required = true, appearance = true 
               { label: 'Knapp (blå)', value: 'primary' },
               { label: 'Knapp (kontur)', value: 'secondary' },
               { label: 'Tekstlenke med pil', value: 'text' },
+              { label: 'Tekstlenke', value: 'plain' },
             ],
           },
         ] as Field[])

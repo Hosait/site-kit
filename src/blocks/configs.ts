@@ -15,6 +15,7 @@ import { Freeform } from './freeformConfig'
 import { background, ctaExtras, heading, videoExtras } from './fields'
 import { moreBlocks } from './moreBlocks'
 import { GlobalSection } from './reusable'
+import { textImageOptions } from './textImageFields'
 import { align, assertUniqueSlugs, lookField, withSection } from './variants'
 
 /**
@@ -142,6 +143,7 @@ export const TextImage: Block = {
         background,
       ],
     },
+    textImageOptions,
     linkArray('links', 2),
   ],
 }

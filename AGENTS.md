@@ -148,8 +148,15 @@ or `light` (ink on the tint colour). `article.layout` is `stacked` (the default)
 and share links on the left, title and text on the right); `article.related: "hide"` drops the
 three other articles under each one; `article.top`/`topMobile` is the space between the header and
 the article; in the aside layout `article.titleLift` raises the title block above the picture's middle,
-and `article.shareSize`/`shareSizeMobile`/`shareGap` size the round share buttons (never under 2.75rem).
-`panel.padding`/`paddingMobile` is the inner space of a tinted text box beside an image. Articles
+and `article.shareSize`/`shareSizeMobile`/`shareGap` size the round share buttons and the «follow us»
+icons (never under 2.75rem); `article.titleInset` indents the title block in its column,
+`article.titleTopMobile` is the space between the picture and the title on phones, and
+`article.shareTop`/`shareTopMobile` the space above the share buttons (below the picture; on phones
+below the title block). `panel.padding`/`paddingMobile` is the inner space of a tinted text box
+beside an image. A `textImage` takes `linksPlacement: "image"` (its links centred under the picture,
+which links to the first of them, like a report cover with «Download») and `imageOnMobile: "below"`
+(the text first on phones, as the old page has it when its text comes first); a link's `appearance`
+can be `plain`, a link like those in running text. Articles
 ticked «Øverst i lister» come first in article feeds; articles with the same date keep the order they
 were added in. `titleBand.padding`/`paddingMobile` is the band's space above and below the title.
 `link.color: "text"` gives links in running text the text's colour. `style` measures these, the
