@@ -543,7 +543,7 @@ export interface User {
    */
   analyticsAccess?: boolean | null;
   /**
-   * Fewer options in the visual editor (appearance, background and images). Can also be toggled at the top of the editor («Simple» / «Advanced»). The form is always one click away («All fields»).
+   * Fewer choices across the admin: system entries in the menu, advanced fields in the forms and settings in the visual editor. Can also be switched at the top («Simple»).
    */
   simpleMode?: boolean | null;
   updatedAt: string;

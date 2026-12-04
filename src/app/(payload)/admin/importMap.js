@@ -50,6 +50,7 @@ import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } f
 import { MovePanel as MovePanel_f11de61046d60dbae8c191a3679426f6 } from '../../../components/admin/MovePanel'
 import { AdminSearch as AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce } from '../../../components/admin/AdminSearch'
 import { AdminLanguage as AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b } from '../../../components/admin/AdminLanguage'
+import { AdminMode as AdminMode_fe4b28b142a5c3c462dc91c5fee4d52b } from '../../../components/admin/AdminMode'
 import { SeedPanel as SeedPanel_b87cfb84f1f2c39ca3d119422578c92f } from '../../../components/admin/SeedPanel'
 import { SearchPanel as SearchPanel_fca060b7c9ab73a646724a4fe1961b02 } from '../../../components/admin/SearchPanel'
 import { AnalyticsNav as AnalyticsNav_a4dea861fdcd494d9251fd756a68779c } from '../../../components/analytics/admin/AnalyticsNav'
@@ -121,6 +122,7 @@ export const importMap = {
   "/components/admin/MovePanel#MovePanel": MovePanel_f11de61046d60dbae8c191a3679426f6,
   "/components/admin/AdminSearch#AdminSearch": AdminSearch_1c1d4bbf36740e082c2fe20fa224f3ce,
   "/components/admin/AdminLanguage#AdminLanguage": AdminLanguage_6f6f9904b8c9d2587f93361b4b5ae52b,
+  "/components/admin/AdminMode#AdminMode": AdminMode_fe4b28b142a5c3c462dc91c5fee4d52b,
   "/components/admin/SeedPanel#SeedPanel": SeedPanel_b87cfb84f1f2c39ca3d119422578c92f,
   "/components/admin/SearchPanel#SearchPanel": SearchPanel_fca060b7c9ab73a646724a4fe1961b02,
   "/components/analytics/admin/AnalyticsNav#AnalyticsNav": AnalyticsNav_a4dea861fdcd494d9251fd756a68779c,

@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, DEFAULT_SITE } from '../../src/lib/sites'
 
 /**
  * The admin's lists (one status column, the media library as a grid), placing pages in the page tree
- * instead of the form, and the content check for links that do not work.
+ * instead of the form, the content check for links that do not work, and «Enkel» for the whole admin.
  */
 async function signIn(page: Page, email = process.env.DEV_ADMIN_EMAIL!, password = process.env.DEV_ADMIN_PASSWORD!) {
   test.skip(!email || !password, 'run pnpm tsx scripts/dev-admin.ts first')
@@ -149,5 +149,67 @@ test('the content check finds a page that links to a page visitors cannot open',
   } finally {
     await page.request.delete(`/api/pages/${linkingId}`)
     await page.request.delete(`/api/pages/${targetId}`)
+  }
+})
+
+test('«Enkel» in the top bar gives the whole admin fewer choices, and keeps what the hidden fields hold', async ({ page }) => {
+  test.setTimeout(180_000)
+  await signIn(page)
+  const me = ((await (await page.request.get('/api/users/me')).json()) as { user: { id: number; simpleMode?: boolean | null } }).user
+  const setMode = (simpleMode: boolean) => page.request.patch(`/api/users/${me.id}`, { data: { simpleMode } })
+  expect((await setMode(false)).ok()).toBeTruthy()
+  const stamp = Date.now()
+  const created = await page.request.post(`/api/pages?locale=${DEFAULT_LOCALE}`, {
+    data: {
+      title: `Enkel ${stamp}`,
+      slug: `enkel-${stamp}`,
+      site: DEFAULT_SITE,
+      _status: 'published',
+      contents: true,
+      layout: [{ blockType: 'cards', items: [{ title: 'Kort' }], section: { spaceTop: 'l' } }],
+    },
+  })
+  expect(created.ok()).toBeTruthy()
+  const id = ((await created.json()) as { doc: { id: number } }).doc.id
+  const auditLog = page.locator('#nav-content-audit-log')
+  const mode = page.getByRole('switch', { name: 'Enkel' })
+
+  try {
+    // From a system entry «Enkel» hides, the switch goes to the dashboard.
+    await page.goto('/admin/collections/content-audit-log')
+    await expect(mode).toHaveAttribute('aria-checked', 'false', { timeout: 30_000 })
+    expect((await mode.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await expect(auditLog).toHaveCount(1)
+    await mode.click()
+    await page.waitForURL(/\/admin\/?$/, { timeout: 30_000 })
+    await expect(mode).toHaveAttribute('aria-checked', 'true', { timeout: 30_000 })
+    await expect(auditLog).toHaveCount(0)
+    await expect(page.locator('#nav-pages')).toBeVisible()
+
+    // The form without «Avansert» and «Seksjonsoppsett»; saving keeps what they hold.
+    await page.goto(`/admin/collections/pages/${id}?form=1`)
+    await expect(page.getByText('Plassering', { exact: true })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('Avansert', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('Seksjonsoppsett', { exact: true })).toHaveCount(0)
+    await page.locator('#field-title').fill(`Enkel ${stamp} endret`)
+    // Pages save drafts by themselves (autosave).
+    await expect
+      .poll(async () => ((await (await page.request.get(`/api/pages/${id}?draft=true&depth=0&locale=${DEFAULT_LOCALE}`)).json()) as { title: string }).title, { timeout: 30_000 })
+      .toBe(`Enkel ${stamp} endret`)
+    const saved = (await (await page.request.get(`/api/pages/${id}?draft=true&depth=0&locale=${DEFAULT_LOCALE}`)).json()) as {
+      contents?: boolean
+      layout: { section?: { spaceTop?: string } }[]
+    }
+    expect(saved.contents).toBe(true)
+    expect(saved.layout[0].section?.spaceTop).toBe('l')
+
+    // And back: everything again.
+    await mode.click()
+    await expect(mode).toHaveAttribute('aria-checked', 'false', { timeout: 30_000 })
+    await expect(page.getByText('Avansert', { exact: true })).toBeVisible()
+    await expect(auditLog).toHaveCount(1)
+  } finally {
+    await setMode(Boolean(me.simpleMode))
+    await page.request.delete(`/api/pages/${id}`)
   }
 })

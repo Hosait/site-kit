@@ -18,6 +18,7 @@ import { previewUrl } from '@/lib/preview'
 import type { Page } from '@/payload-types'
 import { DEFAULT_LOCALE } from '@/lib/sites'
 import { msg } from '@/lib/admin-i18n'
+import { advancedField } from '@/lib/admin-nav'
 
 // Who places pages in «Sidetre» instead of the form: those who may publish (moving changes live addresses).
 const byTree: Condition = (_data, _sibling, { user }) => canPublish(user as Parameters<typeof canPublish>[0])
@@ -253,7 +254,7 @@ export const Pages: CollectionConfig<'pages'> = {
     {
       type: 'collapsible',
       label: 'Avansert',
-      admin: { position: 'sidebar', initCollapsed: true },
+      admin: { position: 'sidebar', initCollapsed: true, condition: advancedField },
       fields: [
         {
           name: 'pathOverride',

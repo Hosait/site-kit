@@ -37,7 +37,7 @@ import { richTextEditor } from './fields/richText'
 import { plugins } from './plugins'
 import { adminLanguages } from './lib/admin-i18n'
 import { dashboard } from './lib/admin-dashboard'
-import { navOrder } from './lib/admin-nav'
+import { ADVANCED_ONLY, navOrder, simpleNav } from './lib/admin-nav'
 import { getServerSideURL } from './utilities/getURL'
 import { adminSearchEndpoint } from './lib/search/admin'
 import { DEFAULT_LOCALE, FEATURES, LOCALE_CONFIG, LOCALES, SITE_CONFIG } from './lib/sites'
@@ -59,6 +59,8 @@ export const kitConfig: Config = {
       actions: [
         '/components/admin/AdminSearch#AdminSearch',
         { path: '/components/admin/AdminLanguage#AdminLanguage', clientProps: { oneContentLanguage: LOCALES.length === 1 } },
+        // «Enkel» or «Avansert» for the whole admin (Users.simpleMode, also switched in the visual editor).
+        { path: '/components/admin/AdminMode#AdminMode', clientProps: { advancedOnly: [...ADVANCED_ONLY] } },
       ],
       // The search index serves the admin's search on every site, and the visitors' where features.search is on.
       // Maintenance (admins only) goes below the content, so the dashboard starts with the editors' work.
@@ -124,9 +126,10 @@ export const kitConfig: Config = {
   // /api/admin-search: the search in the admin's top bar. /api/mcp: the site MCP for editors' own AI tools.
   endpoints: [adminSearchEndpoint, ...mcpEndpoints],
   cors: [getServerSideURL()].filter(Boolean),
-  // navOrder sorts the sidebar by task (src/lib/admin-nav.ts), plugin collections included.
+  // navOrder sorts the sidebar by task (src/lib/admin-nav.ts), plugin collections included; simpleNav hides
+  // system entries in «Enkel».
   // adminLanguages last, so it also gives English text to labels the kit sets in plugin overrides.
-  plugins: [...plugins, navOrder, adminLanguages],
+  plugins: [...plugins, navOrder, simpleNav, adminLanguages],
   // Folders stay in the media library; the sidebar's own «Bla gjennom etter mappe» link goes.
   folders: { browseByFolder: false },
   jobs,
