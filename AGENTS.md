@@ -155,7 +155,7 @@ title or hero heading follows as h2. `footer.tone` is `dark` (the default)
 or `light` (ink on the tint colour). `article.layout` is `stacked` (the default) or `aside` (image
 and share links on the left, title and text on the right); `article.related: "hide"` drops the
 three other articles under each one; `article.top`/`topMobile` is the space between the header and
-the article; in the aside layout `article.titleLift` raises the title block above the picture's middle,
+the article, and `article.bottom`/`bottomMobile` the space below its text; in the aside layout `article.titleLift` raises the title block above the picture's middle,
 and `article.shareSize`/`shareSizeMobile`/`shareGap` size the round share buttons and the «follow us»
 icons (never under 2.75rem); `article.titleInset` indents the title block in its column,
 `article.titleTopMobile` is the space between the picture and the title on phones, and
