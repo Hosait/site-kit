@@ -14,7 +14,6 @@ import type {
   ContentBlock,
   Document,
   DocumentsBlock,
-  FactsBlock,
   FullImageBlock,
   HeroBlock,
   Media,
@@ -26,7 +25,7 @@ import type {
 } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { Eyebrow } from './Eyebrow'
-import { HeroPanel } from './HeroPanel'
+import { HeroAside, HeroPanel } from './HeroPanel'
 import { PeopleAccordion } from './PeopleAccordion'
 import { Section } from './Section'
 import { ArticleItems } from './ArticleItems'
@@ -75,6 +74,8 @@ export function HeroComponent({ block, site, locale, isFirst }: BlockProps<HeroB
   }
 
   if (block.variant === 'panel' && media) return <HeroPanel block={block} media={media} H={H} site={site} locale={locale} isFirst={isFirst} />
+
+  if (block.variant === 'aside' && media) return <HeroAside block={block} media={media} H={H} site={site} locale={locale} isFirst={isFirst} />
 
   if (block.variant === 'split' && media) {
     return (
@@ -523,23 +524,3 @@ export async function ChildPagesComponent({ block, site, locale, pageId }: Block
 
 /* ---------- Faktaboks (referanseprosjekter, spesifikasjoner) ---------- */
 
-export function FactsComponent({ block }: BlockProps<FactsBlock>) {
-  if (!block.items?.length) return null
-  return (
-    <Section background={block.background}>
-      <div className="wrap">
-        <div className="rounded-2xl bg-muted p-6 md:p-10">
-          {block.heading && <h2 className="t-h3 mb-6">{block.heading}</h2>}
-          <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {block.items.map((it, i) => (
-              <div key={it.id ?? i} className="border-t border-ink/15 pt-3">
-                <dt className="t-small text-ink/70">{it.label}</dt>
-                <dd className="mt-1 text-lg font-medium">{it.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-    </Section>
-  )
-}

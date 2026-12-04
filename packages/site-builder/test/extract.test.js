@@ -23,6 +23,19 @@ test('main content comes from <main>, without scripts, nav or event handlers', (
   assert.match(p.footer.text, /Acme AS/)
 })
 
+test('an «In this page» list is noted: a nav whose links go to the page\'s headings', () => {
+  const text = '<h2 id="a">A</h2><p>Text that is long enough to be the content of the page here.</p><h2 id="b">B</h2>'
+  const at = (main) => extractPage(shell(`<main>${main}${text}</main>`), 'https://acme.no/case/one/').inPageNav
+  assert.equal(at('<nav><a href="#a">A</a><a href="#b">B</a></nav>'), true)
+  assert.equal(at('<nav><a href="/case/one/#a">A</a><a href="/case/one#b">B</a></nav>'), true)
+  // Links to other pages, a single anchor, links named otherwise than the headings, or plain links
+  // in the text (a list inside the page) are not one.
+  assert.equal(at('<nav><a href="/case/two/#a">A</a><a href="#b">B</a></nav>'), undefined)
+  assert.equal(at('<nav><a href="#a">Back to the top</a></nav>'), undefined)
+  assert.equal(at('<nav><a href="#p1">What we do</a><a href="#p2">Why</a><a href="#b">B</a></nav>'), undefined)
+  assert.equal(at('<div><h3>In this page</h3><div><a href="#a">A</a><a href="#b">B</a></div></div>'), undefined)
+})
+
 test('without main or article, the largest block of paragraph text is the content, never the footer', () => {
   const body = `<div class="wrap"><div class="side"><p>Short.</p></div>
     <div class="content"><p>${'Long story. '.repeat(40)}</p><p>${'More text. '.repeat(30)}</p></div></div>`

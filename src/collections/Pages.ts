@@ -250,6 +250,24 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
     {
+      name: 'hideBand',
+      type: 'checkbox',
+      label: 'Uten bånd øverst',
+      admin: {
+        position: 'sidebar',
+        description: 'Når sidetittelen ellers vises i et grått bånd øverst: ikke på denne siden.',
+      },
+    },
+    {
+      name: 'contents',
+      type: 'checkbox',
+      label: 'Innholdsliste ved siden av teksten',
+      admin: {
+        position: 'sidebar',
+        description: 'Overskriftene i teksten (Overskrift 2) som lenker: ved siden av teksten på store skjermer, i en stripe øverst på mindre.',
+      },
+    },
+    {
       name: 'backLink',
       type: 'checkbox',
       label: 'Lenke tilbake til siden over',

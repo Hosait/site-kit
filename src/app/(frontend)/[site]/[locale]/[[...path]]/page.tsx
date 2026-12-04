@@ -6,12 +6,14 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { ArticleView } from '@/components/ArticleView'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { PageContents } from '@/components/PageContents'
 import { Shell } from '@/components/Shell'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { carriesPageTitle } from '@/blocks/VideoComponent'
 import { getAllRoutes, getAlternatePaths, getArticle, getPage, getRedirects } from '@/lib/data'
 import { t } from '@/lib/i18n'
 import { getTheme } from '@/lib/site-theme'
+import { pageContents } from '@/lib/page-contents'
 import { docPath, resolveLink } from '@/lib/links'
 import { buildMetadata, jsonLdFor } from '@/lib/seo'
 import { DEFAULT_LOCALE, isLocale, isSiteKey, type Locale, localePath, SITE_KEYS, type SiteKey, SITES } from '@/lib/sites'
@@ -120,10 +122,17 @@ export default async function Page({ params }: { params: Params }) {
   // «band»: the top-level section's name in a grey band instead of breadcrumbs (never on the home page).
   // The band is the page's h1, as on the sites this look comes from; the page's own title and a hero's
   // heading follow as h2. A top-level page without a hero has only the band.
-  const band = theme.pageTitle === 'band' && found.kind === 'page' && Boolean(found.doc.path)
+  // «Uten bånd øverst» leaves it out on one page.
+  const band = theme.pageTitle === 'band' && found.kind === 'page' && Boolean(found.doc.path) && !found.doc.hideBand
   // «Tekst i båndet» replaces the top-level page's title there; the page's own title then shows as usual.
   const bandText = (found.kind === 'page' && found.doc.bandTitle) || crumbs[0]?.title || found.doc.title
   const bandIsTitle = band && needsTitle && crumbs.length === 0 && bandText === found.doc.title
+  // «Innholdsliste ved siden av teksten»: the headings in the page's text, listed beside it from the
+  // first section that has one (the sections above stay full width). Two headings at least.
+  const layout = found.kind === 'page' ? (found.doc.layout ?? []) : []
+  const contents = found.kind === 'page' && found.doc.contents ? pageContents(layout) : null
+  const listed = contents && contents.items.length >= 2 ? contents : null
+  const blockProps = { site, locale: loc, pageId: found.doc.id, draft, looks: theme.blocks }
 
   return (
     <Shell site={site} locale={loc} alternateHref={alternateHref} analytics={{ kind: found.kind, id: found.doc.id }} draft={draft}>
@@ -135,7 +144,8 @@ export default async function Page({ params }: { params: Params }) {
           </div>
         </div>
       ) : (
-        crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} locale={loc} home={localePath(loc, '')} />
+        // A theme with the band has no breadcrumbs, also on a page without the band.
+        theme.pageTitle !== 'band' && crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} locale={loc} home={localePath(loc, '')} />
       )}
       {back && (
         <div className="wrap-wide pt-8 md:pt-12">
@@ -150,8 +160,21 @@ export default async function Page({ params }: { params: Params }) {
           {band ? <h2 className="t-display">{found.doc.title}</h2> : <h1 className="t-display">{found.doc.title}</h1>}
         </div>
       )}
-      {found.kind === 'page' ? (
-        <RenderBlocks blocks={found.doc.layout} site={site} locale={loc} pageId={found.doc.id} draft={draft} looks={theme.blocks} first={!band} />
+      {found.kind === 'page' && listed ? (
+        <>
+          <RenderBlocks blocks={layout.slice(0, listed.start)} {...blockProps} first={!band} />
+          <PageContents items={listed.items} label={t(loc).inThisPage} variant="bar" />
+          <div className="page-contents">
+            <div className="hidden pt-[var(--space-m,1.75rem)] xl:block">
+              <PageContents items={listed.items} label={t(loc).inThisPage} variant="side" />
+            </div>
+            <div className="page-col">
+              <RenderBlocks blocks={layout.slice(listed.start)} {...blockProps} first={!band && listed.start === 0} offset={listed.start} />
+            </div>
+          </div>
+        </>
+      ) : found.kind === 'page' ? (
+        <RenderBlocks blocks={layout} {...blockProps} first={!band} />
       ) : (
         <ArticleView article={found.doc} site={site} locale={loc} layout={theme.article?.layout} related={theme.article?.related} image={theme.article?.image} />
       )}

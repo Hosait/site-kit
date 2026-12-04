@@ -272,6 +272,8 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
         order: p.order,
         hideFromNav: p.hideFromNav,
         backLink: p.backLink,
+        hideBand: p.hideBand,
+        contents: p.contents,
         parent: p.parent ? ids.pages.get(p.parent) : undefined,
         cardImage: p.cardImage ? ids.media.get(p.cardImage) : undefined,
         _status: 'published',

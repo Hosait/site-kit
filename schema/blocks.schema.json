@@ -1343,6 +1343,17 @@
                 "photos",
                 "icons"
               ]
+            },
+            "facts": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "box",
+                "row"
+              ]
             }
           },
           "required": []
@@ -1968,6 +1979,9 @@
                 },
                 "imageGrid": {
                   "type": "boolean"
+                },
+                "facts": {
+                  "type": "boolean"
                 }
               }
             }
@@ -2590,6 +2604,20 @@
             "null"
           ]
         },
+        "hideBand": {
+          "description": "When the page title is otherwise shown in a grey band at the top: not on this page.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "contents": {
+          "description": "The headings in the text (Heading 2) as links: beside the text on large screens, in a strip at the top on smaller ones.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "backLink": {
           "type": [
             "boolean",
@@ -3075,6 +3103,12 @@
           "type": "boolean"
         },
         "bandTitle": {
+          "type": "boolean"
+        },
+        "hideBand": {
+          "type": "boolean"
+        },
+        "contents": {
           "type": "boolean"
         },
         "backLink": {
@@ -11752,6 +11786,7 @@
             "image",
             "split",
             "panel",
+            "aside",
             "wordmark"
           ]
         },
@@ -13494,6 +13529,18 @@
             "tint",
             "dark",
             "brand"
+          ]
+        },
+        "look": {
+          "description": "«Site default» follows the choice for the whole site.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "box",
+            "row"
           ]
         },
         "section": {
@@ -17531,6 +17578,9 @@
           ]
         },
         "background": {
+          "type": "boolean"
+        },
+        "look": {
           "type": "boolean"
         },
         "section": {

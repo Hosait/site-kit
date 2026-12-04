@@ -142,6 +142,19 @@ test('cards whose images are logos show them whole, never cropped', () => {
   assert.equal(photos.block.look, undefined)
 })
 
+test('a picture before the title is the hero beside it, and label and value pairs at the top follow as a row of facts', () => {
+  const top = '<section><img src="/v.jpg" alt="Veronica"><div><h1>Case</h1><p>A lead.</p></div><dl><div><dt>Client</dt><dd>Acme</dd></div><div><dt>Year</dt><dd>2025</dd></div></dl></section>'
+  const kit = ctx({ first: true, has: (slug, fields = []) => ['facts', 'stats'].includes(slug) || fields.length === 0 })
+  const r = one(top, kit)
+  assert.equal(r.block.variant, 'aside')
+  assert.deepEqual(r.after, [{ blockType: 'facts', items: [{ label: 'Client', value: 'Acme' }, { label: 'Year', value: '2025' }], look: 'row' }])
+  // The picture after the title stays beside it on the right; a kit without the facts block keeps them out.
+  assert.equal(one('<section><h1>Case</h1><p>A lead.</p><img src="/v.jpg" alt=""></section>', kit).block.variant, 'split')
+  const old = one(top, ctx({ first: true }))
+  assert.equal(old.block.variant, 'split')
+  assert.equal(old.after, undefined)
+})
+
 test('a very large h1 with no photo is a wordmark hero, its heading from the page', () => {
   const html = '<section><h1>Abler Nordic</h1><p>Vision: financial inclusion.</p></section>'
   const big = one(html, looks({ first: true, displayPx: 160 }))
