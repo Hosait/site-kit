@@ -55,8 +55,9 @@ export function RichText({ data, site, locale, className, prose = true }: Props)
       const media = value as Media
       if (media.mimeType?.startsWith('image/')) {
         return (
+          // A picture smaller than the column (a logo) keeps its own size; a larger one fills the column.
           <figure className="not-prose my-8">
-            <Img media={media} sizes="(min-width: 48rem) 40rem, 100vw" className="w-full rounded-lg" />
+            <Img media={media} sizes={`(min-width: 48rem) min(40rem, ${media.width ?? 640}px), min(100vw, ${media.width ?? 640}px)`} className="h-auto max-w-full rounded-lg" />
             {media.credit && <figcaption className="t-small mt-2 text-ink/70">{media.credit}</figcaption>}
           </figure>
         )

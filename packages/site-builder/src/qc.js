@@ -77,7 +77,7 @@ export function scorePage(oldPage, newPage, { thresholds, moved, oldOrigin, newO
   if (scores.images.score < thresholds.images) problems.push({ kind: 'images', detail: `${scores.images.missing.length} not found: ${scores.images.missing.slice(0, 5).join(', ')}` })
   if (scores.links.score < thresholds.links) problems.push({ kind: 'links', detail: `${scores.links.missing.length} not found: ${scores.links.missing.slice(0, 5).join(', ')}` })
   for (const m of metaProblems(oldPage, newPage, { expectedPath })) problems.push({ kind: 'meta', detail: m })
-  const pictures = scores.images.missing.length && scores.images.spare.length ? { missing: scores.images.missing, spare: scores.images.spare, of: new Set((oldPage.images ?? []).map((i) => i.src).filter((src) => src && !src.startsWith('data:'))).size } : undefined
+  const pictures = scores.images.missing.length && scores.images.spare.length ? { missing: scores.images.missing, spare: scores.images.spare, of: scores.images.total } : undefined
   return { scores: { text: scores.text, headings: scores.headings.score, images: scores.images.score, links: scores.links.score }, problems, ...(pictures ? { pictures } : {}) }
 }
 
@@ -111,6 +111,9 @@ const THUMB = async (b64) => {
     const canvas = new OffscreenCanvas(w, h)
     const g = canvas.getContext('2d')
     g.imageSmoothingQuality = 'high'
+    // On white, as a page shows it: a logo's transparent pixels would otherwise read as black.
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, w, h)
     g.drawImage(bmp, 0, 0, w, h)
     const d = g.getImageData(0, 0, w, h).data
     let grey = ''

@@ -78,8 +78,8 @@ export function imageKey(src) {
  */
 export function matchImages(oldImages, newImages) {
   const keep = (i) => i.src && !i.src.startsWith('data:')
-  // A picture shown twice (a lazy image and its <noscript> copy) is one picture.
-  const olds = [...new Map(oldImages.filter(keep).map((i) => [i.src, i])).values()]
+  // A picture shown twice (a lazy image and its <noscript> copy, or the same file at two sizes) is one picture.
+  const olds = [...new Map(oldImages.filter(keep).map((i) => [imageKey(i.src) || i.src, i])).values()]
   const pool = newImages.filter(keep).map((i) => ({ src: i.src, key: imageKey(i.src), alt: norm(i.alt), used: false }))
   const missing = []
   for (const o of olds) {
@@ -89,7 +89,7 @@ export function matchImages(oldImages, newImages) {
     if (hit) hit.used = true
     else missing.push(o.src)
   }
-  return { score: olds.length ? (olds.length - missing.length) / olds.length : 1, missing, spare: [...new Set(pool.filter((p) => !p.used).map((p) => p.src))] }
+  return { score: olds.length ? (olds.length - missing.length) / olds.length : 1, missing, spare: [...new Set(pool.filter((p) => !p.used).map((p) => p.src))], total: olds.length }
 }
 
 /**
@@ -158,15 +158,25 @@ const bitsApart = (a, b) => a.reduce((d, bit, i) => d + (bit !== b[i] ? 1 : 0), 
  * could not be read.
  */
 export function matchPictures(missing, spare, thumbs) {
-  const pool = spare.map((src) => ({ img: thumbs.get(src), used: false })).filter((p) => p.img)
-  const found = []
+  // The closest pairs first, so a near miss cannot take the picture another old one shows.
+  const pairs = []
   for (const src of missing) {
     const img = thumbs.get(uncropped(src))
     if (!img) continue
-    const hit = pool.find((p) => !p.used && pictureDistance(p.img, img) <= SAME_PICTURE)
-    if (hit) { hit.used = true; found.push(src) }
+    for (const s of spare) {
+      const other = thumbs.get(s)
+      const d = other ? pictureDistance(other, img) : Infinity
+      if (d <= SAME_PICTURE) pairs.push({ src, s, d })
+    }
   }
-  return found
+  const found = new Set()
+  const used = new Set()
+  for (const p of pairs.sort((a, b) => a.d - b.d)) {
+    if (found.has(p.src) || used.has(p.s)) continue
+    found.add(p.src)
+    used.add(p.s)
+  }
+  return missing.filter((src) => found.has(src))
 }
 
 /**

@@ -49,7 +49,10 @@ test('old images are found by file name or alt text, each new image once', () =>
   const r = matchImages(old, fresh)
   assert.deepEqual(r.missing, ['https://o/c/gone.jpg'])
   assert.equal(r.score, 2 / 3)
-  assert.equal(matchImages([{ src: '/a/x.jpg' }, { src: '/b/x.jpg' }], [{ src: '/x.webp' }]).missing.length, 1)
+  // Each new image counts once: two old pictures with the same alt text, one on the new page.
+  assert.equal(matchImages([{ src: '/a/x.jpg', alt: 'Team' }, { src: '/b/y.jpg', alt: 'Team' }], [{ src: '/z.webp', alt: 'Team' }]).missing.length, 1)
+  // One file at two sizes (a static folder per size) is one picture.
+  assert.equal(matchImages([{ src: '/static/a1/800/x.jpg' }, { src: '/static/b2/400/x.jpg' }], [{ src: '/x.webp' }]).score, 1)
   // New images no old one matched are kept for comparing pictures.
   assert.deepEqual(matchImages([{ src: 'https://o/gone.jpg' }], [{ src: 'https://n/renamed.webp' }]).spare, ['https://n/renamed.webp'])
 })
@@ -90,6 +93,9 @@ test('an old picture under another name or cropped by its CDN is found by what i
   ])
   assert.deepEqual(matchPictures([old, 'https://o/unreadable.svg'], ['https://n/other.webp', 'https://n/ta-terms-1280x1707.webp'], thumbs), [old])
   assert.deepEqual(matchPictures([old], ['https://n/other.webp'], thumbs), [])
+  // The closest pair wins: a near miss listed first does not take another picture's match.
+  const near = new Map([['https://o/a.jpg', photo], ['https://o/b.jpg', picture(4)], ['https://n/b.webp', picture(4)], ['https://n/a.webp', photo]])
+  assert.deepEqual(matchPictures(['https://o/b.jpg', 'https://o/a.jpg'], ['https://n/a.webp', 'https://n/b.webp'], near), ['https://o/b.jpg', 'https://o/a.jpg'])
   // A picture shown twice on the old page (a lazy image and its <noscript> copy) is one picture.
   assert.deepEqual(matchImages([{ src: 'https://o/a.jpg' }, { src: 'https://o/a.jpg' }], [{ src: 'https://n/a.webp' }]).score, 1)
 })
