@@ -540,14 +540,16 @@
 /* Left panel tabs: the page's sections, or adding one. */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--theme-elevation-150);
 }
 
 .tab {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 44px;
+  white-space: nowrap;
   padding: 0.25rem 0.5rem;
   border: 0;
   border-bottom: 3px solid transparent;
@@ -586,4 +588,108 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* «Kommentarer» (CommentsPanel.tsx): the form on top, then threads by section. */
+.commentForm {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.commentLabel {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.commentLabel select,
+.commentLabel textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 4px;
+  background: var(--theme-input-bg, var(--theme-elevation-0));
+  color: var(--theme-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.comments,
+.commentReplies {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: 0.6rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+}
+
+.comment[data-resolved] {
+  opacity: 0.75;
+}
+
+.commentSection {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.commentSection {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button.commentSection[aria-current] {
+  outline: 2px solid #2563eb;
+}
+
+.commentMeta {
+  margin: 0.4rem 0 0;
+  color: var(--theme-elevation-650);
+  font-size: 0.85rem;
+}
+
+.commentText {
+  margin: 0.25rem 0;
+  white-space: pre-wrap;
+}
+
+.commentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.commentReplies {
+  margin: 0.5rem 0 0 0.75rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--theme-elevation-150);
+}
+
+.commentsResolved {
+  margin-top: 1rem;
+}
+
+.commentsResolved summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
 }

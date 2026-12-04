@@ -1,3 +1,4 @@
+import { PageTitleCell as PageTitleCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { ItemLabel as ItemLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { BlockLabel as BlockLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -65,6 +66,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/ListCells#PageTitleCell": PageTitleCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/RowLabels#ItemLabel": ItemLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/admin/RowLabels#BlockLabel": BlockLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

@@ -134,29 +134,83 @@ test('the visual editor adds, moves and edits sections, replaces an image, saves
   }
 })
 
-test('«Enkel modus» opens pages in the visual editor, and the form is one click away', async ({ page, browser }, info) => {
+test('pages open in the visual editor, from the list too, and all fields are one click away', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'the editor is checked on desktop')
   test.setTimeout(180_000)
   await signIn(page)
-  const id = await draftPage(page, `enkel-${Date.now()}`)
-  // A user of its own: changing the admin other tests sign in as would end their sessions.
-  const email = `enkel-${Date.now()}@site.localhost`
-  const password = `Enkel-${Date.now()}-modus`
-  const res = await page.request.post('/api/users', { data: { email, password, name: 'Enkel modus', role: 'editor', simpleMode: true } })
+  const slug = `visuell-${Date.now()}`
+  const id = await draftPage(page, slug)
+  let created = 0
+  try {
+    await page.goto(`/admin/collections/pages?search=${slug}`)
+    await expect(page.getByRole('link', { name: `Visuell test ${slug}` })).toHaveAttribute('href', new RegExp(`/admin/visual/pages/${id}$`), { timeout: 60_000 })
+    await page.goto(`/admin/collections/pages/${id}`)
+    await page.waitForURL(new RegExp(`/admin/visual/pages/${id}$`), { timeout: 90_000 })
+    await page.getByRole('link', { name: 'Alle felt' }).click()
+    await page.waitForURL(new RegExp(`/admin/collections/pages/${id}\\?form=1$`))
+    await expect(page.getByRole('link', { name: 'Visuell redigering' })).toBeVisible({ timeout: 60_000 })
+    await page.waitForTimeout(1500)
+    expect(page.url()).toContain('form=1')
+    // «Ny side»: Payload makes the draft at once, so the new page opens in the visual editor too.
+    await page.goto('/admin/collections/pages/create')
+    await page.waitForURL(/\/admin\/visual\/pages\/\d+$/, { timeout: 90_000 })
+    created = Number(page.url().split('/').pop())
+    await expect(page.getByLabel('Sidetittel')).toBeVisible({ timeout: 60_000 })
+  } finally {
+    await page.request.delete(`/api/pages/${id}`)
+    if (created) await page.request.delete(`/api/pages/${created}`)
+  }
+})
+
+test('comments are pinned on the page: write on a section, see the pin, resolve it; reviewers comment there too', async ({ page, browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the editor is checked on desktop')
+  test.setTimeout(180_000)
+  await signIn(page)
+  const id = await draftPage(page, `kommentar-${Date.now()}`)
+  const email = `leser-${Date.now()}@site.localhost`
+  const password = `Leser-${Date.now()}-godkjenner`
+  const res = await page.request.post('/api/users', { data: { email, password, name: 'Leser', role: 'reviewer' } })
   expect(res.ok(), await res.text()).toBeTruthy()
   const userId = ((await res.json()) as { doc: { id: number } }).doc.id
-  const simple = await (await browser.newContext()).newPage()
+  const reviewer = await (await browser.newContext()).newPage()
   try {
-    await signIn(simple, email, password)
-    await simple.goto(`/admin/collections/pages/${id}`)
-    await simple.waitForURL(new RegExp(`/admin/visual/pages/${id}$`), { timeout: 90_000 })
-    await simple.getByRole('link', { name: 'Åpne skjema' }).click()
-    await simple.waitForURL(new RegExp(`/admin/collections/pages/${id}\\?form=1$`))
-    await expect(simple.getByRole('link', { name: 'Visuell redigering' })).toBeVisible({ timeout: 60_000 })
-    await simple.waitForTimeout(1500)
-    expect(simple.url()).toContain('form=1')
+    await page.goto(`/admin/visual/pages/${id}`)
+    const frame = page.frameLocator('iframe[title="Forhåndsvisning av siden"]')
+    await expect(frame.getByRole('heading', { name: 'Første overskrift' })).toBeVisible({ timeout: 120_000 })
+
+    // «Kommenter» on the selected section opens «Kommentarer» about that section.
+    await frame.getByRole('heading', { name: 'Første overskrift' }).click()
+    await page.getByRole('toolbar', { name: 'Valgt seksjon' }).getByRole('button', { name: 'Kommenter seksjonen' }).click()
+    await expect(page.getByRole('tab', { name: 'Kommentarer (0)' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByLabel('Gjelder')).toHaveValue(/.+/)
+    await page.getByLabel('Ny kommentar').fill('Kan overskriften bli kortere?')
+    await page.getByRole('button', { name: 'Kommenter', exact: true }).click()
+
+    // The pin on the section, and the thread in the panel.
+    const pin = page.getByRole('button', { name: '1 kommentarer på seksjon 1' })
+    await expect(pin).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('tab', { name: 'Kommentarer (1)' })).toBeVisible()
+    await expect(page.locator('#vb-comments').getByText('Kan overskriften bli kortere?')).toBeVisible()
+
+    // A reviewer cannot edit, but sees the pin and comments beside the page.
+    await signIn(reviewer, email, password)
+    await reviewer.goto(`/admin/visual/pages/${id}`)
+    await expect(reviewer.frameLocator('iframe[title="Forhåndsvisning av siden"]').getByRole('heading', { name: 'Første overskrift' })).toBeVisible({ timeout: 120_000 })
+    await reviewer.getByRole('button', { name: '1 kommentarer på seksjon 1' }).click()
+    await reviewer.getByLabel('Ny kommentar').fill('Enig, gjerne halvparten.')
+    await reviewer.getByRole('button', { name: 'Kommenter', exact: true }).click()
+    await expect(reviewer.getByRole('button', { name: '2 kommentarer på seksjon 1' })).toBeVisible({ timeout: 30_000 })
+
+    // Resolved threads lose their pin and move under «Løste».
+    await page.reload()
+    await expect(page.getByRole('button', { name: '2 kommentarer på seksjon 1' })).toBeVisible({ timeout: 120_000 })
+    await page.getByRole('tab', { name: 'Kommentarer (2)' }).click()
+    await page.locator('#vb-comments').getByRole('button', { name: 'Løst' }).first().click()
+    await expect(page.getByRole('button', { name: '1 kommentarer på seksjon 1' })).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('#vb-comments').getByText('Løste (1)')).toBeVisible()
   } finally {
-    await simple.context().close()
+    await reviewer.context().close()
+    await page.request.delete(`/api/comments?where[doc.value][equals]=${id}`)
     await page.request.delete(`/api/users/${userId}`)
     await page.request.delete(`/api/pages/${id}`)
   }

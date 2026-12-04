@@ -543,7 +543,7 @@ export interface User {
    */
   analyticsAccess?: boolean | null;
   /**
-   * Opens pages in the visual editor, with fewer options (appearance, background and images). Can also be toggled at the top of the visual editor («Simple» / «Advanced»). The form is always one click away («Open form»).
+   * Fewer options in the visual editor (appearance, background and images). Can also be toggled at the top of the editor («Simple» / «Advanced»). The form is always one click away («All fields»).
    */
   simpleMode?: boolean | null;
   updatedAt: string;

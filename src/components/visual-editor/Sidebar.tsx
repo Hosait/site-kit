@@ -9,12 +9,14 @@ import { sampleFor } from '@/lib/visual-editor/presets'
 import type { EditorConfig } from '@/lib/visual-editor/schema'
 
 import type { Block, Preset } from './api'
+import { CommentsPanel } from './CommentsPanel'
 import type { Drag } from './Frame'
 import { MenuPanel } from './MenuPanel'
+import type { Comments } from './useComments'
 import s from './editor.module.css'
 import p from './panels.module.css'
 
-type Tab = 'outline' | 'add' | 'menu'
+type Tab = 'outline' | 'add' | 'menu' | 'comments'
 
 type Props = {
   config: EditorConfig
@@ -35,9 +37,11 @@ type Props = {
   titles: Record<string, string>
   /** The menu was saved: refresh the preview. */
   onMenuSaved: () => void
+  /** The page's comments (useComments), for the «Kommentarer» tab. */
+  comments: Comments
 }
 
-export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved }: Props) {
+export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAddPreset, onSelect, onMove, onDragStart, onDragEnd, site, titles, onMenuSaved, comments }: Props) {
   const [over, setOver] = useState<number | null>(null)
   // The outline first once the page has sections; adding sections is the other tab.
   const [tab, setTab] = useState<Tab>(layout.length > 0 ? 'outline' : 'add')
@@ -46,12 +50,19 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
     { id: 'outline', label: t('Seksjoner ({n})', { n: layout.length }) },
     { id: 'add', label: t('Legg til') },
     ...(config.menu ? [{ id: 'menu' as const, label: t('Meny') }] : []),
+    { id: 'comments', label: t('Kommentarer ({n})', { n: comments.open }) },
   ]
-  // A click on the site menu in the preview (Frame.tsx) opens the «Meny» tab.
+  // A click on the site menu in the preview (Frame.tsx) opens the «Meny» tab; a comment pin or
+  // «Kommenter» on a section opens «Kommentarer».
   useEffect(() => {
-    const open = () => setTab('menu')
-    window.addEventListener('vb:menu', open)
-    return () => window.removeEventListener('vb:menu', open)
+    const menu = () => setTab('menu')
+    const talk = () => setTab('comments')
+    window.addEventListener('vb:menu', menu)
+    window.addEventListener('vb:comments', talk)
+    return () => {
+      window.removeEventListener('vb:menu', menu)
+      window.removeEventListener('vb:comments', talk)
+    }
   }, [])
   return (
     <>
@@ -142,6 +153,12 @@ export function Sidebar({ config, locale, layout, selected, onAdd, presets, onAd
       {tab === 'menu' && config.menu && (
         <section id="vb-menu" role="tabpanel" aria-labelledby="vb-tab-menu" className={s.panel}>
           <MenuPanel fields={config.menu} site={site} ctx={{ config, locale, titles }} adminRoute="/admin" onSaved={onMenuSaved} />
+        </section>
+      )}
+
+      {tab === 'comments' && (
+        <section id="vb-comments" role="tabpanel" aria-labelledby="vb-tab-comments" className={s.panel}>
+          <CommentsPanel comments={comments} layout={layout} config={config} selected={selected} onSelect={onSelect} />
         </section>
       )}
 
