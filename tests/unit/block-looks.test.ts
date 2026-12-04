@@ -92,6 +92,19 @@ test('image grid: icons are whole pictures, several in a row on phones too; phot
   assert.match(icons, /class="grid gap-4 md:gap-6 grid-cols-3"/)
 })
 
+test('a picture in a grid can link somewhere, named by its alt text or else by the link text', () => {
+  const pic = (n: number, alt: string, link?: object) => ({ id: String(n), image: { ...logo(n).image, alt }, ...(link ? { link } : {}) })
+  const images = [
+    pic(1, 'No poverty', { type: 'custom', url: 'https://www.un.org/sustainabledevelopment/poverty/', newTab: true }),
+    pic(2, '', { type: 'custom', url: 'https://www.un.org/sustainabledevelopment/hunger/', label: 'Zero hunger' }),
+    pic(3, 'Gender equality'),
+  ]
+  const out = html(createElement(ImageGridComponent, { ...props, block: { blockType: 'imageGrid', look: 'icons', columns: '3', images } as never }))
+  assert.match(out, /<a href="https:\/\/www.un.org\/sustainabledevelopment\/poverty\/"[^>]*target="_blank"[^>]*><img[^>]*alt="No poverty"/)
+  assert.match(out, /<a href="https:\/\/www.un.org\/sustainabledevelopment\/hunger\/"[^>]*>(?:(?!<\/a>).)*<span class="sr-only">Zero hunger<\/span><\/a>/)
+  assert.equal(out.match(/<a /g)?.length, 2)
+})
+
 test('hero wordmark: the heading as a big wordmark, the first one an h1, any image under it', () => {
   const h = html(createElement(HeroComponent, { ...props, isFirst: true, block: { blockType: 'hero', variant: 'wordmark', heading: 'Abler Nordic', media: logo(1).image } as never }))
   assert.match(h, /<h1 class="[^"]*t-wordmark[^"]*">Abler Nordic<\/h1>/)

@@ -57,7 +57,11 @@ export function kitBlocks(schema) {
   const out = new Map()
   for (const def of Object.values(schema?.definitions ?? {})) {
     const slug = def?.properties?.blockType?.const
-    if (slug) out.set(slug, new Set(Object.keys(def.properties)))
+    if (!slug) continue
+    const fields = new Set(Object.keys(def.properties))
+    // A list's item fields too, as «list.field» (whether a grid's pictures take a link).
+    for (const [name, f] of Object.entries(def.properties)) for (const sub of Object.keys(f?.items?.properties ?? {})) fields.add(`${name}.${sub}`)
+    out.set(slug, fields)
   }
   return out
 }

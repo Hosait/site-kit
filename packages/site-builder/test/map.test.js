@@ -46,6 +46,9 @@ test('the kit blocks and their fields come from blocks.schema.json', () => {
   const b = kitBlocks(BLOCKS)
   assert.deepEqual([...b.keys()], ['hero', 'content'])
   assert.ok(b.get('content').has('background'))
+  // A list's item fields too, as «list.field»: whether a grid's pictures take a link.
+  const grid = kitBlocks({ definitions: { ImageGridBlock: { properties: { blockType: { const: 'imageGrid' }, images: { type: ['array', 'null'], items: { properties: { image: {}, link: {} } } } } } } })
+  assert.ok(grid.get('imageGrid').has('images.link'))
 })
 
 test('a measured section gets the nearest spacing step and a background', () => {
