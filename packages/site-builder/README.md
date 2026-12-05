@@ -11,6 +11,7 @@ Reads an existing website so it can be rebuilt on Hosait Site Kit. The steps tha
     site-builder map     --out .site-builder/www.example.com     # in a Site Kit repository
     site-builder compare --out .site-builder/www.example.com --new https://preview.example.com
     site-builder qc      --out .site-builder/www.example.com --new https://preview.example.com
+    site-builder learn   --out .site-builder/www.example.com     # the move report for Hosait; --send with the customer's yes
 
 In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-builder assess <url>`.
 

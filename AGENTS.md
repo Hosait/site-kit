@@ -242,7 +242,8 @@ one place. One that ends every page (a «follow us» or newsletter band above th
 `settings.footerSection: "<ref>"` instead, with no block on the pages; `settings.footerText` (HTML
 per language) is the short text under the logo in the footer. A global section cannot contain another. Add `redirects` for every old URL that moves, and
 `gaps` for anything no block matches (a form that must send e-mail or take payment is still a
-gap). Check it until it passes, then try it locally:
+gap). A gap's reason says what the kit was missing (a block, a field, a look), not only what the
+old site has: the reasons are how Site Kit learns. Check it until it passes, then try it locally:
 
     pnpm kit:check-plan seed/site-plan.json
     pnpm kit:import seed/site-plan.json --reset
@@ -272,7 +273,8 @@ menu, footer and counts, old and new screenshots pixel by pixel, desktop and mob
 size, case or font, the header layout, motion) names the theme token that fixes it. Fix the
 worst pages first (`qc.html` shows old, new and the difference), and run it again until it
 passes. A difference the customer agrees to keep goes in `.site-builder/<host>/qc.accept.json`
-with the reason; never accept one on the customer's behalf. Then run the launch checks; fix every
+with the reason, and with what the kit lacked if that is why; never accept one on the customer's
+behalf. Then run the launch checks; fix every
 error they report before the site moves to its own domain (`qa:launch` refuses a rebuild whose qc
 has not passed against the address it checks):
 
@@ -283,6 +285,17 @@ has not passed against the address it checks):
   text) go into the hand-off to the user.
 - `pnpm qa:axe <preview address>` fails on serious accessibility errors on the site's own pages.
   It needs Playwright's Chromium (`pnpm exec playwright install chromium`).
+
+Last, the move report, which is how Site Kit learns from the move:
+
+    pnpm site-builder learn --out .site-builder/<host>
+
+It writes `learn.md` and `learn.json`: the qc differences left and accepted, the gaps, the sections
+the map rules placed with low confidence or that you changed, `site/styles.css` and the custom
+blocks, and the HTML of the old pages and sections the kit did not match. Show the user `learn.md`.
+Send it only when the customer answered yes to `kitReport` at intake: put that answer in
+`.site-builder/<host>/intake.json` (`answers.kitReport`) if it is not there, then run the same
+command with `--send`, which refuses without it. Never answer it for them.
 
 ## 7. Publish on Hosait
 

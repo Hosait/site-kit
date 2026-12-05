@@ -41,6 +41,8 @@ export type SiteConfigInput = {
   ai?: { enabled: boolean; monthlyBudgetUsd: number; perUserPerHour: number }
   /** The site MCP at /api/mcp, for the editors' own AI tools with a personal key. Off unless enabled. */
   mcp?: { enabled: boolean }
+  /** Move reports from `site-builder learn --send` (src/collections/KitReports.ts). Only Hosait's collector site collects. */
+  kitReports?: { collect: boolean }
 }
 
 const KEY = /^[a-z][a-z0-9]*$/
@@ -87,5 +89,6 @@ export function checkSiteConfig(c: SiteConfigInput, stringLocales: readonly stri
       problems.push('ai.perUserPerHour must be a whole number from 1 to 200')
   }
   if (c.mcp && typeof c.mcp.enabled !== 'boolean') problems.push('mcp.enabled must be true or false')
+  if (c.kitReports && typeof c.kitReports.collect !== 'boolean') problems.push('kitReports.collect must be true or false')
   return problems
 }

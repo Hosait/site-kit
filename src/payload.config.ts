@@ -13,6 +13,7 @@ import { Comments } from './collections/Comments'
 import { Releases } from './collections/Releases'
 import { AiKeys } from './collections/AiKeys'
 import { AiRequests } from './collections/AiRequests'
+import { KitReports } from './collections/KitReports'
 import { mcpEndpoints } from './collections/mcp/endpoint'
 import { PlanRecords } from './collections/PlanRecords'
 import { ContentAuditLog } from './collections/ContentAuditLog'
@@ -126,6 +127,7 @@ export const kitConfig: Config = {
     Comments,
     ContentAuditLog,
     AiRequests,
+    KitReports,
     AiKeys,
     PlanRecords,
     SearchIndex,

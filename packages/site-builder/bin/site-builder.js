@@ -8,6 +8,7 @@ import { content } from '../src/content.js'
 import { crawl } from '../src/crawl.js'
 import { assessedScope, crawlGate } from '../src/gate.js'
 import { extract } from '../src/extract.js'
+import { learn, send } from '../src/learn.js'
 import { report } from '../src/report.js'
 import { map } from '../src/map.js'
 import { qc } from '../src/qc.js'
@@ -36,6 +37,10 @@ const HELP = `site-builder <command> [options]
   qc            The parity gate: every old page's text, headings, images, links and meta on the new
                 site, the menu, footer and counts, and old/new screenshots scored pixel by pixel
                 (writes qc.json, qc.md, qc.html; exits 1 unless it passes)
+  learn         The move report for Hosait: where Site Kit fell short on this site (open and accepted qc
+                differences, gaps, sections the map rules got wrong, the site's own CSS and blocks).
+                Writes learn.json and learn.md; with --send, posts learn.json to Hosait, only when
+                intake.json holds the customer's yes ("kitReport": true)
 
 Exit codes: 0 done (assess: green or yellow), 3 do not build (assess found the site red, or
 crawl refused to start), 2 usage error, 1 other error.
@@ -54,6 +59,9 @@ Options:
   --default-locale   For map: the site's default language (default: the first in the plan schema)
   --all-pages        For qc: screenshot every page, not the home page and 3 per template
   --max-shots <n>    For qc: at most this many pages screenshotted (default 40)
+  --repo <dir>       For learn: the Site Kit repository of the site (default .)
+  --send             For learn: send the report to Hosait (needs the customer's yes in intake.json)
+  --to <url>         For learn --send: the collector's address
   --allow-private    Allow private and local addresses (for testing and intranet sites; compare and qc: the new site only; style: the site it reads)
 `
 
@@ -150,6 +158,18 @@ ${r.class.toUpperCase()}: ${r.counts.pagesRead} pages read → ${path.join(out, 
     for (const n of r.notes) console.log('note: ' + n)
     console.log(`→ ${path.join(out, 'qc.md')}`)
     if (!r.pass) process.exit(1)
+  } else if (cmd === 'learn') {
+    const out = flag('--out')
+    if (!out || !fs.existsSync(out)) usage('learn needs --out <dir> pointing at the move folder')
+    const to = flag('--to')
+    if (to !== undefined && !isHttp(to)) usage('--to needs the http(s) address of the collector')
+    const r = learn(out, { repo: flag('--repo') ?? '.' })
+    for (const n of r.notes) console.log('note: ' + n)
+    console.log(`→ ${path.join(out, 'learn.md')} (show it to the customer) and learn.json`)
+    if (has('--send')) {
+      await send(out, { ...(to ? { to } : {}), allowPrivate: has('--allow-private') })
+      console.log('Sent to Hosait.')
+    }
   } else usage(cmd && cmd !== '--help' ? `unknown command: ${cmd}` : undefined)
 } catch (e) {
   console.error(e.code === 'EPRIVATE' ? `${e.message}. Use --allow-private only for your own local or intranet sites.` : e.message)

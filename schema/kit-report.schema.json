@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hosait.com/schema/kit-report.schema.json",
+  "title": "Site Kit move report",
+  "description": "What one move showed about Site Kit, written by `site-builder learn` (packages/site-builder/src/learn.js) and received by the kit-reports collector.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "createdAt", "kit", "site", "qc", "gaps", "map", "css", "customBlocks", "theme", "samples", "notes"],
+  "definitions": {
+    "str": { "type": ["string", "null"], "maxLength": 100000 },
+    "strings": { "type": "array", "maxItems": 5000, "items": { "type": "string", "maxLength": 2000 } },
+    "objects": { "type": "array", "maxItems": 5000, "items": { "type": "object" } }
+  },
+  "properties": {
+    "version": { "const": 1 },
+    "createdAt": { "type": "string", "maxLength": 40 },
+    "kit": {
+      "type": "object",
+      "properties": { "name": { "$ref": "#/definitions/str" }, "version": { "$ref": "#/definitions/str" }, "commit": { "$ref": "#/definitions/str" }, "committedAt": { "$ref": "#/definitions/str" } }
+    },
+    "site": {
+      "type": "object",
+      "required": ["host"],
+      "properties": {
+        "source": { "$ref": "#/definitions/str" },
+        "host": { "type": ["string", "null"], "maxLength": 253 },
+        "newBase": { "$ref": "#/definitions/str" },
+        "pages": { "type": ["integer", "null"] },
+        "templates": { "type": ["integer", "null"] }
+      }
+    },
+    "assess": { "type": ["object", "null"] },
+    "qc": {
+      "type": ["object", "null"],
+      "properties": {
+        "pass": { "type": "boolean" },
+        "open": { "$ref": "#/definitions/objects" },
+        "design": { "$ref": "#/definitions/objects" },
+        "accepted": { "$ref": "#/definitions/objects" },
+        "rounds": { "$ref": "#/definitions/objects" }
+      }
+    },
+    "gaps": { "$ref": "#/definitions/objects" },
+    "map": {
+      "type": "object",
+      "properties": { "lowConfidence": { "$ref": "#/definitions/objects" }, "changed": { "$ref": "#/definitions/objects" } }
+    },
+    "css": {
+      "type": "object",
+      "properties": {
+        "bytes": { "type": "integer" },
+        "properties": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "selectors": { "$ref": "#/definitions/strings" },
+        "text": { "type": "string", "maxLength": 60000 }
+      }
+    },
+    "customBlocks": { "$ref": "#/definitions/strings" },
+    "theme": { "type": "object", "properties": { "keys": { "$ref": "#/definitions/strings" } } },
+    "samples": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["page", "html"],
+        "properties": { "page": { "type": "string", "maxLength": 2000 }, "template": { "type": ["string", "null"] }, "html": { "type": "string", "maxLength": 20480 } }
+      }
+    },
+    "notes": { "$ref": "#/definitions/strings" }
+  }
+}

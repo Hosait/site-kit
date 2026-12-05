@@ -1392,5 +1392,22 @@
   "Artikler med lenker som ikke virker": "Articles with links that do not work",
   "Meny eller bunntekst med lenker som ikke virker": "Menu or footer with links that do not work",
   "Menyen er sendt til godkjenning": "The menu has been sent for approval",
-  "Menyen vises på alle sider. Endringer lagres som utkast; send dem til godkjenning, så publiserer en utgiver dem.": "The menu shows on every page. Changes are saved as a draft; send them for approval and a publisher publishes them."
+  "Menyen vises på alle sider. Endringer lagres som utkast; send dem til godkjenning, så publiserer en utgiver dem.": "The menu shows on every page. Changes are saved as a draft; send them for approval and a publisher publishes them.",
+  "Dette nettstedet tar ikke imot flytterapporter.": "This site does not collect move reports.",
+  "For mange flytterapporter fra denne adressen. Prøv igjen om en time.": "Too many move reports from this address. Try again in an hour.",
+  "Flytterapporten er større enn 2 MB.": "The move report is larger than 2 MB.",
+  "Flytterapporten er ikke gyldig JSON.": "The move report is not valid JSON.",
+  "Flytterapporten følger ikke skjemaet.": "The move report does not follow the schema.",
+  "Flytterapport": "Move report",
+  "Flytterapporter": "Move reports",
+  "Rapporter fra flyttinger: hvor Site Kit kom til kort på hvert nettsted. Kunden har sagt ja til å sende dem.": "Reports from moves: where Site Kit fell short on each site. The customer agreed to send them.",
+  "Gammelt nettsted": "Old site",
+  "Sammendrag": "Summary",
+  "Site Kit-versjon": "Site Kit version",
+  "qc bestått": "qc passed",
+  "Ny": "New",
+  "Gjennomgått": "Triaged",
+  "Ferdig": "Done",
+  "Notat": "Note",
+  "Rapport": "Report"
 }
