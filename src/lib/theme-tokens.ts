@@ -12,7 +12,7 @@ import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 export const TYPE_KEYS = ['body', 'display', 'h2', 'h3', 'h4', 'h5', 'lead', 'eyebrow', 'small', 'figure', 'title'] as const
 export type TypeKey = (typeof TYPE_KEYS)[number]
 export const TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const
-type Transform = (typeof TRANSFORMS)[number]
+export type Transform = (typeof TRANSFORMS)[number]
 /** The site's font slots (site/fonts.ts): text is siteFont, display and accent are optional. */
 export const FAMILIES = ['text', 'display', 'accent'] as const
 export type Family = (typeof FAMILIES)[number]
@@ -131,6 +131,10 @@ export type ThemeTokens = {
 
 /** The kit's default section spacing (also in globals.css as --space-*). */
 export const DEFAULT_SPACING = { s: '1.5rem', m: '3rem', l: '5rem', xl: '7rem' } as const
+/** The kit's page frame, buttons and cards without tokens (globals.css: --container-*, --gutter*, .btn). */
+export const DEFAULT_CONTAINERS = { text: '40rem', content: '72rem', wide: '88rem', gutter: '2rem', gutterMobile: '1rem' } as const
+export const DEFAULT_BUTTON = { paddingX: '1.5rem', paddingY: '0.625rem', weight: 500, transform: 'none', borderWidth: '1px' } as const
+export const SHADOW_KEYS = Object.keys(SHADOWS) as Shadow[]
 
 export const LENGTH = /^\d+(\.\d+)?(px|rem)$/
 export const SIGNED_LENGTH = /^-?\d+(\.\d+)?(px|rem|em)$/

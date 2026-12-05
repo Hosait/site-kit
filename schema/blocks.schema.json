@@ -1343,6 +1343,184 @@
             "fade"
           ]
         },
+        "containers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "description": "The longest line of body text.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "wide": {
+              "description": "Large pictures and wide sections.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gutter": {
+              "description": "From tablet and up.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gutterMobile": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "spacing": {
+          "description": "The S, M, L and XL choices in each block's “Section layout”.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "s": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "m": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "l": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "xl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "button": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "paddingX": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paddingY": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "borderWidth": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "weight": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "transform": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "none",
+                "uppercase",
+                "lowercase",
+                "capitalize"
+              ]
+            }
+          },
+          "required": []
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "radius": {
+              "description": "Empty: “Cards and images” under Corners.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "borderWidth": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "shadow": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg"
+              ]
+            }
+          },
+          "required": []
+        },
+        "link": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "underline": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "yes",
+                "no"
+              ]
+            },
+            "color": {
+              "description": "Empty: the kit default.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "brand",
+                "text"
+              ]
+            }
+          },
+          "required": []
+        },
         "blocks": {
           "type": "object",
           "additionalProperties": false,
@@ -2065,6 +2243,128 @@
         "motion": {
           "type": "boolean"
         },
+        "containers": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "boolean"
+                },
+                "content": {
+                  "type": "boolean"
+                },
+                "wide": {
+                  "type": "boolean"
+                },
+                "gutter": {
+                  "type": "boolean"
+                },
+                "gutterMobile": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "spacing": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "s": {
+                  "type": "boolean"
+                },
+                "m": {
+                  "type": "boolean"
+                },
+                "l": {
+                  "type": "boolean"
+                },
+                "xl": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "button": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "paddingX": {
+                  "type": "boolean"
+                },
+                "paddingY": {
+                  "type": "boolean"
+                },
+                "borderWidth": {
+                  "type": "boolean"
+                },
+                "weight": {
+                  "type": "boolean"
+                },
+                "transform": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "card": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radius": {
+                  "type": "boolean"
+                },
+                "borderWidth": {
+                  "type": "boolean"
+                },
+                "shadow": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "link": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "underline": {
+                  "type": "boolean"
+                },
+                "color": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
         "blocks": {
           "oneOf": [
             {
@@ -2101,6 +2401,197 @@
         },
         "_status": {
           "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        },
+        "globalType": {
+          "type": "boolean"
+        }
+      }
+    },
+    "design-guide": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "DesignGuide",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "original": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "intro": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "colors": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "typography": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spacing": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "layout": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "components": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "logo": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
+        "rules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "do",
+                  "dont"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "text"
+            ]
+          }
+        },
+        "updatedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "The site's colours, fonts, spacing and rules, compared with the old site."
+    },
+    "design-guide_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original": {
+          "type": "boolean"
+        },
+        "intro": {
+          "type": "boolean"
+        },
+        "notes": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "colors": {
+                  "type": "boolean"
+                },
+                "typography": {
+                  "type": "boolean"
+                },
+                "spacing": {
+                  "type": "boolean"
+                },
+                "layout": {
+                  "type": "boolean"
+                },
+                "components": {
+                  "type": "boolean"
+                },
+                "logo": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "rules": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
         },
         "updatedAt": {
           "type": "boolean"

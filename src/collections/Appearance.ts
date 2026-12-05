@@ -4,7 +4,7 @@ import { revalidateTag } from 'next/cache'
 import themeJson from '@site/theme.json'
 import { hiddenUnless } from '@/lib/admin-nav'
 import { canPublish, isAdmin } from '@/access/siteAccess'
-import { appearanceProblems, ARTICLE_IMAGE_LABELS, ARTICLE_LAYOUT_LABELS, ARTICLE_RELATED_LABELS, COLOR_LABELS, FAMILY_LABELS, FOOTER_BOTTOM_LABELS, FOOTER_CONTACT_LABELS, FOOTER_LABELS, FOOTER_LAYOUT_LABELS, HEADER_LABELS, mergeAppearance, PAGE_TITLE_LABELS, type AppearanceData } from '@/lib/appearance'
+import { appearanceProblems, ARTICLE_IMAGE_LABELS, ARTICLE_LAYOUT_LABELS, ARTICLE_RELATED_LABELS, COLOR_LABELS, FAMILY_LABELS, FOOTER_BOTTOM_LABELS, FOOTER_CONTACT_LABELS, FOOTER_LABELS, FOOTER_LAYOUT_LABELS, HEADER_LABELS, mergeAppearance, MOTION_LABELS, PAGE_TITLE_LABELS, TRANSFORM_LABELS, TYPE_LABELS, type AppearanceData } from '@/lib/appearance'
 import { changedFieldNames } from '@/lib/editorial/audit'
 import { LOOK_LABELS, LOOKS, type LookBlock } from '@/lib/looks'
 import { SINGLE_SITE } from '@/lib/sites'
@@ -12,7 +12,8 @@ import { COLOR_VARS, HEX, validateTheme, type ColorKey, type Theme } from '@/lib
 import { ARTICLE_IMAGES, ARTICLE_LAYOUTS, ARTICLE_RELATED, FAMILIES, FOOTER_BOTTOMS, FOOTER_CONTACTS, FOOTER_LAYOUTS, FOOTER_TONES, HEADER_LAYOUTS, LENGTH, LINE_HEIGHT, MOTIONS, PAGE_TITLES, SIGNED_LENGTH, TRANSFORMS, TYPE_KEYS, type TypeKey } from '@/lib/theme-tokens'
 import type { User } from '@/payload-types'
 import { FONT_WEIGHT } from '@/lib/site-fonts'
-import { type AdminLanguage, msg, tr, type Translate } from '@/lib/admin-i18n'
+import { msg, tr, type Translate } from '@/lib/admin-i18n'
+import { from, LENGTH_HINT, measuresTab, optional } from './appearanceMeasures'
 
 /**
  * «Utseende for nettstedet»: colours, corners, type, header, footer, page title, motion and block looks, changed in the
@@ -39,17 +40,6 @@ export const appearanceGuard =
 
 const BASE = validateTheme(themeJson)
 
-const optional = (re: RegExp, message: string) => (v: unknown) => (v === null || v === undefined || v === '' || (typeof v === 'string' && re.test(v)) ? true : message)
-const LENGTH_HINT = msg('Skriv en lengde i px eller rem, for eksempel 1.25rem.')
-/** «Tom: …» for a field whose default comes from site/theme.json, in both admin languages; `tail` is a dictionary text. */
-const from = (v: unknown, tail?: string): Record<AdminLanguage, string> => {
-  const text = (lang: AdminLanguage) => {
-    const head = v === undefined || v === null || v === '' ? tr('Tom: kitets standard.', lang) : tr('Tom: {value} (site/theme.json).', lang, { value: tr(String(v), lang) })
-    return tail ? `${head} ${tr(tail, lang)}` : head
-  }
-  return { nb: text('nb'), en: text('en') }
-}
-
 const colorFields: Field[] = (Object.keys(COLOR_VARS) as ColorKey[]).map((key) => ({
   name: key,
   type: 'text',
@@ -58,25 +48,6 @@ const colorFields: Field[] = (Object.keys(COLOR_VARS) as ColorKey[]).map((key) =
   admin: { placeholder: BASE.colors[key], width: '25%' },
 }))
 
-const TYPE_LABELS: Record<TypeKey, string> = {
-  body: 'Brødtekst',
-  display: 'Store titler',
-  h2: 'Overskrift 2',
-  h3: 'Overskrift 3',
-  h4: 'Overskrift 4',
-  h5: 'Overskrift 5',
-  lead: 'Ingress',
-  eyebrow: 'Liten tekst over overskrift',
-  small: 'Liten tekst',
-  figure: 'Nøkkeltall',
-  title: 'Artikkeltittel',
-}
-const TRANSFORM_LABELS: Record<(typeof TRANSFORMS)[number], string> = {
-  none: 'Som skrevet',
-  uppercase: 'STORE BOKSTAVER',
-  lowercase: 'små bokstaver',
-  capitalize: 'Stor Forbokstav',
-}
 
 const typeGroup = (key: TypeKey): Field => {
   const t = BASE.typography?.[key] ?? {}
@@ -134,7 +105,6 @@ const fontSlot = (slot: (typeof FAMILIES)[number]): Field => ({
   ],
 })
 
-const MOTION_LABELS: Record<(typeof MOTIONS)[number], string> = { none: 'Ingen', fade: 'Seksjoner toner inn' }
 const BLOCK_LABELS: Record<LookBlock, string> = { stats: 'Nøkkeltall', articleFeed: 'Artikkelstrøm', logoWall: 'Logovegg', cards: 'Kort', imageGrid: 'Bildegalleri', facts: 'Faktaboks', childPages: 'Undersider' }
 
 const revalidateAppearance: GlobalAfterChangeHook = async ({ doc, previousDoc, req }) => {
@@ -313,6 +283,7 @@ export const Appearance: GlobalConfig = {
             },
           ],
         },
+        measuresTab(BASE),
         {
           name: 'blocks',
           label: 'Blokker',

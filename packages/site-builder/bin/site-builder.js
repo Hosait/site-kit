@@ -8,6 +8,7 @@ import { content } from '../src/content.js'
 import { crawl } from '../src/crawl.js'
 import { assessedScope, crawlGate } from '../src/gate.js'
 import { extract } from '../src/extract.js'
+import { guide } from '../src/guide.js'
 import { learn, send } from '../src/learn.js'
 import { report } from '../src/report.js'
 import { map } from '../src/map.js'
@@ -32,6 +33,9 @@ const HELP = `site-builder <command> [options]
                 what the rules could not place (map.json, map.html); run it in a Site Kit repository
   style         Measure the site's look in a browser (type, containers, spacing, buttons, cards,
                 links) and add Site Kit theme tokens to theme.draft.json; writes style.json
+  guide         The design manual from theme.draft.json and style.json, without the network: colours
+                as painted, fonts, type scale, spacing grid, layout, components and rules
+                (writes design-guide.json; style writes it too; map puts it in the plan)
   report        Write report.md: technology, tracking, templates, quick checks, enhancements
   compare       Check every old URL and document on the new site and take old/new screenshots side by side
   qc            The parity gate: every old page's text, headings, images, links and meta on the new
@@ -135,6 +139,13 @@ ${r.class.toUpperCase()}: ${r.counts.pagesRead} pages read → ${path.join(out, 
     console.log(JSON.stringify(r.tokens))
     for (const n of r.notes) console.log('note: ' + n)
     console.log(`→ ${path.join(out, 'theme.draft.json')} and style.json`)
+  } else if (cmd === 'guide') {
+    const out = flag('--out')
+    if (!out || !fs.existsSync(path.join(out, 'theme.draft.json'))) usage('guide needs --out <dir> pointing at a crawl folder after theme (and style)')
+    const g = guide(out)
+    console.log(`${g.palette.length} colours, ${Object.keys(g.fonts).length} fonts, ${g.rules.length} rules.`)
+    for (const n of g.notes) console.log('note: ' + n)
+    console.log(`→ ${path.join(out, 'design-guide.json')}`)
   } else if (cmd === 'compare') {
     const out = flag('--out')
     const newBase = flag('--new')

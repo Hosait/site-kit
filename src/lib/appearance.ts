@@ -4,7 +4,7 @@
  * theme.json's value. The merged theme goes through the same checks as theme.json before use.
  */
 import { contrastFailures, HEX, validateTheme, type ColorKey, type Theme } from './theme'
-import type { ArticleImage, ArticleLayout, ArticleRelated, Family, FooterBottom, FooterContact, FooterLayout, FooterTone, HeaderLayout, PageTitle, TypeKey, TypeStyle } from './theme-tokens'
+import type { ArticleImage, ArticleLayout, ArticleRelated, Family, FooterBottom, FooterContact, FooterLayout, FooterTone, HeaderLayout, Motion, PageTitle, SHADOWS, Transform, TypeKey, TypeStyle } from './theme-tokens'
 import { LOOKS, type LookBlock, type LookDefaults } from './looks'
 import type { UploadedFonts } from './site-fonts'
 import { norwegian, type Translate } from './admin-i18n'
@@ -22,6 +22,12 @@ export type AppearanceData = {
   article?: Maybe<{ layout?: Maybe<string>; related?: Maybe<string>; image?: Maybe<string> }>
   motion?: Maybe<string>
   blocks?: Maybe<Partial<Record<LookBlock, Maybe<string>>>>
+  containers?: Maybe<{ text?: Maybe<string>; content?: Maybe<string>; wide?: Maybe<string>; gutter?: Maybe<string>; gutterMobile?: Maybe<string> }>
+  spacing?: Maybe<{ s?: Maybe<string>; m?: Maybe<string>; l?: Maybe<string>; xl?: Maybe<string> }>
+  button?: Maybe<{ paddingX?: Maybe<string>; paddingY?: Maybe<string>; borderWidth?: Maybe<string>; weight?: Maybe<number>; transform?: Maybe<string> }>
+  card?: Maybe<{ radius?: Maybe<string>; borderWidth?: Maybe<string>; shadow?: Maybe<string> }>
+  /** underline yes|no; color brand (the kit's, also over theme.json's text) or text. */
+  link?: Maybe<{ underline?: Maybe<string>; color?: Maybe<string> }>
   /** Uploaded font files per slot (src/lib/site-fonts.ts); not part of the theme tokens. */
   fonts?: UploadedFonts
 }
@@ -38,6 +44,32 @@ export const COLOR_LABELS: Record<ColorKey | 'white', string> = {
   background: 'Bakgrunn',
   white: 'Hvit',
 }
+
+export const TYPE_LABELS: Record<TypeKey, string> = {
+  body: 'Brødtekst',
+  display: 'Store titler',
+  h2: 'Overskrift 2',
+  h3: 'Overskrift 3',
+  h4: 'Overskrift 4',
+  h5: 'Overskrift 5',
+  lead: 'Ingress',
+  eyebrow: 'Liten tekst over overskrift',
+  small: 'Liten tekst',
+  figure: 'Nøkkeltall',
+  title: 'Artikkeltittel',
+}
+
+export const TRANSFORM_LABELS: Record<Transform, string> = {
+  none: 'Som skrevet',
+  uppercase: 'STORE BOKSTAVER',
+  lowercase: 'små bokstaver',
+  capitalize: 'Stor Forbokstav',
+}
+export const SHADOW_LABELS: Record<keyof typeof SHADOWS, string> = { none: 'Ingen skygge', sm: 'Svak skygge', md: 'Middels skygge', lg: 'Tydelig skygge' }
+export const UNDERLINE_LABELS = { yes: 'Understreket', no: 'Ikke understreket' } as const
+export const LINK_COLOR_LABELS = { brand: 'Merkefargen', text: 'Tekstens farge' } as const
+
+export const MOTION_LABELS: Record<Motion, string> = { none: 'Ingen', fade: 'Seksjoner toner inn' }
 
 export const FAMILY_LABELS: Record<Family, string> = { text: 'Brødtekstskriften', display: 'Visningsskriften', accent: 'Aksentskriften' }
 
@@ -113,6 +145,16 @@ export function mergeAppearance(base: Theme, a: Maybe<AppearanceData>): Theme {
   if (filled(a.motion)) out.motion = a.motion as never
   const blocks = { ...base.blocks, ...setFields<LookDefaults>(a.blocks) }
   if (Object.keys(blocks).length) out.blocks = blocks
+  for (const key of ['containers', 'spacing', 'button', 'card'] as const) {
+    const group = { ...base[key], ...setFields(a[key]) }
+    if (Object.keys(group).length) out[key] = group as never
+  }
+  const link: NonNullable<Theme['link']> = { ...base.link }
+  if (filled(a.link?.underline)) link.underline = a.link!.underline === 'yes'
+  if (a.link?.color === 'text') link.color = 'text'
+  else if (a.link?.color === 'brand') delete link.color
+  if (Object.keys(link).length) out.link = link
+  else delete out.link
   return out
 }
 

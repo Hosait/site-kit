@@ -7,6 +7,7 @@ Reads an existing website so it can be rebuilt on Hosait Site Kit. The steps tha
     site-builder extract --out .site-builder/www.example.com
     site-builder theme   --out .site-builder/www.example.com
     site-builder style   --out .site-builder/www.example.com
+    site-builder guide   --out .site-builder/www.example.com     # the design manual again, offline (style writes it too)
     site-builder report  --out .site-builder/www.example.com
     site-builder map     --out .site-builder/www.example.com     # in a Site Kit repository
     site-builder compare --out .site-builder/www.example.com --new https://preview.example.com

@@ -98,3 +98,27 @@ test('article settings from the global win field by field', () => {
   const t = mergeAppearance(withBase, { article: { layout: 'aside', related: null } })
   assert.deepEqual(t.article, { layout: 'aside', related: 'show' })
 })
+
+test('widths, margins, section spacing, buttons, cards and links: filled fields win, empty ones keep theme.json', () => {
+  const withTokens: Theme = { ...base, containers: { text: '40rem', content: '70rem' }, spacing: { s: '1rem', m: '2rem' }, link: { underline: true, color: 'text' } }
+  const t = mergeAppearance(withTokens, {
+    containers: { text: '45rem', content: '', gutter: '1.5rem', gutterMobile: null },
+    spacing: { m: '2.5rem', xl: '8rem' },
+    button: { paddingX: '2rem', weight: 600, transform: 'uppercase', paddingY: null },
+    card: { shadow: 'md', borderWidth: '' },
+    link: { underline: 'no', color: 'brand' },
+  })
+  assert.deepEqual(t.containers, { text: '45rem', content: '70rem', gutter: '1.5rem' })
+  assert.deepEqual(t.spacing, { s: '1rem', m: '2.5rem', xl: '8rem' })
+  assert.deepEqual(t.button, { paddingX: '2rem', weight: 600, transform: 'uppercase' })
+  assert.deepEqual(t.card, { shadow: 'md' })
+  // «Merkefargen» takes theme.json's text colour for links away; «Ikke understreket» is a choice.
+  assert.deepEqual(t.link, { underline: false })
+  assert.deepEqual(mergeAppearance(withTokens, { link: { underline: null, color: null } }).link, { underline: true, color: 'text' })
+  assert.deepEqual(mergeAppearance(base, { link: { color: 'text' } }).link, { color: 'text' })
+  assert.equal(mergeAppearance(base, { link: { color: 'brand' } }).link, undefined)
+})
+
+test('a measured token the theme check refuses blocks publishing', () => {
+  assert.ok(appearanceProblems(mergeAppearance(base, { spacing: { m: '3em' } })).some((p) => /spacing\.m/.test(p)))
+})

@@ -848,6 +848,48 @@
           }
         }
       }
+    },
+    "designGuide": {
+      "type": "object",
+      "description": "The old site's design as a design manual: site-builder style (or guide) writes design-guide.json and map copies it here. Imported into the admin's «Designmanual»: the measured record is refreshed on every import; the rules are written only while the manual has none, so what editors changed stays.",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "nb",
+              "en"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "do",
+                  "dont"
+                ]
+              },
+              "nb": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "en": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
     }
   }
 }

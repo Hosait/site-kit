@@ -1,5 +1,6 @@
 /** The visual editor talks to Payload's REST API, so access control and hooks apply as in the form. */
 import type { AppearanceData } from '@/lib/appearance'
+import type { DesignGuideData } from '@/lib/design-guide/types'
 import { msg } from '@/lib/admin-i18n'
 
 export type Block = Record<string, unknown> & { id?: string; blockType: string }
@@ -111,6 +112,14 @@ export const saveAppearance = (data: AppearanceData, publish = false) =>
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(publish ? { ...data, _status: 'published' } : data),
+  }).then((r) => r.result)
+
+/** «Designmanual»'s own text: introduction, notes and rules; the measured record stays as the import wrote it. */
+export const saveDesignGuide = (data: Pick<DesignGuideData, 'intro' | 'notes' | 'rules'>) =>
+  call<{ result: DesignGuideData }>(`/api/globals/design-guide?${qs({ depth: 0 })}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(data),
   }).then((r) => r.result)
 
 export type AiChange = { kind: 'text' | 'setting' | 'added' | 'removed' | 'moved' | 'style'; where: string; before?: string; after?: string }

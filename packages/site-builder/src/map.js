@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { contentModel } from './content.js'
+import { guideFrom } from './guide.js'
 import { classify, richHtml, sectionsOf, txt } from './map-rules.js'
 import { load } from './html.js'
 import { imageKey } from './qc-score.js'
@@ -411,6 +412,13 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     return [{ ref: makeRef(t.name, usedTemplate, 'template'), name: t.name, layout }]
   })
 
+  // The design manual (design-guide.json from style or guide; else from the drafts here), when Site Kit takes one.
+  const guideFile = path.join(out, 'design-guide.json')
+  const draftFile = path.join(out, 'theme.draft.json')
+  const designGuide = !planSchema?.properties?.designGuide ? null
+    : fs.existsSync(guideFile) ? readJson(guideFile)
+    : fs.existsSync(draftFile) ? guideFrom(style, readJson(draftFile))
+    : null
   const plan = {
     version: 1,
     source: { url: inventory.source, ...(inventory.cms ? { cms: String(inventory.cms) } : {}) },
@@ -423,6 +431,7 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
     settings,
     redirects,
     gaps,
+    ...(designGuide ? { designGuide } : {}),
   }
   const articleLike = extracted.pages.filter((p) => !articlePaths.has(trimPath(p.path)) && (/\/(19|20)\d\d\/\d\d\//.test(p.path) || /\/(news|nyheter|blog|blogg|aktuelt)\/./.test(p.path)))
   if (articleLike.length) todo.push({ page: '*', kind: 'articles', detail: `${articleLike.length} pages look like articles (${articleLike.slice(0, 3).map((p) => p.path).join(', ')}…): they are pages in this plan; move them to articles (with publishedAt) if they belong in the article feed` })
