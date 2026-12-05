@@ -33,6 +33,9 @@ const PREPARE = (masks) => {
   return { height, boxes }
 }
 
+// Run in the page: pictures still unfinished, also those never asked for (no request to wait on).
+const UNFINISHED = () => [...document.images].filter((i) => i.currentSrc && !i.currentSrc.startsWith('data:') && !i.complete).map((i) => i.currentSrc)
+
 // Run in the page after axe-core's source: its serious and critical violations of these tags.
 const AXE = async (tags) => {
   const r = await window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
@@ -60,7 +63,9 @@ export async function capture(browser, url, viewport, file, { guard, timeoutMs, 
     page.on('requestfailed', (r) => { if (pending.delete(r) && !/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) failed.push({ url: r.url(), error: r.failure()?.errorText ?? 'failed' }) })
     await page.goto(url, { waitUntil: 'load' })
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}' })
-    // Scroll through once so lazy images load, then back to the top.
+    // Lazy pictures load now, so the wait below sees every request: a scroll pass can miss one.
+    await page.evaluate(() => { for (const img of document.querySelectorAll('img[loading="lazy"]')) img.loading = 'eager' })
+    // Scroll through once so pictures a script loads on view load too, then back to the top.
     await page.evaluate(async () => {
       for (let y = 0; y < Math.min(document.documentElement.scrollHeight, 8000); y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)) }
       scrollTo(0, 0)
@@ -68,6 +73,7 @@ export async function capture(browser, url, viewport, file, { guard, timeoutMs, 
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
     for (const end = Date.now() + settleMs; pending.size && Date.now() < end; ) await new Promise((r) => setTimeout(r, 250))
     await page.evaluate(() => document.fonts?.ready)
+    const unfinished = await page.evaluate(UNFINISHED)
     let violations
     if (a11y) {
       await page.evaluate(axe.source)
@@ -81,7 +87,7 @@ export async function capture(browser, url, viewport, file, { guard, timeoutMs, 
     return {
       boxes,
       truncated: height > MAX_HEIGHT,
-      transient: unique([...pending.values(), ...failed.filter((f) => !refused(f) && !/BLOCKED_BY_CLIENT/.test(f.error ?? '')).map((f) => f.url)]),
+      transient: unique([...pending.values(), ...unfinished, ...failed.filter((f) => !refused(f) && !/BLOCKED_BY_CLIENT/.test(f.error ?? '')).map((f) => f.url)]),
       broken: unique(failed.filter(refused).map((f) => f.url)),
       ...(a11y ? { a11y: violations ?? [] } : {}),
     }
