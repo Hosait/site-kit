@@ -228,6 +228,44 @@ export const PROBE = () => {
     return r.width > 200 && r.width < W * 0.95 && parseFloat(getComputedStyle(b).paddingLeft) > 0 && [...(b.parentElement?.children ?? [])].some((sib) => sib !== b && sib.querySelector('img'))
   })
   const panel = panelBox ? Math.round(parseFloat(getComputedStyle(panelBox).paddingLeft)) : null
+  // The page's first photo-and-panel row (a hero «panel»): a tinted box with an h1 or h2 near the top,
+  // beside or below a sibling with a picture. The gap between them, where the box's text sits (margins
+  // inside the box count), the photo's shape, and whether both reach the window's edges.
+  let heroPanel = null
+  for (const hd of [...root.querySelectorAll('h1, h2')].slice(0, 20)) {
+    if (!visible(hd) || hd.closest('header, footer, nav')) continue
+    let b = hd.parentElement
+    while (b && b !== document.body && !tinted(b)) b = b.parentElement
+    if (!b || b === document.body) continue
+    const br = b.getBoundingClientRect()
+    if (headerBottom !== null && br.top - headerBottom > 600) break
+    // The photo fills its sibling (a logo in a header bar does not).
+    const photo = [...(b.parentElement?.children ?? [])].find((sib) => {
+      const img = sib !== b && !sib.matches('header, nav') && sib.querySelector('img')
+      if (!img) return false
+      const ir = img.getBoundingClientRect(), sr = sib.getBoundingClientRect()
+      return sr.width >= 150 && sr.height >= 100 && ir.width >= sr.width * 0.8 && ir.height >= sr.height * 0.8
+    })
+    const pr = photo?.getBoundingClientRect()
+    const beside = pr && pr.right <= br.left + 1 && pr.bottom > br.top, above = pr && pr.bottom <= br.top + 1
+    if (!beside && !above) continue
+    const texts = [...b.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent ?? '').trim() && visible(e)).map((e) => e.getBoundingClientRect())
+    const hr = hd.getBoundingClientRect()
+    const top = Math.min(...texts.map((r) => r.top)), bottom = Math.max(...texts.map((r) => r.bottom))
+    // A box stretched to the photo's height says nothing about its space below the text; a photo
+    // stretched to the box's height has no shape of its own.
+    const level = beside && Math.abs(br.height - pr.height) <= 2
+    const stretched = level && br.bottom - bottom > top - br.top + 8
+    heroPanel = {
+      gap: Math.round(beside ? br.left - pr.right : br.top - pr.bottom),
+      inset: [top - br.top, br.right - hr.right, stretched ? null : br.bottom - bottom, hr.left - br.left].map((v) => (v === null ? null : Math.round(v))),
+      ratio: level && !stretched ? null : Math.round((pr.width / pr.height) * 100) / 100,
+      bleed: pr.left <= 1 && pr.width >= W - 2 && br.width >= W - 2,
+    }
+    break
+  }
+  // Whether the large headings break long words by themselves (CSS hyphens: auto).
+  const hyphens = h1 ? getComputedStyle(h1).hyphens : null
   // Scroll-in animations: content below the first screen that is still invisible, or marked for one.
   const below = [...root.querySelectorAll('section, article, figure, div, h2, p')].slice(0, 3000).filter((el) => {
     const r = el.getBoundingClientRect()
@@ -297,6 +335,8 @@ export const PROBE = () => {
     titleLift,
     articleBox,
     panel,
+    heroPanel,
+    hyphens,
     header: header ? {
       height: Math.round(header.getBoundingClientRect().height),
       sticky: hcs.position === 'sticky' || hcs.position === 'fixed',
@@ -321,6 +361,33 @@ const mostCommon = (values) => {
   const counts = new Map()
   for (const v of values.filter((x) => x !== null && x !== undefined)) { const k = JSON.stringify(v); counts.set(k, { v, n: (counts.get(k)?.n ?? 0) + 1 }) }
   return [...counts.values()].sort((a, b) => b.n - a.n)[0]?.v ?? null
+}
+
+const RATIOS = [[1, 1], [5, 4], [4, 3], [3, 2], [8, 5], [16, 9], [2, 1], [4, 5], [3, 4], [2, 3]]
+/** A photo's shape as theme.json writes it: a common ratio within 2 %, else width/1. */
+export const ratioOf = (r) => {
+  const near = RATIOS.find(([w, h]) => Math.abs(w / h - r) / r < 0.02)
+  return near ? `${near[0]}/${near[1]}` : `${round(r, 2)}/1`
+}
+/** [top, right, bottom, left] in px as CSS padding (an unknown bottom is the top), shortest form first. */
+export const paddingOf = ([t, r, b, l]) => {
+  const v = [t, r, b ?? t, l].map(rem)
+  if (v.every((x) => x === v[0])) return v[0]
+  if (v[0] === v[2] && v[1] === v[3]) return `${v[0]} ${v[1]}`
+  return v[1] === v[3] ? `${v[0]} ${v[1]} ${v[2]}` : v.join(' ')
+}
+/** The hero panel measured on wide screens and phones as theme.json heroPanel, or null. */
+export function heroPanelToken(d, m) {
+  const ok = (v, hi) => typeof v === 'number' && v >= 0 && v <= hi
+  const t = {}
+  if (ok(d?.gap, 96)) t.gap = rem(d.gap)
+  if (ok(m?.gap, 96)) t.gapMobile = rem(m.gap)
+  if (d?.inset && [0, 1, 3].every((i) => ok(d.inset[i], 160)) && (d.inset[2] === null || ok(d.inset[2], 160))) t.padding = paddingOf(d.inset)
+  if (m?.inset && [0, 1, 3].every((i) => ok(m.inset[i], 96)) && (m.inset[2] === null || ok(m.inset[2], 96))) t.paddingMobile = paddingOf(m.inset)
+  if (ok(d?.ratio, 4) && d.ratio >= 0.25) t.ratio = ratioOf(d.ratio)
+  if (ok(m?.ratio, 4) && m.ratio >= 0.25) t.ratioMobile = ratioOf(m.ratio)
+  if (m?.bleed) t.bleedMobile = true
+  return Object.keys(t).length ? t : null
 }
 
 /**
@@ -518,6 +585,8 @@ export function tokensFrom(measured) {
   if (Object.keys(article).length) tokens.article = { ...tokens.article, ...article }
   const panel = pick('desktop', (p) => p.panel), panelMobile = pick('mobile', (p) => p.panel)
   if (inRange(panel, 4, 96)) tokens.panel = { padding: rem(panel), ...(inRange(panelMobile, 4, 64) ? { paddingMobile: rem(panelMobile) } : {}) }
+  const heroPanel = heroPanelToken(pick('desktop', (p) => p.heroPanel), pick('mobile', (p) => p.heroPanel))
+  if (heroPanel) tokens.heroPanel = heroPanel
   // The page-title band, the footer and the article's layout, picture and list of other articles.
   if (tokens.titleBand) tokens.pageTitle = 'band'
   const foot = mostCommon(measured.map((m) => m.desktop?.footer ?? null))
@@ -545,6 +614,8 @@ export function tokensFrom(measured) {
   // Sections that start with their text, without space above it: text blocks do the same.
   const firsts = measured.flatMap((m) => (m.desktop?.sections ?? []).map((s) => s.firstGap)).filter((g) => typeof g === 'number')
   if (firsts.length >= 3 && firsts.filter((g) => g <= 1).length >= firsts.length * 0.7) tokens.text = { trimFirst: true }
+  // Headings that never break a word by themselves (the browser's default, manual).
+  if (['manual', 'none'].includes(pick('desktop', (p) => p.hyphens))) tokens.text = { ...tokens.text, hyphens: 'manual' }
   if (motionFrom(measured)) tokens.motion = 'fade'
   const families = Object.fromEntries(['body', 'display', 'h2', 'h3', 'h4', 'h5', 'figure'].map((k) => [k, pick('desktop', (p) => p.type[k]?.family)]).filter(([, f]) => f))
   if (titleStyle?.family) families.title = titleStyle.family

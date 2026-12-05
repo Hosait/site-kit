@@ -186,6 +186,29 @@ test('links can take the text colour', () => {
   assert.doesNotMatch(tokensToCss({ link: { underline: true } }), /color:inherit/)
 })
 
+test('the hero panel takes its gap, inner space, photo shape and full width on phones from the theme', () => {
+  const t = { heroPanel: { gap: '1.125rem', gapMobile: '1rem', padding: '3.375rem', paddingMobile: '2rem 1.5rem 3.0625rem', ratio: '4/3', ratioMobile: '4/3', bleedMobile: true } }
+  assert.deepEqual(tokenProblems(t), [])
+  assert.deepEqual(tokenProblems({ heroPanel: { padding: '1rem 2rem 3rem 4rem 5rem', ratio: 'wide', bleedMobile: 'yes', gap: '5%' } } as never), [
+    'heroPanel.gap must be a px or rem length',
+    'heroPanel.padding must be one to four px or rem lengths',
+    'heroPanel.ratio must be a width/height ratio such as 4/3',
+    'heroPanel.bleedMobile must be true or false',
+  ])
+  assert.match(tokensToCss(t), /--hero-panel-gap:1\.125rem;--hero-panel-gap-mobile:1rem;--hero-panel-pad:3\.375rem;--hero-panel-pad-mobile:2rem 1\.5rem 3\.0625rem;--hero-panel-ratio:4\/3;--hero-panel-ratio-mobile:4\/3;--hero-panel-edge-mobile:0px;/)
+  assert.doesNotMatch(tokensToCss({ heroPanel: { bleedMobile: false } }), /edge-mobile/)
+  // Without the tokens the panel keeps the kit's spaces.
+  const panel = readFileSync('src/blocks/HeroPanel.tsx', 'utf8')
+  for (const re of [/gap-\[var\(--hero-panel-gap-mobile,0\.75rem\)\]/, /md:gap-\[var\(--hero-panel-gap,0\.75rem\)\]/, /max-md:px-\[var\(--hero-panel-edge-mobile,var\(--gutter-mobile,1rem\)\)\]/,
+    /aspect-\[var\(--hero-panel-ratio-mobile,4\/3\)\]/, /md:aspect-\[var\(--hero-panel-ratio,auto\)\]/, /p-\[var\(--hero-panel-pad-mobile,2rem_1\.5rem\)\] md:p-\[var\(--hero-panel-pad,3rem_2\.5rem\)\]/]) assert.match(panel, re)
+})
+
+test('text.hyphens manual keeps the large headings from breaking words by themselves', () => {
+  assert.match(tokensToCss({ text: { hyphens: 'manual' } }), /\.t-display,\.t-h2\{hyphens:manual;\}/)
+  assert.doesNotMatch(tokensToCss({ text: { hyphens: 'auto' } }), /hyphens/)
+  assert.deepEqual(tokenProblems({ text: { hyphens: 'none' } } as never), ['text.hyphens must be auto or manual'])
+})
+
 test('share buttons, the title lift beside the picture and text panels take their sizes from the theme, with the kit\'s as fallbacks', () => {
   const t = { article: { titleLift: '2.8125rem', shareSize: '3.125rem', shareSizeMobile: '2.8125rem', shareGap: '0.5625rem' }, panel: { padding: '1.6875rem', paddingMobile: '1rem' } }
   assert.deepEqual(tokenProblems(t), [])

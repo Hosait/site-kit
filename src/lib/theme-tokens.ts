@@ -123,9 +123,17 @@ export type ThemeTokens = {
   }
   /** A tinted text box beside an image (image-and-text «panel»): its inner space (kit: 2rem, 2.5rem from 48rem). */
   panel?: { padding?: string; paddingMobile?: string }
+  /** The hero «panel» (a photo beside a tinted text box; above it on phones): gap / gapMobile between
+   * photo and box (kit: 0.75rem); padding / paddingMobile, the box's inner space as CSS padding of one
+   * to four lengths (kit: 3rem 2.5rem, 2rem 1.5rem on phones); ratio / ratioMobile, the photo's shape
+   * such as 4/3 (kit: as tall as the box from 48rem, 4/3 on phones); bleedMobile: photo and box reach
+   * the screen's edges on phones (kit: false). */
+  heroPanel?: { gap?: string; gapMobile?: string; padding?: string; paddingMobile?: string; ratio?: string; ratioMobile?: string; bleedMobile?: boolean }
   /** Text blocks: trimFirst takes away the space above a text's first heading or paragraph, for sites
-   * whose sections start with their text (kit: false, the heading keeps its space). */
-  text?: { trimFirst?: boolean }
+   * whose sections start with their text (kit: false, the heading keeps its space).
+   * hyphens: auto lets the browser break long words in the large headings (kit); manual breaks them
+   * only where the text has a soft hyphen, as most sites do. */
+  text?: { trimFirst?: boolean; hyphens?: 'auto' | 'manual' }
   motion?: Motion
 }
 
@@ -139,6 +147,10 @@ export const SHADOW_KEYS = Object.keys(SHADOWS) as Shadow[]
 export const LENGTH = /^\d+(\.\d+)?(px|rem)$/
 export const SIGNED_LENGTH = /^-?\d+(\.\d+)?(px|rem|em)$/
 export const LINE_HEIGHT = /^\d+(\.\d+)?(px|rem)?$/
+/** CSS padding: one to four px or rem lengths. */
+const PADDING = /^\d+(\.\d+)?(px|rem)( \d+(\.\d+)?(px|rem)){0,3}$/
+/** An aspect ratio, width/height: 4/3, 1.42/1. */
+const RATIO = /^\d+(\.\d+)?\/\d+(\.\d+)?$/
 const STYLE_CLASS = /^site-[a-z0-9-]{1,40}$/
 const isWeight = (v: unknown) => Number.isInteger(v) && (v as number) >= 100 && (v as number) <= 900 && (v as number) % 100 === 0
 
@@ -172,6 +184,16 @@ export function tokenProblems(input: unknown): string[] {
   checkLengths(t.article, ['top', 'topMobile', 'bottom', 'bottomMobile', 'titleLift', 'titleInset', 'titleTopMobile', 'shareTop', 'shareTopMobile', 'shareSize', 'shareSizeMobile', 'shareGap', 'textTop', 'textTopMobile'], LENGTH, 'article', problems)
   checkLengths(t.panel, ['padding', 'paddingMobile'], LENGTH, 'panel', problems)
   checkLengths(t.titleBand, ['padding', 'paddingMobile'], LENGTH, 'titleBand', problems)
+  checkLengths(t.heroPanel, ['gap', 'gapMobile'], LENGTH, 'heroPanel', problems)
+  for (const k of ['padding', 'paddingMobile'] as const) {
+    const v = t.heroPanel?.[k]
+    if (v !== undefined && (typeof v !== 'string' || !PADDING.test(v))) problems.push(`heroPanel.${k} must be one to four px or rem lengths`)
+  }
+  for (const k of ['ratio', 'ratioMobile'] as const) {
+    const v = t.heroPanel?.[k]
+    if (v !== undefined && (typeof v !== 'string' || !RATIO.test(v))) problems.push(`heroPanel.${k} must be a width/height ratio such as 4/3`)
+  }
+  if (t.heroPanel?.bleedMobile !== undefined && typeof t.heroPanel.bleedMobile !== 'boolean') problems.push('heroPanel.bleedMobile must be true or false')
   checkLengths(t.spacing, ['s', 'm', 'l', 'xl'], LENGTH, 'spacing', problems)
   checkLengths(t.button, ['paddingX', 'paddingY', 'borderWidth'], LENGTH, 'button', problems)
   if (t.button?.weight !== undefined && !isWeight(t.button.weight)) problems.push('button.weight must be 100–900 in steps of 100')
@@ -181,6 +203,7 @@ export function tokenProblems(input: unknown): string[] {
   if (t.link?.underline !== undefined && typeof t.link.underline !== 'boolean') problems.push('link.underline must be true or false')
   if (t.link?.color !== undefined && t.link.color !== 'text') problems.push('link.color must be text')
   if (t.text?.trimFirst !== undefined && typeof t.text.trimFirst !== 'boolean') problems.push('text.trimFirst must be true or false')
+  if (t.text?.hyphens !== undefined && t.text.hyphens !== 'auto' && t.text.hyphens !== 'manual') problems.push('text.hyphens must be auto or manual')
   const blocks = t.blocks as Record<string, unknown> | undefined
   for (const key of Object.keys(blocks ?? {})) {
     if (!Object.hasOwn(LOOKS, key)) {
@@ -291,6 +314,14 @@ export function tokensToCss(t: ThemeTokens): string {
   if (t.panel?.paddingMobile) vars.push(`--panel-pad-mobile:${t.panel.paddingMobile};`)
   if (t.titleBand?.padding) vars.push(`--title-band-pad:${t.titleBand.padding};`)
   if (t.titleBand?.paddingMobile) vars.push(`--title-band-pad-mobile:${t.titleBand.paddingMobile};`)
+  const hp = t.heroPanel
+  if (hp?.gap) vars.push(`--hero-panel-gap:${hp.gap};`)
+  if (hp?.gapMobile) vars.push(`--hero-panel-gap-mobile:${hp.gapMobile};`)
+  if (hp?.padding) vars.push(`--hero-panel-pad:${hp.padding};`)
+  if (hp?.paddingMobile) vars.push(`--hero-panel-pad-mobile:${hp.paddingMobile};`)
+  if (hp?.ratio) vars.push(`--hero-panel-ratio:${hp.ratio};`)
+  if (hp?.ratioMobile) vars.push(`--hero-panel-ratio-mobile:${hp.ratioMobile};`)
+  if (hp?.bleedMobile) vars.push('--hero-panel-edge-mobile:0px;')
   for (const k of ['s', 'm', 'l', 'xl'] as const) if (t.spacing?.[k]) vars.push(`--space-${k}:${t.spacing[k]};`)
   const b = t.button
   if (b) {
@@ -308,6 +339,7 @@ export function tokensToCss(t: ThemeTokens): string {
   // Links in running text only: buttons and icon links keep their own colours.
   if (t.link?.color === 'text') base.push('main :is(p,.prose-site) a:not(.btn):not(.link-arrow){color:inherit;}')
   if (t.text?.trimFirst) base.push('.prose-site>:first-child{margin-top:0;}')
+  if (t.text?.hyphens === 'manual') base.push('.t-display,.t-h2{hyphens:manual;}')
   if (t.motion === 'fade') base.push(FADE)
   return (vars.length ? `:root{${vars.join('')}}` : '') + base.join('') + (desktop.length ? `@media (min-width:48rem){${desktop.join('')}}` : '')
 }
