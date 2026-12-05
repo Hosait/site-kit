@@ -1348,7 +1348,7 @@
           "additionalProperties": false,
           "properties": {
             "text": {
-              "description": "Lengste linje i brødtekst.",
+              "description": "The longest line of body text.",
               "type": [
                 "string",
                 "null"
@@ -1361,7 +1361,7 @@
               ]
             },
             "wide": {
-              "description": "Store bilder og brede seksjoner.",
+              "description": "Large pictures and wide sections.",
               "type": [
                 "string",
                 "null"
@@ -1384,7 +1384,7 @@
           "required": []
         },
         "spacing": {
-          "description": "Valgene S, M, L og XL i hver blokks «Seksjonsoppsett».",
+          "description": "The S, M, L and XL choices in each block's “Section layout”.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -1464,7 +1464,7 @@
           "additionalProperties": false,
           "properties": {
             "radius": {
-              "description": "Tom: «Kort og bilder» under Hjørner.",
+              "description": "Empty: “Cards and images” under Corners.",
               "type": [
                 "string",
                 "null"
@@ -2528,7 +2528,7 @@
       "required": [
         "id"
       ],
-      "description": "Fargene, skriftene, avstandene og reglene for nettstedet, sammenlignet med det gamle nettstedet."
+      "description": "The site's colours, fonts, spacing and rules, compared with the old site."
     },
     "design-guide_select": {
       "type": "object",
