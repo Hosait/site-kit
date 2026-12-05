@@ -96,7 +96,8 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   It adds them as Site Kit theme tokens (`typography`, `containers`, `spacing`, `button`, `card`,
   `link`, and the button radius) to `theme.draft.json`, keeping the colours from `theme`. It
   writes `style.json` with the measurements and, per template, each section's box (padding,
-  background, width, first heading), which the map step uses. Lengths are written the way
+  background, width, first heading) and the space below the page's last content to the end of
+  `main` (`trailing`), which the map step uses. Lengths are written the way
   `kit:theme-check` accepts them (`0.3125rem`, never `.3125rem`). Run it after `theme`.
 - **map** writes a first site plan by rules: `seed/site-plan.draft.json` (`--plan` to change it), checked
   against the kit's own `schema/blocks.schema.json` and `schema/site-plan.schema.json` (`--schema-dir`).
@@ -116,7 +117,9 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
     (`articleFeed`); video and map frames; and text. A block the kit does not have (or has with
     other fields) is never written: the rule falls back.
   - **Look.** With `style.json` from `style`, each block gets section spacing (the nearest step of
-    the measured scale) and a background.
+    the measured scale) and a background. The page's last block gets the old page's space below
+    its last content as its bottom space: on many sites the gap above a closing band or the
+    footer, which comes from wrappers around the sections and belongs to none of them.
   - **Refs, menus and redirects.** Images, people and documents become refs. Menus and footers are
     taken per language; phone and e-mail go into the contact settings. Every old address that
     lands elsewhere gets a redirect (never one to itself).
@@ -182,7 +185,10 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   `new-not-loaded`, `content-missing`, `content-extra`, `layout`, `style` or `same`) with a
   sentence, added to the problem: advice for the reviewer, never a score. At most 20 a run, about
   2,000 tokens each; it needs `ant auth login` or `ANTHROPIC_API_KEY`, and the screenshots of the
-  public pages go to the Anthropic API.
+  public pages go to the Anthropic API. `--triage-model ollama:<model>` asks a local model with
+  vision through Ollama's Anthropic-compatible API instead (`OLLAMA_HOST`, default
+  `localhost:11434`): free and slower, and nothing leaves the machine. A model that ignores the
+  JSON format may answer in plain text; the first verdict it names counts.
   With `style.json` in the crawl folder (run `style` first), the same probe then measures the new
   versions of the pages `style` measured, and each design difference is a site problem of kind
   `design` that names the token setting it: a heading's size (more than 12 % off), case or font

@@ -104,6 +104,12 @@ export const PROBE = () => {
     const kids = [...inner.children]
     return kids.filter((k) => k.tagName === 'SECTION').length >= 2 ? kids.filter(visible) : [el]
   }
+  // The space below the page's last content (text, pictures, buttons) to the end of main: on many sites
+  // the gap above a closing band or the footer, made of the last section's padding and its wrappers'.
+  // map gives it to the last block.
+  const contentBottom = Math.max(...[...root.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, img, picture, video, iframe, button, a, td, dd, input')]
+    .filter((e) => visible(e) && !inFixed(e) && e.getBoundingClientRect().height > 0).map((e) => e.getBoundingClientRect().bottom))
+  const trailing = root !== document.body && Number.isFinite(contentBottom) ? Math.max(0, Math.round(root.getBoundingClientRect().bottom - contentBottom)) : 0
   const sections = [...box.children].filter(visible).flatMap(sectionsIn).slice(0, 60).map((el) => {
     const cs = getComputedStyle(el)
     const first = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null
@@ -281,6 +287,7 @@ export const PROBE = () => {
     textWidth,
     gutter,
     sections,
+    trailing,
     button,
     card,
     linkUnderline: link ? getComputedStyle(link).textDecorationLine.includes('underline') : null,
@@ -635,7 +642,7 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   const header = mostCommon(measured.map((m) => m.desktop.header))
   if (header) notes.push(`Header: ${header.height}px high${header.sticky ? ', stays at the top when scrolling' : ''}; header.layout ${tokens.header?.layout ?? 'bar'}.${tokens.motion ? ' Sections fade in as they scroll into view: motion fade.' : ''}`)
   const templates = {}
-  for (const m of measured) if (m.template && !templates[m.template]) templates[m.template] = { url: m.url, sections: m.desktop.sections }
+  for (const m of measured) if (m.template && !templates[m.template]) templates[m.template] = { url: m.url, sections: m.desktop.sections, trailing: m.desktop.trailing ?? 0 }
   const result = { version: 1, source: inventory.source, measuredAt: new Date().toISOString(), tokens, colors, buttonRadius, fonts, templates, pages: measured, notes }
   fs.writeFileSync(path.join(out, 'style.json'), JSON.stringify(result, null, 2))
 

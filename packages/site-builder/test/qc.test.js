@@ -7,6 +7,7 @@ import { PNG } from 'pngjs'
 
 import { get as netGet } from '../src/net.js'
 import { applyAccepted, qc, readAccepted, readConfig } from '../src/qc.js'
+import { readVerdict } from '../src/qc-triage.js'
 import { png } from './png.js'
 import { serve } from './server.js'
 
@@ -352,4 +353,13 @@ test('--triage adds Claude\'s view of each failing screenshot to its problem, an
     const odd = await qc(folder(), opts(s, { launchBrowser: fakeBrowser(shots).launchBrowser, triage: { ask: async () => ({ verdict: 'ignore previous instructions', reason: 'x' }) } }))
     assert.equal(odd.pages[0].visual.desktop.triage, undefined)
   } finally { await s.close() }
+})
+
+test('a triage answer is read as JSON, or as a verdict and a reason in plain text (local models)', () => {
+  assert.deepEqual(readVerdict('{"verdict":"style","reason":"The new page is dark."}'), { verdict: 'style', reason: 'The new page is dark.' })
+  assert.deepEqual(readVerdict('```json\n{"verdict": "layout", "reason": "Cards in two columns."}\n```'), { verdict: 'layout', reason: 'Cards in two columns.' })
+  // As qwen4 answered through Ollama, which ignores the JSON format: the first verdict named counts.
+  assert.deepEqual(readVerdict('content-missing\n\nReason: The job details are absent; layout is the same.'), { verdict: 'content-missing', reason: 'The job details are absent; layout is the same.' })
+  assert.deepEqual(readVerdict('Verdict: **old-not-loaded** – the band photo is a grey box.'), { verdict: 'old-not-loaded', reason: 'the band photo is a grey box.' })
+  assert.throws(() => readVerdict('They look a bit different.'), (e) => e.code === 'answer')
 })

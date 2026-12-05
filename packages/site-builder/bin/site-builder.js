@@ -68,7 +68,8 @@ Options:
   --fresh            For qc: take every screenshot again, none from earlier rounds
   --triage           For qc: Claude names what kind of difference each failing screenshot shows
                      (at most 20 a run; needs \`ant auth login\` or ANTHROPIC_API_KEY, and costs a little)
-  --triage-model <m> For qc --triage: the Claude model (default claude-haiku-5-5)
+  --triage-model <m> For qc --triage: the Claude model (default claude-haiku-5-5), or ollama:<model>
+                     for a local model through Ollama (OLLAMA_HOST; free, and nothing leaves the machine)
   --repo <dir>       For learn: the Site Kit repository of the site (default .)
   --send             For learn: send the report to Hosait (needs the customer's yes in intake.json)
   --to <url>         For learn --send: the collector's address
@@ -171,7 +172,7 @@ ${r.class.toUpperCase()}: ${r.counts.pagesRead} pages read → ${path.join(out, 
     if (!out || !fs.existsSync(path.join(out, 'extract.json'))) usage('qc needs --out <dir> pointing at a crawl folder after extract')
     if (!isHttp(newBase)) usage('qc needs --new <http(s) address of the new site>')
     const triage = has('--triage') ? { model: flag('--triage-model') } : null
-    if (triage && has('--triage-model') && !/^claude-[a-z0-9.-]+$/.test(triage.model ?? '')) usage('--triage-model needs a Claude model id, such as claude-haiku-5-5')
+    if (triage && has('--triage-model') && !/^(claude-[a-z0-9.-]+|ollama:[\w.:/-]+)$/.test(triage.model ?? '')) usage('--triage-model needs a Claude model id, such as claude-haiku-5-5, or ollama:<model> for a local one')
     const r = await qc(out, { newBase, allowPrivate: has('--allow-private'), allPages: has('--all-pages'), maxShots: positive('--max-shots', has('--all-pages') ? Infinity : 40, true), budgetMs: positive('--budget', 20) * 60_000, fresh: has('--fresh'), triage, log: (s) => console.log(s) })
     console.log(`\n${r.pass ? 'PASSED' : 'NOT PASSED'}: ${r.summary.passing} of ${r.summary.pages} pages pass; ${r.summary.screenshotted} compared pixel by pixel.`)
     for (const n of r.notes) console.log('note: ' + n)

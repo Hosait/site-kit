@@ -118,10 +118,11 @@ function folder({ draft } = {}) {
 
 test('style measures home and one page per template, and merges tokens into the theme draft', async () => {
   const out = folder({ draft: { theme: { colors: { ink: '#111111' }, radius: { button: '9999px', card: '1rem' } }, notes: ['ink darkened'] } })
-  const fake = fakeBrowser((url, vp) => (vp.width > 500 ? probe() : mobile()))
+  const fake = fakeBrowser((url, vp) => (vp.width > 500 ? probe({ trailing: 72 }) : mobile()))
   const r = await style(out, { allowPrivate: true, launchBrowser: fake.launchBrowser })
   assert.deepEqual(fake.calls.goto, ['http://127.0.0.1:9/', 'http://127.0.0.1:9/', 'http://127.0.0.1:9/about', 'http://127.0.0.1:9/about'])
   assert.equal(r.templates.tA.sections.length, 4)
+  assert.equal(r.templates.tA.trailing, 72) // the space after the last section, for map's last block
   const draft = JSON.parse(fs.readFileSync(path.join(out, 'theme.draft.json'), 'utf8'))
   assert.equal(draft.theme.colors.ink, '#111111') // the colours from `theme` are kept
   assert.equal(draft.theme.radius.button, '0.3125rem')
