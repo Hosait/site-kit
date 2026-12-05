@@ -30,6 +30,11 @@ const eyebrowHighlight: Field = {
   label: 'Uthevet del av den lille teksten',
   admin: { description: 'Vises i blått, f.eks. «WE BUILD A BRIGHTER».' },
 }
+// The small text as a link (a case study's «Case studies» label leading to the list), shown once there is a small text.
+const eyebrowLink: Field = {
+  ...link({ name: 'eyebrowLink', label: 'Lenke på den lille teksten', required: false, appearance: false, withLabel: false }),
+  admin: { hideGutter: true, condition: (_, s) => Boolean(s?.eyebrow || s?.eyebrowHighlight), description: 'Valgfritt: den lille teksten blir en lenke hit.' },
+} as Field
 const columns: Field = {
   name: 'columns',
   type: 'select',
@@ -59,6 +64,7 @@ export const Hero: Block = {
     },
     eyebrow,
     eyebrowHighlight,
+    eyebrowLink,
     heading,
     { name: 'text', type: 'textarea', label: 'Ingress' },
     {

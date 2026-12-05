@@ -38,6 +38,18 @@ test('the top of the page with its h1 is a hero: eyebrow, heading, lead, image, 
   assert.deepEqual(r.block, { blockType: 'hero', variant: 'split', heading: 'We help', eyebrow: 'Advisory', text: 'A longer lead text.', media: { $media: 'm1' }, links: [{ link: { type: 'custom', url: '/contact', label: 'Contact' } }] })
 })
 
+test('a linked label above the h1 is the eyebrow and keeps its link; back links and buttons are not taken', () => {
+  const html = '<section><a class="inline-block" href="/case-studies/">Case Studies</a><h1>Building skills</h1><p>Lead.</p><img src="/a.jpg"></section>'
+  const r = one(html, ctx({ first: true, has: () => true }))
+  assert.equal(r.block.eyebrow, 'Case Studies')
+  assert.deepEqual(r.block.eyebrowLink, { type: 'custom', url: '/case-studies/' })
+  // A kit without the field gets the text alone.
+  assert.equal(one(html, ctx({ first: true })).block.eyebrowLink, undefined)
+  const back = one('<section><a href="/videos/">← All videos</a><a class="btn" href="/x">Go</a><h1>Story</h1><p>Lead.</p><img src="/a.jpg"></section>', ctx({ first: true, has: () => true }))
+  assert.equal(back.block.eyebrow, undefined)
+  assert.equal(back.block.eyebrowLink, undefined)
+})
+
 test('repeated items with headings are cards', () => {
   const r = one('<section><h2>Services</h2><ul><li><img src="/a.jpg"><h3>Advice</h3><p>Plans.</p><a href="/advice">Read</a></li><li><h3>Projects</h3><p>Delivery.</p></li><li><h3>Support</h3><p>Help.</p></li></ul></section>')
   assert.equal(r.block.blockType, 'cards')

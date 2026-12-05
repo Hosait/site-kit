@@ -13083,6 +13083,92 @@
             "null"
           ]
         },
+        "eyebrowLink": {
+          "description": "Optional: the small text links here.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "reference",
+                "custom"
+              ]
+            },
+            "newTab": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "reference": {
+              "oneOf": [
+                {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "relationTo": {
+                      "const": "pages"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "$ref": "#/definitions/pages"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "relationTo"
+                  ]
+                },
+                {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "relationTo": {
+                      "const": "articles"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "$ref": "#/definitions/articles"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "relationTo"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        },
         "heading": {
           "type": [
             "string",
@@ -18254,6 +18340,31 @@
         },
         "eyebrowHighlight": {
           "type": "boolean"
+        },
+        "eyebrowLink": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "boolean"
+                },
+                "newTab": {
+                  "type": "boolean"
+                },
+                "reference": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
         },
         "heading": {
           "type": "boolean"

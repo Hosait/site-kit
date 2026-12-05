@@ -38,6 +38,7 @@ import * as migration_20261204_124240_contents_intro from './20261204_124240_con
 import * as migration_20261204_153435_rich_text_h5 from './20261204_153435_rich_text_h5';
 import * as migration_20261205_084650_kit_reports from './20261205_084650_kit_reports';
 import * as migration_20261205_094627_design_guide from './20261205_094627_design_guide';
+import * as migration_20261205_123644_eyebrow_link from './20261205_123644_eyebrow_link';
 
 export const migrations = [
   {
@@ -238,6 +239,11 @@ export const migrations = [
   {
     up: migration_20261205_094627_design_guide.up,
     down: migration_20261205_094627_design_guide.down,
-    name: '20261205_094627_design_guide'
+    name: '20261205_094627_design_guide',
+  },
+  {
+    up: migration_20261205_123644_eyebrow_link.up,
+    down: migration_20261205_123644_eyebrow_link.down,
+    name: '20261205_123644_eyebrow_link'
   },
 ];

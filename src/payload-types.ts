@@ -318,6 +318,23 @@ export interface HeroBlock {
    * Shown in blue, e.g. «WE BUILD A BRIGHTER».
    */
   eyebrowHighlight?: string | null;
+  /**
+   * Optional: the small text links here.
+   */
+  eyebrowLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
   heading?: string | null;
   text?: string | null;
   media?: (number | null) | Media;
@@ -347,6 +364,60 @@ export interface HeroBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  title: string;
+  lead?: string | null;
+  heroImage?: (number | null) | Media;
+  /**
+   * Used when the article is shown in lists and cards. Empty = the main image.
+   */
+  cardImage?: (number | null) | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+    noindex?: boolean | null;
+  };
+  site: 'main';
+  kind: 'news' | 'blog';
+  publishedAt?: string | null;
+  /**
+   * Shown before the others in article feeds, whatever its date.
+   */
+  pinned?: boolean | null;
+  /**
+   * Generated from the title if empty.
+   */
+  slug?: string | null;
+  workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
+  submittedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -479,60 +550,6 @@ export interface Document {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "articles".
- */
-export interface Article {
-  id: number;
-  title: string;
-  lead?: string | null;
-  heroImage?: (number | null) | Media;
-  /**
-   * Used when the article is shown in lists and cards. Empty = the main image.
-   */
-  cardImage?: (number | null) | Media;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-    noindex?: boolean | null;
-  };
-  site: 'main';
-  kind: 'news' | 'blog';
-  publishedAt?: string | null;
-  /**
-   * Shown before the others in article feeds, whatever its date.
-   */
-  pinned?: boolean | null;
-  /**
-   * Generated from the title if empty.
-   */
-  slug?: string | null;
-  workflow?: ('draft' | 'in-review' | 'approved' | 'changes-requested') | null;
-  submittedBy?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2983,6 +3000,14 @@ export interface HeroBlockSelect<T extends boolean = true> {
   variant?: T;
   eyebrow?: T;
   eyebrowHighlight?: T;
+  eyebrowLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
   heading?: T;
   text?: T;
   media?: T;

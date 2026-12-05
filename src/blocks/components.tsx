@@ -49,7 +49,7 @@ export function HeroComponent({ block, site, locale, isFirst, h1Above }: BlockPr
           <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent" />
         </div>
         <div className="wrap-wide on-dark pb-12 pt-32 md:pb-20">
-          <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} className="mb-4 text-white/90" />
+          <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} link={block.eyebrowLink} site={site} locale={locale} className="mb-4 text-white/90" />
           {block.heading && <H className={cn('t-display max-w-4xl', alignClass(block.align))}>{block.heading}</H>}
           {block.text && <p className={cn('t-lead mt-6 max-w-2xl', alignClass(block.align))}>{block.text}</p>}
           <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />
@@ -61,7 +61,7 @@ export function HeroComponent({ block, site, locale, isFirst, h1Above }: BlockPr
   if (block.variant === 'wordmark') {
     return (
       <section className="wrap-wide pb-6 pt-8 md:pb-10 md:pt-12">
-        <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} className="mb-4" />
+        <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} link={block.eyebrowLink} site={site} locale={locale} className="mb-4" />
         {block.heading && <H className={cn('t-wordmark', alignClass(block.align))}>{block.heading}</H>}
         {block.text && <p className={cn('t-lead mt-6 max-w-3xl', alignClass(block.align))}>{block.text}</p>}
         <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />
@@ -82,7 +82,7 @@ export function HeroComponent({ block, site, locale, isFirst, h1Above }: BlockPr
     return (
       <section className="wrap-wide grid items-center gap-8 py-10 md:grid-cols-2 md:gap-16 md:py-16">
         <div>
-          <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} className="mb-4" />
+          <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} link={block.eyebrowLink} site={site} locale={locale} className="mb-4" />
           {block.heading && <H className={cn('t-display', alignClass(block.align))}>{block.heading}</H>}
           {block.text && <p className={cn('t-lead mt-6', alignClass(block.align))}>{block.text}</p>}
           <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />
@@ -96,7 +96,7 @@ export function HeroComponent({ block, site, locale, isFirst, h1Above }: BlockPr
 
   return (
     <section className="wrap-wide pb-6 pt-10 md:pb-10 md:pt-20">
-      <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} className="mb-4" />
+      <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} link={block.eyebrowLink} site={site} locale={locale} className="mb-4" />
       {block.heading && <H className={cn('t-display max-w-5xl', alignClass(block.align))}>{block.heading}</H>}
       {block.text && <p className={cn('t-lead mt-6 max-w-3xl', alignClass(block.align))}>{block.text}</p>}
       <LinkRow links={block.links} site={site} locale={locale} className={cn('mt-8', block.align === 'center' && 'justify-center')} />

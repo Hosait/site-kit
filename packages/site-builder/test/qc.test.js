@@ -83,6 +83,7 @@ function fakeBrowser(shots, probe = () => undefined) {
             async evaluate(fn, arg) {
               if (fn?.name === 'PREPARE') return { height: spec().height, boxes: spec().boxes ?? [] }
               if (fn?.name === 'AXE') return spec().a11y ?? []
+              if (fn?.name === 'UNFINISHED') return spec().unfinished ?? []
               if (fn?.name === 'PROBE') return probe(url, viewport)
               // A test image's bytes are its grey copy, as JSON.
               if (fn?.name === 'THUMB') return JSON.parse(Buffer.from(arg, 'base64').toString())
@@ -310,6 +311,18 @@ test('a picture that never arrives is tried again and not kept; one the new site
     await qc(out, opts(s, { launchBrowser: again.launchBrowser }))
     assert.equal(again.calls.goto.filter((u) => u === OLD + '/').length, 6)
     assert.equal(again.calls.goto.filter((u) => u === OLD + '/about').length, 0)
+  } finally { await s.close() }
+})
+
+test('a picture the page never asked for (a lazy one missed) is missing too, and the capture is taken again', async () => {
+  const s = await newSite()
+  try {
+    // The new home page's band photo stays unfinished on every try: 2 tries at each width.
+    const shots = (u) => (u === s.url + '/' ? { ...same(), unfinished: [s.url + '/band.webp'] } : same())
+    const fake = fakeBrowser(shots)
+    const r = await qc(folder(), opts(s, { launchBrowser: fake.launchBrowser }))
+    assert.equal(fake.calls.goto.filter((u) => u === s.url + '/').length, 4)
+    assert.ok(r.notes.some((n) => /Pictures did not load in 0 old-site and 2 new-site screenshots/.test(n)), r.notes.join('\n'))
   } finally { await s.close() }
 })
 
