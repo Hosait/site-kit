@@ -20,6 +20,7 @@ import { ContentAuditLog } from './collections/ContentAuditLog'
 import { withAudit } from './collections/editorial/audit'
 import { AnalyticsDaily, AnalyticsEvents, AnalyticsSalts, AnalyticsSettings, AuditLog, ConsentLog } from './collections/Analytics'
 import { Appearance } from './collections/Appearance'
+import { DesignGuide } from './collections/DesignGuide'
 import { MoveChecklist } from './collections/MoveChecklist'
 import { SiteFonts } from './collections/SiteFonts'
 import { jobs } from './jobs'
@@ -137,7 +138,7 @@ export const kitConfig: Config = {
     ConsentLog,
     AuditLog,
   ],
-  globals: [AnalyticsSettings, Appearance, MoveChecklist],
+  globals: [AnalyticsSettings, Appearance, DesignGuide, MoveChecklist],
   // /api/admin-search: the search in the admin's top bar. /api/mcp: the site MCP for editors' own AI tools.
   endpoints: [adminSearchEndpoint, ...mcpEndpoints],
   cors: [getServerSideURL()].filter(Boolean),

@@ -12,7 +12,8 @@ import path from 'node:path'
 
 import type { Payload } from 'payload'
 
-import { DEFAULT_LOCALE, DEFAULT_SITE, isSiteKey, LOCALES } from '../sites'
+import { DEFAULT_LOCALE, DEFAULT_SITE, isSiteKey, LOCALES, SITE_CONFIG } from '../sites'
+import { guideUpdate, type DesignGuideData } from '../design-guide/types'
 import { retentionFromPlan } from '../forms/retention'
 import { fetchMedia as defaultFetchMedia } from './fetch-media'
 import { formData, hasLocale, type FormRow } from './forms'
@@ -416,6 +417,11 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
       const id = d.status === 'same' ? d.id! : (await put('redirects', d, { from: r.from, to: r.toArticle ? { type: 'reference', reference: { relationTo: 'articles', value: articleIds.get(r.toArticle) } } : link(r.toPage, r.toUrl), permanent: r.permanent ?? true })).id
       await rec.record(d, id)
       tick()
+    }
+    // The design manual: what the move measured is refreshed; its rules are written once (src/lib/design-guide/types.ts).
+    if (plan.designGuide) {
+      const current = (await payload.findGlobal({ slug: 'design-guide', depth: 0, overrideAccess: true })) as DesignGuideData
+      await payload.updateGlobal({ slug: 'design-guide', data: guideUpdate(current, plan.designGuide, SITE_CONFIG.admin.language) as never, overrideAccess: true, context: ctx })
     }
     // Items that left the plan go last, once everything that pointed at them has been written without them.
     const stale = rec.stale()

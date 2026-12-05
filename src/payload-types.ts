@@ -148,12 +148,14 @@ export interface Config {
   globals: {
     'analytics-settings': AnalyticsSetting;
     appearance: Appearance;
+    'design-guide': DesignGuide;
     'move-checklist': MoveChecklist;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'analytics-settings': AnalyticsSettingsSelect<false> | AnalyticsSettingsSelect<true>;
     appearance: AppearanceSelect<false> | AppearanceSelect<true>;
+    'design-guide': DesignGuideSelect<false> | DesignGuideSelect<true>;
     'move-checklist': MoveChecklistSelect<false> | MoveChecklistSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
@@ -5084,6 +5086,62 @@ export interface Appearance {
    * Empty: the kit default. Visitors who have asked for reduced motion never see the fade.
    */
   motion?: ('none' | 'fade') | null;
+  containers?: {
+    /**
+     * The longest line of body text.
+     */
+    text?: string | null;
+    content?: string | null;
+    /**
+     * Large pictures and wide sections.
+     */
+    wide?: string | null;
+    /**
+     * From tablet and up.
+     */
+    gutter?: string | null;
+    gutterMobile?: string | null;
+  };
+  /**
+   * The S, M, L and XL choices in each block's “Section layout”.
+   */
+  spacing?: {
+    s?: string | null;
+    m?: string | null;
+    l?: string | null;
+    xl?: string | null;
+  };
+  button?: {
+    paddingX?: string | null;
+    paddingY?: string | null;
+    borderWidth?: string | null;
+    weight?: number | null;
+    /**
+     * Empty: the kit default.
+     */
+    transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+  };
+  card?: {
+    /**
+     * Empty: “Cards and images” under Corners.
+     */
+    radius?: string | null;
+    borderWidth?: string | null;
+    /**
+     * Empty: the kit default.
+     */
+    shadow?: ('none' | 'sm' | 'md' | 'lg') | null;
+  };
+  link?: {
+    /**
+     * Empty: the kit default.
+     */
+    underline?: ('yes' | 'no') | null;
+    /**
+     * Empty: the kit default.
+     */
+    color?: ('brand' | 'text') | null;
+  };
   blocks?: {
     /**
      * Empty: the kit default.
@@ -5115,6 +5173,42 @@ export interface Appearance {
     childPages?: ('cards' | 'list') | null;
   };
   _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The site's colours, fonts, spacing and rules, compared with the old site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "design-guide".
+ */
+export interface DesignGuide {
+  id: number;
+  original?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  intro?: string | null;
+  notes?: {
+    colors?: string | null;
+    typography?: string | null;
+    spacing?: string | null;
+    layout?: string | null;
+    components?: string | null;
+    logo?: string | null;
+  };
+  rules?:
+    | {
+        kind: 'do' | 'dont';
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5444,6 +5538,45 @@ export interface AppearanceSelect<T extends boolean = true> {
         contact?: T;
       };
   motion?: T;
+  containers?:
+    | T
+    | {
+        text?: T;
+        content?: T;
+        wide?: T;
+        gutter?: T;
+        gutterMobile?: T;
+      };
+  spacing?:
+    | T
+    | {
+        s?: T;
+        m?: T;
+        l?: T;
+        xl?: T;
+      };
+  button?:
+    | T
+    | {
+        paddingX?: T;
+        paddingY?: T;
+        borderWidth?: T;
+        weight?: T;
+        transform?: T;
+      };
+  card?:
+    | T
+    | {
+        radius?: T;
+        borderWidth?: T;
+        shadow?: T;
+      };
+  link?:
+    | T
+    | {
+        underline?: T;
+        color?: T;
+      };
   blocks?:
     | T
     | {
@@ -5456,6 +5589,34 @@ export interface AppearanceSelect<T extends boolean = true> {
         childPages?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "design-guide_select".
+ */
+export interface DesignGuideSelect<T extends boolean = true> {
+  original?: T;
+  intro?: T;
+  notes?:
+    | T
+    | {
+        colors?: T;
+        typography?: T;
+        spacing?: T;
+        layout?: T;
+        components?: T;
+        logo?: T;
+      };
+  rules?:
+    | T
+    | {
+        kind?: T;
+        text?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

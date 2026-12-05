@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { defaultLaunch, openBrowser, pathOf, withGuardedPage } from './compare.js'
+import { guide } from './guide.js'
 import { contrast, paletteFrom, parseColor, toHex } from './theme.js'
 
 const VIEWPORTS = [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]
@@ -647,5 +648,7 @@ export async function style(out, { allowPrivate = false, budgetMs = 5 * 60_000, 
   if (Object.keys(fonts).length) draft.fonts = fonts
   draft.notes = [...(draft.notes ?? []).filter((n) => !n.startsWith('style:')), ...notes.map((n) => `style: ${n}`)]
   fs.writeFileSync(draftFile, JSON.stringify(draft, null, 2))
+  // The design manual from the same measurements (design-guide.json), for Site Kit's admin.
+  guide(out)
   return result
 }

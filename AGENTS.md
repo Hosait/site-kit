@@ -111,7 +111,11 @@ descriptions and options of the site's own blocks (`site/blocks/custom/`) as `{ 
 
 Run `pnpm site-builder style --out .site-builder/<host>` after `theme`: it measures the old site's
 type, containers, section spacing, buttons, cards and links in a browser and adds them to the
-draft as theme tokens. Copy `theme` from `theme.draft.json` into `site/theme.json`, put the logo in `public/brand/`, set
+draft as theme tokens. It also writes `design-guide.json`, the old site's design as a design manual
+(colours as painted, fonts, type scale, spacing grid, layout, components, do/don't rules); `map` puts it in
+the plan as `designGuide`, and the import fills the admin's «Designmanual» (Utforming), where the customer
+reviews it and edits the look in place. `pnpm site-builder guide --out <dir>` writes it again from the
+drafts without the network. Copy `theme` from `theme.draft.json` into `site/theme.json`, put the logo in `public/brand/`, set
 the fonts in `site/fonts.ts`, and run `pnpm kit:theme-check` (every pair needs 4.5:1). Download the
 old site's icon (`icon.src` in the draft, a PNG or ICO when the old site has one) into
 `public/brand/` too, and set `icon.src` in `site/theme.json` to its `/brand/…` path (`.png`,
@@ -186,7 +190,7 @@ default: an empty field there keeps its value. A save is a draft the preview sho
 refused while text fails 4.5:1 contrast. Only an admin or a publisher (with several sites, only an
 admin) may change it. Font files can be uploaded there too (Nettsted → Skriftfiler: woff2 or woff,
 at most 1 MB, with the web licence confirmed); an uploaded font takes over its slot from `site/fonts.ts`.
-Containers, spacing, buttons, cards and links stay in `site/theme.json`.
+Widths and side margins, section spacing, buttons, cards and links are there too (tab «Mål og komponenter»).
 
 What the tokens cannot say goes in `site/styles.css`, loaded after the kit's CSS. Classes editors
 may pick per section are listed in `styleClasses` (`[{ "name": "site-…", "label": "…" }]`) and

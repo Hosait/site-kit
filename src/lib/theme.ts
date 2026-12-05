@@ -151,7 +151,7 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /** Text/background pairs the components use; each needs 4.5:1 (WCAG 2.1 AA, normal text). */
-const PAIRS: [fg: ColorKey | 'white', bg: ColorKey | 'white'][] = [
+export const CONTRAST_PAIRS: [fg: ColorKey | 'white', bg: ColorKey | 'white'][] = [
   ['ink', 'background'], ['ink', 'muted'], ['ink', 'tint'],
   ['brandText', 'background'], ['brandText', 'muted'],
   ['brandDark', 'tint'], // .bg-section-tint switches link text to brandDark
@@ -164,7 +164,7 @@ const PAIRS: [fg: ColorKey | 'white', bg: ColorKey | 'white'][] = [
 /** The text/background pairs below 4.5:1. */
 export function contrastFailures(theme: Theme): { fg: ColorKey | 'white'; bg: ColorKey | 'white'; ratio: number }[] {
   const color = (k: ColorKey | 'white') => (k === 'white' ? '#ffffff' : theme.colors[k])
-  return PAIRS.map(([fg, bg]) => ({ fg, bg, ratio: contrastRatio(color(fg), color(bg)) })).filter((p) => p.ratio < 4.5)
+  return CONTRAST_PAIRS.map(([fg, bg]) => ({ fg, bg, ratio: contrastRatio(color(fg), color(bg)) })).filter((p) => p.ratio < 4.5)
 }
 
 export function checkTheme(theme: Theme): string[] {

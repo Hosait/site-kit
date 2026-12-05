@@ -221,3 +221,23 @@ test('map follows content.json: articles of their kind, tag lists as redirects, 
   assert.deepEqual(plan.people.map((x) => [x.name, x.role.en, x.bio?.en ?? null]), [['Anders Misund', 'Chair', 'Long career.'], ['Oliver Siem', 'Member', null]])
   assert.ok(r.todo.some((t) => t.kind === 'people' && /1 people in the CMS are on no people block: Left Already/.test(t.detail)))
 })
+
+test('map puts the design manual in the plan when the kit takes one: design-guide.json, else the drafts', () => {
+  const out = folder()
+  const planFile = path.join(out, 'plan.json')
+  const withGuide = { ...PLAN, properties: { ...PLAN.properties, designGuide: { type: 'object' } } }
+  // Nothing measured: no manual.
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: withGuide })
+  assert.equal(JSON.parse(fs.readFileSync(planFile, 'utf8')).designGuide, undefined)
+  // From theme.draft.json when style or guide has not written design-guide.json.
+  fs.writeFileSync(path.join(out, 'theme.draft.json'), JSON.stringify({ theme: { colors: { ink: '#222222', background: '#ffffff' } }, notes: [] }))
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: withGuide })
+  assert.deepEqual(JSON.parse(fs.readFileSync(planFile, 'utf8')).designGuide.colors, { ink: { value: '#222222' }, background: { value: '#ffffff' } })
+  // design-guide.json as written, when there is one.
+  fs.writeFileSync(path.join(out, 'design-guide.json'), JSON.stringify({ version: 1, rules: [] }))
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: withGuide })
+  assert.deepEqual(JSON.parse(fs.readFileSync(planFile, 'utf8')).designGuide, { version: 1, rules: [] })
+  // A kit without the field gets none.
+  map(out, { planFile, blocksSchema: BLOCKS, planSchema: PLAN })
+  assert.equal(JSON.parse(fs.readFileSync(planFile, 'utf8')).designGuide, undefined)
+})

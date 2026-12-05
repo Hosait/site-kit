@@ -1,4 +1,5 @@
 import type { Locale } from '@/lib/sites'
+import type { DesignGuideRecord } from '../design-guide/types'
 
 export type Localized<T> = Partial<Record<Locale, T>>
 /** Inside block data: { $media: ref } → media id, { $page: ref } → page id,
@@ -96,4 +97,6 @@ export type SitePlan = {
   }
   redirects?: { from: string; toPage?: string; toArticle?: string; toUrl?: string; permanent?: boolean }[]
   gaps?: { sourceUrl: string; section: string; reason: string }[]
+  /** The old site's design as measured by the move (site-builder guide); the admin's «Designmanual». */
+  designGuide?: DesignGuideRecord
 }
