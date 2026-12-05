@@ -430,7 +430,9 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
   fs.mkdirSync(path.dirname(planFile), { recursive: true })
   fs.writeFileSync(planFile, JSON.stringify(plan, null, 2) + '\n')
   const sectionsTotal = plans.reduce((n, x) => n + Object.values(x.page.layout).reduce((m, l) => m + l.length, 0), 0)
-  const result = { planFile, mappedAt: new Date().toISOString(), summary: { pages: plan.pages.length, sections: sectionsTotal, todo: todo.length, gaps: gaps.length, media: plan.media.length }, templates, pageTemplates: pageTemplates.map((t) => t.name), todo }
+  const result = { planFile, mappedAt: new Date().toISOString(), summary: { pages: plan.pages.length, sections: sectionsTotal, todo: todo.length, gaps: gaps.length, media: plan.media.length }, templates, pageTemplates: pageTemplates.map((t) => t.name), todo,
+    // The rules' block types for each page, so `learn` can tell what was changed by hand afterwards.
+    layouts: plans.map(({ rest, page }) => ({ ref: page.ref, path: rest, blocks: Object.fromEntries(Object.entries(page.layout).map(([l, list]) => [l, list.map((b) => b.blockType)])) })) }
   fs.writeFileSync(path.join(out, 'map.json'), JSON.stringify(result, null, 2))
   fs.writeFileSync(path.join(out, 'map.html'), mapHtml(result))
   return result

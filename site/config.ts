@@ -53,4 +53,7 @@ export const siteConfig = {
   // The site MCP (/api/mcp): editors connect their own AI tool (Claude Code, Codex, Cursor …) with a
   // personal key from the admin, and its changes are saved as drafts a person approves. No cost to Hosait.
   mcp: { enabled: false },
+  // Move reports from other sites' moves (`site-builder learn --send`): only Hosait's own collector
+  // site turns this on.
+  kitReports: { collect: false },
 } as const satisfies SiteConfigInput

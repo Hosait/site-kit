@@ -83,6 +83,7 @@ export interface Config {
     users: User;
     'content-audit-log': ContentAuditLog;
     'ai-requests': AiRequest;
+    'kit-reports': KitReport;
     'ai-keys': AiKey;
     redirects: Redirect;
     comments: Comment;
@@ -122,6 +123,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
     'ai-requests': AiRequestsSelect<false> | AiRequestsSelect<true>;
+    'kit-reports': KitReportsSelect<false> | KitReportsSelect<true>;
     'ai-keys': AiKeysSelect<false> | AiKeysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
@@ -2365,6 +2367,33 @@ export interface AiRequest {
   createdAt: string;
 }
 /**
+ * Reports from moves: where Site Kit fell short on each site. The customer agreed to send them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kit-reports".
+ */
+export interface KitReport {
+  id: number;
+  host?: string | null;
+  source?: string | null;
+  summary?: string | null;
+  kitCommit?: string | null;
+  qcPassed?: boolean | null;
+  status?: ('new' | 'triaged' | 'done') | null;
+  note?: string | null;
+  report?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Personal keys that let your own AI tool read the site and save drafts. Everything it changes has to be approved and published by a person.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2778,6 +2807,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-requests';
         value: number | AiRequest;
+      } | null)
+    | ({
+        relationTo: 'kit-reports';
+        value: number | KitReport;
       } | null)
     | ({
         relationTo: 'ai-keys';
@@ -4424,6 +4457,22 @@ export interface AiRequestsSelect<T extends boolean = true> {
   inputTokens?: T;
   outputTokens?: T;
   costUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kit-reports_select".
+ */
+export interface KitReportsSelect<T extends boolean = true> {
+  host?: T;
+  source?: T;
+  summary?: T;
+  kitCommit?: T;
+  qcPassed?: T;
+  status?: T;
+  note?: T;
+  report?: T;
   updatedAt?: T;
   createdAt?: T;
 }

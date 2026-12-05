@@ -27,6 +27,7 @@
     "kit:import": "tsx scripts/kit/import-plan.ts",
     "kit:check-plan": "tsx scripts/kit/check-plan.ts",
     "kit:dns": "tsx scripts/kit/dns.ts",
+    "kit:learnings": "tsx scripts/kit/learnings.ts",
     "kit:preflight": "node scripts/kit/preflight.mjs",
     "kit:export-seed": "node scripts/deploy/export-seed.mjs",
     "kit:editor-thumbnails": "tsx scripts/kit/editor-thumbnails.ts",

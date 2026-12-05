@@ -22,6 +22,8 @@ const declared: SiteConfigInput = siteConfig
 export const AI: SiteConfigInput['ai'] = declared.ai
 /** Whether the site MCP (/api/mcp) is on; off when site/config.ts leaves `mcp` out. */
 export const MCP_ENABLED = declared.mcp?.enabled === true
+/** Whether this site collects move reports (/api/kit-reports/submit); off when site/config.ts leaves it out. */
+export const KIT_REPORTS_COLLECT = declared.kitReports?.collect === true
 export type SiteKey = keyof typeof siteConfig.sites & string
 export type Locale = keyof typeof siteConfig.locales & string
 

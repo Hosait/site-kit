@@ -378,6 +378,10 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   const pass = complete && pages.every((p) => p.pass) && open(site.problems).length === 0
   const result = { newBase, checkedAt: new Date().toISOString(), pass, complete, thresholds, summary: { pages: pages.length, passing: pages.filter((p) => p.pass).length, screenshotted: shotsDone }, site, pages, notes }
   fs.writeFileSync(path.join(out, 'qc.json'), JSON.stringify(result, null, 2))
+  // One line per run, so `learn` can tell how many rounds each kind of problem took.
+  const openKinds = {}
+  for (const x of [...pages.flatMap((p) => p.problems), ...site.problems].filter((y) => !y.accepted)) openKinds[x.kind] = (openKinds[x.kind] ?? 0) + 1
+  fs.appendFileSync(path.join(out, 'qc.history.jsonl'), JSON.stringify({ checkedAt: result.checkedAt, newBase, pass, summary: result.summary, open: openKinds }) + '\n')
   fs.writeFileSync(path.join(out, 'qc.md'), qcMarkdown(result))
   fs.writeFileSync(path.join(out, 'qc.html'), qcHtml(result))
   return result

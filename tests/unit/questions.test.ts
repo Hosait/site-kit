@@ -58,3 +58,12 @@ test('the content-access question asks for the kind of access, not for a passwor
   assert.doesNotMatch(q.text, /username|user name|brukernavn|last resort/i)
   assert.match(q.text, /never go into this chat, the repository or the report/i)
 })
+
+// `site-builder learn --send` reads this answer: the customer must know what the report holds.
+test('the move-report question is a yes/no that says what the report holds', () => {
+  const q = shipped().questions.find((x: { id: string }) => x.id === 'kitReport')
+  assert.ok(q)
+  assert.equal(q.type, 'boolean')
+  assert.ok(!q.required)
+  for (const thing of [/address/, /HTML/, /CSS/, /never passwords/]) assert.match(q.text, thing)
+})

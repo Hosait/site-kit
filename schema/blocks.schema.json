@@ -9537,6 +9537,121 @@
         }
       }
     },
+    "kit-reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "KitReport",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kitCommit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qcPassed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "new",
+            "triaged",
+            "done"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "createdAt"
+      ],
+      "description": "Reports from moves: where Site Kit fell short on each site. The customer agreed to send them."
+    },
+    "kit-reports_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "boolean"
+        },
+        "kitCommit": {
+          "type": "boolean"
+        },
+        "qcPassed": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "boolean"
+        },
+        "report": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "boolean"
+        }
+      }
+    },
     "ai-keys": {
       "type": "object",
       "additionalProperties": false,
@@ -11642,6 +11757,32 @@
                     },
                     {
                       "$ref": "#/definitions/ai-requests"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "relationTo"
+              ]
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "relationTo": {
+                  "const": "kit-reports"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/definitions/kit-reports"
                     }
                   ]
                 }
