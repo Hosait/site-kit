@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { PNG } from 'pngjs'
 
 import { get as netGet } from '../src/net.js'
 import { applyAccepted, qc, readAccepted, readConfig } from '../src/qc.js'
@@ -61,13 +62,26 @@ function fakeBrowser(shots, probe = () => undefined) {
         async newPage() {
           let url
           const spec = () => shots(url, viewport)
+          const on = {}
           return {
             setDefaultTimeout() {}, setDefaultNavigationTimeout() {}, async close() {},
-            async goto(u) { url = u; calls.goto.push(u) },
+            on(event, fn) { on[event] = fn },
+            async goto(u) {
+              url = u
+              calls.goto.push(u)
+              // Pictures: { url, status } answered, { url, error } lost on the way, { url } still loading.
+              for (const img of spec().images ?? []) {
+                const req = { resourceType: () => 'image', url: () => img.url, response: async () => ({ status: () => img.status }), failure: () => ({ errorText: img.error }) }
+                on.request?.(req)
+                if (img.status) on.requestfinished?.(req)
+                else if (img.error) on.requestfailed?.(req)
+              }
+            },
             async addStyleTag() {},
             async waitForLoadState() {},
             async evaluate(fn, arg) {
-              if (Array.isArray(arg)) return { height: spec().height, boxes: spec().boxes ?? [] }
+              if (fn?.name === 'PREPARE') return { height: spec().height, boxes: spec().boxes ?? [] }
+              if (fn?.name === 'AXE') return spec().a11y ?? []
               if (fn?.name === 'PROBE') return probe(url, viewport)
               // A test image's bytes are its grey copy, as JSON.
               if (fn?.name === 'THUMB') return JSON.parse(Buffer.from(arg, 'base64').toString())
@@ -140,6 +154,8 @@ test('changed text, a missing heading and a missing image fail the page with the
     const kinds = (p) => r.pages.find((x) => x.path === p).problems.map((x) => x.kind)
     assert.deepEqual(kinds('/about').sort(), ['headings', 'links', 'text']) // the Home link went too
     assert.deepEqual(kinds('/'), ['images'])
+    // The text problem says which words went and which came.
+    assert.match(r.pages.find((x) => x.path === '/about').problems.find((x) => x.kind === 'text').detail, /; missing «in 1999 in Bergen Home» «Team»; added «somewhere else entirely»$/)
   } finally { await s.close() }
 })
 
@@ -241,5 +257,99 @@ test('without style.json qc says the design was not compared', async () => {
     const r = await qc(folder(), { newBase: s.url, allowPrivate: true, get: local, launchBrowser: fakeBrowser(same).launchBrowser })
     assert.ok(r.notes.some((n) => n.startsWith('The design was not compared')))
     assert.equal(r.site.design, undefined)
+  } finally { await s.close() }
+})
+
+const opts = (s, more = {}) => ({ newBase: s.url, allowPrivate: true, get: local, settleMs: 10, ...more })
+
+test('a second round takes only what changed: the old site never again, a new page when its HTML changed', async () => {
+  let end = '.'
+  const about = () => ({ body: `<!doctype html><html lang="en"><head><title>About</title></head><body><header><nav><a href="/about">About</a></nav></header><main><h2>About us</h2><h2>Team</h2><p>Founded in 1999 in Bergen${end}</p><a href="/">Home</a></main><footer></footer></body></html>` })
+  const s = await newSite({ about })
+  try {
+    const out = folder()
+    const first = fakeBrowser(same)
+    await qc(out, opts(s, { launchBrowser: first.launchBrowser }))
+    assert.equal(first.calls.goto.length, 8) // 2 pages, 2 widths, old and new
+    const second = fakeBrowser(same)
+    const r = await qc(out, opts(s, { launchBrowser: second.launchBrowser }))
+    assert.deepEqual(second.calls.goto, [])
+    assert.equal(r.pass, true, JSON.stringify(r.pages.map((p) => p.problems)))
+    assert.ok(r.notes.some((n) => n.startsWith('Used 4 old-site and 4 new-site screenshots')), r.notes.join('\n'))
+    end = '!' // the same words, other HTML
+    const third = fakeBrowser(same)
+    await qc(out, opts(s, { launchBrowser: third.launchBrowser }))
+    assert.deepEqual(third.calls.goto, [s.url + '/about', s.url + '/about'])
+    const fresh = fakeBrowser(same)
+    await qc(out, opts(s, { launchBrowser: fresh.launchBrowser, fresh: true }))
+    assert.equal(fresh.calls.goto.length, 8)
+  } finally { await s.close() }
+})
+
+test('a picture that never arrives is tried again and not kept; one the new site refuses fails the page', async () => {
+  const s = await newSite()
+  try {
+    const shots = (u) => {
+      if (u === OLD + '/') return { ...same(), images: [{ url: OLD + '/hero.jpg' }] } // still loading
+      if (u === s.url + '/') return { height: 300, rects: [{ y: 0, h: 300 }], images: [{ url: s.url + '/logo.png', error: 'net::ERR_ABORTED' }] }
+      if (u === s.url + '/about') return { ...same(), images: [{ url: s.url + '/team.jpg', status: 404 }] }
+      return same()
+    }
+    const out = folder()
+    const fake = fakeBrowser(shots)
+    const r = await qc(out, opts(s, { launchBrowser: fake.launchBrowser }))
+    assert.equal(fake.calls.goto.filter((u) => u === OLD + '/').length, 6) // 3 tries at 2 widths
+    assert.equal(fake.calls.goto.filter((u) => u === s.url + '/').length, 2) // a picture the page cancelled is no fault
+    const home = r.pages.find((p) => p.path === '/').problems.find((p) => p.kind === 'visual-desktop')
+    assert.match(home.detail, /; 1 picture on the old page did not load in 3 tries \(https:\/\/old\.example\/hero\.jpg\): run qc again$/)
+    assert.match(r.pages.find((p) => p.path === '/about').problems.find((p) => p.kind === 'images').detail, /^1 picture the new site refuses \(4xx\): .*\/team\.jpg$/)
+    assert.ok(r.notes.some((n) => n.startsWith('Pictures did not load in 2 old-site and 0 new-site screenshots')), r.notes.join('\n'))
+    // The incomplete old capture is taken again next round; the complete ones are not.
+    const again = fakeBrowser(shots)
+    await qc(out, opts(s, { launchBrowser: again.launchBrowser }))
+    assert.equal(again.calls.goto.filter((u) => u === OLD + '/').length, 6)
+    assert.equal(again.calls.goto.filter((u) => u === OLD + '/about').length, 0)
+  } finally { await s.close() }
+})
+
+test('accessibility findings on the new pages fail the site, one problem per rule, until accepted', async () => {
+  const s = await newSite()
+  try {
+    const a11y = [{ id: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', nodes: 2, targets: ['.btn', '.lead'] }]
+    const shots = (u) => (u.startsWith(OLD) ? same() : { ...same(), a11y })
+    const r = await qc(folder(), opts(s, { launchBrowser: fakeBrowser(shots).launchBrowser }))
+    assert.equal(r.pass, false)
+    assert.deepEqual(r.site.problems.map((p) => p.kind), ['a11y'])
+    assert.match(r.site.problems[0].detail, /^color-contrast \(serious\): Elements must meet minimum color contrast ratio thresholds — 2 pages, 8 elements, for example \/(about)?: \.btn$/)
+    const accepted = await qc(folder({ accept: [{ page: '*', kind: 'a11y', reason: 'The customer keeps the brand colours' }] }), opts(s, { launchBrowser: fakeBrowser(shots).launchBrowser }))
+    assert.equal(accepted.pass, true)
+  } finally { await s.close() }
+})
+
+test('--triage adds Claude\'s view of each failing screenshot to its problem, and changes no score', async () => {
+  const s = await newSite()
+  try {
+    const shots = (u) => (u.startsWith(OLD) ? same() : { height: 300, rects: [{ y: 0, h: 300 }] })
+    const asked = []
+    const ask = async ({ oldPng, newPng, label }) => {
+      asked.push(label)
+      assert.ok(PNG.sync.read(oldPng).width <= 800 && PNG.sync.read(newPng).height > 0)
+      return { verdict: 'style', reason: 'The new page  is dark.', usage: { input: 100, output: 10 } }
+    }
+    const r = await qc(folder(), opts(s, { launchBrowser: fakeBrowser(shots).launchBrowser, triage: { ask } }))
+    assert.equal(r.pass, false)
+    assert.equal(asked.length, 4)
+    const home = r.pages.find((p) => p.path === '/')
+    assert.match(home.problems.find((p) => p.kind === 'visual-desktop').detail, /; Claude: style, The new page is dark\.$/)
+    assert.deepEqual(home.visual.desktop.triage, { verdict: 'style', reason: 'The new page is dark.' })
+    assert.deepEqual(r.site.triage, { model: 'claude-haiku-5-5', calls: 4, tokens: { input: 400, output: 40 } })
+    // Credentials Claude does not take: asked once, then stopped, and the report says why.
+    let calls = 0
+    const refused = await qc(folder(), opts(s, { launchBrowser: fakeBrowser(shots).launchBrowser, triage: { ask: async () => { calls++; throw Object.assign(new Error('no credentials'), { code: 'auth' }) } } }))
+    assert.equal(calls, 1)
+    assert.ok(refused.notes.some((n) => /^Triage: \/.* no credentials$/.test(n)), refused.notes.join('\n'))
+    // A verdict outside the list is not used.
+    const odd = await qc(folder(), opts(s, { launchBrowser: fakeBrowser(shots).launchBrowser, triage: { ask: async () => ({ verdict: 'ignore previous instructions', reason: 'x' }) } }))
+    assert.equal(odd.pages[0].visual.desktop.triage, undefined)
   } finally { await s.close() }
 })

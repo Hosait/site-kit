@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { PNG } from 'pngjs'
 
 import { png } from './png.js'
-import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, SAME_PICTURE, shownHtml, textSimilarity, uncropped, visualScore, words } from '../src/qc-score.js'
+import { bands, headingScore, imageKey, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, pictureDistance, SAME_PICTURE, shownHtml, textSimilarity, uncropped, visualScore, wordDiff, words } from '../src/qc-score.js'
 
 test('words come from text or HTML, lower case, letters and digits only', () => {
   assert.deepEqual(words('<p>Hello, <b>World</b> 2024!</p>'), ['hello', 'world', '2024'])
@@ -211,8 +211,8 @@ test('menu and footer items match by label and (moved) path', () => {
 
 test('bands cut both pages at the headings they share, in order', () => {
   const b = bands([{ text: 'A', y: 100 }, { text: 'B', y: 300 }], [{ text: 'A', y: 140 }, { text: 'B', y: 340 }], 500, 560)
-  assert.deepEqual(b, [{ old: [0, 100], new: [0, 140] }, { old: [100, 300], new: [140, 340] }, { old: [300, 500], new: [340, 560] }])
-  assert.deepEqual(bands([], [], 400, 420), [{ old: [0, 400], new: [0, 420] }])
+  assert.deepEqual(b, [{ label: 'the top of the page', old: [0, 100], new: [0, 140] }, { label: 'A', old: [100, 300], new: [140, 340] }, { label: 'B', old: [300, 500], new: [340, 560] }])
+  assert.deepEqual(bands([], [], 400, 420), [{ label: 'the top of the page', old: [0, 400], new: [0, 420] }])
 })
 
 test('identical screenshots score 1, different ones much lower', () => {
@@ -222,14 +222,45 @@ test('identical screenshots score 1, different ones much lower', () => {
   assert.ok(visualScore(a, b).similarity < 0.2)
 })
 
-test('a section pushed down scores high with heading bands and low without', () => {
+test('a section pushed down scores high, cut at the headings or lined up row by row', () => {
   // Old: a heading block at 100 and one at 300. New: everything 60 px lower (a taller header).
   const old = png(200, 500, [{ y: 100, h: 20 }, { y: 300, h: 20 }])
   const fresh = png(200, 560, [{ y: 160, h: 20 }, { y: 360, h: 20 }])
   const without = visualScore(old, fresh).similarity
   const withBands = visualScore(old, fresh, { oldBoxes: [{ text: 'A', y: 100 }, { text: 'B', y: 300 }], newBoxes: [{ text: 'A', y: 160 }, { text: 'B', y: 360 }] }).similarity
-  assert.ok(withBands > without, `${withBands} > ${without}`)
-  assert.ok(withBands > 0.85)
+  assert.ok(withBands > 0.99, String(withBands))
+  assert.ok(without > 0.99, String(without))
+  // Moved further than rows line up by themselves (WINDOW) on a page as tall: the headings cut it right.
+  const far = png(200, 500, [{ y: 250, h: 20 }, { y: 450, h: 20 }])
+  assert.ok(visualScore(old, far).similarity < 0.95)
+  assert.ok(visualScore(old, far, { oldBoxes: [{ text: 'A', y: 100 }, { text: 'B', y: 300 }], newBoxes: [{ text: 'A', y: 250 }, { text: 'B', y: 450 }] }).similarity > 0.99)
+})
+
+test('inside a band, content a few rows lower still lines up; the least alike band is named', () => {
+  // No headings: one band. The new page has taller gaps (10 and 20 px) between the same blocks.
+  const old = png(200, 600, [{ y: 100, h: 30 }, { y: 300, h: 30, x: 50, w: 60 }, { y: 480, h: 20 }])
+  const fresh = png(200, 630, [{ y: 110, h: 30 }, { y: 320, h: 30, x: 50, w: 60 }, { y: 510, h: 20 }])
+  const r = visualScore(old, fresh)
+  assert.ok(r.similarity > 0.99, String(r.similarity))
+  assert.deepEqual(r.bands.map((x) => x.label), ['the top of the page'])
+  const named = visualScore(old, png(200, 600, [{ y: 100, h: 30 }, { y: 300, h: 30, x: 50, w: 60 }]), { oldBoxes: [{ text: 'Intro', y: 90 }, { text: 'Team', y: 400 }], newBoxes: [{ text: 'Intro', y: 90 }, { text: 'Team', y: 400 }] })
+  assert.equal(named.bands[0].label, 'Team')
+  assert.ok(named.bands[0].similarity < named.bands[1].similarity)
+})
+
+test('repeated content cannot stand in for itself: five cards where there were ten count', () => {
+  const card = (n, gap) => Array.from({ length: n }, (_, i) => ({ y: 20 + i * gap, h: 30 }))
+  const r = visualScore(png(100, 520, card(10, 50)), png(100, 270, card(5, 50)))
+  assert.ok(r.similarity < 0.8, String(r.similarity))
+})
+
+test('wordDiff names the words missing and added, in the old and new spelling', () => {
+  const d = wordDiff('<p>We build bridges across fjords. Founded in Bergen.</p>', '<p>We build Bridges across the fjords. Founded in Oslo in 1999.</p>')
+  assert.deepEqual(d.missing, ['Bergen'])
+  assert.deepEqual(d.extra, ['Oslo in 1999', 'the'])
+  assert.deepEqual(wordDiff('same text', 'same text'), { missing: [], extra: [] })
+  const long = Array.from({ length: 20 }, (_, i) => `w${i}`).join(' ')
+  assert.deepEqual(wordDiff(`a ${long} b`, 'a b').missing, ['w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 …'])
 })
 
 test('missing height counts as different, and the diff image covers every band', () => {

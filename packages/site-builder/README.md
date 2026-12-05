@@ -143,7 +143,8 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   address: the old site and its documents are always fetched as public.
 - **qc** is the parity gate before the domain moves. Every old page from `extract.json` is read on
   the new site (200, or permanent redirects to a 200) and scored against the old one. The scores:
-  - text: the words of the main content, order aside;
+  - text: the words of the main content, order aside (a failing page names the longest runs of
+    words missing and added);
   - headings: by text and order (levels may differ);
   - images: by file name without CMS size suffixes, or by the same alt text;
   - links: an old link counts when the new page links to the same path or to where the new site
@@ -153,10 +154,35 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   The menu and footer are scored once, from the home pages. The page count (the new sitemap) and
   the document count (`/api/documents`) must equal the old site's; images are counted for
   information. Then old and new are screenshotted, full page, at 1440 and 390 px wide: the home
-  page and up to 3 pages per template (`--all-pages` for every page, `--max-shots`, default 40),
-  with animations off, lazy images loaded, and cookie and consent banners hidden on both sites.
+  page and up to 3 pages per template (`--all-pages` for every page, `--max-shots`, default 40
+  without `--all-pages`), four pages at a time, with animations off, lazy images loaded, and cookie
+  and consent banners hidden on both sites. A screenshot waits for pictures still on their way and
+  is taken again when some did not arrive (3 tries on the old site, 2 on the new): a blank picture
+  on the old side otherwise reads as a fault of the new one. Pictures the new site refuses (4xx)
+  are an `images` problem.
   The screenshots are compared pixel by pixel (`pixelmatch`), cut at the headings both pages share,
-  so a section pushed down by a taller header only counts where it differs.
+  and inside each such band with the rows lined up as a diff lines up text (each old row paired
+  with a new one or left unmatched, in order), so a section pushed down by a taller header or a few
+  pixels of extra margin only counts where it differs, and five cards where there were ten still
+  count as missing. A row one side lacks is compared with white: content counts, white space does
+  not. A failing screenshot names its least alike bands by their heading.
+  On the new site, each screenshotted page is also checked with axe-core (WCAG 2.1 AA, serious and
+  critical findings, as `pnpm qa:axe` in the kit): one site problem of kind `a11y` per rule, with
+  how many pages and elements and an example.
+
+  qc keeps its screenshots in `qc.cache.json` with `shots/qc/`: run it again in the same folder
+  and the old site's screenshots are used again (`--fresh` takes everything anew), as is a new
+  page's while its HTML is the same (inline scripts aside, which a framework rewrites on every
+  build), with the score of a pair already compared. A capture missing pictures is never kept. So
+  a round after a fix takes only the pages it touched, `--all-pages` stays affordable, and a run
+  stopped by `--budget` goes on where it stopped. `qc.history.jsonl` keeps one line per round.
+
+  With `--triage`, Claude (`claude-haiku-5-5`, or `--triage-model`) looks at the least alike band
+  of each failing screenshot and names the kind of difference (`old-not-loaded`,
+  `new-not-loaded`, `content-missing`, `content-extra`, `layout`, `style` or `same`) with a
+  sentence, added to the problem: advice for the reviewer, never a score. At most 20 a run, about
+  2,000 tokens each; it needs `ant auth login` or `ANTHROPIC_API_KEY`, and the screenshots of the
+  public pages go to the Anthropic API.
   With `style.json` in the crawl folder (run `style` first), the same probe then measures the new
   versions of the pages `style` measured, and each design difference is a site problem of kind
   `design` that names the token setting it: a heading's size (more than 12 % off), case or font
@@ -168,7 +194,7 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   `{ "thresholds": { "visual": 0.93 }, "masks": { "old": [".ticker"], "new": [] } }`.
 
   Differences agreed with the customer go in `qc.accept.json`:
-  `[{ "page": "/about" or "*", "kind": "text|headings|images|links|meta|visual-desktop|visual-mobile|missing|nav|footer|count-pages|count-documents|design", "reason": "…" }]`.
+  `[{ "page": "/about" or "*", "kind": "text|headings|images|links|meta|visual-desktop|visual-mobile|missing|nav|footer|count-pages|count-documents|design|a11y", "reason": "…" }]`.
   They pass, and the report lists them as accepted.
 
   It writes `qc.json`, `qc.md` (for the customer), `qc.html` (old | new | difference, worst first,
