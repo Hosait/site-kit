@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { containerWidths, designDiff, fontRoles, headerLayout, lookAlike, motionFrom, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
+import { containerWidths, designDiff, fontRoles, headerLayout, heroPanelToken, lookAlike, motionFrom, paddingOf, ratioOf, rem, spacingScale, style, tokensFrom, typeToken } from '../src/style.js'
 
 // Lengths and values as Site Kit's theme check accepts them (src/lib/theme-tokens.ts).
 const LENGTH = /^\d+(\.\d+)?(px|rem)$/
@@ -299,6 +299,26 @@ test('share buttons, the title lift beside the picture and text panels become ar
   const none = tokensFrom([page({ titleLift: 0 }, {}), page({ titleLift: 0 }, {})]).tokens
   assert.equal(none.article?.titleLift, undefined)
   assert.equal(none.panel, undefined)
+})
+
+test('the hero panel\'s gap, text inset, photo shape and full width on phones become heroPanel', () => {
+  const page = (d, m) => ({ desktop: probe({ heroPanel: d }), mobile: probe({ heroPanel: m, width: 390 }) })
+  // As measured on the old Abler pages: a 4:3 photo the box stretches to, and both full width on phones.
+  const d = { gap: 18, inset: [54, 54, null, 54], ratio: 1.33, bleed: false }
+  const m = { gap: 16, inset: [32, 24, 49, 24], ratio: 1.33, bleed: true }
+  assert.deepEqual(tokensFrom([page(d, m), page(d, m), page(null, null)]).tokens.heroPanel,
+    { gap: '1.125rem', gapMobile: '1rem', padding: '3.375rem', paddingMobile: '2rem 1.5rem 3.0625rem', ratio: '4/3', ratioMobile: '4/3', bleedMobile: true })
+  // A photo as tall as its text box has no shape of its own; no panel adds nothing.
+  assert.equal(heroPanelToken({ gap: 12, inset: [48, 40, 48, 40], ratio: null, bleed: false }, null).ratio, undefined)
+  assert.equal(tokensFrom([page(null, null)]).tokens.heroPanel, undefined)
+  assert.deepEqual([paddingOf([54, 54, 54, 54]), paddingOf([48, 40, 48, 40]), paddingOf([32, 24, null, 24]), paddingOf([1, 2, 3, 4])], ['3.375rem', '3rem 2.5rem', '2rem 1.5rem', '0.0625rem 0.125rem 0.1875rem 0.25rem'])
+  assert.deepEqual([ratioOf(1.33), ratioOf(1.78), ratioOf(0.75), ratioOf(1.42)], ['4/3', '16/9', '3/4', '1.42/1'])
+})
+
+test('headings that never break a word by themselves make text.hyphens manual', () => {
+  const page = (hyphens) => ({ desktop: probe({ hyphens }), mobile: mobile() })
+  assert.equal(tokensFrom([page('manual'), page('manual'), page('auto')]).tokens.text.hyphens, 'manual')
+  assert.equal(tokensFrom([page('auto')]).tokens.text, undefined)
 })
 
 test('an article\'s share block and title column become article.titleInset, titleTopMobile, shareTop, shareTopMobile and textTop', () => {

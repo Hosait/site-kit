@@ -91,10 +91,13 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   - heading and body text: size, line height, weight, letter spacing, case;
   - container and text-column widths;
   - section padding;
-  - buttons, cards and link underline.
+  - buttons, cards and link underline;
+  - a hero panel near the top (a photo beside a tinted text box): the gap, where the text sits in
+    the box, the photo's shape, and whether both reach the screen's edges on phones (`heroPanel`);
+  - whether the large headings break words by themselves (`text.hyphens`).
 
   It adds them as Site Kit theme tokens (`typography`, `containers`, `spacing`, `button`, `card`,
-  `link`, and the button radius) to `theme.draft.json`, keeping the colours from `theme`. It
+  `link`, `heroPanel`, and the button radius) to `theme.draft.json`, keeping the colours from `theme`. It
   writes `style.json` with the measurements and, per template, each section's box (padding,
   background, width, first heading) and the space below the page's last content to the end of
   `main` (`trailing`), which the map step uses. Lengths are written the way
