@@ -245,6 +245,14 @@ export function map(out, { planFile, blocksSchema, planSchema, defaultLocale, lo
         if (p.url === t.example) t.blocks.push({ blockType: r.block.blockType, confidence: r.confidence, why: r.why })
         layout.push(r.block, ...(r.after ?? []))
       })
+      // The space below the old page's last content (often the gap above a closing band or the footer,
+      // made of the last section's padding and its wrappers'): the last block's bottom space.
+      const trailing = style?.templates?.[p.template]?.trailing ?? 0
+      const lastBlock = layout.at(-1)
+      if (trailing >= 8 && lastBlock && style?.tokens?.spacing) {
+        const bottom = sectionSettings({ paddingBottom: trailing }, style.tokens.spacing, blocks.get(lastBlock.blockType)).section?.spaceBottom
+        if (bottom) lastBlock.section = { ...lastBlock.section, spaceBottom: bottom }
+      }
       if (!layout.length) layout.push({ blockType: 'content', richText: { $html: `<p>${esc(clean(p.title))}</p>` } })
       page.layout[locale] = layout
       templates[p.template].pages++

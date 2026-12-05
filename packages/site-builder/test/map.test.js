@@ -57,6 +57,27 @@ test('a measured section gets the nearest spacing step and a background', () => 
   assert.deepEqual(sectionSettings({ paddingTop: 100, paddingBottom: 90, background: 'rgba(0, 0, 0, 0)' }, { m: '4rem', l: '6rem' }, new Set(['section'])), { section: { spaceTop: 'l', spaceBottom: 'l' } })
 })
 
+test('the last block carries the space below the old page\'s last content', () => {
+  const out = folder()
+  const planFile = path.join(out, 'plan.json')
+  const spacing = { s: '1.25rem', m: '1.75rem', l: '4.5rem', xl: '6.75rem' }
+  const home = [{ heading: 'Velkommen', paddingTop: 0, paddingBottom: 0 }, { heading: 'Om', paddingTop: 0, paddingBottom: 72 }]
+  const run = (templates) => {
+    fs.writeFileSync(path.join(out, 'style.json'), JSON.stringify({ tokens: { spacing }, templates }))
+    map(out, { planFile, blocksSchema: BLOCKS, planSchema: PLAN })
+    const plan = JSON.parse(fs.readFileSync(planFile, 'utf8'))
+    return (ref) => plan.pages.find((p) => p.ref === ref).layout.no.at(-1).section
+  }
+  // Without it, the last section's own 72 px: nearest l.
+  assert.equal(run({ home: { sections: home } })('home').spaceBottom, 'l')
+  // 144 px between the last text and the end of main (the section's padding, a margin, and the
+  // wrapper's padding before a closing band or the footer): nearest xl.
+  const last = run({ home: { sections: home, trailing: 144 }, tjenester: { sections: [], trailing: 144 } })
+  assert.equal(last('home').spaceBottom, 'xl')
+  assert.equal(last('tjenester').spaceBottom, 'xl') // no section matched: still the page's bottom space
+  assert.equal(last('personvern'), undefined) // a template that was not measured: nothing
+})
+
 test('map writes a plan: translations paired, the tree, articles, menus, footer and loop-free redirects', () => {
   const out = folder()
   const planFile = path.join(out, 'plan.json')

@@ -397,7 +397,7 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
           if (problem) problem.detail += `; Claude: ${r.verdict}, ${r.reason}`
         }
         site.triage = { model, calls: t.calls, tokens: t.tokens }
-        notes.push(`Claude (${model}) looked at ${t.results.size} of ${items.length} failing screenshots: ${t.tokens.input} input and ${t.tokens.output} output tokens.`)
+        notes.push(`${model.startsWith('ollama:') ? 'A local model' : 'Claude'} (${model}) looked at ${t.results.size} of ${items.length} failing screenshots: ${t.tokens.input} input and ${t.tokens.output} output tokens.`)
         for (const e of t.errors) notes.push(`Triage: ${e}`)
       } catch (e) { notes.push(`Triage skipped: ${reason(e)}`) }
     }
