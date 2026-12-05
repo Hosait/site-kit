@@ -11,15 +11,19 @@ import { check, defaultLaunch, openBrowser, pathOf, pool, reason, slug, withGuar
 import { extractPage } from './extract.js'
 import { decode } from './html.js'
 import { get as netGet } from './net.js'
-import { headingScore, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, shownHtml, textSimilarity, uncropped, visualScore } from './qc-score.js'
+import { fingerprint, hash, kept, readCache, writeCache } from './qc-cache.js'
+import { a11yProblems, captureSettled } from './qc-capture.js'
+import { headingScore, linkListScore, matchImages, matchLinks, matchPictures, metaProblems, shownHtml, textSimilarity, uncropped, visualScore, wordDiff } from './qc-score.js'
+import { claudeModel, triage as triageShots, TRIAGE_MODEL } from './qc-triage.js'
 import { qcHtml, qcMarkdown } from './qc-report.js'
 import { designDiff, measurePage, tokensFrom } from './style.js'
 
 export const DEFAULT_THRESHOLDS = Object.freeze({ text: 0.98, headings: 1, images: 1, links: 1, nav: 1, footer: 1, visual: 0.95 })
-export const KINDS = ['missing', 'text', 'headings', 'images', 'links', 'meta', 'visual-desktop', 'visual-mobile', 'nav', 'footer', 'count-pages', 'count-documents', 'design']
+export const KINDS = ['missing', 'text', 'headings', 'images', 'links', 'meta', 'visual-desktop', 'visual-mobile', 'nav', 'footer', 'count-pages', 'count-documents', 'design', 'a11y']
 const VIEWPORTS = [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]
-const MAX_HEIGHT = 8000
 const PAGE_TIMEOUT_MS = 45_000
+// A capture missing pictures is taken again: the old site's more often, as it is kept for later rounds.
+const TRIES = { old: 3, new: 2 }
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const pct = (x) => `${Math.floor(x * 1000) / 10} %`
 
@@ -72,7 +76,12 @@ export function scorePage(oldPage, newPage, { thresholds, moved, dead, oldOrigin
     links: matchLinks(oldPage.links ?? [], newPage.links ?? [], { oldOrigin, newOrigin, moved, dead, self: oldPage.path }),
   }
   const problems = []
-  if (scores.text < thresholds.text) problems.push({ kind: 'text', detail: `${pct(scores.text)} of the words match (needs ${pct(thresholds.text)})` })
+  if (scores.text < thresholds.text) {
+    const d = wordDiff(shownHtml(oldPage.mainHtml), shownHtml(newPage.mainHtml))
+    const quote = (list) => list.map((x) => `«${x}»`).join(' ')
+    const what = d ? `${d.missing.length ? `; missing ${quote(d.missing)}` : ''}${d.extra.length ? `; added ${quote(d.extra)}` : ''}` : ''
+    problems.push({ kind: 'text', detail: `${pct(scores.text)} of the words match (needs ${pct(thresholds.text)})${what}` })
+  }
   if (scores.headings.score < thresholds.headings) problems.push({ kind: 'headings', detail: `missing or out of order: ${scores.headings.missing.slice(0, 5).join(' | ') || '–'}${scores.headings.extra.length ? `; extra: ${scores.headings.extra.slice(0, 5).join(' | ')}` : ''}` })
   if (scores.images.score < thresholds.images) problems.push({ kind: 'images', detail: `${scores.images.missing.length} not found: ${scores.images.missing.slice(0, 5).join(', ')}` })
   if (scores.links.score < thresholds.links) problems.push({ kind: 'links', detail: `${scores.links.missing.length} not found: ${scores.links.missing.slice(0, 5).join(', ')}` })
@@ -171,48 +180,6 @@ async function apiCount(origin, collection, { get, allowPrivate }) {
   return n
 }
 
-// Run in the page: hide cookie and consent banners (fixed or sticky, not the header) and the
-// configured masks, then report the document height and where each h1–h3 is.
-const PREPARE = (masks) => {
-  const banner = /cookie|consent|informasjonskapsl|samtykke|gdpr/i
-  const known = ['#CybotCookiebotDialog', '#onetrust-consent-sdk', '#usercentrics-root', '.cc-window', '#cookie-law-info-bar', '.cky-consent-container', '#cmplz-cookiebanner-container', '#moove_gdpr_cookie_info_bar']
-  for (const el of document.querySelectorAll('body *')) {
-    const pos = getComputedStyle(el).position
-    if ((pos === 'fixed' || pos === 'sticky') && el.tagName !== 'HEADER' && !el.querySelector('nav')) {
-      const text = `${el.id} ${el.getAttribute('class') ?? ''} ${el.getAttribute('aria-label') ?? ''} ${(el.textContent ?? '').slice(0, 400)}`
-      if (banner.test(text)) el.style.setProperty('display', 'none', 'important')
-    }
-  }
-  for (const sel of [...known, ...masks]) {
-    try { for (const el of document.querySelectorAll(sel)) el.style.setProperty('visibility', 'hidden', 'important') } catch {}
-  }
-  const height = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0)
-  const boxes = [...document.querySelectorAll('h1, h2, h3')]
-    .filter((h) => h.getClientRects().length)
-    .map((h) => ({ text: (h.textContent ?? '').trim().slice(0, 200), y: h.getBoundingClientRect().top + scrollY }))
-    .filter((b) => b.text)
-  return { height, boxes }
-}
-
-/** One full-page screenshot with animations off, lazy images loaded and banners hidden. */
-async function capture(browser, url, viewport, file, { guard, timeoutMs, masks }) {
-  return withGuardedPage(browser, viewport, { guard, timeoutMs }, async (page) => {
-    await page.goto(url, { waitUntil: 'load' })
-    await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}' })
-    // Scroll through once so lazy images load, then back to the top.
-    await page.evaluate(async () => {
-      for (let y = 0; y < Math.min(document.documentElement.scrollHeight, 8000); y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)) }
-      scrollTo(0, 0)
-    })
-    await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
-    await page.evaluate(() => document.fonts?.ready)
-    const { height, boxes } = await page.evaluate(PREPARE, masks)
-    const h = Math.max(1, Math.min(height, MAX_HEIGHT))
-    await page.screenshot({ path: file, fullPage: true, animations: 'disabled', clip: { x: 0, y: 0, width: viewport.width, height: h } })
-    return { boxes, truncated: height > MAX_HEIGHT }
-  })
-}
-
 /** Pages to screenshot: the home page and up to 3 examples per template, or every page. */
 function shotPaths(extracted, home, { allPages, maxShots }) {
   const paths = allPages ? extracted.pages.map((p) => p.path) : [home, ...extracted.templates.flatMap((t) => t.examples.slice(0, 3).map((u) => new URL(u).pathname))]
@@ -221,9 +188,11 @@ function shotPaths(extracted, home, { allPages, maxShots }) {
 
 /**
  * @param {string} out a crawl folder after extract (extract.json, inventory.json, urls.json)
- * @param {{ newBase: string, allowPrivate?: boolean, allPages?: boolean, maxShots?: number, budgetMs?: number, log?: (s: string) => void, get?: typeof netGet, launchBrowser?: Function, lookup?: Function }} opts
+ * fresh: take every screenshot again instead of using the ones in qc.cache.json. triage: ask Claude
+ * about each failing screenshot ({ model } for the Anthropic API, { ask } for a stand-in).
+ * @param {{ newBase: string, allowPrivate?: boolean, allPages?: boolean, maxShots?: number, budgetMs?: number, fresh?: boolean, triage?: { model?: string, ask?: Function } | null, settleMs?: number, log?: (s: string) => void, get?: typeof netGet, launchBrowser?: Function, lookup?: Function }} opts
  */
-export async function qc(out, { newBase, allowPrivate = false, allPages = false, maxShots = 40, budgetMs = 20 * 60_000, log = () => {}, get = netGet, launchBrowser = defaultLaunch, lookup }) {
+export async function qc(out, { newBase, allowPrivate = false, allPages = false, maxShots = 40, budgetMs = 20 * 60_000, fresh = false, triage = null, settleMs, log = () => {}, get = netGet, launchBrowser = defaultLaunch, lookup }) {
   const deadline = Date.now() + budgetMs
   const over = () => Date.now() >= deadline
   const exFile = path.join(out, 'extract.json')
@@ -255,7 +224,7 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
       const fresh = extractPage(html, base.new)
       const scored = scorePage(p, fresh, { thresholds, moved, dead, oldOrigin, newOrigin, expectedPath: pathOf(base.new) })
       log(`content ${p.path}: ${scored.problems.length ? scored.problems.map((x) => x.kind).join(', ') : 'ok'}`)
-      return { ...base, ...scored, fresh }
+      return { ...base, ...scored, fresh, fingerprint: fingerprint(html) }
     } catch (e) {
       return { ...base, problems: [{ kind: 'missing', detail: reason(e) }] }
     }
@@ -315,43 +284,75 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
   }
   site.problems = applyAccepted(site.problems, '*', accepted)
 
-  // 4. Screenshots, old and new, scored pixel by pixel.
+  // 4. Screenshots, old and new, scored pixel by pixel, a few pages at a time. Captures in
+  // qc.cache.json are used again: the old site's (--fresh takes them anew), and a new page's while
+  // its HTML is the same; so are the scores of a pair already compared.
   const styleFile = path.join(out, 'style.json')
   const design = fs.existsSync(styleFile) ? readJson(styleFile) : null
   if (!design) notes.push('The design was not compared: run style on the old site first, then qc again.')
   const byPath = new Map(pages.map((p) => [p.path, p]))
   const homePath = new URL(inventory.source).pathname
   const wanted = shotPaths(extracted, homePath, { allPages, maxShots }).map((p) => byPath.get(p)).filter((p) => p?.fresh)
+  const cache = readCache(out)
+  const maskKey = { old: hash(JSON.stringify(masks.old)), new: hash(JSON.stringify(masks.new)) }
+  const reused = { old: 0, new: 0 }
+  const unloaded = { old: 0, new: 0 }
+  const findings = []
   let shotsDone = 0
+  let stopped = false
   if (!over() && wanted.length) {
     const opened = await openBrowser({ origin: newOrigin, allowPrivate, launchBrowser, lookup })
     if (opened.skipped) notes.push(`${opened.skipped} Visual parity was not checked, so qc cannot pass.`)
     else {
-      const dir = path.join(out, 'shots', 'qc')
-      fs.mkdirSync(dir, { recursive: true })
+      fs.mkdirSync(path.join(out, 'shots', 'qc'), { recursive: true })
       const used = new Set()
+      const named = wanted.map((page) => ({ page, name: slug(page.path, used) }))
+      // One side's capture: the kept one when it was taken the same way, else a new one (kept when complete).
+      const shoot = async (side, key, same, url, viewport, file, opts) => {
+        const had = !fresh && kept(cache, side, key, same, out)
+        if (had) { reused[side]++; return { ...had, transient: [] } }
+        log(`screenshots ${url} (${viewport.width}px)`)
+        const got = await captureSettled(opened.browser, url, viewport, path.join(out, file), opts, TRIES[side])
+        const entry = { ...same, at: Date.now(), boxes: got.boxes, truncated: got.truncated, broken: got.broken, ...(got.a11y ? { a11y: got.a11y } : {}) }
+        if (got.transient.length) { delete cache[side][key]; unloaded[side]++ } else cache[side][key] = entry
+        return { ...entry, transient: got.transient }
+      }
       try {
-        shots: for (const page of wanted) {
-          const name = slug(page.path, used)
+        await pool(named, async ({ page, name }) => {
+          if (stopped) return
           page.visual = {}
+          const brokenNew = new Set()
           for (const [vp, viewport] of VIEWPORTS) {
-            if (over()) { notes.push(`Screenshots stopped at the time budget after ${shotsDone} pages.`); break shots }
-            log(`screenshots ${page.path} (${vp})`)
+            if (over()) { stopped = true; return }
             const files = { old: `shots/qc/${name}-${vp}-old.png`, new: `shots/qc/${name}-${vp}-new.png`, diff: `shots/qc/${name}-${vp}-diff.png` }
             try {
-              const opts = { guard: opened.guard, timeoutMs: Math.min(PAGE_TIMEOUT_MS, deadline - Date.now()) }
-              const a = await capture(opened.browser, page.old, viewport, path.join(out, files.old), { ...opts, masks: masks.old })
-              const b = await capture(opened.browser, page.new, viewport, path.join(out, files.new), { ...opts, masks: masks.new })
-              const v = visualScore(fs.readFileSync(path.join(out, files.old)), fs.readFileSync(path.join(out, files.new)), { oldBoxes: a.boxes, newBoxes: b.boxes })
-              fs.writeFileSync(path.join(out, files.diff), v.diff)
-              page.visual[vp] = { similarity: v.similarity, ...files, truncated: a.truncated || b.truncated }
-              if (v.similarity < thresholds.visual) page.problems.push({ kind: `visual-${vp}`, detail: `${pct(v.similarity)} of the pixels match (needs ${pct(thresholds.visual)})` })
+              const opts = { guard: opened.guard, timeoutMs: Math.min(PAGE_TIMEOUT_MS, deadline - Date.now()), settleMs }
+              const a = await shoot('old', `${vp} ${page.old}`, { masks: maskKey.old, file: files.old }, page.old, viewport, files.old, { ...opts, masks: masks.old })
+              const newKey = `${vp} ${page.new}`
+              const b = await shoot('new', newKey, { fingerprint: page.fingerprint, masks: maskKey.new, file: files.new }, page.new, viewport, files.new, { ...opts, masks: masks.new, a11y: true })
+              let v = b.score?.against === a.at && fs.existsSync(path.join(out, files.diff)) ? b.score : null
+              if (!v) {
+                const s = visualScore(fs.readFileSync(path.join(out, files.old)), fs.readFileSync(path.join(out, files.new)), { oldBoxes: a.boxes, newBoxes: b.boxes })
+                fs.writeFileSync(path.join(out, files.diff), s.diff)
+                v = { against: a.at, similarity: s.similarity, bands: s.bands.slice(0, 3) }
+                if (cache.new[newKey]?.at === b.at && !a.transient.length) cache.new[newKey].score = v
+              }
+              page.visual[vp] = { similarity: v.similarity, ...files, truncated: a.truncated || b.truncated, bands: v.bands }
+              if (b.a11y?.length) findings.push({ path: page.path, a11y: b.a11y })
+              for (const u of b.broken ?? []) brokenNew.add(u)
+              if (v.similarity < thresholds.visual) {
+                const least = v.bands.filter((x) => x.similarity < thresholds.visual).slice(0, 2).map((x) => `«${x.label}» ${pct(x.similarity)}`)
+                const late = (list, where, tries) => (list.length ? `; ${list.length} picture${list.length === 1 ? '' : 's'} on the ${where} page did not load in ${tries} tries (${list[0]}): run qc again` : '')
+                page.problems.push({ kind: `visual-${vp}`, detail: `${pct(v.similarity)} of the pixels match (needs ${pct(thresholds.visual)})${least.length ? `; least alike: ${least.join(', ')}` : ''}${late(a.transient, 'old', TRIES.old)}${late(b.transient, 'new', TRIES.new)}` })
+              }
             } catch (e) {
               page.problems.push({ kind: `visual-${vp}`, detail: `screenshot failed: ${String(e.message).split('\n')[0]}` })
             }
           }
+          if (brokenNew.size) page.problems.push({ kind: 'images', detail: `${brokenNew.size} picture${brokenNew.size === 1 ? '' : 's'} the new site refuses (4xx): ${[...brokenNew].slice(0, 5).join(', ')}` })
           shotsDone++
-        }
+        })
+        if (stopped) notes.push(`Screenshots stopped at the time budget after ${shotsDone} pages; the ones taken are kept for the next round.`)
         // 4b. The design: the probe `style` ran on the old site, now on the same pages of the new one.
         if (design && !over()) {
           const fresh = []
@@ -369,9 +370,41 @@ export async function qc(out, { newBase, allowPrivate = false, allPages = false,
     }
   }
   if (shotsDone < wanted.length && !notes.some((n) => n.startsWith('Screenshots stopped'))) notes.push(`Screenshots taken for ${shotsDone} of ${wanted.length} pages.`)
+  writeCache(out, cache)
+  if (reused.old || reused.new) notes.push(`Used ${reused.old} old-site and ${reused.new} new-site screenshots from earlier rounds (qc.cache.json); --fresh takes them all again.`)
+  if (unloaded.old || unloaded.new) notes.push(`Pictures did not load in ${unloaded.old} old-site and ${unloaded.new} new-site screenshots, even after more tries: those were not kept, and the next round takes them again.`)
+  if (shotsDone) {
+    site.problems.push(...applyAccepted(a11yProblems(findings), '*', accepted))
+    notes.push(`Accessibility (axe-core, WCAG 2.1 AA, serious and critical) was checked on the ${shotsDone} screenshotted pages of the new site.`)
+  }
+
+  // 4c. --triage: Claude's view of each failing screenshot's least alike band. Advice for whoever
+  // reviews the report; it changes no score.
+  if (triage && !over()) {
+    const items = pages
+      .flatMap((p) => Object.entries(p.visual ?? {}).filter(([, v]) => v.similarity < thresholds.visual && v.bands?.length).map(([vp, v]) => ({ page: p, vp, v })))
+      .sort((x, y) => x.v.similarity - y.v.similarity)
+      .map(({ page, vp, v }) => ({ id: `${page.path} (${vp})`, page, vp, label: v.bands[0].label, old: { file: path.join(out, v.old), from: v.bands[0].old[0], to: v.bands[0].old[1] }, new: { file: path.join(out, v.new), from: v.bands[0].new[0], to: v.bands[0].new[1] } }))
+    if (items.length) {
+      const model = triage.model ?? TRIAGE_MODEL
+      try {
+        const t = await triageShots(items, triage.ask ?? (await claudeModel(model)), { log })
+        for (const item of items) {
+          const r = t.results.get(item.id)
+          if (!r) continue
+          item.page.visual[item.vp].triage = r
+          const problem = item.page.problems.find((x) => x.kind === `visual-${item.vp}`)
+          if (problem) problem.detail += `; Claude: ${r.verdict}, ${r.reason}`
+        }
+        site.triage = { model, calls: t.calls, tokens: t.tokens }
+        notes.push(`Claude (${model}) looked at ${t.results.size} of ${items.length} failing screenshots: ${t.tokens.input} input and ${t.tokens.output} output tokens.`)
+        for (const e of t.errors) notes.push(`Triage: ${e}`)
+      } catch (e) { notes.push(`Triage skipped: ${reason(e)}`) }
+    }
+  }
 
   // 5. Accepted differences, the verdict, and the reports.
-  for (const p of pages) { p.problems = applyAccepted(p.problems, p.path, accepted); delete p.fresh; delete p.pictures }
+  for (const p of pages) { p.problems = applyAccepted(p.problems, p.path, accepted); delete p.fresh; delete p.pictures; delete p.fingerprint }
   const open = (list) => list.filter((x) => !x.accepted)
   for (const p of pages) p.pass = !p.unchecked && open(p.problems).length === 0
   const complete = resolved.length === extracted.pages.length && !pages.some((p) => p.unchecked) && shotsDone === wanted.length && wanted.length > 0

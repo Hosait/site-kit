@@ -39,8 +39,10 @@ const HELP = `site-builder <command> [options]
   report        Write report.md: technology, tracking, templates, quick checks, enhancements
   compare       Check every old URL and document on the new site and take old/new screenshots side by side
   qc            The parity gate: every old page's text, headings, images, links and meta on the new
-                site, the menu, footer and counts, and old/new screenshots scored pixel by pixel
-                (writes qc.json, qc.md, qc.html; exits 1 unless it passes)
+                site, the menu, footer and counts, old/new screenshots scored pixel by pixel, and the
+                new pages' accessibility (writes qc.json, qc.md, qc.html; exits 1 unless it passes).
+                Run it again in the same folder: screenshots that cannot have changed are kept
+                (qc.cache.json), so each round takes only what did
   learn         The move report for Hosait: where Site Kit fell short on this site (open and accepted qc
                 differences, gaps, sections the map rules got wrong, the site's own CSS and blocks).
                 Writes learn.json and learn.md; with --send, posts learn.json to Hosait, only when
@@ -62,7 +64,11 @@ Options:
   --schema-dir <dir> For map: the kit's schema folder (default schema)
   --default-locale   For map: the site's default language (default: the first in the plan schema)
   --all-pages        For qc: screenshot every page, not the home page and 3 per template
-  --max-shots <n>    For qc: at most this many pages screenshotted (default 40)
+  --max-shots <n>    For qc: at most this many pages screenshotted (default 40, none with --all-pages)
+  --fresh            For qc: take every screenshot again, none from earlier rounds
+  --triage           For qc: Claude names what kind of difference each failing screenshot shows
+                     (at most 20 a run; needs \`ant auth login\` or ANTHROPIC_API_KEY, and costs a little)
+  --triage-model <m> For qc --triage: the Claude model (default claude-haiku-5-5)
   --repo <dir>       For learn: the Site Kit repository of the site (default .)
   --send             For learn: send the report to Hosait (needs the customer's yes in intake.json)
   --to <url>         For learn --send: the collector's address
@@ -164,7 +170,9 @@ ${r.class.toUpperCase()}: ${r.counts.pagesRead} pages read → ${path.join(out, 
     const newBase = flag('--new')
     if (!out || !fs.existsSync(path.join(out, 'extract.json'))) usage('qc needs --out <dir> pointing at a crawl folder after extract')
     if (!isHttp(newBase)) usage('qc needs --new <http(s) address of the new site>')
-    const r = await qc(out, { newBase, allowPrivate: has('--allow-private'), allPages: has('--all-pages'), maxShots: positive('--max-shots', 40, true), budgetMs: positive('--budget', 20) * 60_000, log: (s) => console.log(s) })
+    const triage = has('--triage') ? { model: flag('--triage-model') } : null
+    if (triage && has('--triage-model') && !/^claude-[a-z0-9.-]+$/.test(triage.model ?? '')) usage('--triage-model needs a Claude model id, such as claude-haiku-5-5')
+    const r = await qc(out, { newBase, allowPrivate: has('--allow-private'), allPages: has('--all-pages'), maxShots: positive('--max-shots', has('--all-pages') ? Infinity : 40, true), budgetMs: positive('--budget', 20) * 60_000, fresh: has('--fresh'), triage, log: (s) => console.log(s) })
     console.log(`\n${r.pass ? 'PASSED' : 'NOT PASSED'}: ${r.summary.passing} of ${r.summary.pages} pages pass; ${r.summary.screenshotted} compared pixel by pixel.`)
     for (const n of r.notes) console.log('note: ' + n)
     console.log(`→ ${path.join(out, 'qc.md')}`)
