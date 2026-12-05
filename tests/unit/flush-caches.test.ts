@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-import { flushAllCaches } from '../../src/lib/revalidate'
+import { CONTENT_HEALTH_TAG, flushAllCaches } from '../../src/lib/revalidate'
 import { SITE_KEYS } from '../../src/lib/sites'
 
 // With the 'max' profile the next visitor is served the page that was cached before (a 404 for a
@@ -23,6 +23,8 @@ test('flushing the caches expires every content tag and site tag at once, and th
     for (const s of SITE_KEYS) assert.ok(names.includes(`${c}:${s}`), `${c}:${s}`)
   }
   for (const s of SITE_KEYS) assert.ok(names.includes(`site:${s}`), `site:${s}`)
+  // The dashboard's link checks: an import can break or mend links too.
+  assert.ok(names.includes(CONTENT_HEALTH_TAG), CONTENT_HEALTH_TAG)
   assert.deepEqual(paths, [['/', 'layout']])
 })
 

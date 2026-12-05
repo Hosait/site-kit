@@ -14,10 +14,17 @@ export function tagsFor(collection: string, site?: string | null): string[] {
   return tags
 }
 
-function revalidate(tags: string[]) {
+/**
+ * Lenkesjekkene på forsiden i admin (src/components/admin/dashboard/Widgets.tsx) caches under denne taggen.
+ * Enhver endring kan ødelegge eller reparere en lenke, også i et utkast, og den som nettopp har rettet en
+ * lenke, skal se den rettet: taggen utløper derfor med en gang i stedet for å vise det gamle svaret først.
+ */
+export const CONTENT_HEALTH_TAG = 'content-health'
+
+function revalidate(tags: string[], profile: string | { expire: number } = 'max') {
   for (const tag of tags) {
     try {
-      revalidateTag(tag, 'max')
+      revalidateTag(tag, profile)
     } catch {
       // Utenfor Next-runtime (skript, migrering) finnes ingen cache å tømme.
     }
@@ -26,6 +33,7 @@ function revalidate(tags: string[]) {
 
 export const revalidateDoc: CollectionAfterChangeHook = ({ doc, previousDoc, collection, req }) => {
   if (req.context.disableRevalidate) return doc
+  revalidate([CONTENT_HEALTH_TAG], { expire: 0 })
   const changedVisibility = doc._status === 'published' || previousDoc?._status === 'published'
   if (doc._status === undefined || changedVisibility) {
     revalidate(tagsFor(collection.slug, doc.site))
@@ -35,7 +43,9 @@ export const revalidateDoc: CollectionAfterChangeHook = ({ doc, previousDoc, col
 }
 
 export const revalidateDocDelete: CollectionAfterDeleteHook = ({ doc, collection, req }) => {
-  if (!req.context.disableRevalidate) revalidate(tagsFor(collection.slug, doc?.site))
+  if (req.context.disableRevalidate) return doc
+  revalidate([CONTENT_HEALTH_TAG], { expire: 0 })
+  revalidate(tagsFor(collection.slug, doc?.site))
   return doc
 }
 
@@ -56,5 +66,6 @@ export function flushAllCaches(
     for (const s of SITE_KEYS) revalidate(`${c}:${s}`, now)
   }
   for (const s of SITE_KEYS) revalidate(`site:${s}`, now)
+  revalidate(CONTENT_HEALTH_TAG, now)
   revalidateLayout('/', 'layout')
 }
