@@ -95,13 +95,20 @@ export function richHtml($, els, { oldOrigin } = {}) {
   return clean(host.html())
 }
 
-/** A hero's small text above the h1 (eyebrow) and its lead below it. */
+/**
+ * A hero's small text above the h1 (eyebrow) and its lead below it. The small text can be a link of
+ * its own (a case study's «Case studies» leading to the list): eyebrowHref is where it leads. A
+ * button or a back link («← All videos») is no small text.
+ */
 function heroTexts($, $all) {
-  const nodes = $all.find('h1, p').toArray()
+  const label = (n) => n.tagName !== 'a' || (!$(n).closest('p').length && !/\b(btn|button|cta)\b/i.test(String($(n).attr('class') ?? '')) && !/^[←‹«<]/.test(txt($, n)))
+  const nodes = $all.find('h1, p, a').toArray().filter(label)
   const h1 = nodes.findIndex((n) => n.tagName === 'h1')
-  const before = nodes.slice(0, h1).map((n) => txt($, n)).filter((t) => t && t.length <= 60).at(-1)
-  const after = nodes.slice(h1 + 1).map((n) => txt($, n)).find((t) => t.length > 0)
-  return { ...(before ? { eyebrow: before } : {}), ...(after ? { text: after } : {}) }
+  const before = nodes.slice(0, h1).filter((n) => { const t = txt($, n); return t && t.length <= 60 }).at(-1)
+  const after = nodes.slice(h1 + 1).filter((n) => n.tagName === 'p').map((n) => txt($, n)).find((t) => t.length > 0)
+  const link = !before ? null : before.tagName === 'a' ? $(before) : $(before).closest('a[href]').length ? $(before).closest('a[href]') : $(before).find('a[href]').filter((_, a) => txt($, a) === txt($, before)).first()
+  const href = link?.attr('href')
+  return { ...(before ? { eyebrow: txt($, before) } : {}), ...(href ? { eyebrowHref: href } : {}), ...(after ? { text: after } : {}) }
 }
 
 /** A description list's label and value pairs (dt and the dd after it). */
@@ -221,10 +228,13 @@ export function classify($, section, ctx) {
     const pictureFirst = media && $all.find('img, h1').toArray()[0] === imgs[0] && ctx.has('facts', ['look'])
     // Label and value pairs at the top (a case's client, country, year) follow the hero as a row of facts.
     const facts = ctx.has('facts', ['items']) ? factsOf($, $all.find('dl').first()) : []
+    const { eyebrowHref, ...texts } = heroTexts($, $all)
+    const eyebrowLink = eyebrowHref && ctx.has('hero', ['eyebrowLink']) ? ctx.link(eyebrowHref, '') : null
+    if (eyebrowLink) delete eyebrowLink.label
     return {
       block: {
         blockType: 'hero', variant: media ? (ctx.backgroundImage ? 'image' : pictureFirst ? 'aside' : 'split') : (ctx.displayPx ?? 0) >= 80 && hasLooks(ctx) ? 'wordmark' : 'text', heading: firstText($, $all, 'h1'),
-        ...heroTexts($, $all), ...(media ? { media: { $media: media } } : {}),
+        ...texts, ...(eyebrowLink ? { eyebrowLink } : {}), ...(media ? { media: { $media: media } } : {}),
         ...(links.length ? { links: links.map((a) => ({ link: ctx.link($(a).attr('href'), txt($, $(a))) })) } : {}),
       },
       ...(facts.length >= 2 ? { after: [withLook({ blockType: 'facts', items: facts }, 'row', ctx)] } : {}),

@@ -15,6 +15,8 @@
   "Stort navnetrekk (ordmerke), bilde under": "Large brand mark (wordmark), image below",
   "Liten tekst over overskriften": "Small text above the heading",
   "Uthevet del av den lille teksten": "Highlighted part of the small text",
+  "Lenke på den lille teksten": "Link on the small text",
+  "Valgfritt: den lille teksten blir en lenke hit.": "Optional: the small text links here.",
   "Vises i blått, f.eks. «WE BUILD A BRIGHTER».": "Shown in blue, e.g. «WE BUILD A BRIGHTER».",
   "Overskrift": "Heading",
   "Ingress": "Intro",

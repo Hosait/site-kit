@@ -7,10 +7,12 @@ type LinkOptions = {
   label?: string
   required?: boolean
   appearance?: boolean
+  /** false: no text field of its own (the link wraps text the block already has). */
+  withLabel?: boolean
 }
 
 /** Lenke til en side/artikkel (også på et annet av våre nettsteder) eller en fri URL. */
-export const link = ({ name = 'link', label, required = true, appearance = true }: LinkOptions = {}): GroupField => ({
+export const link = ({ name = 'link', label, required = true, appearance = true, withLabel = true }: LinkOptions = {}): GroupField => ({
   name,
   label,
   type: 'group',
@@ -56,7 +58,7 @@ export const link = ({ name = 'link', label, required = true, appearance = true 
           required,
           admin: { width: '50%', condition: (_, s) => s?.type === 'custom' },
         },
-        { name: 'label', type: 'text', label: 'Tekst', admin: { width: '50%' } },
+        ...(withLabel ? ([{ name: 'label', type: 'text', label: 'Tekst', admin: { width: '50%' } }] as Field[]) : []),
       ],
     },
     ...(appearance
