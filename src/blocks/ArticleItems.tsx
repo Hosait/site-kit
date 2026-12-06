@@ -111,7 +111,7 @@ export function ArticleItems({ docs, look, site, locale, head = true }: Props) {
     // Each picture whole at its own shape (portraits stay portraits), centred in its column and as
     // wide as the column until it is 34rem tall. Title and «Read more» a little smaller than the text.
     return (
-      <ul className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14">
+      <ul className="article-gallery grid gap-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14">
         {docs.map((a) => (
           <li key={a.id} className="group relative flex flex-col text-[0.92em] leading-[1.2]">
             {pic(a) && (

@@ -100,6 +100,12 @@ async function formsWithSubmissions(payload: Payload): Promise<Set<number>> {
 /** On an update, a field the plan no longer has is cleared rather than kept. */
 const cleared = (data: object) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === undefined ? null : v]))
 
+/** Payload's refusal of a file name that another document of the collection already has. */
+function filenameTaken(e: unknown): boolean {
+  const errors = (e as { data?: { errors?: { path?: string }[] } } | null)?.data?.errors
+  return Array.isArray(errors) && errors.some((x) => x.path === 'filename')
+}
+
 export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportOptions): Promise<ImportResult> {
   // Checked before anything is written.
   const missing = findMissingRefs(plan)
@@ -211,11 +217,18 @@ export async function importPlan(payload: Payload, plan: SitePlan, opts: ImportO
       } else {
         file = { filePath: localFiles.get(source) ?? (await resolveLocalFile(baseDir, source)) }
       }
-      const doc =
-        d.status === 'new'
-          ? await payload.create({ collection, data: data as never, ...file, locale: DEFAULT_LOCALE, context: { ...ctx } })
-          : await payload.update({ collection, id: d.id!, data: cleared(data) as never, ...file, overwriteExistingFiles: true, locale: DEFAULT_LOCALE, context: { ...ctx } })
-      return wrote(collection, doc as { id: number })
+      if (d.status === 'new') return wrote(collection, (await payload.create({ collection, data: data as never, ...file, locale: DEFAULT_LOCALE, context: { ...ctx } })) as { id: number })
+      const update = (overwriteExistingFiles: boolean) =>
+        payload.update({ collection, id: d.id!, data: cleared(data) as never, ...file, overwriteExistingFiles, locale: DEFAULT_LOCALE, context: { ...ctx } })
+      // Overwriting keeps the file's own name. Two items can come from files of the same name (a list
+      // picture and the story's own, say), and when another document holds that name Payload refuses
+      // it: then the file is uploaded under a free name instead.
+      try {
+        return wrote(collection, (await update(true)) as { id: number })
+      } catch (e) {
+        if (!filenameTaken(e)) throw e
+        return wrote(collection, (await update(false)) as { id: number })
+      }
     }
 
     async function localized(collection: string, id: number, item: Record<string, unknown>, fields: string[], resolve = false) {
