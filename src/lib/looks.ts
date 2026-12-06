@@ -8,7 +8,7 @@ export const LOOKS = {
   articleFeed: ['cards', 'list', 'editorial', 'featured', 'row', 'table', 'gallery'],
   logoWall: ['row', 'tiles'],
   cards: ['photo', 'logo'],
-  imageGrid: ['photos', 'icons'],
+  imageGrid: ['photos', 'square', 'icons'],
   facts: ['box', 'row'],
   childPages: ['cards', 'list'],
 } as const
@@ -23,7 +23,7 @@ export const LOOK_LABELS: Record<LookBlock, Record<string, string>> = {
   articleFeed: { cards: 'Kort med bilde', list: 'Liste uten bilder', editorial: 'To spalter, forskjøvet', featured: 'Én stor sak, resten ved siden av', row: 'Fire på rad', table: 'Tabell med dato og tittel', gallery: 'Tre på rad, hele bildet, uten dato' },
   logoWall: { row: 'Logoer på rad', tiles: 'Grå logoer på fliser' },
   cards: { photo: 'Bildet fyller toppen', logo: 'Hele bildet vises (logoer)' },
-  imageGrid: { photos: 'Bilder i samme form', icons: 'Hele bildet, flere på rad også på mobil (ikoner)' },
+  imageGrid: { photos: 'Bilder i samme form', square: 'Kvadratiske bilder', icons: 'Hele bildet, flere på rad også på mobil (ikoner)' },
   facts: { box: 'Fakta i en boks', row: 'Fakta på én linje, uten boks' },
   childPages: { cards: 'Kort med bilde', list: 'Liste med lenker, uten bilder' },
 }

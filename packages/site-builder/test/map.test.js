@@ -49,6 +49,9 @@ test('the kit blocks and their fields come from blocks.schema.json', () => {
   // A list's item fields too, as «list.field»: whether a grid's pictures take a link.
   const grid = kitBlocks({ definitions: { ImageGridBlock: { properties: { blockType: { const: 'imageGrid' }, images: { type: ['array', 'null'], items: { properties: { image: {}, link: {} } } } } } } })
   assert.ok(grid.get('imageGrid').has('images.link'))
+  // A select's choices, as «field=value»: whether the kit has the grid's square look.
+  const looks = kitBlocks({ definitions: { ImageGridBlock: { properties: { blockType: { const: 'imageGrid' }, look: { type: ['string', 'null'], enum: ['auto', 'photos', 'square', null] } } } } })
+  assert.ok(looks.get('imageGrid').has('look=square') && !looks.get('imageGrid').has('look=icons'))
 })
 
 test('a measured section gets the nearest spacing step and a background', () => {

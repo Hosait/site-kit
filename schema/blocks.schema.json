@@ -1583,6 +1583,7 @@
               ],
               "enum": [
                 "photos",
+                "square",
                 "icons"
               ]
             },
@@ -14053,6 +14054,7 @@
           "enum": [
             "auto",
             "photos",
+            "square",
             "icons"
           ]
         },

@@ -90,6 +90,19 @@ test('a list of documents, images only, and an article list', () => {
   assert.deepEqual(feed.block, { blockType: 'articleFeed', kind: 'all', limit: 2 })
 })
 
+test('a grid whose pictures are all square keeps that shape, in a kit with the square look', () => {
+  const square = ctx({ has: (slug, fields = []) => slug === 'imageGrid' && fields.every((f) => ['look', 'look=square'].includes(f)) })
+  // Sizes from the attributes, or from an image CDN's w and h (a lazy picture's data-src).
+  const attrs = '<div><figure class="g"><img src="/a.jpg" width="900" height="900"></figure><figure class="g"><img src="/b.jpg" width="600" height="600"></figure></div>'
+  assert.equal(one(attrs, square).block.look, 'square')
+  const cdn = '<div><div class="g"><img data-src="https://cdn.example/a.png?rect=0,175,1400,1400&w=900&h=900"></div><div class="g"><img data-src="https://cdn.example/b.png?w=900&h=900"></div><div class="g"><img data-src="https://cdn.example/c.png?w=900&h=900"></div></div>'
+  assert.equal(one(cdn, square).block.look, 'square')
+  // One picture of another shape, a picture without a size, or a kit without the look: no look.
+  assert.equal(one(attrs.replace('height="600"', 'height="400"'), square).block.look, undefined)
+  assert.equal(one(attrs.replace(' width="600" height="600"', ''), square).block.look, undefined)
+  assert.equal(one(attrs, ctx({ has: (slug, fields = []) => slug === 'imageGrid' && fields.every((f) => f === 'look') })).block.look, undefined)
+})
+
 test('a picture in a grid keeps the link around it, in a kit whose grid pictures take one', () => {
   const html = '<div><div class="g"><a href="https://www.un.org/sdg/1/" target="_blank"><img src="/1.png" alt="No poverty"></a></div><div class="g"><a href="/goals/2"><img src="/2.png"></a></div><div class="g"><img src="/3.png" alt="Three"></div></div>'
   const linking = ctx({ has: (slug, fields = []) => slug === 'imageGrid' && fields.every((f) => f === 'images.link') })

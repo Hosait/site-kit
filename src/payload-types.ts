@@ -791,7 +791,7 @@ export interface ImageGridBlock {
   /**
    * «Site default» follows the choice for the whole site.
    */
-  look?: ('auto' | 'photos' | 'icons') | null;
+  look?: ('auto' | 'photos' | 'square' | 'icons') | null;
   section?: SectionSettings;
   id?: string | null;
   blockName?: string | null;
@@ -5187,7 +5187,7 @@ export interface Appearance {
     /**
      * Empty: the kit default.
      */
-    imageGrid?: ('photos' | 'icons') | null;
+    imageGrid?: ('photos' | 'square' | 'icons') | null;
     /**
      * Empty: the kit default.
      */

@@ -62,6 +62,8 @@ export function kitBlocks(schema) {
     const fields = new Set(Object.keys(def.properties))
     // A list's item fields too, as «list.field» (whether a grid's pictures take a link).
     for (const [name, f] of Object.entries(def.properties)) for (const sub of Object.keys(f?.items?.properties ?? {})) fields.add(`${name}.${sub}`)
+    // A select's choices too, as «field=value» (whether the kit has a grid's square look).
+    for (const [name, f] of Object.entries(def.properties)) for (const v of f?.enum ?? []) if (typeof v === 'string') fields.add(`${name}=${v}`)
     out.set(slug, fields)
   }
   return out

@@ -193,6 +193,20 @@ const gridLink = ($, el, ctx) => {
 }
 /** An image's address; a lazy image keeps it in data-src. */
 const srcOf = (i) => i.attribs?.src || i.attribs?.['data-src'] || ''
+/** A picture's width over height: its attributes, else an image CDN's w and h in the address. */
+const ratioOf = (i) => {
+  const w = Number(i?.attribs?.width), h = Number(i?.attribs?.height)
+  if (w > 0 && h > 0) return w / h
+  try {
+    const u = new URL(srcOf(i ?? {}), 'https://x.invalid')
+    const [uw, uh] = [Number(u.searchParams.get('w')), Number(u.searchParams.get('h'))]
+    return uw > 0 && uh > 0 ? uw / uh : null
+  } catch {
+    return null
+  }
+}
+/** A grid of photos that are all square keeps that shape, in a kit with the square look. */
+const squareGrid = (imgs, ctx) => (imgs.length && ctx.has('imageGrid', ['look=square']) && imgs.every((i) => Math.abs((ratioOf(i) ?? 0) - 1) < 0.03) ? 'square' : null)
 /** YouTube's picture of a video, shown until a click loads the player. */
 const YT_THUMB = /^https?:\/\/(?:i\d?\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/([\w-]{11})\//
 const TAG_LINK = 'a[href*="/tag/"], a[rel~="tag"]'
@@ -329,7 +343,7 @@ export function classify($, section, ctx) {
       if (blockType === 'logoWall') return { block: withLook({ blockType, ...(head ? { heading: head } : {}), logos: items.map((it) => ({ image: { $media: mediaRef(img($, it)) } })) }, lookFor('logoWall', ctx.items), ctx), confidence: 0.8, why: 'a row of logos' }
       // In a column, two or three across: four pictures make two rows of two, six two rows of three.
       const across = ctx.inColumn ? (items.length % 3 === 0 ? 3 : 2) : Math.min(4, Math.max(2, items.length))
-      return { block: withLook({ blockType: 'imageGrid', ...(head ? { heading: head } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}), ...gridLink($, it, ctx) } }) }, lookFor('imageGrid', ctx.items), ctx), confidence: 0.8, why: 'images only' }
+      return { block: withLook({ blockType: 'imageGrid', ...(head ? { heading: head } : {}), columns: String(across), images: items.map((it) => { const c = txt($, $(it).find('figcaption')); return { image: { $media: mediaRef(img($, it)) }, ...(c ? { caption: c } : {}), ...gridLink($, it, ctx) } }) }, lookFor('imageGrid', ctx.items) ?? squareGrid(items.map((it) => $(it).find('img')[0]), ctx), ctx), confidence: 0.8, why: 'images only' }
     }
     // Cards are alike: each starts its text with the same heading level.
     if (items.every((it) => $(it).find('h2, h3, h4').length && txt($, $(it)).length < 600) && new Set(items.map((it) => $(it).find('h2, h3, h4')[0].tagName)).size === 1) {
@@ -379,7 +393,7 @@ export function classify($, section, ctx) {
   const textLen = text.length
   const captionLen = txt($, $all.find('figcaption')).length
   if (imgs.length >= 2 && textLen - captionLen < imgs.length * 60) {
-    return { block: { blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(Math.min(4, imgs.length)), images: imgs.map((i) => { const c = txt($, $(i).closest('figure').find('figcaption')); return { image: { $media: mediaRef(i) }, ...(c ? { caption: c } : {}), ...gridLink($, i, ctx) } }) }, confidence: 0.7, why: 'a group of images' }
+    return { block: withLook({ blockType: 'imageGrid', ...(heading ? { heading } : {}), columns: String(Math.min(4, imgs.length)), images: imgs.map((i) => { const c = txt($, $(i).closest('figure').find('figcaption')); return { image: { $media: mediaRef(i) }, ...(c ? { caption: c } : {}), ...gridLink($, i, ctx) } }) }, squareGrid(imgs, ctx), ctx), confidence: 0.7, why: 'a group of images' }
   }
   if (imgs.length === 1 && textLen - captionLen < 15) return { block: { blockType: 'fullImage', image: { $media: mediaRef(imgs[0]) }, size: 'wide' }, confidence: 0.75, why: 'one image' }
   if (imgs.length === 1) {
