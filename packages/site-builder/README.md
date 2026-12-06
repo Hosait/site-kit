@@ -116,7 +116,8 @@ In a Site Kit repository: `pnpm site-builder:install` once, then `pnpm site-buil
   - **Blocks.** Each page's main content is cut into sections, and ordered rules turn each section
     into a block. The rules recognise: a hero with eyebrow, lead, image and buttons; cards; stats;
     timeline; accordion; quote with author and role; people (as `people` refs); documents (as
-    `documents` refs); image grid with captions; one image; text with an image; an article list
+    `documents` refs); image grid with captions (square pictures, by their size or an image CDN's
+    `w` and `h`, keep the square look); one image; text with an image; an article list
     (`articleFeed`); video and map frames; and text. A block the kit does not have (or has with
     other fields) is never written: the rule falls back.
   - **Look.** With `style.json` from `style`, each block gets section spacing (the nearest step of

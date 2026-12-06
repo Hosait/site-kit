@@ -9,13 +9,15 @@ import { Section } from './Section'
 import { siteLook } from './variants'
 
 /**
- * Pictures in a grid. «Bilder i samme form» crops them to one shape; «ikoner» shows each whole,
+ * Pictures in a grid. «Bilder i samme form» crops them to one shape (4:3, or 1:1 with «Kvadratiske
+ * bilder»); «ikoner» shows each whole,
  * small, and keeps several in a row on phones (goal icons, badges). A picture with «Lenke» links
  * there, named by its alt text, else by the link's text.
  */
 export function ImageGridComponent({ block, site, locale }: BlockProps<ImageGridBlock>) {
   // Icons are shown whole and stay several in a row on phones; photos share one cropped shape.
-  const icons = siteLook('imageGrid', block.look) === 'icons'
+  const look = siteLook('imageGrid', block.look)
+  const icons = look === 'icons'
   const cols = icons
     ? { '2': 'grid-cols-2', '3': 'grid-cols-3', '4': 'grid-cols-2 sm:grid-cols-4' }[block.columns ?? '3']
     : { '2': 'sm:grid-cols-2', '3': 'sm:grid-cols-2 lg:grid-cols-3', '4': 'sm:grid-cols-2 lg:grid-cols-4' }[block.columns ?? '3']
@@ -29,7 +31,7 @@ export function ImageGridComponent({ block, site, locale }: BlockProps<ImageGrid
             const pic = icons ? (
               <Img media={media} sizes="(min-width: 64rem) 15vw, 33vw" className="mx-auto h-auto w-full max-w-[12.5rem]" />
             ) : (
-              <div className="aspect-[4/3] overflow-hidden rounded-sm bg-muted">
+              <div className={cn('overflow-hidden rounded-sm bg-muted', look === 'square' ? 'aspect-square' : 'aspect-[4/3]')}>
                 <Img media={media} cover sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 50vw, 100vw" />
               </div>
             )
