@@ -128,6 +128,35 @@ test('new alt text updates the image without uploading it; a new file is uploade
   assert.equal(upload?.overwriteExistingFiles, true)
 })
 
+test('a new file whose name another image already has is uploaded under a free name', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'sync-'))
+  mkdirSync(path.join(dir, 'media'))
+  copyFileSync('tests/fixtures/media/hero.jpg', path.join(dir, 'media/hero.jpg'))
+  const payload = fakePayload()
+  const plan = minimalPlan() as any
+  await importPlan(payload, plan, opts({ baseDir: dir }))
+  const heroId = docsOf(payload, 'media')[0].id
+
+  // Payload refuses to overwrite in place when another document holds the file's name.
+  const update = payload.update.bind(payload)
+  ;(payload as any).update = async (a: any) => {
+    if (a.filePath && a.overwriteExistingFiles) throw Object.assign(new Error('The following field is invalid: filename'), { data: { errors: [{ path: 'filename' }] } })
+    return update(a)
+  }
+  payload.calls.length = 0
+  appendFileSync(path.join(dir, 'media/hero.jpg'), Buffer.from([0]))
+  await importPlan(payload, plan, opts({ baseDir: dir, sync: true }))
+  const uploads = contentWrites(payload.calls).filter((c) => c.filePath)
+  assert.deepEqual(uploads.map((c) => [c.op, c.id, c.overwriteExistingFiles]), [['update', heroId, false]])
+
+  // Any other refusal still stops the import.
+  ;(payload as any).update = async () => {
+    throw Object.assign(new Error('The following field is invalid: alt'), { data: { errors: [{ path: 'alt' }] } })
+  }
+  appendFileSync(path.join(dir, 'media/hero.jpg'), Buffer.from([0]))
+  await assert.rejects(importPlan(payload, plan, opts({ baseDir: dir, sync: true })), /alt/)
+})
+
 test('what left the plan and what was made in the admin is deleted; form submissions are kept', async () => {
   const payload = fakePayload()
   await importPlan(payload, twoPages(), opts())
