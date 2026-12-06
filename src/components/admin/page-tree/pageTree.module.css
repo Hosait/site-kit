@@ -138,6 +138,14 @@
   text-decoration: none;
 }
 
+@media (pointer: coarse) {
+  .title {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .title:hover,
 .title:focus-visible {
   text-decoration: underline;
@@ -145,7 +153,7 @@
 
 .path {
   color: var(--theme-elevation-600);
-  font-size: 0.85rem;
+  font-size: max(12px, 0.85rem);
   overflow-wrap: anywhere;
 }
 
@@ -153,7 +161,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--theme-elevation-100);
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
 }
 
 .tools {

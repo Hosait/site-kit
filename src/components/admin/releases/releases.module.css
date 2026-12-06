@@ -35,7 +35,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--theme-elevation-100);
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
 }
 
 .badge[data-state='pending'] {
@@ -52,7 +52,7 @@
 .note {
   margin: 0 0 0.5rem;
   color: var(--theme-elevation-650);
-  font-size: 0.9rem;
+  font-size: max(12px, 0.9rem);
 }
 
 .note {
@@ -99,7 +99,15 @@
   font: inherit;
 }
 
+/* In the visual editor's top bar on a phone: narrower, so the bar keeps three rows. */
+@media (max-width: 40rem) {
+  .add select {
+    max-width: 120px;
+    text-overflow: ellipsis;
+  }
+}
+
 .add a {
   color: var(--theme-text);
-  font-size: 0.9rem;
+  font-size: max(12px, 0.9rem);
 }

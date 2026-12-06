@@ -81,7 +81,7 @@
 .grid :global(.table tbody td.cell-alt) {
   padding-top: 0;
   color: var(--theme-elevation-500);
-  font-size: 0.85em;
+  font-size: max(12px, 0.85em);
   overflow-wrap: anywhere;
 }
 

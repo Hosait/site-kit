@@ -88,7 +88,7 @@
   border-radius: 8px;
   background: #1e3a8a;
   color: #fff;
-  font-size: 0.8125rem;
+  font-size: calc(0.8125 * var(--ve-rem, 1rem));
   text-align: center;
 }
 

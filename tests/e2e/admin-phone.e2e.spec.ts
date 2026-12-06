@@ -29,7 +29,7 @@ test('the top bar fits a phone, with 44 px controls and the switches in the ☰ 
   test.setTimeout(120_000)
   await signIn(page)
 
-  for (const url of ['/admin/collections/site-settings', '/admin/globals/appearance', '/admin/collections/media']) {
+  for (const url of ['/admin/collections/site-settings', '/admin/globals/appearance', '/admin/collections/media', '/admin/account']) {
     await page.goto(url)
     await expect(page.locator('.app-header__account')).toBeVisible({ timeout: 30_000 })
     expect(await fits(page), `${url} is wider than the screen`).toBe(true)
@@ -120,6 +120,9 @@ test('on an empty page the editor says to tap, and «Stil» opens in view from a
     expect(parseFloat(await empty.evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14)
     await expect(page.getByText(/^Siden er tom\. Dra/)).toBeHidden()
     await expect(page.getByText('Trykk på en seksjon for å legge den til under den valgte.')).toBeVisible()
+    // Payload's rem is 12 px on a phone; the editor's text counts from 16 px instead, and the top bar keeps three rows.
+    expect(parseFloat(await page.getByRole('link', { name: 'Sider' }).first().evaluate((e) => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14)
+    expect((await page.locator('header').first().boundingBox())!.height).toBeLessThanOrEqual(150)
     await expect(page.getByText(/^Dra en seksjon inn på siden/)).toBeHidden()
 
     // «Stil» is an icon with its name for screen readers; its panel comes into view below the preview.
