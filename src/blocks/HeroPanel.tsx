@@ -47,7 +47,7 @@ export function HeroPanel({
  */
 export function HeroAside({ block, media, H, site, locale, isFirst }: { block: HeroBlock; media: Media; H: 'h1' | 'h2' | 'p'; site: SiteKey; locale: Locale; isFirst?: boolean }) {
   return (
-    <section className="wrap-wide grid gap-x-8 gap-y-8 pb-6 pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pt-[var(--article-top,3rem)]">
+    <section className="hero-aside wrap-wide grid gap-x-8 gap-y-8 pb-6 pt-[var(--article-top-mobile,2rem)] md:grid-cols-[7fr_9fr] md:gap-x-20 md:pt-[var(--article-top,3rem)]">
       <Img media={media} priority={isFirst} sizes="(min-width: 48rem) 40vw, 100vw" className="w-full" />
       <div className="self-center">
         <Eyebrow text={block.eyebrow} highlight={block.eyebrowHighlight} link={block.eyebrowLink} site={site} locale={locale} className="mb-4" />
