@@ -46,6 +46,20 @@
     min-height: 44px;
   }
 
+  // A short word («SEO», «Sider») is still 44 px wide.
+  .tabs-field__tab-button,
+  .step-nav a,
+  .blocks-field__header-action,
+  .array-field__header-action {
+    min-width: 44px;
+  }
+
+  .step-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .tabs-field__tab-button,
   .pill,
   .blocks-field__header-action,
@@ -177,15 +191,8 @@
     cursor: pointer;
   }
 
-  // The top bar: the crumbs shrink to the last two, cut short with «…», so the buttons fit.
-  .app-header__step-nav-wrapper {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-  }
-
+  // The top bar: the crumbs shrink to the last two (see the 1024 px rules below), so the buttons fit.
   .app-header__actions-wrapper {
-    flex-shrink: 0;
     margin-right: calc(var(--base) / 2);
   }
 
@@ -196,26 +203,8 @@
     }
   }
 
-  .step-nav {
-    min-width: 0;
-
-    > :not(:nth-last-child(-n + 3)) {
-      display: none !important;
-    }
-
-    > * {
-      flex-shrink: 0;
-    }
-
-    > :last-child {
-      flex-shrink: 1;
-      min-width: 0;
-    }
-
-    // The dashboard's layout menu in the crumbs keeps its arrow beside the name.
-    .rs__control {
-      flex-wrap: nowrap;
-    }
+  .step-nav > :not(:nth-last-child(-n + 3)) {
+    display: none !important;
   }
 
   // The document's status and dates wrap below each other instead of running off the edge.
@@ -306,6 +295,53 @@
       color: var(--theme-text);
       font-size: 1em;
       font-weight: 600;
+    }
+  }
+}
+
+// Payload's narrow layout (a tablet, a small window): the crumbs give way, cut short with «…», so a
+// long title does not push the top bar's buttons past the edge.
+@media (max-width: 1024px) {
+  .app-header__step-nav-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .app-header__actions-wrapper {
+    flex-shrink: 0;
+  }
+
+  // Payload makes the ☰ menu's header 100vw wide from where its padding puts it; on the account
+  // page that ran past the edge and widened the page. It spans the menu instead.
+  .nav__header {
+    left: 0;
+    width: 100%;
+  }
+
+  // The lines above and below the account page's settings ran 60 px past the edge on a phone
+  // (100% + 5 × base); they now span exactly from edge to edge.
+  .payload-settings::before,
+  .payload-settings::after {
+    right: calc(var(--gutter-h) * -1);
+    width: auto;
+  }
+
+  .step-nav {
+    min-width: 0;
+
+    > * {
+      flex-shrink: 0;
+    }
+
+    > :last-child {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    // The dashboard's layout menu in the crumbs keeps its arrow beside the name.
+    .rs__control {
+      flex-wrap: nowrap;
     }
   }
 }

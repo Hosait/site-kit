@@ -8,7 +8,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   background: var(--theme-elevation-100);
   color: var(--theme-text);
-  font-size: 0.875rem;
+  font-size: calc(0.875 * var(--ve-rem, 1rem));
 }
 
 .root button,
@@ -47,7 +47,7 @@
 
 .title {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--ve-rem, 1rem);
   line-height: 1.2;
   display: flex;
   flex-direction: column;
@@ -56,7 +56,7 @@
 }
 
 .titleKicker {
-  font-size: 0.75rem;
+  font-size: calc(0.75 * var(--ve-rem, 1rem));
   font-weight: 400;
   color: var(--theme-elevation-650);
 }
@@ -153,13 +153,13 @@
 
 .panelTitle {
   margin: 0 0 0.5rem;
-  font-size: 1rem;
+  font-size: var(--ve-rem, 1rem);
 }
 
 .hint {
   margin: 0.25rem 0 0.75rem;
   color: var(--theme-elevation-650);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125 * var(--ve-rem, 1rem));
 }
 
 .noThumb {
@@ -298,7 +298,7 @@
 
 .updating {
   bottom: 1rem;
-  font-size: 0.8125rem;
+  font-size: calc(0.8125 * var(--ve-rem, 1rem));
 }
 
 .field {
@@ -341,9 +341,11 @@
   border: 0;
 }
 
-/* Narrow windows: the preview first, then the panels below it. */
+/* Narrow windows: the preview first, then the panels below it. Payload's admin text is 12 px here
+   (its rem): the editor's sizes count from 16 px instead, so its text is 14 px and nothing under 12. */
 @media (max-width: 64rem) {
   .root {
+    --ve-rem: 16px;
     position: static;
     min-height: 100vh;
     grid-template-columns: minmax(0, 1fr);
@@ -359,6 +361,10 @@
     border: 0;
     border-top: 1px solid var(--theme-elevation-150);
   }
+
+  .empty {
+    font-size: 15px;
+  }
 }
 
 /* Phones: a shorter top bar, and no preview-size switch (the phone is the preview). */
@@ -368,8 +374,13 @@
   }
 
   .top {
-    gap: 0.25rem 0.5rem;
+    gap: 0.25rem 0.375rem;
     padding: 0.25rem 0.5rem;
+  }
+
+  .top .btn,
+  .top .primary {
+    padding: 0 0.5rem;
   }
 
   .titleKicker,
@@ -377,8 +388,10 @@
     display: none;
   }
 
+  /* With the larger text the bar keeps three rows: the save status is secondary, at 12 px. */
   .status {
     min-width: 0;
+    font-size: 12px;
   }
 
   /* «Stil» and «Beskriv endringen» show only their icons; the name stays for screen readers. */
@@ -389,15 +402,6 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
-  }
-
-  /* Payload's admin text is 12 px on a small screen: the hints and the empty page's message stay readable. */
-  .hint {
-    font-size: 13px;
-  }
-
-  .empty {
-    font-size: 15px;
   }
 }
 
