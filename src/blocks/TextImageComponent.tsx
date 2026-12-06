@@ -49,7 +49,7 @@ export function TextImageComponent({ block, site, locale }: BlockProps<TextImage
             imageBelow ? 'order-1' : 'order-2',
             imageRight ? 'md:order-1' : 'md:order-2',
             // The box starts with its heading: no space above the first element.
-            panel && 'self-stretch bg-muted p-[var(--panel-pad-mobile,2rem)] md:p-[var(--panel-pad,2.5rem)] [&_.prose-site>:first-child]:mt-0',
+            panel && 'ti-panel self-stretch bg-muted p-[var(--panel-pad-mobile,2rem)] md:p-[var(--panel-pad,2.5rem)] [&_.prose-site>:first-child]:mt-0',
           )}
         >
           {block.eyebrow && <p className="t-eyebrow mb-3 text-brand-text">{block.eyebrow}</p>}
